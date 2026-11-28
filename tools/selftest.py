@@ -1042,13 +1042,15 @@ def main() -> int:
               and _synced_repo["sheet_variants"]["RamaExile"]["sheet_facts"] == {"held_props": "left: Kodanda bow"},
               (_sync_rep, _synced_repo))
     with tempfile.TemporaryDirectory() as tmp:
+        from PIL import Image as _PILImage
+        _myth = "mythologies/ramayana_dutt_agy_bench"
         _ch = "Book_1_Bala_Kanda_Chapter_3"
-        _cand = (Path("mythologies/ramayana_dutt/outputs") / _ch
-                 / "studio_images" / "slide_01_final.jpg")
+        _cand = Path(tmp) / "slide_01_test.jpg"
+        _PILImage.new("RGB", (64, 36), (120, 90, 60)).save(_cand)
         _pkt = Path(tmp) / "pkt.json"
-        _rc = _cp.main(["--chapter", _ch, "--slide", "1",
+        _rc = _cp.main(["--mythology", _myth, "--chapter", _ch, "--slide", "1",
                         "--candidate", str(_cand), "--thumb-dir", tmp,
-                        "--out", str(_pkt)]) if _cand.is_file() else 2
+                        "--out", str(_pkt)])
         _body = json.loads(_pkt.read_text()) if _pkt.is_file() else {}
         check("packet assembles slide critique inputs",
               _rc == 0 and _body.get("prompt_render_plan")
