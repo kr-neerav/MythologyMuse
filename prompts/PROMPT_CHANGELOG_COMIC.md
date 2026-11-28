@@ -608,3 +608,102 @@ Frozen downstream shapes (preserved exactly): storyboard slide keys
   already deer-free. Panel log history left untouched. Next render picks
   up the cleaned prompt; re-render + finalize pending.
 - Recorded in `panel_prompts.md` and `comic-art-critique/SKILL.md` §1.
+
+## Ch6 Ayodhya aerial-plate, animal-lineup, and hip-weapon learnings (2026-11-26)
+- Bala Kanda Chapter 6 (`ramayana_dutt_agy_bench`) achieved 14/18 R1 PASS (77.8%),
+  with all 8 extra batch requests coming from 4 slides (5, 10, 11, 13):
+  - Slide 5 (R1->R2): `grain baskets`, `cattle`, `horses` missed `AERIAL_HUMAN_PROPS`
+    and rendered roof-sized on the bare Ayodhya aerial plate.
+  - Slide 10 (R1->R4): `"Below the foreground terrace, ... warhorses"` slipped past
+    the terrace check, R2 failed trying prose scale ratios + mounted riders on the
+    aerial avenue, and R3 flipped horse #4 head-on inside a double-balustrade lane.
+  - Slide 11 (R1->R3): `"From a high aerial vantage overlooking a terrace"` flattened
+    the terrace into the river; R2 packed 8 large animals (5 elephants + 3 horses),
+    shrinking the Bhadra elephant to calf-size with faint musth streaks.
+  - Slide 13 (R1->R3): `"hand rests lightly on his sword pommel"` + occluded
+    `"scabbard"` bled a floating scabbard onto Dasharatha's right hip from his
+    attached sheet, while the daylight Ayodhya sheet suppressed a tail-clause moon.
+- Applied across `prompts/panel_prompts.md`, `tools/studio_loop.py`,
+  `tools/agy_helpers.py`, `tools/agy_chapter_workflow.py`,
+  `tools/gemini_image_batch.py`, `comic-art-critique/SKILL.md`, and `docs/RUNBOOK.md`:
+  - Expanded `AERIAL_HUMAN_PROPS` (baskets, jars, cattle, horses/warhorses/steeds,
+    elephants/tuskers, cavalry, riders) + added `$0` guards `AERIAL_VANTAGE_TERRACE`,
+    `BELOW_TERRACE_SUBJECTS`, and `SWORD_POMMEL_TOUCH`.
+  - Promoted `sword-pommel` and `prompt length > 1600` warnings into Stage F
+    auto-heal in `agy_helpers.validate_panel_chunk`.
+  - Added terrace-first framing, open bottom paving + single rear balustrade,
+    riderless animal defaults (`<= 6` per row, explicit relative scale, open paving
+    gap, high-contrast 1K ink detail, per-animal facing), quadrant-anchored sky
+    overrides, and peace-scene rail hand/scabbard omission to `panel_prompts.md`
+    and Stage F extra gates.
+  - Added multi-target `--edits-json` support to `tools/gemini_image_batch.py`
+    so surgical `--edit-from` repairs batch with normal re-rolls at 50% off.
+
+## Ch7 new-entity sheets, seated-throne weapons, and solo-bench learnings (2026-11-26)
+- Bala Kanda Chapter 7 (`ramayana_dutt_agy_bench`) introduced 14 new character
+  sheets (37 requests across 3 rounds, 64.3% R1 PASS) and 18 panels (30 requests
+  across 3 rounds, 50.0% R1 PASS, 18/18 finalized PASS):
+  - **Sheets (5 R1 FAIL -> 4 R3 -> 1 cap)**: 12/14 R1 sheets carried loose
+    handheld props and tiny finger rings (Ch7 Stage 1 ran 7h before the Nov 26
+    morning empty-handed rule landed). Micro finger rings caused 1-vs-2 ring
+    mismatches and dropped fifth fingers at 1K (`Akopa`, `Jabali`, `Katyayana`);
+    `"chin-mudra"` pressed Jabali's hand under his chin; `"padukas"`/`"sandals"`
+    drew modern V-strap thongs; `"double-loop necklace"` + `"armbands"` bled
+    double rows onto Gautama's arm; `Dhrishti` burned R2 purely on L/R mirror bias.
+  - **Panels (9 R1 FAIL -> 3 R2 -> 0 R3)**: Sheet props bled into seated/court
+    panels (Slide 4 seated sage staffs, Slides 11/13 duplicate Sumantra scroll,
+    Slides 9/13 seated Dasharatha sword scabbard clipping throne lion armrest);
+    Stage F ran before the 14 new sheets were finalized so `[LOCKED SHEET FACTS]`
+    were absent for all 14 new characters; solo Kavya on a `"wide cushioned teak
+    bench"` duplicated her on Slide 17 R2; unspecified window views drew domes on
+    Slide 18 R1.
+- Applied across `tools/studio_loop.py`, `tools/agy_helpers.py`,
+  `tools/agy_chapter_workflow.py`, `tools/gemini_image_batch.py`,
+  `prompts/entity_designer.md`, `prompts/panel_prompts.md`,
+  `comic-art-critique/SKILL.md`, `mythology-chapter/SKILL.md`, and `docs/RUNBOOK.md`:
+  - Added `$0` `prescan_sheet_prompt` (catches `chin-mudra`, micro finger rings,
+    `sandals`/bare `padukas`, and loose handheld props on non-warrior sheets) and
+    wired it into Stage P auto-heal (`validate_design_chunk`) and batch prescan.
+  - Added `$0` panel gates `CHIN_MUDRA` (fatal), `SEATED_THRONE_SWORD` (auto-heal),
+    and `SOLO_WIDE_BENCH` (auto-heal for `num_staged_faces == 1`).
+  - Generalized `auto_tag_sheet_variants` from hardcoded `ValmikiSeated` to any
+    `<flow_ref>Seated` variant (e.g., `VasishthaSeated`, `VamadevaSeated`).
+  - Added `sheets_first: true` workflow arg + `missing_roster_sheets()` helper to
+    pause cleanly before Stage F when new entities need sheets finalized first.
+  - Documented sheet L/R handedness pragmatism, edge-pillar `check_frame.py`
+    false-positive inspection, and `--edits-json` surgical R2/R3 preference.
+
+## Ch8 borderless wrapper, text-magnet/tilak prescan, handedness, and sheet-facts audit (2026-11-27)
+- Bala Kanda Chapter 8 (`ramayana_dutt_agy_bench`) achieved 14/19 R1 PASS (73.7%)
+  with 32 total paid batch requests (2 sheet + 25 R1 panel via `--smart-count` +
+  5 R2 surgical `--edits-json`, 0 Round 3 spend):
+  - **Root causes across all 5 R1 failures (`Slides 1, 2, 3, 14, 17`)**:
+    - Swapped `Dasharatha.facts.palette` in `sheet_verdicts.json` (ivory dhoti /
+      crimson angavastram vs finalized sheet's maroon dhoti / ivory-gold
+      angavastram) accounted for 3/5 failures (`Slides 1, 2, 14`).
+    - `Slide 2`: `"U-shaped tilak"` on an inward-angled Sumantra pulled his face
+      square to the camera.
+    - `Slide 3`: anatomical vs screen L/R flip had a camera-facing seated
+      Dasharatha gesture with his right hand toward viewer-left empty space
+      instead of his left hand toward Sumantra on viewer-right.
+    - `Slide 14`: unbounded `"across the courtyard lotus pool"` flooded dry
+      courtyard stone paving outside the carved pool rim.
+    - `Slide 17`: text-magnet desk props (`"plan sheet"`, `"three numbered check
+      points"`) rendered printed `"PLAN"` + circled digits, while
+      `studio/image_gen.py` appending `, single comic panel` baked a 4-sided
+      white/black comic border even into the R2 surgical edit.
+- Applied across `studio/image_gen.py`, `studio/README.md`, `studio/test_studio.py`,
+  `tools/studio_loop.py`, `tools/agy_helpers.py`, `tools/agy_chapter_workflow.py`,
+  `tools/finalize.py`, `prompts/panel_prompts.md`, and `tools/selftest.py`:
+  - Replaced `, single comic panel` in `studio/image_gen.py` with
+    `, full-bleed edge-to-edge borderless illustration filling the entire frame`.
+  - Added `$0` panel prescan warnings `TEXT_MAGNET_PROP` and
+    `INWARD_ANGLE_POSE` + `FOREHEAD_MARK_NOUN` in `tools/studio_loop.py` and
+    promoted both into Stage F auto-heal in `tools/agy_helpers.py`.
+  - Added camera-facing anatomical L/R hand mapping, unlabelled paper/desk prop
+    wording, and architectural-rim landmark containment rules to
+    `prompts/panel_prompts.md` and Stage F constraints.
+  - Added `$0` `audit_sheet_facts_palette` / `audit_all_sheet_facts` (`--audit-facts`
+    CLI flag) in `tools/finalize.py`, wired pre-Stage-F palette audit logging into
+    `tools/agy_chapter_workflow.py`, and visually verified + backfilled fact cards
+    for 11 recurring principal character sheets in `ramayana_dutt_agy_bench`.

@@ -25,9 +25,15 @@ import urllib.request
 from pathlib import Path
 
 STUDIO_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT = STUDIO_DIR.parent
 DEFAULT_MUSEIMAGES_DIR = Path("/Users/neerav/Documents/Projects/museimages")
 DEFAULT_RESPONSES_URL = "https://api.meta.ai/v1/responses"
 DEFAULT_MODEL = "muse-image-1.0"
+DEFAULT_GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
+DEFAULT_GEMINI_IMAGE_MODEL = "gemini-3.1-flash-image"
+DEFAULT_GEMINI_IMAGE_SIZE = "1K"
+GEMINI_ASPECTS = ("16:9", "2:3", "1:1", "4:3", "3:4", "9:16", "3:2")
+GEMINI_SIZES = ("0.5K", "1K", "2K", "4K")
 MAX_CANDIDATES = 2
 MAX_REFS = 2  # legacy collect_refs cap only; the panel path
 # attaches EVERY finalized ref (see partition_refs)
@@ -69,6 +75,67 @@ def load_dotenv_vars(env_file: Path) -> dict:
     return vars_
 
 
+def project_env_path() -> Path:
+    override = os.getenv("MYTHOLOGYMUSE_ENV", "").strip()
+    return Path(override) if override else (PROJECT_ROOT / ".env")
+
+
+def _project_env() -> dict:
+    return load_dotenv_vars(project_env_path())
+
+
+def _env_or_dotenv(key: str, default: str = "") -> str:
+    val = os.getenv(key, "").strip()
+    if val:
+        return val
+    return _project_env().get(key, "").strip() or default
+
+
+def image_provider(explicit: str | None = None) -> str:
+    """Resolve active image backend: 'meta' or 'gemini'."""
+    raw = (explicit or "").strip().lower()
+    if not raw:
+        raw = _env_or_dotenv("IMAGE_PROVIDER", "meta").lower()
+    if raw in ("gemini", "google", "nanobanana", "nano-banana"):
+        return "gemini"
+    if raw in ("meta", "muse", "metamuse"):
+        return "meta"
+    raise ValueError(f"unknown IMAGE_PROVIDER {raw!r} (expected 'gemini' or 'meta')")
+
+
+def gemini_image_model(explicit: str | None = None) -> str:
+    return (explicit or "").strip() or _env_or_dotenv(
+        "GEMINI_IMAGE_MODEL", DEFAULT_GEMINI_IMAGE_MODEL
+    )
+
+
+def gemini_image_size(explicit: str | None = None) -> str:
+    return (explicit or "").strip() or _env_or_dotenv(
+        "GEMINI_IMAGE_SIZE", DEFAULT_GEMINI_IMAGE_SIZE
+    )
+
+
+def gemini_base_url() -> str:
+    return _env_or_dotenv("GEMINI_BASE_URL", DEFAULT_GEMINI_BASE_URL).rstrip("/")
+
+
+def gemini_credentials() -> tuple[str, str]:
+    """Returns (api_key, base_url). Reads os.environ then project-root .env.
+
+    Reads GEMINI_IMAGE_API_KEY first, then legacy fallback GEMINI_API_KEY
+    (never reads GEMINI_TTS_API_KEY so audio and image keys stay isolated).
+    Never logs or returns secrets via key_status().
+    """
+    env = _project_env()
+    for k in ("GEMINI_IMAGE_API_KEY", "GEMINI_API_KEY"):
+        val = (os.getenv(k, "").strip() or env.get(k, "").strip())
+        if val and not val.startswith("your_"):
+            return val, gemini_base_url()
+    raise KeyMissing(
+        f"no GEMINI_IMAGE_API_KEY (or GEMINI_API_KEY) in environment or {project_env_path()}"
+    )
+
+
 def muse_credentials() -> tuple:
     """Returns (api_key, api_base_endpoint). Raises KeyMissing when unusable."""
     env = load_dotenv_vars(museimages_dir() / ".env")
@@ -90,16 +157,27 @@ def responses_url(api_endpoint: str) -> str:
     return host + "/v1/responses"
 
 
-def key_status() -> dict:
+def key_status(provider: str | None = None) -> dict:
+    prov = image_provider(provider)
+    if prov == "gemini":
+        model = gemini_image_model()
+        try:
+            _, base = gemini_credentials()
+            host = base.split("/")[2] if "://" in base else base
+            return {"configured": True, "provider": "gemini", "model": model,
+                    "endpoint_host": host, "transport": "generateContent"}
+        except KeyMissing:
+            return {"configured": False, "provider": "gemini", "model": model,
+                    "endpoint_host": "", "transport": "generateContent"}
     try:
         _, endpoint = muse_credentials()
         url = responses_url(endpoint)
         host = url.split("/")[2] if "://" in url else url
-        return {"configured": True, "endpoint_host": host,
-                "transport": "responses"}
+        return {"configured": True, "provider": "meta", "model": DEFAULT_MODEL,
+                "endpoint_host": host, "transport": "responses"}
     except KeyMissing:
-        return {"configured": False, "endpoint_host": "",
-                "transport": "responses"}
+        return {"configured": False, "provider": "meta", "model": DEFAULT_MODEL,
+                "endpoint_host": "", "transport": "responses"}
 
 
 def image_style(which: str) -> str:
@@ -412,6 +490,17 @@ def log_panel(images: Path, slide: int, lineage: dict):
     os.replace(tmp, log)
 
 
+def sniff_mime(raw: bytes) -> str:
+    """Sniff actual image mediatype from bytes (files may carry .jpg names for WEBP/PNG)."""
+    if raw[:4] == b"RIFF" and raw[8:12] == b"WEBP":
+        return "image/webp"
+    if raw[:2] == bytes([255, 216]):
+        return "image/jpeg"
+    if raw[:8] == bytes([137, 80, 78, 71, 13, 10, 26, 10]):
+        return "image/png"
+    return "application/octet-stream"
+
+
 def _data_url(path) -> str:
     """Base64 data URL with the mediatype sniffed from the actual bytes.
 
@@ -419,15 +508,19 @@ def _data_url(path) -> str:
     image/jpeg for WEBP bytes gets the turn rejected, so sniff first.
     """
     raw = Path(path).read_bytes()
-    if raw[:4] == b"RIFF" and raw[8:12] == b"WEBP":
-        mt = "image/webp"
-    elif raw[:2] == bytes([255, 216]):
-        mt = "image/jpeg"
-    elif raw[:8] == bytes([137, 80, 78, 71, 13, 10, 26, 10]):
-        mt = "image/png"
-    else:
-        mt = "application/octet-stream"
-    return f"data:{mt};base64," + base64.b64encode(raw).decode()
+    return f"data:{sniff_mime(raw)};base64," + base64.b64encode(raw).decode()
+
+
+def next_candidate_index(images: Path, file_prefix: str) -> int:
+    """Next unused 1-based candidate index for `file_prefix` in `images`."""
+    pat = re.compile(rf"^{re.escape(file_prefix)}_(\d+)\.jpg$")
+    highest = 0
+    if Path(images).is_dir():
+        for p in Path(images).iterdir():
+            m = pat.match(p.name)
+            if m:
+                highest = max(highest, int(m.group(1)))
+    return highest + 1
 
 
 def _http_body(e) -> str:
@@ -497,27 +590,377 @@ def _turn(api_key: str, url: str, text: str, size: str,
 
 
 
-def _file_override(names: list) -> str:
+def _file_override(entries: list) -> str:
     """Per-subject override so attached finals beat stale prompt words.
 
-    Panel prompts are written at design time from the original character
-    drafts. When the user later finalizes a different look (e.g. a young
-    Narada over a 'sage of sixty, white beard' description), the stale
-    words would otherwise fight the picked reference on the turn. Naming
-    each attached subject explicitly makes its file win.
+    Accepts either bare subject names (`list[str]`, treated as characters) or
+    `(name, kind)` tuples where `kind == "scene"` gets a fixed background-plate
+    lock (preserving camera angle and stationary landmark positions) and every
+    character gets the face/age/garment override.
     """
-    if not names:
+    if not entries:
         return ""
-    lines = [
-        f"- {n}: depict this character EXACTLY as shown in the attached "
-        f"'{n}' reference image — same face, same apparent age, same "
-        f"garments and attributes. Ignore any conflicting age, beard, hair, "
-        f"build, or clothing description of {n} elsewhere in this prompt; "
-        "those words describe an older draft, not the final design."
-        for n in names
-    ]
-    return (" CHARACTER REFERENCE OVERRIDES (highest priority — these win "
-            "over every character description above):\n" + "\n".join(lines))
+    scenes: list[str] = []
+    characters: list[str] = []
+    for item in entries:
+        if isinstance(item, (tuple, list)) and len(item) >= 2:
+            name, kind = str(item[0]), str(item[1] or "").strip().lower()
+        elif isinstance(item, dict):
+            name = str(item.get("name", ""))
+            kind = str(item.get("kind", "") or "").strip().lower()
+        else:
+            name, kind = str(item), "character"
+        if not name:
+            continue
+        if kind == "scene":
+            scenes.append(name)
+        else:
+            characters.append(name)
+
+    sections: list[str] = []
+    if scenes:
+        s_list = ", ".join(scenes)
+        sections.append(
+            f" BACKGROUND / SCENE REFERENCE LOCK ({s_list}): "
+            "Treat the attached scene reference image as the FIXED BACKGROUND PLATE — "
+            "preserve its exact camera angle, framing, horizon, and stationary "
+            "landmark positions (buildings, trees, altars, paths, borders); "
+            "ignore conflicting background layout or camera-angle wording from an older draft."
+        )
+    if characters:
+        c_list = ", ".join(characters)
+        sections.append(
+            f" CHARACTER REFERENCE OVERRIDES ({c_list}): "
+            "Match each attached character sheet's exact face, apparent age, hair, "
+            "garments, and worn ornaments; ignore conflicting identity wording from an older draft. "
+            "Pose and handheld props follow the panel prompt: omit any standing-sheet "
+            "staff, weapon, or handheld object whenever the panel prompt shows empty hands "
+            "or a seated/meditating pose."
+        )
+    return "\n".join(sections)
+
+
+def ref_kinds_from_cast(cast: list | None) -> dict[str, str]:
+    """Map resolved ref display name -> kind ('scene' or 'character')."""
+    kinds: dict[str, str] = {}
+    for c in cast or []:
+        if isinstance(c, dict):
+            name = c.get("name", "") or c.get("ref", "")
+            kind = str(c.get("kind", "") or "").strip().lower()
+        else:
+            name, kind = str(c), ""
+        if name:
+            kinds[name] = kind or "character"
+    return kinds
+
+
+def _ref_part_label(name: str, kind: str = "") -> str:
+    if (kind or "").strip().lower() == "scene":
+        return (
+            f"Reference scene / background plate for {name} "
+            "(LOCK exact camera framing, horizon, and stationary landmark "
+            "positions — buildings, trees, fire altars, borders, paths, and "
+            "immovable props must stay in their exact locations):"
+        )
+    return (
+        f"Reference sheet for {name} "
+        "(match face, apparent age, hair, attire, and worn ornaments; "
+        "follow the panel prompt for pose and handheld props):"
+    )
+
+
+def compose_prompt_and_refs(
+    *,
+    prompt: str,
+    kind: str,
+    style_which: str,
+    extra: str,
+    images: Path,
+    cast: list | None,
+) -> tuple[str, list[tuple[str, Path]], str]:
+    """Build final styled prompt + resolved (name, path) finalized ref list.
+
+    Shared by Meta sync, Gemini sync, and Gemini Batch so all three apply the
+    exact same style preamble, scene background-plate lock, and character
+    reference overrides.
+    """
+    if kind == "sheet":
+        style = image_style(style_which)
+        text = build_effective_prompt(f"{prompt}, {style}, no text", extra=extra)
+        return text, [], ""
+
+    style = image_style("comics")
+    text = build_effective_prompt(
+        f"{prompt}, {style}, no speech bubbles, no text, "
+        "full-bleed edge-to-edge borderless illustration filling the entire frame",
+        extra=extra,
+    )
+    refs: list[tuple[str, Path]] = []
+    override_entries: list[tuple[str, str]] = []
+    for c in cast or []:
+        name = c.get("name", "") if isinstance(c, dict) else str(c)
+        ref = c.get("ref", "") if isinstance(c, dict) else str(c)
+        ckind = c.get("kind", "") if isinstance(c, dict) else ""
+        fin = sheet_final(images, ref) if ref else None
+        if fin is not None:
+            disp = name or ref
+            refs.append((disp, fin))
+            override_entries.append((disp, ckind))
+    override = _file_override(override_entries)
+    sent_text = text + override if refs else text
+    return sent_text, refs, override
+
+
+def _edit_base_part_label(name: str) -> str:
+    return (
+        f"Base candidate image to edit ({name}) - preserve exact camera framing, "
+        "stationary landmarks, character identities, faces, poses, and all passing "
+        "elements; apply ONLY the targeted surgical fix described in the prompt:"
+    )
+
+
+def build_gemini_request(
+    *,
+    text: str,
+    aspect: str,
+    model: str,
+    image_size: str = DEFAULT_GEMINI_IMAGE_SIZE,
+    inline_refs: list[tuple[str, Path]] | None = None,
+    file_uri_refs: list[tuple[str, str, str]] | None = None,
+    ref_kinds: dict[str, str] | None = None,
+    edit_base_inline: tuple[str, Path] | None = None,
+    edit_base_file_uri: tuple[str, str, str] | None = None,
+) -> dict:
+    """Build a Gemini `GenerateContentRequest` body for native image generation.
+
+    Used by both real-time `:generateContent` (`inline_refs`) and async
+    `:batchGenerateContent` (`file_uri_refs`, where each unique finalized sheet
+    is uploaded once via the Files API). Optional `edit_base_*` prepends a
+    near-pass candidate image ahead of sheet references for surgical repair.
+    """
+    if aspect not in GEMINI_ASPECTS:
+        raise ValueError(f"unsupported Gemini aspectRatio {aspect!r}; expected {GEMINI_ASPECTS}")
+    if image_size not in GEMINI_SIZES:
+        raise ValueError(f"unsupported Gemini imageSize {image_size!r}; expected {GEMINI_SIZES}")
+
+    kinds = ref_kinds or {}
+    parts: list[dict] = [{"text": text}]
+    if edit_base_inline is not None:
+        ename, epath = edit_base_inline
+        raw = Path(epath).read_bytes()
+        parts.append({"text": _edit_base_part_label(ename)})
+        parts.append({
+            "inlineData": {
+                "mimeType": sniff_mime(raw),
+                "data": base64.b64encode(raw).decode("ascii"),
+            }
+        })
+    if edit_base_file_uri is not None:
+        ename, euri, emime = edit_base_file_uri
+        parts.append({"text": _edit_base_part_label(ename)})
+        parts.append({
+            "fileData": {
+                "fileUri": euri,
+                "mimeType": emime,
+            }
+        })
+    for name, path in inline_refs or []:
+        raw = Path(path).read_bytes()
+        parts.append({"text": _ref_part_label(name, kinds.get(name, ""))})
+        parts.append({
+            "inlineData": {
+                "mimeType": sniff_mime(raw),
+                "data": base64.b64encode(raw).decode("ascii"),
+            }
+        })
+    for name, uri, mime_type in file_uri_refs or []:
+        parts.append({"text": _ref_part_label(name, kinds.get(name, ""))})
+        parts.append({
+            "fileData": {
+                "fileUri": uri,
+                "mimeType": mime_type,
+            }
+        })
+
+    img_cfg: dict = {"aspectRatio": aspect}
+    if "2.5" not in (model or ""):
+        img_cfg["imageSize"] = image_size
+    return {
+        "contents": [{"role": "user", "parts": parts}],
+        "generationConfig": {
+            "responseModalities": ["IMAGE"],
+            "imageConfig": img_cfg,
+        },
+    }
+
+
+def extract_gemini_image(data: dict) -> tuple[str | None, str]:
+    """Extract (base64_image, mime_type) from a Gemini generateContent response."""
+    if not isinstance(data, dict):
+        return None, ""
+    for cand in data.get("candidates") or []:
+        if not isinstance(cand, dict):
+            continue
+        content = cand.get("content") or {}
+        for part in content.get("parts") or []:
+            if not isinstance(part, dict):
+                continue
+            blob = part.get("inlineData") or part.get("inline_data")
+            if isinstance(blob, dict) and blob.get("data"):
+                mt = blob.get("mimeType") or blob.get("mime_type") or "image/jpeg"
+                return blob["data"], mt
+    return None, ""
+
+
+def _gemini_error_summary(data: dict) -> str:
+    if not isinstance(data, dict):
+        return "non-object response"
+    pf = data.get("promptFeedback") or {}
+    if pf.get("blockReason"):
+        return f"blocked ({pf.get('blockReason')})"
+    reasons = []
+    texts = []
+    for cand in data.get("candidates") or []:
+        if not isinstance(cand, dict):
+            continue
+        if cand.get("finishReason"):
+            reasons.append(str(cand["finishReason"]))
+        for part in (cand.get("content") or {}).get("parts") or []:
+            if isinstance(part, dict) and part.get("text"):
+                texts.append(part["text"][:160])
+    bits = []
+    if reasons:
+        bits.append("finishReason=" + ",".join(reasons))
+    if texts:
+        bits.append("text=" + " / ".join(texts))
+    return "; ".join(bits) or "no image part returned"
+
+
+def _post_gemini_json(url: str, payload: dict, api_key: str,
+                      timeout: int = 300) -> dict:
+    """POST to Gemini REST API with 1 retry on 429/5xx/timeout (fail-fast on other 4xx)."""
+    import urllib.error as _urlerror
+
+    def _once() -> dict:
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "x-goog-api-key": api_key,
+                "Content-Type": "application/json",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+
+    def _convert(e):
+        code = getattr(e, "code", None)
+        raw = _http_body(e)
+        msg = raw or getattr(e, "reason", "") or str(e)
+        err = RuntimeError(f"Gemini image API HTTP {code}: {msg}")
+        err.status_code = code
+        return err
+
+    try:
+        return _once()
+    except _urlerror.HTTPError as e:
+        if e.code in (429,) or (e.code is not None and 500 <= e.code < 600):
+            time.sleep(5)
+            try:
+                return _once()
+            except Exception as e2:
+                if isinstance(e2, _urlerror.HTTPError):
+                    raise _convert(e2) from e2
+                raise RuntimeError(f"Gemini image API unreachable ({e2})") from e2
+        raise _convert(e) from e
+    except (TimeoutError, _urlerror.URLError) as e:
+        time.sleep(5)
+        try:
+            return _once()
+        except Exception as e2:
+            if isinstance(e2, _urlerror.HTTPError):
+                raise _convert(e2) from e2
+            raise RuntimeError(f"Gemini image API unreachable ({e2})") from e2
+
+
+def _gemini_generate_sync(
+    *,
+    prompt: str,
+    aspect: str,
+    file_prefix: str,
+    dest_dir: Path,
+    extra: str = "",
+    kind: str = "panel",
+    style_which: str = "characters",
+    cast: list | None = None,
+    candidates: int = 2,
+    log: dict | None = None,
+    model: str | None = None,
+    image_size: str | None = None,
+) -> dict:
+    """Real-time Gemini native image generation (`:generateContent`)."""
+    api_key, base_url = gemini_credentials()
+    mdl = gemini_image_model(model)
+    sz = gemini_image_size(image_size)
+    images = Path(dest_dir)
+    images.mkdir(parents=True, exist_ok=True)
+
+    sent_text, refs, override = compose_prompt_and_refs(
+        prompt=prompt,
+        kind=kind,
+        style_which=style_which,
+        extra=extra,
+        images=images,
+        cast=cast,
+    )
+    body = build_gemini_request(
+        text=sent_text,
+        aspect=aspect,
+        model=mdl,
+        image_size=sz,
+        inline_refs=refs,
+        ref_kinds=ref_kinds_from_cast(cast),
+    )
+    url = f"{base_url}/models/{mdl}:generateContent"
+    saved = []
+    start_idx = next_candidate_index(images, file_prefix)
+    for offset in range(max(1, candidates)):
+        cand_idx = start_idx + offset
+        data = _post_gemini_json(url, body, api_key)
+        b64, _ = extract_gemini_image(data)
+        if not b64:
+            raise RuntimeError(
+                f"Gemini image API returned no image ({_gemini_error_summary(data)})"
+            )
+        dest = images / f"{file_prefix}_{cand_idx}.jpg"
+        _save_image_bytes(base64.b64decode(b64), dest)
+        saved.append({
+            "candidate_index": cand_idx,
+            "image_path": str(dest),
+            "aspect": aspect,
+            "size": sz,
+            "created_at": time.time(),
+        })
+
+    ref_names = [n for n, _ in refs]
+    lineage = {
+        "at": time.time(),
+        "provider": "gemini",
+        "model": mdl,
+        "size": sz,
+        "aspect": aspect,
+        "transport": "generateContent",
+        "file_attached": ref_names,
+        "refs": ref_names,
+        "omitted_refs": 0,
+        "fallback": False,
+        "fallback_reason": "",
+        "prompt": sent_text,
+        "file_override": override,
+    }
+    if kind == "panel" and log is not None and log.get("slide") is not None:
+        log_panel(images, int(log["slide"]), lineage)
+    return {"candidates": saved, "lineage": lineage}
 
 
 def generate_sync(*, prompt: str, aspect: str, file_prefix: str,
@@ -525,17 +968,32 @@ def generate_sync(*, prompt: str, aspect: str, file_prefix: str,
                   kind: str = "panel", sheet_ref: str | None = None,
                   style_which: str = "characters",
                   cast: list | None = None, candidates: int = 2,
-                  log: dict | None = None) -> dict:
-    """One blocking generation of up to 2 candidates via the Responses API.
+                  log: dict | None = None,
+                  provider: str | None = None,
+                  model: str | None = None,
+                  image_size: str | None = None) -> dict:
+    """One blocking generation of up to 2 candidates via Meta or Gemini API.
 
-    Sheets chain from the chapter head and record per-file response ids;
-    panels chain from the first picked anchor and file-attach picked finals
-    that predate response ids. Attached finals carry a per-subject override
-    so picked looks beat stale design-time words. Returns {"candidates":
-    [...], "lineage": {...}}.
-    A rejected anchor shape fails loudly (recorded); only the file-attach
-    step degrades, and that degradation is recorded, never silent.
+    Provider is chosen via `provider` arg or `IMAGE_PROVIDER` env ('meta' or
+    'gemini'). Sheets render from roster `image_prompt`; panels attach every
+    finalized reference sheet so picked looks beat stale design-time words.
+    Returns {"candidates": [...], "lineage": {...}}.
     """
+    if image_provider(provider) == "gemini":
+        return _gemini_generate_sync(
+            prompt=prompt,
+            aspect=aspect,
+            file_prefix=file_prefix,
+            dest_dir=dest_dir,
+            extra=extra,
+            kind=kind,
+            style_which=style_which,
+            cast=cast,
+            candidates=candidates,
+            log=log,
+            model=model,
+            image_size=image_size,
+        )
     api_key, base_ep = muse_credentials()
     url = responses_url(base_ep)
     size = SIZE_BY_ASPECT.get(aspect, "1024x1024")
@@ -572,7 +1030,8 @@ def generate_sync(*, prompt: str, aspect: str, file_prefix: str,
 
     style = image_style("comics")
     text = build_effective_prompt(
-        f"{prompt}, {style}, no speech bubbles, no text, single comic panel",
+        f"{prompt}, {style}, no speech bubbles, no text, "
+        "full-bleed edge-to-edge borderless illustration filling the entire frame",
         extra=extra)
     picked = []
     for c in cast or []:
@@ -590,7 +1049,8 @@ def generate_sync(*, prompt: str, aspect: str, file_prefix: str,
     omitted = len(picked) - len(anchored)
     fallback, fb_reason = False, ""
     attempted_files = list(files)
-    override = _file_override([n for n, _ in files])
+    kinds_map = ref_kinds_from_cast(cast)
+    override = _file_override([(n, kinds_map.get(n, "")) for n, _ in files])
     sent_text = text + override if files else text
     try:
         first_id, first_b64 = _turn(api_key, url, sent_text, size,

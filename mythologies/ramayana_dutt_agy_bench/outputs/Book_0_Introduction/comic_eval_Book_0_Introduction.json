@@ -1,0 +1,32 @@
+{
+  "verdict": "PASS",
+  "gate": "structural",
+  "dry_run": false,
+  "model": "antigravity:inherit/pro/flash",
+  "structural_ok": true,
+  "corpus": "ramayana_dutt_agy_bench",
+  "counts": {
+    "slides": 11,
+    "extracted_characters": 1,
+    "extracted_scenes": 0
+  },
+  "storyboard_layer_a": {
+    "layer": "A",
+    "target": "storyboard",
+    "verdict": "PASS",
+    "issues": [],
+    "counts": {
+      "slides": 11
+    }
+  },
+  "judge": {
+    "strengths": [
+      "Complete 1-to-1 ordered coverage: Slides 1-8 trace all eight introductory narration beats in sequence, followed without interleaving by Slides 9-11 covering all three reflection takeaways in order.",
+      "High source fidelity: every scene slide preserves Manmatha Nath Dutt's translation commitment, the two-part format, bilingual family design, Bala Kanda overview note, character virtues, and Chapter 1 Narada bridge without invented story events or new philosophy.",
+      "Strict entity and metadata discipline: all 11 slides use sequential numbering (1-11), matching SlideXX titles and labels, Kavya as the sole character, and location set to null.",
+      "Well-formed panel text: Slides 1-8 each deliver self-contained, child-clear on_slide_text within 47-51 words, while Slides 9-11 each pair a three-layer First/Second/Third answer with a 50-54 word Q&A on_slide_text ending on the exact action step."
+    ],
+    "verdict": "PASS",
+    "weaknesses": []
+  }
+}

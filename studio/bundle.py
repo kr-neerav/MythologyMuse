@@ -11,9 +11,13 @@ from __future__ import annotations
 
 import html
 import json
+import re
 from pathlib import Path
 
 import image_gen as image_gen_mod
+
+_EMOTION_TAIL_RE = re.compile(r"<([a-zA-Z0-9_-]{1,40})>\s*$")
+_EMOTION_TAG_RE = re.compile(r"<[^>\n]{1,40}>")
 
 
 def _load_json(p: Path, default):
@@ -21,6 +25,153 @@ def _load_json(p: Path, default):
         return json.loads(p.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, OSError):
         return default
+
+
+def _extract_emotion(text: str) -> str:
+    """Return trailing emotion tag name without angle brackets, or empty string."""
+    m = _EMOTION_TAIL_RE.search(text or "")
+    return m.group(1) if m else ""
+
+
+def _strip_tags(text: str) -> str:
+    """Strip inline/trailing emotion tags and normalize whitespace."""
+    return re.sub(r"\s+", " ", _EMOTION_TAG_RE.sub(" ", text or "")).strip()
+
+
+def _read_qa_verdict(path: Path) -> str:
+    """Return APPROVED or REJECTED from the final non-empty line of a QA file."""
+    if not path.is_file():
+        return ""
+    try:
+        lines = [ln.strip() for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    except OSError:
+        return ""
+    if lines and lines[-1] in ("APPROVED", "REJECTED"):
+        return lines[-1]
+    return ""
+
+
+def _read_lines(path: Path) -> list[str]:
+    if not path.is_file():
+        return []
+    try:
+        return [ln.strip() for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    except OSError:
+        return []
+
+
+def _chunk_duration(am_entry: dict, av_entry: dict, lang: str) -> float | None:
+    """Resolve chunk audio duration in seconds from audio_manifest or av_mapping."""
+    am_lang = am_entry.get(lang)
+    if isinstance(am_lang, dict) and isinstance(am_lang.get("duration_s"), (int, float)):
+        return float(am_lang["duration_s"])
+    av_audio = av_entry.get("audio")
+    if isinstance(av_audio, dict):
+        av_lang = av_audio.get(lang)
+        if isinstance(av_lang, dict) and isinstance(av_lang.get("duration_s"), (int, float)):
+            return float(av_lang["duration_s"])
+    return None
+
+
+def _narration_bundle(d: Path, chapter: str) -> dict:
+    """Assemble read-only bilingual narration + reflection bundle for one chapter."""
+    nar_raw = _load_json(d / f"narration_{chapter}.json", [])
+    if not isinstance(nar_raw, list):
+        nar_raw = []
+    disc_raw = _load_json(d / f"discussion_{chapter}.json", [])
+    if not isinstance(disc_raw, list):
+        disc_raw = []
+    scr_raw = _load_json(d / f"script_{chapter}.json", [])
+    if not isinstance(scr_raw, list):
+        scr_raw = []
+    audio_man = _load_json(d / f"audio_manifest_{chapter}.json", {})
+    av_map = _load_json(d / f"av_mapping_{chapter}.json", {})
+
+    am_chunks = audio_man.get("chunks", []) if isinstance(audio_man, dict) else []
+    am_by_idx = {
+        int(c["index"]): c
+        for c in (am_chunks if isinstance(am_chunks, list) else [])
+        if isinstance(c, dict) and isinstance(c.get("index"), int)
+    }
+    av_chunks = av_map.get("chunks", []) if isinstance(av_map, dict) else []
+    av_by_idx = {
+        int(c["chunk"]): c
+        for c in (av_chunks if isinstance(av_chunks, list) else [])
+        if isinstance(c, dict) and isinstance(c.get("chunk"), int)
+    }
+
+    entries: list[tuple[str, dict]] = []
+    if (nar_raw or disc_raw) and (not scr_raw or len(nar_raw) + len(disc_raw) == len(scr_raw)):
+        entries = (
+            [("narration", s) for s in nar_raw if isinstance(s, dict)]
+            + [("discussion", s) for s in disc_raw if isinstance(s, dict)]
+        )
+    elif scr_raw:
+        for idx, s in enumerate(scr_raw, 1):
+            if not isinstance(s, dict):
+                continue
+            sec = av_by_idx.get(idx, {}).get("kind") or "narration"
+            entries.append((sec, s))
+    else:
+        en_lines = _read_lines(d / f"english_narration_{chapter}.txt")
+        hi_lines = _read_lines(d / f"hindi_narration_{chapter}.txt")
+        for i in range(max(len(en_lines), len(hi_lines))):
+            entries.append((
+                "narration",
+                {
+                    "character": "",
+                    "text_en": en_lines[i] if i < len(en_lines) else "",
+                    "text": hi_lines[i] if i < len(hi_lines) else "",
+                },
+            ))
+
+    segments = []
+    for idx, (section, seg) in enumerate(entries, 1):
+        raw_en = str(seg.get("text_en") or "")
+        raw_hi = str(seg.get("text") or "")
+        emotion = _extract_emotion(raw_en) or _extract_emotion(raw_hi)
+        en_clean = _strip_tags(raw_en)
+        hi_clean = _strip_tags(raw_hi)
+        rel_en = f"audio_en/chunk_{idx:03d}.wav"
+        rel_hi = f"audio_hi/chunk_{idx:03d}.wav"
+        audio_en = rel_en if (d / rel_en).is_file() else ""
+        audio_hi = rel_hi if (d / rel_hi).is_file() else ""
+        am_entry = am_by_idx.get(idx, {})
+        av_entry = av_by_idx.get(idx, {})
+        dur_en = _chunk_duration(am_entry, av_entry, "en")
+        dur_hi = _chunk_duration(am_entry, av_entry, "hi")
+        raw_slides = av_entry.get("slides")
+        slides = [int(x) for x in raw_slides if isinstance(x, int)] if isinstance(raw_slides, list) else []
+        segments.append({
+            "index": idx,
+            "section": section,
+            "character": str(seg.get("character") or ""),
+            "emotion": emotion,
+            "english": en_clean,
+            "hindi": hi_clean,
+            "slides": slides,
+            "audio_en": audio_en,
+            "audio_hi": audio_hi,
+            "duration_en_s": dur_en,
+            "duration_hi_s": dur_hi,
+        })
+
+    t_en = f"audio_track_{chapter}_en.wav"
+    t_hi = f"audio_track_{chapter}_hi.wav"
+    return {
+        "total": len(segments),
+        "narration_count": sum(1 for s in segments if s["section"] == "narration"),
+        "discussion_count": sum(1 for s in segments if s["section"] == "discussion"),
+        "en_words": sum(len(s["english"].split()) for s in segments),
+        "hi_words": sum(len(s["hindi"].split()) for s in segments),
+        "audio_en_count": sum(1 for s in segments if s["audio_en"]),
+        "audio_hi_count": sum(1 for s in segments if s["audio_hi"]),
+        "qa_narration": _read_qa_verdict(d / f"narration_qa_{chapter}.md"),
+        "qa_discussion": _read_qa_verdict(d / f"discussion_qa_{chapter}.md"),
+        "track_en": t_en if (d / t_en).is_file() else "",
+        "track_hi": t_hi if (d / t_hi).is_file() else "",
+        "segments": segments,
+    }
 
 
 def mock_svg(label: str, aspect: str, sub: str = "") -> str:
@@ -169,4 +320,5 @@ def chapter_bundle(outputs_dir: Path, chapter: str) -> dict:
         "roster": roster,
         "slides": slides,
         "review": review,
+        "narration": _narration_bundle(d, chapter),
     }

@@ -29,7 +29,15 @@ Self-test (no key, no network — run after any tools/prompts change):
 python3 tools/selftest.py
 ```
 
-## Run one chapter (dry-run first, always)
+## Run one chapter via Antigravity (recommended, \$0 Meta text API spend)
+
+Use the workspace skill `.agents/skills/mythology-chapter/SKILL.md` in Antigravity chat (e.g., *"Run chapter Book_1_Bala_Kanda_Chapter_7"*). It invokes `tools/agy_chapter_workflow.py` via `run_workflow`:
+
+- **3-tier model routing**: `creator_model` (`inherit`, run chat at **High** thinking) for narration, reflection, entity design, storyboard, and panel prompts (~900-1,300 char target); `judge_model` (`pro`) for narration QA, reflection QA, and storyboard eval; `fast_model` (`flash`) for entity extraction, Stage H Hindi storyboard, Ch.7+ metadata copy (`chapter_info_<ch>.json`), optional `--semantic` AV-map, and optional Flow video director.
+- **Built-in upgrades**: Stage V eval runs *before* Stage F/H; Stage S receives only this chapter's Stage E entities; Stage P enforces `$0` sheet guards (empty-handed non-warriors, no micro finger rings, no `chin-mudra`/`sandals` traps); Stage F enforces inline face-cap (`max_faces`, default 5, pass 4 for Gemini Image) and `prescan_prompt` auto-heal (gore, face-negation, seated-throne sword, solo wide bench, aerial plate, >1600 char bloat); optional `sheets_first: true` pauses before Stage F when new entities need sheets so Stage F inherits 100% locked `--facts-json` sheet facts; Stage F and Stage H run in parallel with per-chunk resume; `output_root` shadow mode for zero-risk A/B tests.
+- **Compatibility**: emits the exact same artifact schemas as `tools/run_chapter.py` so `studio/`, `generate_audio_gemini.py`, `build_video.py`, and `comic-art-critique` work unchanged.
+
+## Run one chapter via Meta API CLI (legacy; dry-run first, always)
 
 ```bash
 python3 tools/run_chapter.py --chapter Book_1_Bala_Kanda_Chapter_1 --dry-run
@@ -99,11 +107,56 @@ never discards reviewable output again. Hindi translates `{slide, fields}`
 items only (on-panel text: `on_slide_text` + `question`/`answer`), merged
 back onto the English slides by the driver.
 
-## Rendering images (separate step, Muse Image)
+## Rendering images (Gemini 50%-off Batch across ALL rounds, or legacy Muse Image)
 
-The pipeline emits text only. To render, per the [Muse Image anchoring
-recipe](https://raw.githubusercontent.com/meta-models/meta-model-cookbook/main/05_muse_image/03_anchored_generation/README.md)
-(model `muse-image-1.0`, Responses API):
+Set these keys in the repo-root `.env` (see `.env.example`; separate keys isolate TTS audio from image billing):
+
+```bash
+GEMINI_TTS_API_KEY=...
+GEMINI_IMAGE_API_KEY=...
+IMAGE_PROVIDER=gemini
+GEMINI_IMAGE_MODEL=gemini-3.1-flash-image
+GEMINI_IMAGE_SIZE=1K
+```
+
+Recommended all-batch workflow (50% Batch discount on EVERY round: Round 1 initial AND Round 2-3 post-QA fixes):
+
+```bash
+# 1. Round 1 missing sheets at 50% off (dry-run prescan first, then live)
+python3 tools/gemini_image_batch.py submit --chapter <id> --sheets-missing --count 2
+python3 tools/gemini_image_batch.py submit --chapter <id> --sheets-missing --count 2 --live --wait
+
+# 2. QA critique sheets -> finalize PASSes (`finalize.py --sheet <ref> --candidate <k>`),
+#    edit prompts for ALL FAIL sheets, then submit Round 2 batch for remaining unfinalized sheets
+python3 tools/gemini_image_batch.py submit --chapter <id> --sheets-missing --count 1 --live --wait
+
+# 3. Once all sheets are finalized, submit Round 1 panels at 50% off
+#    (--smart-count allocates 2 candidates on complex 3+ char R1 panels, 1 on simpler panels)
+python3 tools/gemini_image_batch.py submit --chapter <id> --all-slides --smart-count
+python3 tools/gemini_image_batch.py submit --chapter <id> --all-slides --smart-count --live --wait
+
+# 4. QA critique ALL Round 1 panels -> crop mattes (`check_frame.py`), finalize PASSes,
+#    apply source fixes to ALL FAIL panels (both prompt copies + storyboard/plan/Hindi),
+#    then submit Round 2 batch for all remaining unfinalized slides at 50% off
+python3 tools/gemini_image_batch.py submit --chapter <id> --slides-missing --count 1
+python3 tools/gemini_image_batch.py submit --chapter <id> --slides-missing --count 1 --live --wait
+
+# 4b. Surgical 1-defect repair on a near-pass candidate (50% off Batch image-to-image edit):
+python3 tools/gemini_image_batch.py submit --chapter <id> --slides <N> \
+  --edit-from slide_<NN>_candidate_<k>.jpg --edit-note "<targeted fix>" --live --wait
+
+# 5. QA critique Round 2 candidates -> finalize PASSes (`finalize.py --slide <N> --latest`),
+#    apply any remaining FAIL fixes, then submit Round 3 batch if needed (max 3 paid rounds).
+#    For >=90%-passing candidates with 1-2 localized defects (stray prop, missing sky motif),
+#    use surgical 50%-off editing via `--edit-from` + `--edit-note` (1 target) or
+#    `--edits-json <path_or_json>` (mixed full re-rolls + per-slide surgical edits in one batch):
+python3 tools/gemini_image_batch.py submit --chapter <id> --slides-missing --count 1 --live --wait
+python3 tools/gemini_image_batch.py submit --chapter <id> --slides-missing --edits-json '{"13":{"edit_from":"slide_13_candidate_2.jpg","edit_note":"..."}}' --live --wait
+```
+
+Omit `--wait` to submit asynchronously and collect later via `python3 tools/gemini_image_batch.py collect --chapter <id> --wait`. Both `tools/loop_batch.py` and `tools/studio_loop.py` also default to 50%-off Gemini Batch API; pass `--realtime` only as an explicit full-price synchronous escape hatch.
+
+Legacy Muse Image (`IMAGE_PROVIDER=meta`, model `muse-image-1.0`, Responses API, reads key from `museimages/.env`):
 
 1. Render one sheet per roster subject from its `image_prompt`; record each
    response id into that subject's `sheet_response_id`.
@@ -127,24 +180,32 @@ for later video assembly:
 python3 tools/generate_audio_gemini.py --chapter Book_1_Bala_Kanda_Chapter_1 --dry-run
 python3 tools/generate_audio_gemini.py --chapter Book_1_Bala_Kanda_Chapter_1 --lang en   # English only
 python3 tools/generate_audio_gemini.py --chapter Book_1_Bala_Kanda_Chapter_1 --lang both # default
+python3 tools/generate_audio_gemini.py --chapter Book_1_Bala_Kanda_Chapter_1 --chunks 9,15 --redo
 ```
 
 Model: `gemini-3.8-flash-lite-tts` (Google's cost-efficient single-speaker
 workhorse; override with `GEMINI_TTS_MODEL`, e.g. `gemini-3.8-flash-tts` for
-max fidelity). Needs `GEMINI_API_KEY` in `.env` (live runs only; dry runs
-write silent WAVs + manifest, no key, no network). Same voice both languages
-(`--voice`, default `Leda`) keeps the video narrator consistent; outputs land
-in `audio_en/` + `audio_hi/` with an `audio_manifest_<ch>.json` chunk map
-(file, duration, source). Reruns resume: only chunks missing from a previous
-*live* manifest are re-synthesized (dry-run placeholders never count).
+max fidelity). Needs `GEMINI_TTS_API_KEY` or `GEMINI_API_KEY` in `.env` (live
+runs only; dry runs write silent WAVs + manifest, no key, no network). Same
+voice both languages (`--voice`, default `Leda`) keeps the video narrator
+consistent, while script emotion tags (`<sad>`, `<happy>`, `<formal>`, etc.)
+map into subtle `speech_metadata.style` cues (`--no-emotion-styles` for flat
+style). Newly synthesized WAVs get validated in memory, inspected for clipping
+or short endings, and padded to at least `--min-trail-silence` (default 0.35s)
+so chunk joins breathe cleanly. Outputs land in `audio_en/` + `audio_hi/` with
+an atomically flushed `audio_manifest_<ch>.json` chunk map (file, duration,
+source, per-slot content hash). Reruns resume per slot: `--lang en` then
+`--lang hi` merge cleanly, script/style edits re-synthesize only changed chunks,
+`--dry-run` never downgrades live manifests, and `--chunks` targets specific
+1-based indices or ranges.
 
 Tier 1 pacing (confirmed quota: 10 RPM / 10k TPM / 100 RPD per TTS model):
-calls go out sequentially with `--delay-s` (default 7s, `GEMINI_TTS_DELAY_S`)
-between them — at most ~8.5 RPM even if synthesis returned instantly — and
-429s honor the server's `Retry-After`. One 25-chunk chapter at `--lang both`
-costs 50 requests, half the daily quota, so the tool prints its plan up front
-and refuses to run past `--daily-budget` (default 100,
-`GEMINI_TTS_DAILY_BUDGET`) unless given `--ignore-budget`.
+calls go out sequentially with wall-clock `--delay-s` (default 7s between call
+starts, `GEMINI_TTS_DELAY_S`) - at most ~8.5 RPM - and 429s honor server
+`Retry-After` / `RetryInfo.retryDelay`, stopping early on daily RPD exhaustion.
+One 25-chunk chapter at `--lang both` costs 50 requests, half the daily quota,
+so the tool prints its plan up front and refuses to run past `--daily-budget`
+(default 100, `GEMINI_TTS_DAILY_BUDGET`) unless given `--ignore-budget`.
 
 ## Video assembly (explicit trigger only, needs ffmpeg on PATH)
 
@@ -160,16 +221,19 @@ python3 tools/build_video.py --chapter Book_1_Bala_Kanda_Chapter_1 --lang en    
 python3 tools/build_video.py --chapter Book_1_Bala_Kanda_Chapter_1 --lang both  # default: en + hi
 ```
 
-Motion (calm by default — pull-outs and pans never crop the frame):
-`--motion kenburns` (default) drifts narration scenes — alternating slow
-pull-out (1.15→1.0, which reveals instead of cropping) and low pans with a
-slow sway and light grain — via ffmpeg `zoompan` from a 4x plate; holds
-longer than 8s are renewed into fresh shots (same still, new move,
-dissolved). Text-heavy discussion shots hold still for readability even
-under kenburns. `--motion static` holds everything. `--transition xfade`
-(default) dissolves 0.5s between images (`--xfade-s` to change,
-auto-clamped below the shortest segment); `--transition cut` is a hard
-cut. Outputs land next to the audio
+Motion (calm by default, headroom-safe BT.709 framing):
+`--motion kenburns` (default) drifts narration scenes with cosine-eased
+pull-outs (1.15 -> 1.0) and low pans with tapered sway via ffmpeg `zoompan`
+from a 4K plate (no default temporal grain; pass `--grain 2` to opt in). Holds
+longer than 10s renew into ~8s shots; discussion shots hold still under
+kenburns without redundant splitting. `--motion cinematic` adds headroom-safe
+eased multi-camera framing, ~4.5s wide location B-roll on new scenes, and a
+fast looped golden dust overlay. `--motion static` holds everything.
+`--transition xfade` (default) dissolves 0.5s between shots (`--xfade-s` to
+change, locally compensated per transition so chunk boundaries stay locked to
+audio); `--transition cut` is a hard cut. Audio is leveled with EBU R128
+loudnorm (`--no-loudnorm` to skip), resampled to 48 kHz stereo, and peak-limited
+when mixed with `--music`. Outputs land next to the audio
 as `video_<ch>_<lang>.mp4` with a `video_manifest_<ch>.json` timing record
 (segments, motion, durations, exact ffmpeg command). Missing audio or
 unrendered images fail loud (rc=2, names listed); `--skip-missing` shows a
@@ -190,37 +254,62 @@ Background music: `--music assets/music/meditation_impromptu_01.mp3`
 at the ends — it carries the tail where the shorter narration has already
 ended. Works with `--lang` singles and `--dual` alike.
 
-## Chapter art loop (token-efficient; comic-art-critique skill governs verdicts)
+## Chapter art loop (token-efficient, all-batch; comic-art-critique skill governs verdicts)
 
 The skill judges; this is the cheap execution shape. Parent never views
-full-res renders — workers view thumbnails and return verdicts only.
+full-res renders - workers view thumbnails and return verdicts only. Every
+generation round (Round 1 AND post-QA Round 2-3) submits via the 50%-off
+Gemini Batch API (`:batchGenerateContent`), never live single-image calls.
 
 0. Pre-trim gate ($0): `python3 tools/pretrim.py --chapter <id>`. Any flagged
    slide gets its apex-beat trim (storyboard + Hindi + subjects + prompt in
    both copies) before its first paid round. Entry count is a proxy: slides
    already resolved with background hints (backs/blur, no staged faces)
    need no trim.
-1. Prescan batch ($0): `python3 tools/loop_batch.py --chapter <id> --slides 1,2,...`
-   (or `--sheets Ref,...`). Any rc=1 is a prompt rewrite at the source, no spend.
-2. Generate: same command with `--live`. One compact JSON line per target.
+1. Prescan batch ($0): `python3 tools/gemini_image_batch.py submit --chapter <id> --sheets-missing`
+   (or `--all-slides` / `--slides-missing` / `--slides 1,2,...`; `loop_batch.py`
+   runs the same prescan). Any rc=1 is a prompt rewrite, prompt-sync fix, or
+   ref-sheet finalize at the source, no spend.
+2. Generate Round 1 batch (50% off): same command with `--live --wait` (or
+   `--live` then `collect --wait`). Sheets run and finalize first, then panels
+   (pass `--smart-count` on Round 1 panels to allocate 2 candidates for 3+ char
+   panels and 1 for simpler panels).
 3. Frame gate without viewing: `python3 tools/check_frame.py <candidate>`
    (exit 1 = matte/border/letterbox). Crop fixes need no re-render:
    `check_frame.py <candidate> --crop-out <candidate_N+1>` then re-gate the crop.
-4. Packets: `python3 tools/critique_packet.py --chapter <id> --slide <N>
-   --candidate <path>` writes `/tmp/critique_<ch>_<target>.json` plus a 768px
-   thumbnail. The packet holds spec, Hindi text, both prompt copies, staged
-   roster rows, and ledger standing — everything a worker needs, nothing more.
-5. Fan out viewing: one worker per slide (parallel, read-only checkout each),
-   each viewing only its thumbnail + packet. Worker brief template:
+4. Packets: `python3 tools/critique_packet.py --chapter <id> --slide <N>`
+   (auto-picks the latest candidate, or pass `--candidate <path>`) writes
+   `/tmp/critique_<ch>_<target>.json` plus a 768px thumbnail. The packet holds
+   spec, Hindi text, both prompt copies, staged roster rows, finalized
+   `staged_sheet_facts`, `staged_character_thumbnails`, and ledger standing -
+   everything a worker needs, nothing more.
+5. Fan out viewing: one worker per unfinalized slide/sheet (parallel,
+   read-only checkout each), each viewing only its thumbnail + packet. Worker
+   brief template:
    "Critique this one render under the comic-art-critique skill. Inputs are in
    <packet>. View the thumbnail for staging/frame/face checks; open the
    full-res candidate ONLY to zoom prop-support zones (hands, hips, ground
-   contact). Return verdict PASS, or FAIL with one line per finding (rule
-   broken, what is seen, exact source-layer fix). Do not re-render."
-6. Parent applies the cited source fix, spends the next round via
-   `studio_loop.py --live` (max 3 rounds x 1 candidate per image), finalizes
-   passes with `python3 tools/finalize.py --chapter <id> --slide <N>`
-   (sheets also refresh `sheet_verdicts.json`).
+   contact). Return verdict PASS, or FAIL with one line per finding (severity
+   P0/P1/P2, rule broken, what is seen, exact source-layer fix). Do not re-render."
+6. Finalize PASSes + batch ALL FAIL fixes (Round 2-3 at 50% off):
+   - Finalize every PASS immediately with
+     `python3 tools/finalize.py --chapter <id> --slide <N> --latest`
+     (or `--sheet <ref> --latest`, which also refreshes `sheet_verdicts.json`).
+   - Frame gate caveat: smooth vertical architectural pillars at left/right frame
+     edges can trigger `check_frame.py` false positives (Ch7 Slide 17 R3 precedent);
+     verify visually before cropping edge pillars.
+   - Apply the cited source-layer fixes for EVERY failing slide/sheet first
+     (both prompt copies + storyboard/Hindi when staging changes). For a single
+     localized P0/P1 defect on an otherwise passing candidate (missing scarf,
+     stray dome, missing rear banner, stray staff), prefer surgical 50%-off
+     image-to-image repair over a full reroll (single slide via `--edit-from` /
+     `--edit-note`, or mixed with rerolls in one job via `--edits-json`):
+     `python3 tools/gemini_image_batch.py submit --chapter <id> --slides-missing --edits-json edits.json --live --wait`.
+   - Submit ONE second Gemini Batch job for all remaining unfinalized targets:
+     `python3 tools/gemini_image_batch.py submit --chapter <id> --slides-missing --count 1 --live --wait`
+     (or `--sheets-missing --count 1 --live --wait` for sheets).
+   - Repeat steps 3-6 for Round 2 (and Round 3 if needed, max 3 paid rounds per
+     image). Real-time single-image generation (`--realtime`) is opt-in only.
 
 Text (English + Hindi) is immutable throughout.
 

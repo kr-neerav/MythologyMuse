@@ -108,7 +108,7 @@ def trim_slide(chdir: Path, chapter: str, slide: int, keep: list,
             # Per-slide look variant (e.g. exile Rama) survives the trim.
             sub["sheet"] = prior[n]["sheet"]
         kept.append(sub)
-    subjects = str(kept + ([{"name": loc, "kind": "scene"}] if loc else []))
+    subjects = kept + ([{"name": loc, "kind": "scene"}] if loc else [])
 
     backup = backup_specs(chdir, chapter)
     for s in sb:

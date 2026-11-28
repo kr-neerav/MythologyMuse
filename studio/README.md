@@ -15,11 +15,15 @@ Then open http://localhost:8775 in a browser.
 ## What it does
 
 * Lists chapters under one `--mythology` root (default
-  `mythologies/ramayana_dutt`). Per-mythology isolation: the server refuses
+  `mythologies/ramayana_dutt_agy_bench`). Per-mythology isolation: the server refuses
   paths outside that root.
 * Shows the chapter bundle read-only from pipeline outputs: storyboard
   slides, `muse_prompt` per slide, Hindi board, eval verdict + manifest,
   render-plan roster/subjects/size.
+* **Narration (EN/HI)** tab: displays English and Hindi story narration and
+  reflection segments side-by-side or in single-language view with QA
+  verdicts, slide jump links, copy buttons, and read-only WAV playback via
+  `/api/studio-audio` when audio chunks or full tracks exist on disk.
 * Chapter + per-slide review: `approved` / `needs_redo` + note. Redo only
   flags intent — actual regeneration stays on the CLI with your approval
   (`run_chapter.py --chapter <id> [--redo-comic]`). The server never calls
@@ -61,7 +65,8 @@ before anything fires, and an optional tweak joins the prompt.
   and file-attach picked finals that predate response ids (max 2).
 * Style words ride on every prompt (museimages canon + `no photorealism`),
   so sheets and panels render comic, not photographic. Panels additionally
-  end with `no speech bubbles, no text, single comic panel`.
+  end with `no speech bubbles, no text, full-bleed edge-to-edge borderless
+  illustration filling the entire frame`.
 * Files land under `outputs/<chapter>/studio_images/` (per-mythology,
   beside — never inside — pipeline outputs). Without a key the buttons
   refuse with `image key not configured` and mocks remain.

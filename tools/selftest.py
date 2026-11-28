@@ -803,8 +803,141 @@ def main() -> int:
     fatal, _ = loop.prescan_prompt(
         "a softly blurred gathering seen from behind with backs to the viewer", "16:9")
     check("loop prescan passes backs-to-viewer wording", fatal == [], fatal)
+    fatal, _ = loop.prescan_prompt("Hanuman kneels with no crown and no mukuta", "16:9")
+    check("loop prescan fails negated crown/mukuta",
+          any("negated-headgear/count" in f for f in fatal), fatal)
+    fatal, _ = loop.prescan_prompt("Rama holds his Kodanda bow grounded upright", "16:9")
+    check("loop prescan fails unsupported upright weapon",
+          any("unsupported-upright-weapon" in f for f in fatal), fatal)
+    fatal, warn = loop.prescan_prompt(
+        "bare-headed with full dark-brown hair in a topknot, Kodanda bow gripped firmly in left hand, no on-image text",
+        "16:9",
+    )
+    check("loop prescan passes positive hair, gripped bow, and no on-image text",
+          fatal == [] and warn == [], (fatal, warn))
+    _, warn = loop.prescan_prompt("Lakshmana with golden-cord topknot and bamboo bow", "16:9")
+    check("loop prescan warns on golden-cord topknot without dark hair color",
+          any("golden-cord" in w for w in warn), warn)
+    _, warn = loop.prescan_prompt(
+        "Rama walks as townsfolk trail behind", "16:9", num_staged_faces=4, max_faces=4
+    )
+    check("loop prescan warns on crowd noun at face cap",
+          any("crowd noun" in w for w in warn), warn)
+    fatal, _ = loop.prescan_prompt(
+        "Valmiki sits cross-legged in meditation with his bamboo staff beside him.", "16:9"
+    )
+    check("loop prescan fails seated sage naming staff",
+          any("seated-sage-staff" in f for f in fatal), fatal)
+    fatal, _ = loop.prescan_prompt(
+        "Valmiki sits cross-legged on cut green kusha grass with empty open palms.", "16:9"
+    )
+    check("loop prescan passes seated sage without staff", fatal == [], fatal)
+    _, warn = loop.prescan_prompt(
+        "Aerial city vista with woven baskets of rice and musicians playing vinas across the streets.",
+        "16:9", is_aerial_scene=True,
+    )
+    check("loop prescan warns on aerial plate human-scale props without foreground plane",
+          any("aerial-plate" in w for w in warn), warn)
+    _, warn = loop.prescan_prompt(
+        "Framed from a foreground sandstone terrace with a carved balustrade, woven baskets and musicians overlook the aerial city.",
+        "16:9", is_aerial_scene=True,
+    )
+    check("loop prescan passes aerial plate with foreground terrace plane",
+          not any("aerial-plate" in w for w in warn), warn)
+    _, warn = loop.prescan_prompt(
+        "Aerial city view with grain baskets, white cattle, warhorses, and tuskers along the avenues.",
+        "16:9", is_aerial_scene=True,
+    )
+    check("loop prescan warns on aerial plate livestock/warhorses/grain baskets without terrace",
+          any("aerial-plate scale-mismatch" in w for w in warn), warn)
+    _, warn = loop.prescan_prompt(
+        "From a high aerial vantage overlooking a broad foreground sandstone royal parade terrace, elephants stand.",
+        "16:9", is_aerial_scene=True,
+    )
+    check("loop prescan warns on aerial-vantage-overlooking-terrace camera order",
+          any("aerial-plate camera-order" in w for w in warn), warn)
+    _, warn = loop.prescan_prompt(
+        "From an elevated palace terrace bounded by a balustrade, below the foreground terrace muscular warhorses and riders thunder up the avenue.",
+        "16:9", is_aerial_scene=True,
+    )
+    check("loop prescan warns when subjects are staged below the foreground terrace",
+          any("aerial-plate placement" in w for w in warn), warn)
+    _, warn = loop.prescan_prompt(
+        "From a wide, open elevated close-foreground sandstone terrace with a single rear balustrade, four riderless warhorses gallop left-to-right overlooking Ayodhya.",
+        "16:9", is_aerial_scene=True,
+    )
+    check("loop prescan passes clean terrace-first riderless warhorses prompt with zero warnings",
+          warn == [], warn)
+    _, warn = loop.prescan_prompt(
+        "King Dasharatha lays his right palm on the balustrade while his left hand rests lightly on his sword pommel.",
+        "16:9",
+    )
+    check("loop prescan warns on non-combat hand-on-sword-pommel collision trigger",
+          any("sword-pommel" in w for w in warn), warn)
+    fatal, _ = loop.prescan_prompt(
+        "Kavya sits on a park bench with a dark-screened smartphone inside a canvas pouch.",
+        "16:9", on_slide_text="Spend one hour in a park while your phone stays switched off elsewhere.",
+    )
+    check("loop prescan fails absent-object phone contradiction",
+          any("absent-object" in f for f in fatal), fatal)
+    fatal, _ = loop.prescan_prompt(
+        "Kavya sits on a sunlit carved stone bench with her open notebook, bamboo flute, and ceramic tea cup.",
+        "16:9", on_slide_text="Spend one hour in a park while your phone stays switched off elsewhere.",
+    )
+    check("loop prescan passes when absent phone is omitted", fatal == [], fatal)
     fatal, _ = loop.prescan_prompt("a serene grove at dawn", "3:2")
     check("loop prescan fails bad aspect", fatal != [], fatal)
+
+    # Ch7 prescan guards: chin-mudra, seated-throne sword, solo wide bench, sheet prescan
+    fatal, _ = loop.prescan_prompt("Jabali holds his right hand in chin-mudra.", "16:9")
+    check("loop prescan fails literal-token trap chin-mudra",
+          any("literal-token trap" in f for f in fatal), fatal)
+    _, warn = loop.prescan_prompt(
+        "Seated on the golden lion throne, King Dasharatha listens with a sword sheathed at his left hip.",
+        "16:9",
+    )
+    check("loop prescan warns on seated non-combat royal sword/scabbard",
+          any("seated-throne sword" in w for w in warn), warn)
+    _, warn = loop.prescan_prompt(
+        "Seated on the golden lion throne, King Dasharatha listens with both hands resting calmly on the carved lion armrests.",
+        "16:9",
+    )
+    check("loop prescan passes seated royal without sword/scabbard wording",
+          not any("seated-throne sword" in w for w in warn), warn)
+    _, warn = loop.prescan_prompt(
+        "Kavya sits alone on a wide cushioned teak bench in a veranda alcove.",
+        "16:9", num_staged_faces=1,
+    )
+    check("loop prescan warns on solo character seated on wide cushioned bench",
+          any("solo-wide-bench" in w for w in warn), warn)
+    _, warn = loop.prescan_prompt(
+        "Kavya sits alone in a single-seat carved teak armchair at a compact veranda table.",
+        "16:9", num_staged_faces=1,
+    )
+    check("loop prescan passes solo character in single-seat armchair",
+          not any("solo-wide-bench" in w for w in warn), warn)
+    _sf1, _sw1 = loop.prescan_sheet_prompt(
+        "A full-figure character model-sheet of Jabali wearing copper rings, wooden sandals, and holding his hand in chin-mudra with a palm-leaf treatise.",
+        entity_type="character", role="Brahmarshi advisor in King Dasharatha's court",
+    )
+    check("prescan_sheet_prompt flags chin-mudra, micro-finger-ring, footwear-drift, and non-warrior-prop",
+          any("literal-token trap" in f for f in _sf1)
+          and any("micro-finger-ring" in w for w in _sw1)
+          and any("footwear-drift" in w for w in _sw1)
+          and any("non-warrior-prop" in w for w in _sw1),
+          (_sf1, _sw1))
+    _sf2, _sw2 = loop.prescan_sheet_prompt(
+        "A full-figure character model-sheet of Dhrishti, royal counselor, barefoot with small gold earrings, bare unadorned hands hanging relaxed at his sides.",
+        entity_type="character", role="King Dasharatha's royal court counselor",
+    )
+    check("prescan_sheet_prompt passes clean empty-handed barefoot counselor sheet",
+          _sf2 == [] and _sw2 == [], (_sf2, _sw2))
+    _sf3, _sw3 = loop.prescan_sheet_prompt(
+        "A full-figure character model-sheet of Rama, heroic warrior archer, gripping his bamboo bow and quiver.",
+        entity_type="character", role="Heroic warrior prince and archer",
+    )
+    check("prescan_sheet_prompt allows weapons on warrior sheets",
+          _sf3 == [] and not any("non-warrior-prop" in w for w in _sw3), (_sf3, _sw3))
 
     # art-loop tools: frame gate, batch runner, finalizer, packets
     import check_frame as _cf
@@ -848,13 +981,66 @@ def main() -> int:
           _fin.candidate_name("sheet", "Rama", 2) == "sheet_Rama_candidate_2.jpg"
           and _fin.final_name("sheet", "Rama") == "sheet_Rama_final.jpg")
     _ent = _fin.build_sheet_entry("Rama", "Rama", "character", "prompt",
-                                  "Ch/f.jpg", "abc", "Ch Rama")
-    check("finalize ledger entry hashes prompt",
+                                  "Ch/f.jpg", "abc", "Ch Rama",
+                                  facts={"held_props": "left: bow"})
+    check("finalize ledger entry hashes prompt and stores facts",
           _ent["prompt_sha256"] == hashlib.sha256(b"prompt").hexdigest()
-          and _ent["verdict"] == "PASS", _ent.get("prompt_sha256"))
+          and _ent["verdict"] == "PASS"
+          and _ent.get("facts") == {"held_props": "left: bow"}, _ent)
     check("finalize missing candidate rc=2", _fin.main(
         ["--chapter", "Book_1_Bala_Kanda_Chapter_3",
          "--sheet", "NoSuchRef"]) == 2)
+    with tempfile.TemporaryDirectory() as _ftmp:
+        _fm = Path(_ftmp)
+        (_fm / "entities").mkdir()
+        (_fm / "outputs" / "Ch1").mkdir(parents=True)
+        (_fm / "entities" / "entity_repository.json").write_text(json.dumps({
+            "characters": {
+                "ravana": {
+                    "type": "character",
+                    "canonical_name": "Ravana",
+                    "flow_ref": "Ravana",
+                    "image_prompt": "OLD 10-HEAD PROMPT",
+                    "muse_prompt": "old",
+                }
+            },
+            "scenes": {},
+        }), encoding="utf-8")
+        (_fm / "outputs" / "Ch1" / "comic_render_plan_Ch1.json").write_text(json.dumps({
+            "roster": [
+                {"name": "Ravana", "kind": "character", "flow_ref": "Ravana",
+                 "image_prompt": "NEW 1-HEAD PROMPT"},
+                {"name": "Rama (Exile)", "kind": "character", "flow_ref": "RamaExile",
+                 "image_prompt": "EXILE RAMA PROMPT"},
+            ],
+            "slides": [],
+        }), encoding="utf-8")
+        (_fm / "outputs" / "sheet_verdicts.json").write_text(json.dumps({
+            "scope": "book",
+            "entities": {
+                "Ravana": _fin.build_sheet_entry(
+                    "Ravana", "Ravana", "character", "NEW 1-HEAD PROMPT",
+                    "Ch1/studio_images/sheet_Ravana_final.jpg", "sha1", "Ch1 Ravana",
+                    facts={"headgear": "single head, one crown"},
+                ),
+                "RamaExile": _fin.build_sheet_entry(
+                    "Rama (Exile)", "RamaExile", "character", "EXILE RAMA PROMPT",
+                    "Ch1/studio_images/sheet_RamaExile_final.jpg", "sha2", "Ch1 RamaExile",
+                    facts={"held_props": "left: Kodanda bow"},
+                ),
+            },
+        }), encoding="utf-8")
+        _sync_rep = _fin.sync_repo_from_verdicts(_fm)
+        _synced_repo = json.loads((_fm / "entities" / "entity_repository.json").read_text())
+        check("finalize sync_repo_from_verdicts updates stale prompt and upserts sheet_variants",
+              _sync_rep["updated"] == ["Ravana"]
+              and _sync_rep["variant_upserted"] == ["RamaExile"]
+              and not _sync_rep["unmatched"]
+              and _synced_repo["characters"]["ravana"]["image_prompt"] == "NEW 1-HEAD PROMPT"
+              and _synced_repo["characters"]["ravana"]["sheet_facts"] == {"headgear": "single head, one crown"}
+              and _synced_repo["sheet_variants"]["RamaExile"]["image_prompt"] == "EXILE RAMA PROMPT"
+              and _synced_repo["sheet_variants"]["RamaExile"]["sheet_facts"] == {"held_props": "left: Kodanda bow"},
+              (_sync_rep, _synced_repo))
     with tempfile.TemporaryDirectory() as tmp:
         _ch = "Book_1_Bala_Kanda_Chapter_3"
         _cand = (Path("mythologies/ramayana_dutt/outputs") / _ch
@@ -896,6 +1082,8 @@ def main() -> int:
               _sb[0]["characters"] == ["a", "b"] and _sb[0]["rationale"] == "apex"
               and _rp["slides"][0]["muse_prompt"] == "new prompt"
               and _mp[0]["muse_prompt"] == "new prompt"
+              and isinstance(_rp["slides"][0]["subjects"], list)
+              and {"name": "a", "kind": "character"} in _rp["slides"][0]["subjects"]
               and len(_sb) == 2 and len(_rp["slides"]) == 2 and len(_mp) == 2,
               _rep)
         _refused = False
@@ -1133,15 +1321,70 @@ def main() -> int:
           audio.extract_audio({"steps": [
               {"content": [{"type": "text", "data": "xx"}]},
               {"content": [{"type": "audio", "data": _ablob}]}]}) == b"RIFF....wavbytes")
+    _good_wav = audio.silent_wav(0.1)
     check("audio passthrough keeps real WAV",
-          audio.ensure_wav(b"RIFF....wavbytes") == b"RIFF....wavbytes")
+          audio.ensure_wav(_good_wav) == _good_wav)
     check("audio wraps bare PCM as 24kHz wav",
           audio.ensure_wav(b"\x00\x00" * 24).startswith(b"RIFF"))
+    check("audio aligns odd-length bare PCM cleanly",
+          audio.ensure_wav(b"\x00\x00" * 24 + b"\x01").startswith(b"RIFF"))
+    for _bad_label, _bad_raw in (("empty", b""), ("corrupt RIFF", b"RIFF....wavbytes")):
+        try:
+            audio.ensure_wav(_bad_raw)
+            check(f"audio ensure_wav rejects {_bad_label}", False)
+        except ValueError:
+            check(f"audio ensure_wav rejects {_bad_label}", True)
+    check("audio emotion tags map into style",
+          audio.extract_emotion_tag("Story. <sad>") == "sad"
+          and "somber" in audio.resolve_style("calm", "sad")
+          and audio.resolve_style("calm", "narrative") == "calm"
+          and audio.resolve_style("calm", "sad", use_emotions=False) == "calm")
+    check("audio parse_chunks_spec parses ranges and rejects out of bounds",
+          audio.parse_chunks_spec("1,3-4", 5) == {1, 3, 4})
+    # audio quality inspection & breath padding
+    import struct as _st
+    _loud_pcm = _st.pack("<2400h", *([32767] * 10 + [5000] * 2390))
+    _loud_wav = audio.ensure_wav(_loud_pcm)
+    _qstats = audio.inspect_wav(_loud_wav, chars=10)
+    check("audio inspect_wav flags clipping and short trail silence",
+          "clipped:10" in _qstats["warnings"]
+          and any(w.startswith("short_trail_silence:") for w in _qstats["warnings"]),
+          f"{_qstats}")
+    _padded = audio.pad_trailing_silence(_loud_wav, 0.35)
+    check("audio pad_trailing_silence adds breath without bloating already-padded",
+          audio.inspect_wav(_padded)["trail_silence_s"] >= 0.34
+          and len(audio.pad_trailing_silence(_padded, 0.35)) == len(_padded))
+    # http_error_detail parses Google RetryInfo + daily quota detection
+    import io as _io
+    import urllib.error as _ue
+    _rpd_body = json.dumps({
+        "error": {
+            "code": 429,
+            "message": "Quota exceeded for GenerateRequestsPerDayPerProjectPerModel",
+            "details": [
+                {"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": "18.5s"},
+                {"@type": "type.googleapis.com/google.rpc.QuotaFailure",
+                 "violations": [{"quotaMetric": "GenerateRequestsPerDay"}]},
+            ],
+        }
+    }).encode("utf-8")
+    _rpd_err = _ue.HTTPError("https://x", 429, "Too Many Requests", {}, _io.BytesIO(_rpd_body))
+    _edet, _edelay, _edaily = audio.http_error_detail(_rpd_err)
+    check("audio http_error_detail parses body delay and RPD flag",
+          "Quota exceeded" in _edet and _edelay == 18.5 and _edaily is True,
+          f"{_edet!r} delay={_edelay} daily={_edaily}")
     with tempfile.TemporaryDirectory() as tmp:
         _aroot = Path(tmp)
         for _req in ("sources", "outputs", "entities"):
             (_aroot / _req).mkdir()
         (_aroot / "mythology.yaml").write_text("name: t\n", encoding="utf-8")
+        # load_dotenv handles quotes and export prefixes
+        _envf = _aroot / ".env"
+        _envf.write_text('export _TEST_AUDIO_ENV="quoted_val"\n', encoding="utf-8")
+        os.environ.pop("_TEST_AUDIO_ENV", None)
+        audio.load_dotenv(_envf)
+        check("audio load_dotenv strips export and quotes",
+              os.environ.pop("_TEST_AUDIO_ENV", None) == "quoted_val")
         _ach = _aroot / "outputs" / "Book_1_X_Chapter_1"
         _ach.mkdir(parents=True)
         (_ach / "script_Book_1_X_Chapter_1.json").write_text(
@@ -1165,79 +1408,212 @@ def main() -> int:
         check("audio manifest skips empty transcripts",
               _man["chunks"][1]["en"]["status"] == "skipped-empty")
         check("audio dry-run tags placeholder source",
-              _man["chunks"][0]["en"]["source"] == "dry-run")
+              _man["chunks"][0]["en"]["source"] == "dry-run"
+              and _man["chunks"][0]["en"]["live"] is False)
         (_ach / "audio_en" / "chunk_001.wav").write_bytes(
             audio.silent_wav(seconds=2.0))
+        _rc_dry2 = audio.generate(["--mythology", str(_aroot),
+                                   "--chapter", "Book_1_X_Chapter_1",
+                                   "--dry-run"])
+        _slot0 = json.loads((_ach / "audio_manifest_Book_1_X_Chapter_1.json")
+                            .read_text(encoding="utf-8"))["chunks"][0]["en"]
         check("audio dry-run never clobbers existing wavs",
-              audio.generate(["--mythology", str(_aroot),
-                              "--chapter", "Book_1_X_Chapter_1",
-                              "--dry-run"]) == 0
-              and json.loads((_ach / "audio_manifest_Book_1_X_Chapter_1.json")
-                             .read_text(encoding="utf-8"))
-              ["chunks"][0]["en"] == {"chars": len(audio.clean_transcript(
-                  GOOD_NARR[0]["text_en"])),
-                  "file": "audio_en/chunk_001.wav", "status": "ok",
-                  "source": "reused", "bytes": len(audio.silent_wav(2.0)),
-                  "duration_s": 2.0})
+              _rc_dry2 == 0
+              and _slot0["chars"] == len(audio.clean_transcript(GOOD_NARR[0]["text_en"]))
+              and _slot0["file"] == "audio_en/chunk_001.wav"
+              and _slot0["status"] == "ok"
+              and _slot0["source"] == "reused"
+              and _slot0["live"] is False
+              and _slot0["bytes"] == len(audio.silent_wav(2.0))
+              and _slot0["duration_s"] == 2.0, f"{_slot0}")
         check("audio rejects missing chapter id",
               audio.generate(["--mythology", str(_aroot)]) == 2)
-        # Tier 1 pacing/budget contracts (no network: stubbed synthesize)
+        check("audio rejects bad --chunks spec",
+              audio.generate(["--mythology", str(_aroot),
+                              "--chapter", "Book_1_X_Chapter_1",
+                              "--chunks", "99", "--dry-run"]) == 2)
+        # Tier 1 pacing/budget/resume/merge contracts (no network: stubbed synthesize)
         class _Exc:
             def __init__(self, headers):
                 self.headers = headers
         check("audio default pacing respects Tier 1 10 RPM",
               audio.DEFAULT_DELAY_S >= 60.0 / 10
               and audio.DEFAULT_DAILY_BUDGET == 100)
-        check("audio honors Retry-After header",
+        check("audio honors Retry-After header and body RetryInfo",
               audio.retry_after_s(_Exc({"Retry-After": "7"}), 2.0) == 7.0
+              and audio.retry_after_s(_Exc({}), 2.0, body_delay=14.0) == 14.0
               and audio.retry_after_s(_Exc({}), 2.0) == 2.0
               and audio.retry_after_s(_Exc({"Retry-After": "junk"}), 2.0)
               == 2.0
               and audio.retry_after_s(_Exc({"Retry-After": "999"}), 2.0)
               == 120.0)
-        _real_synth, _real_pace = audio.synthesize, audio.pace
+        _real_synth, _real_pace, _real_clock = audio.synthesize, audio.pace, audio.clock
         _sleeps: list[float] = []
-        audio.synthesize = lambda *a, **k: audio.silent_wav()
-        audio.pace = _sleeps.append
+        _seen_styles: list[str] = []
+        _t = {"now": 100.0}
+
+        def _fake_synth(key, model, voice, style, transcript, **kw):
+            _seen_styles.append(style)
+            _t["now"] += 1.0  # simulate 1s synthesis time
+            return audio.silent_wav()
+
+        def _fake_pace(s):
+            _sleeps.append(round(s, 3))
+            _t["now"] += s
+
+        audio.synthesize = _fake_synth
+        audio.pace = _fake_pace
+        audio.clock = lambda: _t["now"]
         _old_key = os.environ.get("GEMINI_API_KEY")
         os.environ["GEMINI_API_KEY"] = "test-key"
         try:
-            (_ach / "audio_en").mkdir(exist_ok=True)
-            for _f in (_ach / "audio_en").glob("*.wav"):
-                _f.unlink()
-            for _f in (_ach / "audio_hi").glob("*.wav"):
-                _f.unlink()
+            import shutil as _sh
+            for _d in (_ach / "audio_en", _ach / "audio_hi"):
+                if _d.exists():
+                    _sh.rmtree(_d)
             if (_ach / "audio_manifest_Book_1_X_Chapter_1.json").exists():
                 (_ach / "audio_manifest_Book_1_X_Chapter_1.json").unlink()
-            check("audio budget gate refuses over-budget live runs",
+            check("audio budget gate refuses over-budget live runs with no writes",
                   audio.generate(["--mythology", str(_aroot),
                                   "--chapter", "Book_1_X_Chapter_1",
                                   "--daily-budget", "1"]) == 2
-                  and not (_ach / "audio_en").exists()
-                  or list((_ach / "audio_en").glob("*.wav")) == [])
+                  and not (_ach / "audio_en").exists())
             _pch = _aroot / "outputs" / "Book_1_X_Chapter_2"
             _pch.mkdir(parents=True, exist_ok=True)
+            _two_segs = [
+                dict(GOOD_NARR[0], text="पहली कथा। <narrative>",
+                     text_en="First tale. <narrative>"),
+                dict(GOOD_NARR[0], text="दुखद विदाई। <sad>",
+                     text_en="Sorrowful parting. <sad>"),
+            ]
             (_pch / "script_Book_1_X_Chapter_2.json").write_text(
-                json.dumps(GOOD_NARR + [GOOD_NARR[0]]), encoding="utf-8")
-            check("audio live run paces between calls",
+                json.dumps(_two_segs), encoding="utf-8")
+            # Wall-clock pacing: 2.5s delay - 1.0s synth = 1.5s sleep; emotion maps to style
+            check("audio live run wall-clock paces and maps emotion to style",
                   audio.generate(["--mythology", str(_aroot),
                                   "--chapter", "Book_1_X_Chapter_2",
                                   "--lang", "en", "--delay-s", "2.5",
                                   "--daily-budget", "100"]) == 0
-                  and _sleeps == [2.5]
-                  and json.loads((_pch / "audio_manifest_Book_1_X_Chapter_2.json")
-                                 .read_text(encoding="utf-8"))
-                  ["chunks"][0]["en"]["source"] == "synthesized")
+                  and _sleeps == [1.5]
+                  and len(_seen_styles) == 2
+                  and "somber" in _seen_styles[1],
+                  f"sleeps={_sleeps} styles={_seen_styles}")
+            # Split --lang hi merges into manifest without wiping en
             _sleeps.clear()
+            _seen_styles.clear()
+            check("audio --lang hi preserves prior --lang en in manifest",
+                  audio.generate(["--mythology", str(_aroot),
+                                  "--chapter", "Book_1_X_Chapter_2",
+                                  "--lang", "hi", "--delay-s", "0"]) == 0
+                  and len(_seen_styles) == 2)
+            _merged_m = json.loads(
+                (_pch / "audio_manifest_Book_1_X_Chapter_2.json")
+                .read_text(encoding="utf-8"))
+            check("audio merged manifest has both langs live",
+                  _merged_m["langs"] == ["en", "hi"]
+                  and _merged_m["dry_run"] is False
+                  and all("en" in c and "hi" in c for c in _merged_m["chunks"]))
+            # Dry-run on live chapter preserves live provenance so next live run makes 0 calls
+            _seen_styles.clear()
+            check("audio dry-run on live chapter preserves live manifest",
+                  audio.generate(["--mythology", str(_aroot),
+                                  "--chapter", "Book_1_X_Chapter_2",
+                                  "--lang", "both", "--dry-run"]) == 0
+                  and json.loads(
+                      (_pch / "audio_manifest_Book_1_X_Chapter_2.json")
+                      .read_text(encoding="utf-8"))["dry_run"] is False)
+            check("audio live rerun after dry-run makes 0 calls",
+                  audio.generate(["--mythology", str(_aroot),
+                                  "--chapter", "Book_1_X_Chapter_2",
+                                  "--lang", "both", "--delay-s", "0"]) == 0
+                  and _seen_styles == [])
+            # Surgical --chunks 2 --redo re-synthesizes only chunk 2
+            _seen_styles.clear()
+            check("audio --chunks 2 --redo hits only chunk 2",
+                  audio.generate(["--mythology", str(_aroot),
+                                  "--chapter", "Book_1_X_Chapter_2",
+                                  "--lang", "en", "--chunks", "2",
+                                  "--redo", "--delay-s", "0"]) == 0
+                  and len(_seen_styles) == 1)
+            # Editing chunk 1 transcript invalidates ONLY chunk 1 via hash
+            _seen_styles.clear()
+            _edited = [dict(_two_segs[0], text_en="Edited first tale. <narrative>"),
+                       _two_segs[1]]
+            (_pch / "script_Book_1_X_Chapter_2.json").write_text(
+                json.dumps(_edited), encoding="utf-8")
+            check("audio script edit invalidates only edited chunk",
+                  audio.generate(["--mythology", str(_aroot),
+                                  "--chapter", "Book_1_X_Chapter_2",
+                                  "--lang", "en", "--delay-s", "0"]) == 0
+                  and len(_seen_styles) == 1)
+            # Legacy manifest (no live/hash keys) resumes with 0 calls
+            _seen_styles.clear()
+            _legacy_m = {
+                "chapter": "Book_1_X_Chapter_2",
+                "model": audio.DEFAULT_MODEL,
+                "voice": audio.DEFAULT_VOICE,
+                "style": audio.DEFAULT_STYLE,
+                "langs": ["en", "hi"],
+                "dry_run": False,
+                "chunks": [
+                    {"index": 1,
+                     "en": {"chars": len("Edited first tale."), "status": "ok",
+                            "source": "synthesized", "duration_s": 1.0},
+                     "hi": {"chars": len("पहली कथा।"), "status": "ok",
+                            "source": "synthesized", "duration_s": 1.0}},
+                    {"index": 2,
+                     "en": {"chars": len("Sorrowful parting."), "status": "ok",
+                            "source": "synthesized", "duration_s": 1.0},
+                     "hi": {"chars": len("दुखद विदाई।"), "status": "ok",
+                            "source": "synthesized", "duration_s": 1.0}},
+                ],
+            }
+            (_pch / "audio_manifest_Book_1_X_Chapter_2.json").write_text(
+                json.dumps(_legacy_m), encoding="utf-8")
+            check("audio legacy manifest resumes with 0 calls",
+                  audio.generate(["--mythology", str(_aroot),
+                                  "--chapter", "Book_1_X_Chapter_2",
+                                  "--lang", "both", "--delay-s", "0"]) == 0
+                  and _seen_styles == [])
+            # --ignore-budget proceeds over budget
+            _sleeps.clear()
+            _seen_styles.clear()
             check("audio --ignore-budget proceeds over budget",
                   audio.generate(["--mythology", str(_aroot),
                                   "--chapter", "Book_1_X_Chapter_2",
                                   "--lang", "both", "--delay-s", "0",
                                   "--daily-budget", "1", "--redo",
                                   "--ignore-budget"]) == 0
-                  and _sleeps == [0, 0, 0])
+                  and len(_seen_styles) == 4 and _sleeps == [])
+            # QuotaExhaustedError stops early and preserves already-flushed chunk 1
+            _qcalls = {"n": 0}
+
+            def _quota_synth(*a, **kw):
+                _qcalls["n"] += 1
+                if _qcalls["n"] == 2:
+                    raise audio.QuotaExhaustedError("HTTP 429: GenerateRequestsPerDay")
+                return audio.silent_wav()
+
+            audio.synthesize = _quota_synth
+            _qch = _aroot / "outputs" / "Book_1_X_Chapter_3"
+            _qch.mkdir(parents=True, exist_ok=True)
+            (_qch / "script_Book_1_X_Chapter_3.json").write_text(
+                json.dumps(_two_segs), encoding="utf-8")
+            _qrc = audio.generate(["--mythology", str(_aroot),
+                                   "--chapter", "Book_1_X_Chapter_3",
+                                   "--lang", "both", "--delay-s", "0"])
+            _qm = json.loads(
+                (_qch / "audio_manifest_Book_1_X_Chapter_3.json")
+                .read_text(encoding="utf-8"))
+            check("audio stops early on RPD quota and persists chunk 1",
+                  _qrc == 1 and _qcalls["n"] == 2
+                  and _qm["chunks"][0]["en"]["status"] == "ok"
+                  and _qm["chunks"][0]["en"]["live"] is True
+                  and "error:" in _qm["chunks"][0]["hi"]["status"],
+                  f"rc={_qrc} calls={_qcalls['n']} m={_qm}")
         finally:
-            audio.synthesize, audio.pace = _real_synth, _real_pace
+            audio.synthesize, audio.pace, audio.clock = (
+                _real_synth, _real_pace, _real_clock)
             if _old_key is None:
                 os.environ.pop("GEMINI_API_KEY", None)
             else:
@@ -1342,31 +1718,39 @@ def main() -> int:
           "concat" in _bg2 and "xfade" not in _bg2 and _bv2 == 5.0)
     check("video avoids filters missing from this ffmpeg",
           "aconcat" not in _bg and "aconcat" not in _bg2)
-    check("video kenburns carries sway plus grain",
-          "sin(2*PI*on" in _bv.segment_chain(0, "kenburns", 2.0, 640, 360, 30)
-          and "noise=alls=" in _bv.segment_chain(0, "kenburns", 2.0, 640, 360, 30)
-          and "noise" not in _bv.segment_chain(0, "static", 2.0, 640, 360, 30))
+    _kb_seg = _bv.segment_chain(0, "kenburns", 2.0, 640, 360, 30)
+    _st_seg = _bv.segment_chain(0, "static", 2.0, 640, 360, 30)
+    check("video kenburns carries tapered sway, BT.709 headroom crop, no default noise, no duplicate fps",
+          "sin(2*PI*on" in _kb_seg
+          and "out_color_matrix=bt709:out_range=tv" in _kb_seg
+          and "(ih-oh)*0.22" in _kb_seg
+          and "noise=" not in _kb_seg
+          and "setsar=1,fps=30" not in _kb_seg
+          and "noise=alls=3" in _bv.segment_chain(0, "kenburns", 2.0, 640, 360, 30, grain=3)
+          and "noise" not in _st_seg)
     _shots = _bv.expand_shots([{"image": "a", "duration_s": 18.0},
                                {"image": "b", "duration_s": 5.0}])
-    check("video renews long holds into ~8s shots",
+    check("video renews long holds into ~8s shots (with no 1ms leak and no static splitting)",
           [(s["image"], s["shot"], s["shots"]) for s in _shots]
           == [("a", 1, 3), ("a", 2, 3), ("a", 3, 3), ("b", 1, 1)]
-          and abs(sum(s["duration_s"] for s in _shots) - 23.0) < 0.01)
-    check("video never pushes in (pull-outs and pans only)",
-          "1.15-0.15*on" in _bv.kenburns_exprs(0, 90)[0]
-          and "1.0+0.35" not in _bv.segment_chain(0, "kenburns", 2.0,
-                                                  640, 360, 30))
+          and abs(sum(s["duration_s"] for s in _shots) - 23.0) < 1e-6
+          and len(_bv.expand_shots([{"image": "d", "duration_s": 60.0, "kind": "discussion"}], motion="kenburns")) == 1
+          and len(_bv.expand_shots([{"image": "e", "duration_s": 9.0, "type": "establishing"}], motion="cinematic")) == 1)
+    check("video never pushes in (eased pull-outs and pans only)",
+          "max(1.15-0.15*" in _bv.kenburns_exprs(0, 90)[0]
+          and "cos(PI*on" in _bv.kenburns_exprs(0, 90)[0]
+          and "1.0+0.35" not in _kb_seg)
     check("video holds discussion shots still, drifts narration",
           _bv.shot_motion({"kind": "discussion"}, "kenburns") == "static"
           and _bv.shot_motion({"kind": "narration"}, "kenburns") == "kenburns"
           and _bv.shot_motion({"kind": "discussion"}, "static") == "static")
     _mix, _ = _bv.build_video_chain([2.0, 2.0], ["kenburns", "static"],
                                     "cut", 0.0, 640, 360, 30)
-    check("video mixes moves per shot",
-          "zoompan" in _mix and "tpad" in _mix)
-    check("video static holds clone the frame (never black pads)",
-          "stop_mode=clone" in _bv.segment_chain(0, "static", 2.0,
-                                                 640, 360, 30))
+    check("video mixes moves per shot and tags BT.709 VUI",
+          "zoompan" in _mix and "tpad" in _mix
+          and "setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv" in _mix)
+    check("video static holds clone the exact frame count (never black pads)",
+          "stop_mode=clone" in _st_seg and "stop=59" in _st_seg)
     with tempfile.TemporaryDirectory() as tmp:
         _vroot = Path(tmp)
         for _req in ("sources", "outputs", "entities"):
@@ -1405,11 +1789,12 @@ def main() -> int:
         _vent = json.loads(
             (_vch / "video_manifest_Book_1_X_Chapter_9.json")
             .read_text(encoding="utf-8"))["videos"]["en"]
-        # Shots are stretched by their share of the dissolve overlap
-        # (0.3 fade x2 over 3 shots = +0.2 each) so the video lands exactly
-        # on the audio length instead of cutting the narration tail.
-        check("video plan splits multi-image chunk evenly",
-              [s["duration_s"] for s in _vent["segments"]] == [1.7, 0.95, 0.95]
+        # Each outgoing shot absorbs its own dissolve overlap (+0.3 on shots
+        # 0 and 1, +0 on last shot) so every shot begins at its exact audio
+        # boundary (0.0, 1.5, 2.25) with zero drift and lands cleanly at 3.0s.
+        check("video plan splits multi-image chunk with local zero-drift xfade",
+              [s["duration_s"] for s in _vent["segments"]] == [1.8, 1.05, 0.75]
+              and [s["start_s"] for s in _vent["segments"]] == [0.0, 1.5, 2.25]
               and _vent["video_total_s"] == _vent["audio_total_s"] == 3.0,
               f"{_vent['segments']}")
         check("video dual cuts to the longer track, pads the shorter",
@@ -1424,13 +1809,30 @@ def main() -> int:
                        "hi": "audio_track_Book_1_X_Chapter_9_hi.wav"})(
                   json.loads((_vch / "video_manifest_Book_1_X_Chapter_9.json")
                              .read_text(encoding="utf-8"))["videos"]["dual"]))
-        check("video dual labels one chain per track",
+        check("video dual labels one 48kHz stereo chain per track",
               "[aen]" in _bv.build_audio_chain(3, 2, 5.0, "aen")
+              and "sample_rates=48000:channel_layouts=stereo" in _bv.build_audio_chain(3, 2, 5.0, "aen")
+              and "loudnorm=" in _bv.build_audio_chain(3, 2, 5.0, "aen")
               and "[ahi]" in _bv.build_audio_chain(5, 2, 5.0, "ahi"))
-        check("video bed is quiet, faded, and mixed without renorm",
+        check("video bed is 48kHz stereo, quiet, faded, and mixed with limiter",
               "volume=0.1995" in _bv.music_bed_chain(9, 30.0, -14.0, "mbed")
+              and "sample_rates=48000:channel_layouts=stereo" in _bv.music_bed_chain(9, 30.0, -14.0, "mbed")
               and "afade=t=out" in _bv.music_bed_chain(9, 30.0, -14.0, "mbed")
-              and "normalize=0" in _bv.mix_chain("aout", "mbed", "mix"))
+              and "normalize=0" in _bv.mix_chain("aout", "mbed", "mix")
+              and "alimiter=" in _bv.mix_chain("aout", "mbed", "mix"))
+        check("video rejects malformed --segments cleanly (rc=2)",
+              _bv.main(["--mythology", str(_vroot),
+                        "--chapter", "Book_1_X_Chapter_9",
+                        "--lang", "en", "--dry-run",
+                        "--segments", "abc"]) == 2)
+        (_vch / "audio_manifest_Book_1_X_Chapter_9.json").write_text(json.dumps({
+            "chunks": [{"index": 1, "en": {"status": "ok", "duration_s": 99.0}},
+                       {"index": 2, "en": {"status": "ok", "duration_s": 99.0}}],
+        }), encoding="utf-8")
+        _probed_tr, _probed_err = _bv.resolve_audio(_vch, "Book_1_X_Chapter_9", "en", 2)
+        check("video resolve_audio trusts probed WAV over stale audio_manifest",
+              _probed_err == [] and [t["duration_s"] for t in _probed_tr] == [1.5, 1.5],
+              f"{_probed_tr} {_probed_err}")
         (_vch / "bed.wav").write_bytes(audio.silent_wav(seconds=5.0))
         check("video dual dry-run accepts a music bed",
               _bv.main(["--mythology", str(_vroot),
@@ -1511,6 +1913,1008 @@ def main() -> int:
               and _r3segs[-1]["end_s"] == 1.0
               and sum(s["duration_s"] for s in _r3segs) == 1.0,
               f"{_r3err} {_r3segs}")
+
+    # --- Google Flow video prompt stage tests --------------------------------
+    import flow_video_stage as _fvs
+    check("prompt file present: flow_video_director.md",
+          (_fvs.PROJECT_ROOT / "prompts" / "flow_video_director.md").is_file())
+    check("flow-video no-chapter rc=2", _fvs.main([]) == 2)
+    check("flow-video splits 40s segment into 4 x 10s clips",
+          _fvs.clip_count_for(39.48, 10.0) == 4
+          and _fvs.clip_count_for(60.16, 10.0) == 6
+          and _fvs.clip_count_for(9.2, 10.0) == 1)
+    _parts4 = _fvs.split_text_into_parts(
+        "Sentence one is here. Sentence two follows. Sentence three continues. Sentence four concludes.",
+        4,
+    )
+    check("flow-video splits narration into 4 non-empty parts",
+          len(_parts4) == 4 and all(bool(p.strip()) for p in _parts4),
+          f"{_parts4}")
+    with tempfile.TemporaryDirectory() as tmp:
+        _froot = Path(tmp)
+        for _d in ("sources", "outputs", "entities"):
+            (_froot / _d).mkdir(parents=True)
+        (_froot / "mythology.yaml").write_text("id: test\n", encoding="utf-8")
+        _fch = _froot / "outputs" / "Book_1_X_Chapter_1"
+        _fch.mkdir(parents=True)
+        (_fch / "script_Book_1_X_Chapter_1.json").write_text(json.dumps([
+            {"character": "Kavya",
+             "text": "महर्षि वाल्मीकि ने नारद से प्रश्न पूछा। उन्होंने गुणवान पुरुष के बारे में जानना चाहा। नारद ने प्रसन्न होकर सुनाया। राम का नाम लिया। <narrative>",
+             "text_en": "Sage Valmiki asked Narada a question. He wished to know of the virtuous man. Narada listened with joy. He named Prince Rama. <narrative>"},
+            {"character": "Kavya",
+             "text": "राम ने धनुष उठाया। सीता ने माला पहनाई। <excited>",
+             "text_en": "Rama lifted the bow. Sita placed the garland. <excited>"},
+        ]), encoding="utf-8")
+        (_fch / "comic_storyboard_Book_1_X_Chapter_1.json").write_text(json.dumps([
+            {"slide": 1, "title": "The Question", "type": "scene",
+             "characters": ["Valmiki", "Narada"], "location": "Hermitage",
+             "on_slide_text": "Valmiki asks Narada."},
+            {"slide": 2, "title": "The Bow", "type": "scene",
+             "characters": ["Rama"], "location": "Mithila",
+             "on_slide_text": "Rama lifts the bow."},
+            {"slide": 3, "title": "The Garland", "type": "scene",
+             "characters": ["Rama", "Sita"], "location": "Mithila",
+             "on_slide_text": "Sita garlands Rama."},
+        ]), encoding="utf-8")
+        (_fch / "av_mapping_Book_1_X_Chapter_1.json").write_text(json.dumps({
+            "chapter": "Book_1_X_Chapter_1",
+            "chunks": [
+                {"chunk": 1, "kind": "narration", "script_index": 0,
+                 "slides": [1], "images": ["studio_images/slide_01_final.jpg"],
+                 "audio": {"en": {"file": "audio_en/chunk_001.wav", "duration_s": 40.0}},
+                 "panels": [{"slide": 1, "image": "studio_images/slide_01_final.jpg",
+                             "title": "The Question", "muse_prompt": "Dawn hermitage with Valmiki and Narada."}]},
+                {"chunk": 2, "kind": "narration", "script_index": 1,
+                 "slides": [2, 3], "images": ["studio_images/slide_02_final.jpg", "studio_images/slide_03_final.jpg"],
+                 "audio": {"en": {"file": "audio_en/chunk_002.wav", "duration_s": 20.0}},
+                 "panels": [
+                     {"slide": 2, "image": "studio_images/slide_02_final.jpg",
+                      "title": "The Bow", "muse_prompt": "Rama lifting the great bow."},
+                     {"slide": 3, "image": "studio_images/slide_03_final.jpg",
+                      "title": "The Garland", "muse_prompt": "Sita holding the wedding garland."},
+                 ]},
+            ],
+        }), encoding="utf-8")
+        _frc = _fvs.main(["--mythology", str(_froot), "--chapter", "Book_1_X_Chapter_1", "--dry-run"])
+        _fplan = json.loads((_fch / "flow_video_plan_Book_1_X_Chapter_1.json").read_text(encoding="utf-8"))
+        check("flow-video dry-run writes JSON, MD, and HTML with varied views and multi-slide coverage",
+              _frc == 0
+              and _fplan["total_clips"] == 6
+              and len(_fplan["segments"][0]["clips"]) == 4
+              and len({c["view"] for c in _fplan["segments"][0]["clips"]}) == 4
+              and [c["slide"] for c in _fplan["segments"][1]["clips"]] == [2, 3]
+              and (_fch / "flow_video_prompts_Book_1_X_Chapter_1.md").is_file()
+              and (_fch / "flow_video_sheet_Book_1_X_Chapter_1.html").is_file(),
+              f"{_fplan}")
+
+    # --- Cinematic video builder tests ---------------------------------------
+    _ce1 = _bv.cinematic_exprs(1, 4, 0, 90, "narration")
+    _ce2 = _bv.cinematic_exprs(2, 4, 1, 90, "narration")
+    _ce3 = _bv.cinematic_exprs(3, 4, 2, 90, "narration")
+    _ce4 = _bv.cinematic_exprs(4, 4, 3, 90, "narration")
+    check("cinematic multi-camera framing gives 4 distinct eased headroom-safe views",
+          len({_ce1, _ce2, _ce3, _ce4}) == 4
+          and all("cos(PI*on" in e[0] for e in (_ce1, _ce2, _ce3, _ce4))
+          and _bv.shot_motion({"kind": "discussion"}, "cinematic") == "cinematic")
+    _c_segs = [
+        {"image": "slide_01.jpg", "duration_s": 16.0, "kind": "narration"},
+        {"image": "slide_02.jpg", "duration_s": 8.0, "kind": "narration"},
+        {"image": "slide_03.jpg", "duration_s": 24.0, "kind": "discussion"},
+    ]
+    _c_shots, _c_fade = _bv.plan_shots_cinematic(_c_segs, "xfade", 0.5)
+    _c_shots = _bv.shot_timeline_cinematic(_c_shots, "xfade", _c_fade)
+    _c_chain, _c_vdur = _bv.build_cinematic_video_chain(
+        _c_shots, "xfade", _c_fade, 640, 360, 30
+    )
+    check("cinematic keeps 0.000s drift across image groups, no duplicate fps, no displace/dof",
+          len(_c_shots) == 6
+          and _c_shots[2]["start_s"] == 16.0
+          and _c_shots[3]["start_s"] == 24.0
+          and _c_chain.count("xfade=") == 2
+          and "concat=n=2:v=1:a=0,settb=1/30[g0]" in _c_chain
+          and "setsar=1,fps=30" not in _c_chain
+          and "displace=" not in _c_chain
+          and "format=gray" not in _c_chain
+          and "vignette=PI/7" in _c_chain
+          and "setparams=color_primaries=bt709" in _c_chain
+          and abs(_c_vdur - 48.0) < 0.02,
+          f"vdur={_c_vdur} starts={[s['start_s'] for s in _c_shots]}")
+    with tempfile.TemporaryDirectory() as tmp:
+        from PIL import Image
+        _cdir = Path(tmp)
+        (_cdir / "studio_images").mkdir(parents=True)
+        Image.new("RGB", (320, 200), (180, 120, 70)).save(
+            _cdir / "studio_images" / "slide_01_final.jpg"
+        )
+        Image.new("RGB", (320, 200), (90, 140, 180)).save(
+            _cdir / "studio_images" / "sheet_Hermitage_final.jpg"
+        )
+        Image.new("RGB", (200, 320), (90, 140, 180)).save(
+            _cdir / "studio_images" / "sheet_Portrait_final.jpg"
+        )
+        (_cdir / "comic_render_plan_Ch1.json").write_text(json.dumps({
+            "roster": [
+                {"name": "Hermitage", "kind": "scene",
+                 "flow_ref": "Hermitage", "image_prompt": "Forest huts"},
+                {"name": "TallTower", "kind": "scene",
+                 "flow_ref": "Portrait", "image_prompt": "Portrait sheet"},
+            ],
+            "slides": [
+                {"slide": 1, "subjects": [{"name": "Hermitage", "kind": "scene"}]},
+                {"slide": 2, "subjects": [{"name": "TallTower", "kind": "scene"}]},
+            ],
+        }), encoding="utf-8")
+        _broll_chunks = _bv.inject_location_broll(
+            [{"chunk": 1, "kind": "narration", "script_index": 0, "slides": [1],
+              "images": ["studio_images/slide_01_final.jpg"],
+              "panels": [{"slide": 1, "image": "studio_images/slide_01_final.jpg",
+                          "title": "S1", "muse_prompt": "P1"}]},
+             {"chunk": 2, "kind": "narration", "script_index": 1, "slides": [2],
+              "images": ["studio_images/slide_01_final.jpg"],
+              "panels": [{"slide": 2, "image": "studio_images/slide_01_final.jpg",
+                          "title": "S2", "muse_prompt": "P2"}]}],
+            _cdir, "Ch1"
+        )
+        _broll_timed = _bv.inject_location_broll(
+            [{"chunk": 1, "kind": "narration", "script_index": 0, "slides": [1],
+              "images": ["studio_images/slide_01_final.jpg"],
+              "panels": [{"slide": 1, "image": "studio_images/slide_01_final.jpg",
+                          "title": "S1", "muse_prompt": "P1"}]}],
+            _cdir, "Ch1", tracks=[{"script_index": 0, "duration_s": 40.0}]
+        )
+        check("cinematic B-roll injects wide sheet, skips portrait sheet, caps duration to ~4.5s",
+              _broll_chunks[0]["images"] == [
+                  "studio_images/sheet_Hermitage_final.jpg",
+                  "studio_images/slide_01_final.jpg",
+              ]
+              and [p["share"] for p in _broll_chunks[0]["panels"]] == [0.22, 0.78]
+              and len(_broll_chunks[1]["images"]) == 1
+              and abs(_broll_timed[0]["panels"][0]["share"] * 40.0 - 4.5) < 0.2,
+              f"{_broll_chunks} {_broll_timed}")
+        _dust_p = _bv.ensure_golden_dust_plate(_cdir)
+        _c_dust_chain, _ = _bv.build_cinematic_video_chain(
+            _c_shots[:2], "cut", 0.0, 640, 360, 30, dust_plate=_dust_p
+        )
+        check("cinematic golden dust plate uses fast looped crop overlay (no zoompan dust)",
+              _dust_p is not None and _dust_p.is_file()
+              and ":loop=0" in _c_dust_chain
+              and "[vbase][vdust]overlay=shortest=1" in _c_dust_chain)
+
+    # --- Antigravity workflow helpers + dynamic chapter_info metadata --------
+    import agy_helpers as _agy
+    import metadata_stage as _meta
+
+    check("agy parse_stages defaults include all core stages",
+          _agy.parse_stages("all") == ["podcast", "bridge", "comic", "avmap", "metadata"]
+          and _agy.parse_stages("all", with_flow_video=True)[-1] == "flow_video"
+          and _agy.parse_stages("comic,metadata") == ["comic", "metadata"])
+    _qa_md = _agy.format_qa_markdown(
+        {"strengths": "Solid flow", "weaknesses": [], "verdict": "APPROVED"}
+    )
+    check("agy format_qa_markdown matches legacy parse_verdict",
+          podcast.parse_verdict(_qa_md) == "APPROVED"
+          and podcast.parse_verdict(
+              _agy.format_qa_markdown({"strengths": "ok", "weaknesses": ["fix"], "verdict": "REJECTED"})
+          ) == "REJECTED")
+    _mini_repo = {
+        "characters": {"valmiki": {"canonical_name": "Valmiki", "aliases": ["Sage Valmiki"]}},
+        "scenes": {"hermitage": {"canonical_name": "Valmiki's Hermitage", "aliases": []}},
+    }
+    _norm_slides = _agy.normalize_storyboard_slides([
+        {"slide": 1, "slide_label": "Slide01 - Hook", "title": "Hook", "type": "scene",
+         "text_mode": "caption", "speaker": "", "on_slide_text": "Valmiki thinks.",
+         "characters": ["Sage Valmiki"], "location": "Valmiki's Hermitage", "rationale": "r"},
+        {"slide": 2, "slide_label": "Slide02 - Lesson", "title": "Lesson", "type": "insight",
+         "text_mode": "", "speaker": "", "question": "Why?", "answer": "Because.",
+         "on_slide_text": "Why? Because.", "characters": ["Valmiki"], "location": "", "rationale": "r"},
+    ], _mini_repo)
+    check("agy normalize canonicalizes aliases and enforces insight Kavya contract",
+          _norm_slides[0]["characters"] == ["Valmiki"]
+          and _norm_slides[0]["speaker"] is None
+          and "question" not in _norm_slides[0]
+          and _norm_slides[1]["characters"] == ["Kavya"]
+          and _norm_slides[1]["location"] is None)
+    _gate_ok = _agy.check_storyboard_gates(_norm_slides, ["Valmiki"], ["Valmiki's Hermitage"], max_faces=4)
+    check("agy check_storyboard_gates passes clean chapter-scoped board",
+          _gate_ok["verdict"] == "PASS", _gate_ok)
+    _overcast = [dict(_norm_slides[0], characters=["Valmiki", "A", "B", "C", "D"]), _norm_slides[1]]
+    _gate_bad = _agy.check_storyboard_gates(_overcast, ["Valmiki", "A", "B", "C", "D"], ["Valmiki's Hermitage"], max_faces=4)
+    check("agy check_storyboard_gates flags face-cap violation at max_faces=4",
+          _gate_bad["verdict"] == "FAIL"
+          and any(i["type"] == "FACE_CAP" for i in _gate_bad["issues"]), _gate_bad)
+    _slim = _agy.slim_slide_for_panels(_norm_slides[0])
+    check("agy slim_slide_for_panels strips unused rationale/text_mode/speaker",
+          "rationale" not in _slim and "text_mode" not in _slim and "speaker" not in _slim
+          and _slim["on_slide_text"] == "Valmiki thinks.")
+    _p_bad, _p_probs = _agy.validate_panel_chunk(
+        [{"slide": 1, "muse_prompt": "A crowd of faceless citizens stands near blood."}],
+        [{"slide": 1}],
+    )
+    check("agy validate_panel_chunk catches gore and face-negation via prescan",
+          _p_bad is None and len(_p_probs) >= 2, _p_probs)
+    _p_bad2, _p_probs2 = _agy.validate_panel_chunk(
+        [
+            {"slide": 1, "muse_prompt": "Hanuman kneels with no crown beside Rama."},
+            {"slide": 2, "muse_prompt": "Rama rests his Kodanda bow grounded upright."},
+            {"slide": 3, "muse_prompt": "Lakshmana wears a golden-cord topknot."},
+            {"slide": 4, "muse_prompt": "Four heroes walk as citizens cheer."},
+        ],
+        [
+            {"slide": 1, "characters": ["Hanuman", "Rama"]},
+            {"slide": 2, "characters": ["Rama"]},
+            {"slide": 3, "characters": ["Lakshmana"]},
+            {"slide": 4, "characters": ["Rama", "Sita", "Bharata", "Hanuman"]},
+        ],
+        max_faces=4,
+    )
+    check("agy validate_panel_chunk rejects negated crown, upright bow, golden-cord bleed, and face-cap crowd",
+          _p_bad2 is None and len(_p_probs2) == 4, _p_probs2)
+    _p_bad3, _p_probs3 = _agy.validate_panel_chunk(
+        [
+            {"slide": 1, "muse_prompt": "Valmiki sits cross-legged meditating beside his bamboo staff."},
+            {"slide": 2, "muse_prompt": "Elevated aerial city view where woven baskets and musicians crowd the rooftops."},
+            {"slide": 3, "muse_prompt": "Kavya smiles on a bench with a smartphone tucked in a canvas pouch."},
+        ],
+        [
+            {"slide": 1, "characters": ["Valmiki"], "location": "Tamasa Riverbank"},
+            {"slide": 2, "characters": [], "location": "Ayodhya"},
+            {"slide": 3, "characters": ["Kavya"], "on_slide_text": "Leave your phone switched off elsewhere."},
+        ],
+        sheet_facts={"Ayodhya": "camera=aerial_city_plate"},
+    )
+    check("agy validate_panel_chunk catches seated-sage staff, aerial-plate crowd props, and absent phone",
+          _p_bad3 is None and len(_p_probs3) == 3, _p_probs3)
+    _p_bad4, _p_probs4 = _agy.validate_panel_chunk(
+        [
+            {"slide": 1, "muse_prompt": "From a high aerial vantage overlooking a foreground sandstone terrace, four elephants stand."},
+            {"slide": 2, "muse_prompt": "From an elevated terrace, below the foreground terrace warhorses and riders gallop."},
+            {"slide": 3, "muse_prompt": "Dasharatha stands calmly as his left hand rests lightly on his sword pommel."},
+            {"slide": 4, "muse_prompt": "Rama stands in sunlit Ayodhya. " * 60},
+        ],
+        [
+            {"slide": 1, "characters": [], "location": "Ayodhya"},
+            {"slide": 2, "characters": [], "location": "Ayodhya"},
+            {"slide": 3, "characters": ["Dasharatha"], "location": "Ayodhya"},
+            {"slide": 4, "characters": ["Rama"], "location": None},
+        ],
+        sheet_facts={"Ayodhya": "camera=aerial_city_plate"},
+    )
+    check("agy validate_panel_chunk auto-heals aerial camera-order, below-terrace placement, sword-pommel, and >1600 char bloat",
+          _p_bad4 is None and len(_p_probs4) == 4
+          and any("camera-order" in p for p in _p_probs4)
+          and any("placement" in p for p in _p_probs4)
+          and any("sword-pommel" in p for p in _p_probs4)
+          and any("prompt length" in p for p in _p_probs4),
+          _p_probs4)
+    _p_bad5, _p_probs5 = _agy.validate_panel_chunk(
+        [
+            {"slide": 1, "muse_prompt": "Jabali raises his right hand in chin-mudra before the court."},
+            {"slide": 2, "muse_prompt": "Seated on the simhasana throne, Dasharatha listens with a sword sheathed at his left hip."},
+            {"slide": 3, "muse_prompt": "Kavya sits alone on a cushioned teak bench holding an open notebook."},
+        ],
+        [
+            {"slide": 1, "characters": ["Jabali"]},
+            {"slide": 2, "characters": ["Dasharatha"]},
+            {"slide": 3, "characters": ["Kavya"]},
+        ],
+    )
+    check("agy validate_panel_chunk auto-heals chin-mudra, seated-throne sword, and solo wide bench",
+          _p_bad5 is None and len(_p_probs5) == 3
+          and any("literal-token trap" in p for p in _p_probs5)
+          and any("seated-throne sword" in p for p in _p_probs5)
+          and any("solo-wide-bench" in p for p in _p_probs5),
+          _p_probs5)
+    _d_bad, _d_probs = _agy.validate_design_chunk(
+        [
+            {
+                "canonical_name": "Dhrishti",
+                "description": "King Dasharatha's royal counselor",
+                "image_prompt": "Full-figure sheet of Dhrishti wearing a gold signet ring and gripping a palm-leaf scroll.",
+                "muse_prompt": "Alert royal counselor in indigo turban.",
+            },
+            {
+                "canonical_name": "Jabali",
+                "description": "Brahmarshi sage advisor",
+                "image_prompt": "Full-figure sheet of sage Jabali wearing wooden sandals with bare hands.",
+                "muse_prompt": "Sage Jabali raising his hand in chin-mudra.",
+            },
+        ],
+        [
+            ("characters", {"description": "King Dasharatha's royal counselor"}, "Dhrishti"),
+            ("characters", {"description": "Brahmarshi sage advisor"}, "Jabali"),
+        ],
+    )
+    _d_ok, _d_ok_probs = _agy.validate_design_chunk(
+        [
+            {
+                "canonical_name": "Dhrishti",
+                "description": "King Dasharatha's royal counselor",
+                "image_prompt": "Full-figure sheet of Dhrishti, barefoot, bare unadorned hands hanging calmly at his sides, plain neutral-grey backdrop, no on-image text.",
+                "muse_prompt": "Alert royal counselor in indigo turban and cream dhoti.",
+            },
+        ],
+        [("characters", {"description": "King Dasharatha's royal counselor"}, "Dhrishti")],
+    )
+    check("agy validate_design_chunk auto-heals sheet props, micro-rings, sandals, and chin-mudra and passes clean sheets",
+          _d_bad is None
+          and any("micro-finger-ring" in p for p in _d_probs)
+          and any("non-warrior-prop" in p for p in _d_probs)
+          and any("footwear-drift" in p for p in _d_probs)
+          and any("chin-mudra" in p for p in _d_probs)
+          and _d_ok is not None and _d_ok_probs == [],
+          (_d_probs, _d_ok_probs))
+    with tempfile.TemporaryDirectory() as _atmp:
+        _awr = Path(_atmp)
+        (_awr / "outputs").mkdir()
+        (_awr / "outputs" / "sheet_verdicts.json").write_text(json.dumps({
+            "scope": "book",
+            "entities": {
+                "Ayodhya": {
+                    "name": "Ayodhya", "flow_ref": "Ayodhya", "kind": "scene",
+                    "verdict": "PASS", "facts": {"camera": "aerial_city_plate"},
+                },
+                "RamaExile": {
+                    "name": "Rama (Exile)", "flow_ref": "RamaExile", "kind": "character",
+                    "verdict": "PASS",
+                },
+                "LakshmanaExile": {
+                    "name": "Lakshmana (Exile)", "flow_ref": "LakshmanaExile", "kind": "character",
+                    "verdict": "PASS",
+                },
+                "ValmikiSeated": {
+                    "name": "Valmiki (Seated)", "flow_ref": "ValmikiSeated", "kind": "character",
+                    "verdict": "PASS",
+                },
+            },
+        }), encoding="utf-8")
+        _arepo = {
+            "characters": {
+                "rama": {"canonical_name": "Rama", "flow_ref": "Rama", "image_prompt": "COURT RAMA"},
+                "lakshmana": {"canonical_name": "Lakshmana", "flow_ref": "Lakshmana", "image_prompt": "COURT LAK"},
+                "valmiki": {"canonical_name": "Valmiki", "flow_ref": "Valmiki", "image_prompt": "STANDING VALMIKI"},
+            },
+            "scenes": {
+                "ayodhya": {"canonical_name": "Ayodhya", "flow_ref": "Ayodhya", "image_prompt": "AYODHYA PLATE"},
+            },
+            "sheet_variants": {
+                "RamaExile": {
+                    "name": "Rama (Exile)", "kind": "character", "flow_ref": "RamaExile",
+                    "image_prompt": "EXILE RAMA", "sheet_facts": {"held_props": "left: Kodanda bow"},
+                },
+                "LakshmanaExile": {
+                    "name": "Lakshmana (Exile)", "kind": "character", "flow_ref": "LakshmanaExile",
+                    "image_prompt": "EXILE LAK",
+                },
+                "ValmikiSeated": {
+                    "name": "Valmiki (Seated)", "kind": "character", "flow_ref": "ValmikiSeated",
+                    "image_prompt": "SEATED VALMIKI",
+                },
+                "VasishthaSeated": {
+                    "name": "Vasishtha (Seated)", "kind": "character", "flow_ref": "VasishthaSeated",
+                    "image_prompt": "SEATED VASISHTHA",
+                },
+            },
+        }
+        _arepo["characters"]["vasishtha"] = {
+            "canonical_name": "Vasishtha", "flow_ref": "Vasishtha", "image_prompt": "STANDING VASISHTHA",
+        }
+        _afacts = _agy.load_sheet_facts(_awr, _arepo)
+        check("agy load_sheet_facts combines repo sheet_facts and sheet_verdicts facts",
+              "camera=aerial_city_plate" in _afacts.get("Ayodhya", "")
+              and "held_props=left: Kodanda bow" in _afacts.get("RamaExile", ""),
+              _afacts)
+        _arp = {
+            "roster": [
+                {"name": "Rama", "kind": "character", "flow_ref": "Rama", "image_prompt": "OLD RAMA"},
+                {"name": "Lakshmana", "kind": "character", "flow_ref": "Lakshmana", "image_prompt": "COURT LAK"},
+                {"name": "Valmiki", "kind": "character", "flow_ref": "Valmiki", "image_prompt": "STANDING VALMIKI"},
+                {"name": "Vasishtha", "kind": "character", "flow_ref": "Vasishtha", "image_prompt": "STANDING VASISHTHA"},
+            ],
+            "slides": [
+                {"slide": 1, "muse_prompt": "Crowned azure-blue Rama in his kiritamukuta crown and pitambara dhoti stands in Ayodhya.",
+                 "subjects": [{"name": "Rama", "kind": "character"}]},
+                {"slide": 2, "muse_prompt": "Bare-headed azure-blue Rama in a matted jatabhara topknot and ochre valkala cloth walks beside fair-golden Lakshmana.",
+                 "subjects": [{"name": "Rama", "kind": "character"}, {"name": "Lakshmana", "kind": "character"}]},
+                {"slide": 3, "muse_prompt": "Crowned azure-blue Rama in his kiritamukuta crown accepts Bharata's welcome while bare-headed Hanuman kneels below.",
+                 "subjects": [{"name": "Rama", "kind": "character"}]},
+                {"slide": 4, "muse_prompt": "Valmiki sits cross-legged in deep meditation on cut green kusha grass with empty palms.",
+                 "subjects": [{"name": "Valmiki", "kind": "character"}]},
+                {"slide": 5, "muse_prompt": "Valmiki walks along the forest path beside the Tamasa river.",
+                 "subjects": [{"name": "Valmiki", "kind": "character"}]},
+                {"slide": 6, "muse_prompt": "Seated on the left court bench, Vasishtha raises his palm in counsel.",
+                 "subjects": [{"name": "Vasishtha", "kind": "character"}]},
+            ],
+        }
+        _atags = _agy.auto_tag_sheet_variants(_arp, _arepo, _awr)
+        check("agy auto_tag_sheet_variants tags exile and generalized seated sage slides only and syncs roster",
+              _atags["tagged_slots"] == 4
+              and set(_atags["variants_added_to_roster"]) == {"RamaExile", "LakshmanaExile", "ValmikiSeated", "VasishthaSeated"}
+              and "sheet" not in _arp["slides"][0]["subjects"][0]
+              and _arp["slides"][1]["subjects"][0].get("sheet") == "RamaExile"
+              and _arp["slides"][1]["subjects"][1].get("sheet") == "LakshmanaExile"
+              and "sheet" not in _arp["slides"][2]["subjects"][0]
+              and _arp["slides"][3]["subjects"][0].get("sheet") == "ValmikiSeated"
+              and "sheet" not in _arp["slides"][4]["subjects"][0]
+              and _arp["slides"][5]["subjects"][0].get("sheet") == "VasishthaSeated"
+              and _arp["roster"][0]["image_prompt"] in ("COURT LAK", "COURT RAMA", "EXILE LAK", "EXILE RAMA", "SEATED VALMIKI", "STANDING VALMIKI", "SEATED VASISHTHA", "STANDING VASISHTHA"),
+              (_atags, _arp))
+        _miss1 = _agy.missing_roster_sheets(
+            _awr, "Book_1_Test_Chapter_7",
+            [{"slide": 1, "characters": ["Vasishtha"], "location": "Ayodhya"}],
+            _arepo,
+        )
+        _sdir = _awr / "outputs" / "Book_1_Test_Chapter_7" / "studio_images"
+        _sdir.mkdir(parents=True, exist_ok=True)
+        (_sdir / "sheet_Vasishtha_final.jpg").write_bytes(b"\xff\xd8\xff\xe0v")
+        (_sdir / "sheet_Ayodhya_final.jpg").write_bytes(b"\xff\xd8\xff\xe0a")
+        _miss2 = _agy.missing_roster_sheets(
+            _awr, "Book_1_Test_Chapter_7",
+            [{"slide": 1, "characters": ["Vasishtha"], "location": "Ayodhya"}],
+            _arepo,
+        )
+        check("agy missing_roster_sheets detects unfinalized sheets and clears once finalized",
+              _miss1 == ["Ayodhya", "Vasishtha"] and _miss2 == [], (_miss1, _miss2))
+    _h_bad, _h_probs = _agy.validate_hindi_chunk(
+        [{"slide": 1, "on_slide_text": "Pure English untranslated"}],
+        [{"slide": 1, "fields": {"on_slide_text": "Hello"}}],
+    )
+    _h_ok, _h_ok_probs = _agy.validate_hindi_chunk(
+        [{"slide": 1, "on_slide_text": "वाल्मीकि ने नारद से पूछा।"}],
+        [{"slide": 1, "fields": {"on_slide_text": "Valmiki asked Narada."}}],
+    )
+    check("agy validate_hindi_chunk requires Devanagari and accepts valid Hindi",
+          _h_bad is None and _h_ok == {1: {"on_slide_text": "वाल्मीकि ने नारद से पूछा।"}},
+          (_h_probs, _h_ok_probs))
+    with tempfile.TemporaryDirectory() as tmp:
+        _mr = Path(tmp)
+        (_mr / "sources").mkdir()
+        (_mr / "entities").mkdir()
+        (_mr / "mythology.yaml").write_text("name: test\n", encoding="utf-8")
+        _cd = _mr / "outputs" / "Book_1_Bala_Kanda_Chapter_7"
+        _cd.mkdir(parents=True)
+        (_cd / "script_Book_1_Bala_Kanda_Chapter_7.json").write_text(
+            json.dumps([{"character": "Kavya", "voice": "Hindi (Female)",
+                         "text": "कथा <narrative>", "text_en": "Tale <narrative>"}]),
+            encoding="utf-8",
+        )
+        (_cd / "chapter_info_Book_1_Bala_Kanda_Chapter_7.json").write_text(
+            json.dumps({
+                "topic_en": "Dasharatha's Counselors",
+                "topic_hi": "दशरथ के मंत्री",
+                "blurb_en": "King Dasharatha rules through eight wise ministers.",
+                "blurb_hi": "महाराज दशरथ आठ बुद्धिमान मंत्रियों के साथ शासन करते हैं।",
+            }, ensure_ascii=False),
+            encoding="utf-8",
+        )
+        _built = _meta.build_metadata(_mr, "Book_1_Bala_Kanda_Chapter_7")
+        check("metadata_stage picks up chapter_info_<ch>.json for Ch.7+",
+              "Dasharatha's Counselors" in _built["youtube"]["uploads"]["en"]["title"]
+              and "दशरथ के मंत्री" in _built["spotify"]["episodes"]["hi"]["title"],
+              _built["youtube"]["uploads"]["en"]["title"])
+        import muse_client as _mc_sh
+        _shadow = _agy.prepare_shadow_root(
+            PROMPTS.parent / "mythologies" / "ramayana_dutt", _mr / "shadow_copy"
+        )
+        _sh_txt = _mc_sh.load_chapter_content(_shadow, "Book_1_Bala_Kanda_Chapter_6")
+        _sh_repo_path = _shadow / "entities" / "entity_repository.json"
+        _sh_repo = json.loads(_sh_repo_path.read_text(encoding="utf-8"))
+        check("agy prepare_shadow_root satisfies assert_inside isolation gate with empty repo",
+              len(_sh_txt) > 100
+              and _sh_repo.get("characters") == {}
+              and _sh_repo.get("scenes") == {},
+              _sh_repo)
+        _sh_repo["characters"]["custom_hero"] = {
+            "canonical_name": "Custom Hero", "flow_ref": "CustomHero",
+            "image_prompt": "p", "muse_prompt": "m",
+        }
+        _sh_repo_path.write_text(json.dumps(_sh_repo), encoding="utf-8")
+        _agy.prepare_shadow_root(
+            PROMPTS.parent / "mythologies" / "ramayana_dutt", _mr / "shadow_copy"
+        )
+        _sh_repo_after = json.loads(_sh_repo_path.read_text(encoding="utf-8"))
+        check("agy prepare_shadow_root preserves new-folder entities across runs without legacy sync",
+              list(_sh_repo_after.get("characters", {}).keys()) == ["custom_hero"],
+              _sh_repo_after)
+
+    # --- Gemini Batch Image CLI (dry-run planning, JSONL build, collect decode) ---
+    import gemini_image_batch as _gib
+    with tempfile.TemporaryDirectory() as tmp:
+        _out = Path(tmp) / "outputs"
+        _ch = "Book_1_Test_Chapter_1"
+        _cdir = _out / _ch
+        _simgs = _cdir / "studio_images"
+        _simgs.mkdir(parents=True)
+        (_simgs / "sheet_Rama_final.jpg").write_bytes(b"\xff\xd8\xff\xe0rama")
+        (_simgs / "slide_01_candidate_1.jpg").write_bytes(b"\xff\xd8\xff\xe0prev")
+        (_cdir / f"comic_storyboard_{_ch}.json").write_text(json.dumps([
+            {"slide": 1, "slide_label": "Slide01 - Dawn", "title": "Dawn",
+             "type": "scene", "on_slide_text": "Rama stands ready.",
+             "characters": ["Rama"], "location": None, "rationale": "r"},
+            {"slide": 2, "slide_label": "Slide02 - Bad", "title": "Bad",
+             "type": "scene", "on_slide_text": "Battle",
+             "characters": ["Rama"], "location": None, "rationale": "r"},
+        ]), encoding="utf-8")
+        (_cdir / f"comic_muse_prompts_{_ch}.json").write_text(json.dumps([
+            {"slide": 1, "slide_label": "Slide01 - Dawn",
+             "muse_prompt": "Rama stands in warm dawn light holding his bow."},
+            {"slide": 2, "slide_label": "Slide02 - Bad",
+             "muse_prompt": "A crowd of faceless soldiers amid blood."},
+        ]), encoding="utf-8")
+        (_cdir / f"comic_render_plan_{_ch}.json").write_text(json.dumps({
+            "roster": [
+                {"name": "Rama", "kind": "character", "flow_ref": "Rama",
+                 "image_prompt": "Full figure prince Rama"},
+                {"name": "Sita", "kind": "character", "flow_ref": "Sita",
+                 "image_prompt": "Full figure princess Sita"},
+            ],
+            "slides": [
+                {"slide": 1, "slide_label": "Slide01 - Dawn",
+                 "muse_prompt": "Rama stands in warm dawn light holding his bow.",
+                 "subjects": [{"name": "Rama", "kind": "character"}], "size": "1536x1024"},
+                {"slide": 2, "slide_label": "Slide02 - Bad",
+                 "muse_prompt": "A crowd of faceless soldiers amid blood.",
+                 "subjects": [{"name": "Rama", "kind": "character"}], "size": "1536x1024"},
+            ],
+        }), encoding="utf-8")
+        _sh_missing = _gib.resolve_batch_targets(_out, _ch, sheets_missing=True)
+        check("gemini_image_batch --sheets-missing skips finalized Rama, picks Sita",
+              _sh_missing == [{"kind": "sheet", "ref": "Sita"}], _sh_missing)
+        _items_bad, _fatals_bad, _ = _gib.build_batch_plan(
+            _out, _ch, [{"kind": "panel", "slide": 2}],
+            count=1, model="gemini-3.1-flash-image", image_size="1K",
+        )
+        check("gemini_image_batch fails closed at $0 on prescan violation",
+              len(_fatals_bad) == 1 and not _items_bad, _fatals_bad)
+        _items_ok, _fatals_ok, _urefs = _gib.build_batch_plan(
+            _out, _ch, [{"kind": "panel", "slide": 1}],
+            count=1, model="gemini-3.1-flash-image", image_size="1K",
+        )
+        check("gemini_image_batch allocates next free candidate index (no overwrite) and deduplicates refs",
+              not _fatals_ok and len(_items_ok) == 1
+              and _items_ok[0]["dest_file"] == "slide_01_candidate_2.jpg"
+              and len(_urefs) == 1, (_items_ok, _fatals_ok))
+        _ref_uri_map = {k: ("https://example.invalid/files/r1", "image/jpeg") for k in _urefs}
+        _jsonl_in = _gib.build_jsonl_lines(_items_ok, _ref_uri_map)
+        _parsed_req = json.loads(_jsonl_in.strip())
+        check("gemini_image_batch JSONL carries key, fileData ref, and 16:9 imageConfig",
+              _parsed_req["key"] == "slide_01_candidate_2"
+              and any("fileData" in p for p in _parsed_req["request"]["contents"][0]["parts"])
+              and _parsed_req["request"]["generationConfig"]["imageConfig"]["aspectRatio"] == "16:9",
+              _parsed_req)
+        _fake_out_b64 = base64.b64encode(b"\xff\xd8\xff\xe0batchimg").decode("ascii")
+        _jsonl_out = json.dumps({
+            "key": "slide_01_candidate_2",
+            "response": {"candidates": [{"content": {"parts": [
+                {"inlineData": {"mimeType": "image/jpeg", "data": _fake_out_b64}}
+            ]}}]},
+        }) + "\n"
+        _col = _gib.save_batch_results(
+            _simgs,
+            {"batch_name": "batches/test1", "model": "gemini-3.1-flash-image",
+             "image_size": "1K", "items": _items_ok},
+            jsonl_text=_jsonl_out,
+        )
+        _plog = json.loads((_simgs / "panel_log.json").read_text())
+        check("gemini_image_batch collect saves image to studio_images and logs panel lineage",
+              len(_col["saved"]) == 1 and not _col["errors"]
+              and (_simgs / "slide_01_candidate_2.jpg").read_bytes() == b"\xff\xd8\xff\xe0batchimg"
+              and _plog[-1]["transport"] == "batchGenerateContent", (_col, _plog))
+        check("gemini_image_batch recognizes both BATCH_STATE_* and JOB_STATE_* terminal/succeeded states",
+              {"BATCH_STATE_SUCCEEDED", "JOB_STATE_SUCCEEDED", "BATCH_STATE_PARTIALLY_SUCCEEDED"}.issubset(_gib.SUCCEEDED_STATES)
+              and {"BATCH_STATE_SUCCEEDED", "BATCH_STATE_FAILED", "BATCH_STATE_CANCELLED", "BATCH_STATE_EXPIRED",
+                   "JOB_STATE_SUCCEEDED", "JOB_STATE_FAILED"}.issubset(_gib.TERMINAL_STATES)
+              and _gib.batch_state({"metadata": {"state": "BATCH_STATE_SUCCEEDED"}}) in _gib.SUCCEEDED_STATES,
+              (_gib.SUCCEEDED_STATES, _gib.TERMINAL_STATES))
+
+        # --- Multi-round post-QA batching (R1 -> QA fix -> R2/R3 batch) ---
+        # 1. --sheets-missing includes unfinalized 'review' sheets (failed R1 QA)
+        (_simgs / "sheet_Sita_candidate_1.jpg").write_bytes(b"\xff\xd8\xff\xe0sita1")
+        _sh_r2 = _gib.resolve_batch_targets(_out, _ch, sheets_missing=True)
+        check("gemini_image_batch --sheets-missing picks unfinalized review sheets for Round 2",
+              _sh_r2 == [{"kind": "sheet", "ref": "Sita"}], _sh_r2)
+
+        # 2. Both-copies prompt sync gate catches stale comic_render_plan vs comic_muse_prompts
+        _rp_file = _cdir / f"comic_render_plan_{_ch}.json"
+        _rp_orig = _rp_file.read_text(encoding="utf-8")
+        _rp_drift = json.loads(_rp_orig)
+        _rp_drift["slides"][0]["muse_prompt"] = "STALE OLD PROMPT"
+        _rp_file.write_text(json.dumps(_rp_drift), encoding="utf-8")
+        _it_drift, _fat_drift, _ = _gib.build_batch_plan(
+            _out, _ch, [{"kind": "panel", "slide": 1}],
+            count=1, model="gemini-3.1-flash-image", image_size="1K",
+        )
+        check("gemini_image_batch fails closed at $0 when render_plan and muse_prompts diverge",
+              not _it_drift and any("mismatch" in f for f in _fat_drift), _fat_drift)
+        _rp_file.write_text(_rp_orig, encoding="utf-8")
+
+        # 3. Round tracking, unchanged-prompt warning, and 3-round budget guard
+        _gib.write_ledger(_simgs, [
+            {"batch_name": "batches/r1", "state": "BATCH_STATE_SUCCEEDED", "collected": True,
+             "items": _items_ok, "failed_keys": []},
+            {"batch_name": "batches/failed_ignored", "state": "BATCH_STATE_FAILED", "collected": False,
+             "items": _items_ok},
+        ])
+        _paid1 = _gib.count_paid_rounds(_simgs)
+        check("gemini_image_batch counts succeeded rounds and ignores failed batches",
+              _paid1.get(("panel", "1")) == 1, _paid1)
+        _it_r2, _fat_r2, _ = _gib.build_batch_plan(
+            _out, _ch, [{"kind": "panel", "slide": 1}],
+            count=1, model="gemini-3.1-flash-image", image_size="1K",
+        )
+        _warns_r2 = _gib.audit_batch_plan(_simgs, _it_r2)
+        check("gemini_image_batch infers Round 2, next candidate_3, and warns on unchanged prompt",
+              not _fat_r2 and _it_r2[0]["round"] == 2
+              and _it_r2[0]["dest_file"] == "slide_01_candidate_3.jpg"
+              and any("prompt unchanged" in w for w in _warns_r2), (_it_r2, _warns_r2))
+        _gib.write_ledger(_simgs, [
+            {"batch_name": f"batches/r{i}", "state": "BATCH_STATE_SUCCEEDED", "collected": True,
+             "items": _items_ok, "failed_keys": []}
+            for i in (1, 2, 3)
+        ])
+        _it_cap, _fat_cap, _ = _gib.build_batch_plan(
+            _out, _ch, [{"kind": "panel", "slide": 1}],
+            count=1, model="gemini-3.1-flash-image", image_size="1K", max_rounds=3,
+        )
+        _it_ovr, _fat_ovr, _ = _gib.build_batch_plan(
+            _out, _ch, [{"kind": "panel", "slide": 1}],
+            count=1, model="gemini-3.1-flash-image", image_size="1K", max_rounds=0,
+        )
+        check("gemini_image_batch enforces 3-round cap and allows max_rounds=0 override",
+              not _it_cap and any("3/3 paid rounds" in f for f in _fat_cap)
+              and not _fat_ovr and len(_it_ovr) == 1, (_fat_cap, _fat_ovr))
+
+        # 4. critique_packet auto-latest + finalize --latest pick highest candidate (Round 2+)
+        check("critique_packet.latest_candidate picks highest candidate index",
+              _cp.latest_candidate(_simgs, "panel", "1") == (_simgs / "slide_01_candidate_2.jpg"))
+        check("finalize.latest_candidate_index picks highest candidate index",
+              _fin.latest_candidate_index(_simgs, "panel", "1") == 2)
+
+        # 5. loop_batch & studio_loop route Gemini --live through 50%-off Gemini Batch API
+        _gib.write_ledger(_simgs, [])  # reset ledger for stubbed batch submit+collect test
+        (_cdir / f"comic_muse_prompts_{_ch}.json").write_text(json.dumps([
+            {"slide": 1, "slide_label": "Slide01 - Dawn",
+             "muse_prompt": "Rama stands in warm dawn light holding his bow."},
+            {"slide": 2, "slide_label": "Slide02 - Fixed",
+             "muse_prompt": "Rama stands calm in the clearing after QA fix."},
+        ]), encoding="utf-8")
+        _rp_fixed = json.loads(_rp_orig)
+        _rp_fixed["slides"][1]["muse_prompt"] = "Rama stands calm in the clearing after QA fix."
+        _rp_file.write_text(json.dumps(_rp_fixed), encoding="utf-8")
+        # Finalize slide 1 (passed R1 QA) so --slides-missing selects ONLY slide 2 for R2 batch
+        (_simgs / "slide_01_final.jpg").write_bytes(b"\xff\xd8\xff\xe0s1fin")
+        _sl_missing = _gib.resolve_batch_targets(_out, _ch, slides_missing=True)
+        check("gemini_image_batch --slides-missing selects only unfinalized failed slides for R2",
+              _sl_missing == [{"kind": "panel", "slide": 2}], _sl_missing)
+
+        import contextlib as _cl
+        import io as _io
+        import image_gen as _ig_mod
+        import server as _srv_mod
+        _orig_fns = (
+            _srv_mod.resolve_mythology,
+            _ig_mod.gemini_credentials,
+            _gib.upload_bytes_resumable,
+            _gib.create_batch_job,
+            _gib.get_batch_job,
+            _gib.download_batch_results,
+            _ig_mod._gemini_generate_sync,
+        )
+        _batch_submits = []
+        _sync_calls = []
+        try:
+            _srv_mod.resolve_mythology = lambda m: (Path(tmp), _out)
+            _ig_mod.gemini_credentials = lambda: ("fake-key", "https://example.invalid/v1beta")
+            _gib.upload_bytes_resumable = lambda data, mt, name, key, base, timeout=180: {
+                "name": f"files/{name}", "uri": f"https://example.invalid/files/{name}", "mimeType": mt
+            }
+            def _fake_create(*, model, input_file_name, display_name, api_key, base_url, timeout=120):
+                _batch_submits.append((model, input_file_name, display_name))
+                return {"name": f"batches/fake_{len(_batch_submits)}", "metadata": {"state": "BATCH_STATE_PENDING"}}
+            _gib.create_batch_job = _fake_create
+            _gib.get_batch_job = lambda name, key, base, timeout=60: {
+                "name": name,
+                "metadata": {"state": "BATCH_STATE_SUCCEEDED"},
+                "response": {"responsesFile": f"files/{name}_out"},
+            }
+            def _fake_download(fname, key, base, timeout=300):
+                led = _gib.read_ledger(_simgs)
+                ent = led[-1]
+                return "\n".join(
+                    json.dumps({
+                        "key": it["key"],
+                        "response": {"candidates": [{"content": {"parts": [
+                            {"inlineData": {"mimeType": "image/jpeg", "data": _fake_out_b64}}
+                        ]}}]},
+                    })
+                    for it in ent["items"]
+                ) + "\n"
+            _gib.download_batch_results = _fake_download
+            _ig_mod._gemini_generate_sync = lambda **kw: _sync_calls.append(kw)
+
+            _buf_lb = _io.StringIO()
+            with _cl.redirect_stdout(_buf_lb), _cl.redirect_stderr(_io.StringIO()):
+                _rc_lb = _lb.main([
+                    "--chapter", _ch, "--slides-missing", "--provider", "gemini", "--live",
+                ])
+            _lb_rec = json.loads(_buf_lb.getvalue().strip().splitlines()[-1])
+            check("loop_batch --slides-missing --provider gemini --live submits 50%-off Batch API job",
+                  _rc_lb == 0 and len(_batch_submits) == 1 and not _sync_calls
+                  and _lb_rec["transport"] == "batchGenerateContent"
+                  and _lb_rec["candidates"] == ["slide_02_candidate_1.jpg"]
+                  and (_simgs / "slide_02_candidate_1.jpg").is_file(),
+                  (_rc_lb, _lb_rec, _batch_submits, _sync_calls))
+
+            _buf_sl = _io.StringIO()
+            with _cl.redirect_stdout(_buf_sl), _cl.redirect_stderr(_io.StringIO()):
+                _rc_sl = loop.main([
+                    "--chapter", _ch, "--slide", "2", "--provider", "gemini", "--live",
+                ])
+            check("studio_loop --provider gemini --live defaults to Batch API and allocates candidate_2",
+                  _rc_sl == 0 and len(_batch_submits) == 2 and not _sync_calls
+                  and (_simgs / "slide_02_candidate_2.jpg").is_file(),
+                  (_rc_sl, _buf_sl.getvalue(), _batch_submits, _sync_calls))
+        finally:
+            (
+                _srv_mod.resolve_mythology,
+                _ig_mod.gemini_credentials,
+                _gib.upload_bytes_resumable,
+                _gib.create_batch_job,
+                _gib.get_batch_job,
+                _gib.download_batch_results,
+                _ig_mod._gemini_generate_sync,
+            ) = _orig_fns
+
+        # 6. prescan_prompt advisory length warning (> 1600 chars)
+        _lf, _lw = loop.prescan_prompt("Rama stands calmly in the clearing. " * 55, "16:9")
+        check("prescan_prompt emits non-fatal warning when prompt exceeds 1600 chars",
+              not _lf and any("prompt length" in w and "> 1600" in w for w in _lw), (_lf, _lw))
+
+        # 7. --smart-count allocates 2 candidates for 3+ char R1 panels, 1 for simpler or R2+
+        (_simgs / "sheet_Sita_final.jpg").write_bytes(b"\xff\xd8\xff\xe0sita")
+        (_simgs / "sheet_Lakshmana_final.jpg").write_bytes(b"\xff\xd8\xff\xe0lak")
+        _sb_sc = json.loads((_cdir / f"comic_storyboard_{_ch}.json").read_text(encoding="utf-8"))
+        _sb_sc.append({
+            "slide": 3, "slide_label": "Slide03 - Trio", "title": "Trio",
+            "type": "scene", "on_slide_text": "All three meet.",
+            "characters": ["Rama", "Sita", "Lakshmana"], "location": None, "rationale": "r",
+        })
+        (_cdir / f"comic_storyboard_{_ch}.json").write_text(json.dumps(_sb_sc), encoding="utf-8")
+        _mp_sc = json.loads((_cdir / f"comic_muse_prompts_{_ch}.json").read_text(encoding="utf-8"))
+        _mp_sc.append({
+            "slide": 3, "slide_label": "Slide03 - Trio",
+            "muse_prompt": "Rama, Sita, and Lakshmana stand together in warm morning light.",
+        })
+        (_cdir / f"comic_muse_prompts_{_ch}.json").write_text(json.dumps(_mp_sc), encoding="utf-8")
+        _rp_sc = json.loads(_rp_file.read_text(encoding="utf-8"))
+        _rp_sc["roster"].append({
+            "name": "Lakshmana", "kind": "character", "flow_ref": "Lakshmana",
+            "image_prompt": "Full figure prince Lakshmana",
+        })
+        _rp_sc["slides"].append({
+            "slide": 3, "slide_label": "Slide03 - Trio",
+            "muse_prompt": "Rama, Sita, and Lakshmana stand together in warm morning light.",
+            "subjects": [
+                {"name": "Rama", "kind": "character"},
+                {"name": "Sita", "kind": "character"},
+                {"name": "Lakshmana", "kind": "character"},
+            ],
+            "size": "1536x1024",
+        })
+        _rp_file.write_text(json.dumps(_rp_sc), encoding="utf-8")
+        _gib.write_ledger(_simgs, [])
+        (_simgs / "panel_log.json").unlink(missing_ok=True)
+        _it_sc, _fat_sc, _ = _gib.build_batch_plan(
+            _out, _ch, [{"kind": "panel", "slide": 1}, {"kind": "panel", "slide": 3}],
+            count=1, model="gemini-3.1-flash-image", image_size="1K", smart_count=True,
+        )
+        _sc_s1 = [it for it in _it_sc if it.get("slide") == 1]
+        _sc_s3 = [it for it in _it_sc if it.get("slide") == 3]
+        _gib.write_ledger(_simgs, [{
+            "batch_name": "batches/r1_trio", "state": "BATCH_STATE_SUCCEEDED",
+            "collected": True, "items": _sc_s3, "failed_keys": [],
+        }])
+        _it_sc_r2, _fat_sc_r2, _ = _gib.build_batch_plan(
+            _out, _ch, [{"kind": "panel", "slide": 3}],
+            count=1, model="gemini-3.1-flash-image", image_size="1K", smart_count=True,
+        )
+        check("gemini_image_batch smart_count allocates 2 on 3+ char R1 panel, 1 on 1-char or R2+",
+              not _fat_sc and not _fat_sc_r2
+              and len(_sc_s1) == 1 and len(_sc_s3) == 2 and len(_it_sc_r2) == 1,
+              (_fat_sc, _fat_sc_r2, len(_sc_s1), len(_sc_s3), len(_it_sc_r2)))
+
+        # 8. --edit-from + --edit-note surgical repair guards, JSONL ordering, and audit
+        _, _fat_no_base, _ = _gib.build_batch_plan(
+            _out, _ch, [{"kind": "panel", "slide": 2}],
+            count=1, model="gemini-3.1-flash-image", image_size="1K",
+            edit_note="Fix hand grip",
+        )
+        _, _fat_multi, _ = _gib.build_batch_plan(
+            _out, _ch, [{"kind": "panel", "slide": 1}, {"kind": "panel", "slide": 2}],
+            count=1, model="gemini-3.1-flash-image", image_size="1K",
+            edit_from="slide_02_candidate_1.jpg", edit_note="Fix hand grip",
+        )
+        _, _fat_miss, _ = _gib.build_batch_plan(
+            _out, _ch, [{"kind": "panel", "slide": 2}],
+            count=1, model="gemini-3.1-flash-image", image_size="1K",
+            edit_from="does_not_exist.jpg", edit_note="Fix hand grip",
+        )
+        _, _fat_gore_note, _ = _gib.build_batch_plan(
+            _out, _ch, [{"kind": "panel", "slide": 2}],
+            count=1, model="gemini-3.1-flash-image", image_size="1K",
+            edit_from="slide_02_candidate_1.jpg", edit_note="Add blood on the weapon",
+        )
+        _it_ed, _fat_ed, _urefs_ed = _gib.build_batch_plan(
+            _out, _ch, [{"kind": "panel", "slide": 2}],
+            count=1, model="gemini-3.1-flash-image", image_size="1K",
+            edit_from="slide_02_candidate_1.jpg",
+            edit_note="Place both hands firmly on the vina neck and strings across his torso.",
+        )
+        _base_resolved = str((_simgs / "slide_02_candidate_1.jpg").resolve())
+        _u_ed = {k: (f"https://example.invalid/files/{i}", "image/jpeg")
+                 for i, k in enumerate(sorted(_urefs_ed))}
+        _ed_row = json.loads(_gib.build_jsonl_lines(_it_ed, _u_ed).strip())
+        _ed_parts = _ed_row["request"]["contents"][0]["parts"]
+        _gib.write_ledger(_simgs, [{
+            "batch_name": "batches/prev_same_prompt", "state": "BATCH_STATE_SUCCEEDED",
+            "collected": True, "items": _it_ed, "failed_keys": [],
+        }])
+        _warns_ed = _gib.audit_batch_plan(_simgs, _it_ed)
+        check("gemini_image_batch --edit-from validates inputs, prepends base image, and skips unchanged-prompt warning",
+              bool(_fat_no_base) and bool(_fat_multi) and bool(_fat_miss) and bool(_fat_gore_note)
+              and not _fat_ed and len(_it_ed) == 1
+              and _base_resolved in _urefs_ed
+              and _it_ed[0].get("edit_from") == _base_resolved
+              and "Base candidate image to edit (slide_02_candidate_1.jpg)" in _ed_parts[1]["text"]
+              and "Reference sheet for Rama" in _ed_parts[3]["text"]
+              and not any("prompt unchanged" in w for w in _warns_ed),
+              (_fat_no_base, _fat_multi, _fat_miss, _fat_gore_note, _fat_ed, _it_ed, _ed_parts, _warns_ed))
+
+        # 9. --edits-json mixed multi-target surgical batch + full re-roll in one job
+        _parsed_specs = _gib.parse_edit_specs(
+            json.dumps({"slide_2": {"edit_from": "slide_02_candidate_1.jpg", "edit_note": "Add bright full moon top-right."}})
+        )
+        _, _fat_combo, _ = _gib.build_batch_plan(
+            _out, _ch, [{"kind": "panel", "slide": 2}],
+            count=1, model="gemini-3.1-flash-image", image_size="1K",
+            edit_from="slide_02_candidate_1.jpg", edit_specs=_parsed_specs,
+        )
+        _, _fat_unknown_k, _ = _gib.build_batch_plan(
+            _out, _ch, [{"kind": "panel", "slide": 1}, {"kind": "panel", "slide": 2}],
+            count=1, model="gemini-3.1-flash-image", image_size="1K",
+            edit_specs={"99": {"edit_from": "slide_02_candidate_1.jpg", "edit_note": "Fix moon."}},
+        )
+        _, _fat_spec_gore, _ = _gib.build_batch_plan(
+            _out, _ch, [{"kind": "panel", "slide": 1}, {"kind": "panel", "slide": 2}],
+            count=1, model="gemini-3.1-flash-image", image_size="1K",
+            edit_specs={"2": {"edit_from": "slide_02_candidate_1.jpg", "edit_note": "Add blood stain."}},
+        )
+        _gib.write_ledger(_simgs, [])
+        _it_mix, _fat_mix, _urefs_mix = _gib.build_batch_plan(
+            _out, _ch, [{"kind": "panel", "slide": 1}, {"kind": "panel", "slide": 2}],
+            count=1, model="gemini-3.1-flash-image", image_size="1K",
+            edit_specs=_parsed_specs,
+        )
+        _mix_s1 = next((it for it in _it_mix if it["slide"] == 1), None)
+        _mix_s2 = next((it for it in _it_mix if it["slide"] == 2), None)
+        _u_mix = {k: (f"https://example.invalid/files/{i}", "image/jpeg")
+                  for i, k in enumerate(sorted(_urefs_mix))}
+        _mix_rows = [json.loads(ln) for ln in _gib.build_jsonl_lines(_it_mix, _u_mix).strip().splitlines()]
+        check("gemini_image_batch --edits-json mixes surgical edit and full re-roll in one batch and validates bad specs at $0",
+              bool(_fat_combo) and bool(_fat_unknown_k) and bool(_fat_spec_gore)
+              and not _fat_mix and len(_it_mix) == 2
+              and _mix_s1 is not None and not _mix_s1.get("edit_from")
+              and _mix_s2 is not None and _mix_s2.get("edit_from") == _base_resolved
+              and _mix_s2.get("edit_note") == "Add bright full moon top-right."
+              and _base_resolved in _urefs_mix
+              and not any("Base candidate image to edit" in str(p) for p in _mix_rows[0]["request"]["contents"][0]["parts"])
+              and any("Base candidate image to edit (slide_02_candidate_1.jpg)" in str(p) for p in _mix_rows[1]["request"]["contents"][0]["parts"]),
+              (_fat_combo, _fat_unknown_k, _fat_spec_gore, _fat_mix, _it_mix))
+
+        # 10. gemini_image_batch sheet prescan catches fatal chin-mudra and warns on micro-ring/non-warrior props
+        _rp_sh = json.loads(_rp_file.read_text(encoding="utf-8"))
+        _rp_sh["roster"].append({
+            "name": "BadSage", "kind": "character", "flow_ref": "BadSage",
+            "image_prompt": "Full-figure model-sheet of sage BadSage holding right hand in chin-mudra.",
+        })
+        _rp_sh["roster"].append({
+            "name": "WarnCounselor", "kind": "character", "flow_ref": "WarnCounselor",
+            "image_prompt": "Full-figure model-sheet of royal counselor WarnCounselor wearing a gold signet ring and gripping a palm-leaf scroll.",
+        })
+        _rp_file.write_text(json.dumps(_rp_sh), encoding="utf-8")
+        _it_bsh, _fat_bsh, _ = _gib.build_batch_plan(
+            _out, _ch, [{"kind": "sheet", "ref": "BadSage"}],
+            count=1, model="gemini-3.1-flash-image", image_size="1K",
+        )
+        _it_wsh, _fat_wsh, _ = _gib.build_batch_plan(
+            _out, _ch, [{"kind": "sheet", "ref": "WarnCounselor"}],
+            count=1, model="gemini-3.1-flash-image", image_size="1K",
+        )
+        _wsh_warns = _it_wsh[0].get("prescan_warnings", []) if _it_wsh else []
+        check("gemini_image_batch sheet prescan blocks chin-mudra at $0 and warns on micro-ring/non-warrior props",
+              not _it_bsh and any("literal-token trap" in f for f in _fat_bsh)
+              and not _fat_wsh and len(_it_wsh) == 1
+              and any("micro-finger-ring" in w for w in _wsh_warns)
+              and any("non-warrior-prop" in w for w in _wsh_warns),
+              (_fat_bsh, _fat_wsh, _wsh_warns))
+
+        # 11. Ch8 learnings: borderless panel suffix, text-magnet/tilak prescan + Stage F auto-heal, sheet-facts palette audit
+        import studio_loop as _sloop_ch8
+        import agy_helpers as _agyh_ch8
+        import finalize as _fin_ch8
+        import image_gen as _ig_ch8
+
+        _sent_bl, _, _ = _ig_ch8.compose_prompt_and_refs(
+            prompt="Kavya writes in her notebook at a walnut table.",
+            kind="panel",
+            style_which="comics",
+            extra="",
+            images=_simgs,
+            cast=[],
+        )
+        check("image_gen panel wrapper requests full-bleed borderless art instead of 'single comic panel'",
+              "full-bleed edge-to-edge borderless illustration" in _sent_bl
+              and "single comic panel" not in _sent_bl,
+              _sent_bl)
+
+        _, _w_tm = _sloop_ch8.prescan_prompt(
+            "Kavya underlines three numbered check points beside a folded cream plan sheet.",
+            "16:9",
+            num_staged_faces=1,
+            max_faces=4,
+        )
+        _, _w_tm_ok = _sloop_ch8.prescan_prompt(
+            "Kavya underlines three plain horizontal ink strokes beside an unlabelled folded cream sheet.",
+            "16:9",
+            num_staged_faces=1,
+            max_faces=4,
+        )
+        _, _w_inw = _sloop_ch8.prescan_prompt(
+            "Counselor Sumantra stands angled inward toward the king wearing a white beard and U-shaped tilak.",
+            "16:9",
+            num_staged_faces=2,
+            max_faces=4,
+        )
+        _, _w_throne_ok = _sloop_ch8.prescan_prompt(
+            "Seated center-back on the golden simhasana throne, King Dasharatha wears a kumkum-sandalwood tilak.",
+            "16:9",
+            num_staged_faces=2,
+            max_faces=4,
+        )
+        _got_bad, _probs_bad = _agyh_ch8.validate_panel_chunk(
+            [{"slide": 17, "muse_prompt": "Kavya underlines three numbered check points beside a folded cream plan sheet."}],
+            [{"slide": 17, "characters": ["Kavya"], "location": None}],
+            max_faces=4,
+        )
+        _got_inw, _probs_inw = _agyh_ch8.validate_panel_chunk(
+            [{"slide": 2, "muse_prompt": "Sumantra stands angled inward toward the king wearing a U-shaped tilak."}],
+            [{"slide": 2, "characters": ["Dasharatha", "Sumantra"], "location": "Ayodhya Palace"}],
+            max_faces=4,
+        )
+        check("Ch8 prescan + Stage F auto-heal catch text-magnet props and inward-angle forehead marks without false positives",
+              any("text-magnet prop" in w for w in _w_tm)
+              and not any("text-magnet prop" in w for w in _w_tm_ok)
+              and any("inward-angle forehead-mark" in w for w in _w_inw)
+              and not any("inward-angle forehead-mark" in w for w in _w_throne_ok)
+              and _got_bad is None and any("text-magnet prop" in p for p in _probs_bad)
+              and _got_inw is None and any("inward-angle forehead-mark" in p for p in _probs_inw),
+              (_w_tm, _w_tm_ok, _w_inw, _w_throne_ok, _probs_bad, _probs_inw))
+
+        _pal_swap = _fin_ch8.audit_sheet_facts_palette(
+            {"palette": "ivory silk dhoti with gold zari border, crimson-gold angavastram"},
+            "deep royal maroon silk dhoti with gold-brocade solar motifs, ivory-and-gold silk angavastram",
+            flow_ref="Dasharatha",
+        )
+        _pal_match = _fin_ch8.audit_sheet_facts_palette(
+            {"palette": "yellow-gold dhoti (red-gold trim); red shawl"},
+            "pleated saffron-gold silk pitambara dhoti with crimson-and-gold lotus borders, crimson silk angavastram",
+            flow_ref="Rama",
+        )
+        check("finalize.audit_sheet_facts_palette flags swapped dhoti/angavastram colors and passes warm yellow/saffron-gold agreement",
+              len(_pal_swap) == 2
+              and any("lower_garment" in w for w in _pal_swap)
+              and any("upper_drape" in w for w in _pal_swap)
+              and not _pal_match,
+              (_pal_swap, _pal_match))
 
     print(f"\n{len(FAILS)} failures" if FAILS else "\nSELFTEST PASS")
     return 1 if FAILS else 0

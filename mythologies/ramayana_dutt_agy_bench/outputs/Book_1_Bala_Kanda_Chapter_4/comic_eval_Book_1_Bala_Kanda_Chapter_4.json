@@ -1,0 +1,32 @@
+{
+  "verdict": "PASS",
+  "gate": "structural",
+  "dry_run": false,
+  "model": "antigravity:pro/pro/flash",
+  "structural_ok": true,
+  "corpus": "ramayana_dutt_agy_bench",
+  "counts": {
+    "slides": 20,
+    "extracted_characters": 52,
+    "extracted_scenes": 21
+  },
+  "storyboard_layer_a": {
+    "layer": "A",
+    "target": "storyboard",
+    "verdict": "PASS",
+    "issues": [],
+    "counts": {
+      "slides": 20
+    }
+  },
+  "judge": {
+    "strengths": [
+      "Complete ordered coverage: Slides 1-15 track every major story beat in sequence (Valmiki's Tamasa meditation, composing 24,000 verses, Kusha and Lava's arrival and Vedic/Ramayana/musical training, forest assembly singing, gifts, and blessing, Ayodhya street encounter, and palace recitation before Rama, Lakshmana, Bharata, and Shatrughna), followed with no interleaving by Slides 16-20 covering all five reflection takeaways in exact order.",
+      "High fidelity across scenes and reflections: scene captions and Rama's dialogue on Slides 12 and 14 stay faithful to the English narration without inventing events or ungrounded claims, while insight Slides 16-20 accurately compress each reflection's reasoning and action step with no added philosophy.",
+      "Strict ingredient discipline: slides 1-20 have matching sequential slide numbers, slide_label values (Slide01-Slide20), and titles; every character matches the exact canonical entity list (Valmiki, Kusha, Lava, Rama, Lakshmana, Bharata, Shatrughna, plus Kavya on insight slides only); every location matches the canonical scene list (Tamasa Riverbank, Valmiki's Hermitage, Sages' Hermitage, Ayodhya, Ayodhya Palace, and null on insights).",
+      "Well-formed panel text: all 15 scene slides have self-contained, child-clear on_slide_text between 34 and 46 words (within the 30-60 word range), and all 5 insight slides pair a real question and a 3-layer answer (story insight, modern parallel, weekly practice) with a Q&A on_slide_text that opens with the question, answers plainly, and lands on a takeaway lens."
+    ],
+    "verdict": "PASS",
+    "weaknesses": []
+  }
+}

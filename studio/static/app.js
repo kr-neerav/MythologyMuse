@@ -1,5 +1,16 @@
 const $ = (id) => document.getElementById(id);
 let BUNDLE = null;
+let NARRATION_LANG = "both";
+let NARRATION_SECTION = "all";
+
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 async function api(path, opts) {
   let r;
@@ -25,17 +36,28 @@ async function refreshKey() {
   } catch (e) { /* badge stays neutral */ }
 }
 
-async function refreshChapters() {
+let LOAD_SEQ = 0;
+
+function showLoadError(e) {
+  $("meta").innerHTML = "<h3>Studio</h3><div class='row'>" + esc(e && e.message ? e.message : e) + "</div>";
+}
+
+async function refreshChapters(keepSelected = true) {
   const myth = $("myth").value.trim();
   refreshKey();
   const data = await api("/api/chapters?mythology=" + encodeURIComponent(myth));
   const sel = $("chapter");
+  const prev = keepSelected ? sel.value : "";
   sel.innerHTML = "";
   for (const c of data.chapters) {
     const o = document.createElement("option");
     o.value = c; o.textContent = c;
     sel.appendChild(o);
   }
+  if (prev && data.chapters.includes(prev)) {
+    sel.value = prev;
+  }
+  return data.chapters;
 }
 
 function pill(text, cls) {
@@ -43,11 +65,44 @@ function pill(text, cls) {
 }
 
 async function loadChapter() {
+  const seq = ++LOAD_SEQ;
   const myth = $("myth").value.trim();
   const id = $("chapter").value;
-  BUNDLE = await api("/api/chapter?mythology=" + encodeURIComponent(myth)
+  if (!id) {
+    BUNDLE = null;
+    $("meta").innerHTML = `<h3>Studio</h3><div class="row">No chapters found under ${esc(myth)}.</div>`;
+    $("slides").innerHTML = "";
+    if ($("slidesReview")) $("slidesReview").innerHTML = "";
+    if ($("narrationBar")) $("narrationBar").innerHTML = "";
+    if ($("narrationView")) $("narrationView").innerHTML = "";
+    return;
+  }
+  const bundle = await api("/api/chapter?mythology=" + encodeURIComponent(myth)
     + "&id=" + encodeURIComponent(id));
+  if (seq !== LOAD_SEQ) return;
+  BUNDLE = bundle;
   render();
+}
+
+async function syncAndLoad() {
+  const seq = ++LOAD_SEQ;
+  try {
+    const chapters = await refreshChapters(true);
+    if (seq !== LOAD_SEQ) return;
+    if (!chapters.length) {
+      await loadChapter();
+      return;
+    }
+    const myth = $("myth").value.trim();
+    const id = $("chapter").value;
+    const bundle = await api("/api/chapter?mythology=" + encodeURIComponent(myth)
+      + "&id=" + encodeURIComponent(id));
+    if (seq !== LOAD_SEQ) return;
+    BUNDLE = bundle;
+    render();
+  } catch (e) {
+    if (seq === LOAD_SEQ) showLoadError(e);
+  }
 }
 
 function render() {
@@ -232,6 +287,7 @@ function render() {
       `gc-${slide}-${idx}`, btn);
   });
   renderSlidesTab(imgUrl);
+  renderNarrationTab();
 }
 
 /* Slides tab: one full-width final per slide, English text below.
@@ -248,7 +304,7 @@ function renderSlidesTab(imgUrl) {
     const visual = s.panel_final
       ? `<img class="zoomable readhero" title="Hover to preview, click to zoom" src="${imgUrl(s.panel_final)}" alt="slide ${s.slide} final">`
       : `<div class="readmock">${s.mock_panel}<div class="chip missing">final not generated yet</div></div>`;
-    return `<article class="readslide"><div>${visual}</div>
+    return `<article class="readslide" id="readslide-${s.slide}"><div>${visual}</div>
       <h4>${s.slide_label}</h4>
       <p class="readenglish">${s.on_slide_text || "—"}</p>
       <div class="rev">${pill(st.decision || "unreviewed", st.decision || "")}
@@ -267,12 +323,196 @@ function renderSlidesTab(imgUrl) {
   });
 }
 
+function renderNarrationTab() {
+  const bar = $("narrationBar");
+  const view = $("narrationView");
+  if (!bar || !view || !BUNDLE) return;
+  if (!BUNDLE.narration) {
+    bar.innerHTML = "";
+    view.innerHTML = '<div class="card">Studio backend did not return narration data (server.py is running an older version). Restart studio/server.py and reload.</div>';
+    return;
+  }
+
+  const nar = BUNDLE.narration;
+  const allSegs = Array.isArray(nar.segments) ? nar.segments : [];
+  const myth = $("myth").value.trim();
+  const audioUrl = (f) => "/api/studio-audio?mythology=" + encodeURIComponent(myth)
+    + "&chapter=" + encodeURIComponent(BUNDLE.chapter)
+    + "&file=" + encodeURIComponent(f);
+
+  const hasBothSections = (nar.narration_count || 0) > 0 && (nar.discussion_count || 0) > 0;
+  let activeSec = NARRATION_SECTION;
+  let visibleSegs = activeSec === "all"
+    ? allSegs
+    : allSegs.filter((s) => s.section === activeSec);
+  if (!visibleSegs.length && allSegs.length) {
+    activeSec = "all";
+    visibleSegs = allSegs;
+  }
+
+  const langBtn = (id, label) => `<button class="${NARRATION_LANG === id ? "active" : "ghost"}" data-nar-lang="${id}">${label}</button>`;
+  const secBtn = (id, label) => `<button class="${activeSec === id ? "active" : "ghost"}" data-nar-sec="${id}">${label}</button>`;
+  const qaPill = (label, verdict) => {
+    if (!verdict) return "";
+    const cls = verdict === "APPROVED" ? "pass" : verdict === "REJECTED" ? "fail" : "";
+    return pill(`${label}: ${esc(verdict)}`, cls);
+  };
+
+  const copyBtns = [];
+  if (NARRATION_LANG !== "hi") copyBtns.push(`<button class="ghost" data-copy-lang="en">Copy English</button>`);
+  if (NARRATION_LANG !== "en") copyBtns.push(`<button class="ghost" data-copy-lang="hi">Copy Hindi</button>`);
+
+  const summaryBits = [
+    `${nar.narration_count || 0} story · ${nar.discussion_count || 0} reflection`,
+    `${nar.en_words || 0} EN words · ${nar.hi_words || 0} HI words`,
+    `EN audio ${nar.audio_en_count || 0}/${nar.total || 0} · HI audio ${nar.audio_hi_count || 0}/${nar.total || 0}`,
+  ];
+  const qaHtml = [qaPill("narration QA", nar.qa_narration), qaPill("reflection QA", nar.qa_discussion)]
+    .filter(Boolean).join(" ");
+
+  bar.innerHTML = `<div class="narcontrols">
+      <div class="nargroup" role="group" aria-label="Language view">
+        ${langBtn("both", "Both")}
+        ${langBtn("en", "English")}
+        ${langBtn("hi", "Hindi")}
+      </div>
+      ${hasBothSections ? `<div class="nargroup" role="group" aria-label="Section filter">
+        ${secBtn("all", "All")}
+        ${secBtn("narration", "Story")}
+        ${secBtn("discussion", "Reflection")}
+      </div>` : ""}
+      <div class="nargroup">
+        ${copyBtns.join("")}
+      </div>
+    </div>
+    <div class="narsummary">
+      <span>${summaryBits.join(" · ")}</span>
+      ${qaHtml}
+    </div>`;
+
+  if (!allSegs.length) {
+    view.innerHTML = `<div class="card">No English or Hindi narration files found for this chapter yet.</div>`;
+  } else {
+    const tracks = [];
+    if (NARRATION_LANG !== "hi" && nar.track_en) {
+      tracks.push(`<div class="nartrack"><div class="narcol-head"><span>Full Chapter Audio (English)</span></div>`
+        + `<audio class="naraudio" controls preload="none" src="${audioUrl(nar.track_en)}"></audio></div>`);
+    }
+    if (NARRATION_LANG !== "en" && nar.track_hi) {
+      tracks.push(`<div class="nartrack"><div class="narcol-head"><span>Full Chapter Audio (Hindi)</span></div>`
+        + `<audio class="naraudio" controls preload="none" src="${audioUrl(nar.track_hi)}"></audio></div>`);
+    }
+    const tracksHtml = tracks.length ? `<div class="nartracks">${tracks.join("")}</div>` : "";
+
+    const renderLangCol = (label, text, cls, langAttr, dur, audioPath) => {
+      const durHtml = dur != null ? `<span>${Number(dur).toFixed(1)}s</span>` : "";
+      const audioHtml = audioPath
+        ? `<audio class="naraudio" controls preload="none" src="${audioUrl(audioPath)}"></audio>`
+        : "";
+      const attr = langAttr ? ` lang="${langAttr}"` : "";
+      return `<div>
+        <div class="narcol-head"><span>${label}</span>${durHtml}</div>
+        <p class="nartext ${cls}"${attr}>${esc(text) || "-"}</p>
+        ${audioHtml}
+      </div>`;
+    };
+
+    let lastSec = "";
+    const segHtml = visibleSegs.map((seg) => {
+      let heading = "";
+      if (activeSec === "all" && seg.section !== lastSec) {
+        lastSec = seg.section;
+        const title = seg.section === "discussion"
+          ? `Reflection (${nar.discussion_count || 0})`
+          : `Story Narration (${nar.narration_count || 0})`;
+        heading = `<h3 class="narsec">${title}</h3>`;
+      }
+      const idxStr = "#" + String(seg.index).padStart(2, "0");
+      const secLabel = seg.section === "discussion" ? "reflection" : "story";
+      const charChip = seg.character ? `<span class="chip">${esc(seg.character)}</span>` : "";
+      const emoPill = seg.emotion ? pill(esc(seg.emotion)) : "";
+      const slideBtns = (seg.slides || []).map((n) =>
+        `<button class="ghost narjump" data-jump-slide="${n}">Slide ${n}</button>`
+      ).join("");
+
+      const cols = [];
+      if (NARRATION_LANG !== "hi") {
+        cols.push(renderLangCol("English", seg.english, "nartext-en", "", seg.duration_en_s, seg.audio_en));
+      }
+      if (NARRATION_LANG !== "en") {
+        cols.push(renderLangCol("Hindi", seg.hindi, "nartext-hi", "hi", seg.duration_hi_s, seg.audio_hi));
+      }
+
+      return `${heading}<article class="narseg">
+        <div class="narseg-head">
+          <span class="narseg-idx">${idxStr}</span>
+          <span class="chip">${secLabel}</span>
+          ${charChip}${emoPill}${slideBtns}
+        </div>
+        <div class="narseg-cols lang-${NARRATION_LANG}">${cols.join("")}</div>
+      </article>`;
+    }).join("");
+
+    view.innerHTML = tracksHtml + segHtml;
+  }
+
+  bar.querySelectorAll("[data-nar-lang]").forEach((btn) => {
+    btn.onclick = () => {
+      NARRATION_LANG = btn.dataset.narLang;
+      renderNarrationTab();
+    };
+  });
+  bar.querySelectorAll("[data-nar-sec]").forEach((btn) => {
+    btn.onclick = () => {
+      NARRATION_SECTION = btn.dataset.narSec;
+      renderNarrationTab();
+    };
+  });
+  bar.querySelectorAll("[data-copy-lang]").forEach((btn) => {
+    btn.onclick = async () => {
+      const key = btn.dataset.copyLang === "hi" ? "hindi" : "english";
+      const txt = visibleSegs.map((s) => s[key]).filter(Boolean).join("\n\n");
+      const orig = btn.textContent;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(txt);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = txt;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        }
+        btn.textContent = "Copied";
+        setTimeout(() => { btn.textContent = orig; }, 1500);
+      } catch (e) {
+        btn.textContent = "Copy failed";
+        setTimeout(() => { btn.textContent = orig; }, 1500);
+      }
+    };
+  });
+  view.querySelectorAll("[data-jump-slide]").forEach((btn) => {
+    btn.onclick = () => {
+      const n = btn.dataset.jumpSlide;
+      showTab("slides");
+      const target = document.getElementById("readslide-" + n);
+      if (target && target.scrollIntoView) {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    };
+  });
+}
+
 function showTab(name) {
-  const review = name !== "slides";
-  $("tab-review").hidden = !review;
-  $("tab-slides").hidden = review;
-  $("tabbtn-review").className = "tab" + (review ? " active" : "");
-  $("tabbtn-slides").className = "tab" + (review ? "" : " active");
+  const TABS = ["review", "slides", "narration"];
+  const active = TABS.includes(name) ? name : "review";
+  for (const t of TABS) {
+    $("tab-" + t).hidden = (t !== active);
+    $("tabbtn-" + t).className = "tab" + (t === active ? " active" : "");
+  }
 }
 
 async function pickPanel(slide, file, btn) {
@@ -592,9 +832,16 @@ async function postReview(slide, decision, note) {
   await loadChapter();
 }
 
-$("load").onclick = loadChapter;
+$("load").onclick = syncAndLoad;
+$("myth").onchange = syncAndLoad;
+$("myth").onkeydown = (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    syncAndLoad();
+  }
+};
+$("chapter").onchange = () => loadChapter().catch(showLoadError);
 $("tabbtn-review").onclick = () => showTab("review");
 $("tabbtn-slides").onclick = () => showTab("slides");
-refreshChapters().then(() => loadChapter()).catch((e) => {
-  $("meta").innerHTML = "<h3>Studio</h3><div class='row'>" + e.message + "</div>";
-});
+$("tabbtn-narration").onclick = () => showTab("narration");
+syncAndLoad();

@@ -12,10 +12,10 @@
   "video_hi": "video_Book_1_Bala_Kanda_Chapter_4_hi.mp4",
   "audio_en": "audio_track_Book_1_Bala_Kanda_Chapter_4_en.wav",
   "audio_hi": "audio_track_Book_1_Bala_Kanda_Chapter_4_hi.wav",
-  "duration_s": null,
-  "duration_en_s": null,
-  "duration_hi_s": null,
-  "durations_timed": false
+  "duration_s": 725.7,
+  "duration_en_s": 725.7,
+  "duration_hi_s": 715.4,
+  "durations_timed": true
  },
  "youtube": {
   "strategy": "Two separate monolingual uploads per chapter (one file = one language).",
@@ -24,7 +24,7 @@
     "upload_file": "video_Book_1_Bala_Kanda_Chapter_4_en.mp4",
     "language": "en",
     "title": "Book1 - Chapter 4 - Kush and Lav Learn the Vedas, Then Sing Rama (English)",
-    "description": "Valmiki first wakes Kush and Lav to the meaning of the Vedas, then gives them the sweet Rama tale they will sing in Rama's own court.\n\nNarrated by Kavya • 17 segments • Each episode has two parts: Kavya narrates the tale, then pauses for reflective questions that connect it to today's decisions and relationships. Told in simple Hindi with a full English rendering.\nSource: Based on Manmatha Nath Dutt's prose Ramayana (Valmiki text via Project Gutenberg); structure, order and completeness kept, language simplified.\n\nThis video is the English telling; the Hindi telling is a separate upload on this channel.\n\nBackground music: \"Meditation Impromptu 01\" by Kevin MacLeod (incompetech.com) — Licensed under CC-BY 4.0: https://creativecommons.org/licenses/by/4.0/\n\n#रामायण #Ramayana #BalaKanda #Kavya",
+    "description": "Valmiki first wakes Kush and Lav to the meaning of the Vedas, then gives them the sweet Rama tale they will sing in Rama's own court.\n\nNarrated by Kavya • 17 segments • Each episode has two parts: Kavya narrates the tale, then pauses for reflective questions that connect it to today's decisions and relationships. Told in simple Hindi with a full English rendering.\nSource: Based on Manmatha Nath Dutt's prose Ramayana (Valmiki text via Project Gutenberg); structure, order and completeness kept, language simplified.\n\nThis video is the English telling; the Hindi telling is a separate upload on this channel.\n\nBackground music: \"Meditation Impromptu 01\" by Kevin MacLeod (incompetech.com) — Licensed under CC-BY 4.0: https://creativecommons.org/licenses/by/4.0/\n\nChapters:\n00:00 Previously we saw how Maharishi Valmiki asked…\n00:33 After Ram received the kingdom, the revered…\n01:08 While he was thinking this, Kush and…\n01:40 Then the vow-observing Valmiki taught them the…\n02:18 They also understood the rules of drama…\n02:50 One day those pure and noble brothers…\n03:31 Both brothers kept singing together in one…\n04:06 Then gifts began to pour in. One…\n04:43 All the truth-speaking ascetics blessed them and…\n05:13 There Bharata's elder brother Shri Ram saw…\n05:45 At Rama's order both began to sing.…\n06:20 Commanded by Rama, they began to sing…\n06:51 Why did Valmiki first awaken Kush-Lav to…\n07:52 Why did Valmiki not go himself to…\n08:54 Why were even ascetics of hard penance…\n10:01 Why did the all-knowing sages give the…\n11:04 Why did Rama, himself the embodiment of…\n\n#रामायण #Ramayana #BalaKanda #Kavya",
     "tags": [
      "ramayana",
      "ramayan",
@@ -45,14 +45,83 @@
     "category": "Education",
     "playlist": "Ramayana — Mythic Tales and Today's Truth (Hindi + English)",
     "audience": "general — not made for kids",
-    "chapters": [],
+    "chapters": [
+     {
+      "start": "00:00",
+      "title": "Previously we saw how Maharishi Valmiki asked…"
+     },
+     {
+      "start": "00:33",
+      "title": "After Ram received the kingdom, the revered…"
+     },
+     {
+      "start": "01:08",
+      "title": "While he was thinking this, Kush and…"
+     },
+     {
+      "start": "01:40",
+      "title": "Then the vow-observing Valmiki taught them the…"
+     },
+     {
+      "start": "02:18",
+      "title": "They also understood the rules of drama…"
+     },
+     {
+      "start": "02:50",
+      "title": "One day those pure and noble brothers…"
+     },
+     {
+      "start": "03:31",
+      "title": "Both brothers kept singing together in one…"
+     },
+     {
+      "start": "04:06",
+      "title": "Then gifts began to pour in. One…"
+     },
+     {
+      "start": "04:43",
+      "title": "All the truth-speaking ascetics blessed them and…"
+     },
+     {
+      "start": "05:13",
+      "title": "There Bharata's elder brother Shri Ram saw…"
+     },
+     {
+      "start": "05:45",
+      "title": "At Rama's order both began to sing.…"
+     },
+     {
+      "start": "06:20",
+      "title": "Commanded by Rama, they began to sing…"
+     },
+     {
+      "start": "06:51",
+      "title": "Why did Valmiki first awaken Kush-Lav to…"
+     },
+     {
+      "start": "07:52",
+      "title": "Why did Valmiki not go himself to…"
+     },
+     {
+      "start": "08:54",
+      "title": "Why were even ascetics of hard penance…"
+     },
+     {
+      "start": "10:01",
+      "title": "Why did the all-knowing sages give the…"
+     },
+     {
+      "start": "11:04",
+      "title": "Why did Rama, himself the embodiment of…"
+     }
+    ],
     "captions": "Upload English subtitles from english_narration_<ch>.txt once timed files exist."
    },
    "hi": {
     "upload_file": "video_Book_1_Bala_Kanda_Chapter_4_hi.mp4",
     "language": "hi",
     "title": "Book1 - Chapter 4 - Kush and Lav Learn the Vedas, Then Sing Rama (Hindi)",
-    "description": "वाल्मीकि पहले कुश-लव को वेदों के अर्थ से जगाते हैं, फिर मधुर राम-कथा सौंपते हैं जिसे वे राम के ही दरबार में गाएँगे।\n\nकथा: काव्या • 17 खंड • हर कड़ी दो भागों में: पहले काव्या कथा सुनाती हैं, फिर ठहरकर चिंतन-प्रश्नों पर विचार होता है जो कथा को आज के निर्णयों और संबंधों से जोड़ते हैं। सरल-आधुनिक हिंदी में, हर पंक्ति के सहज अंग्रेज़ी रूप के साथ।\nस्रोत: आधार: मनमथा नाथ दत्त का गद्य-रामायण (प्रोजेक्ट गुटेनबर्ग के वाल्मीकि-पाठ पर); मूल संरचना, क्रम और पूर्णता ज्यों की त्यों, भाषा सरल-आधुनिक।\n\nयह वीडियो हिंदी कथा है; अंग्रेज़ी कथा इसी चैनल पर अलग अपलोड के रूप में उपलब्ध है।\n\nBackground music: \"Meditation Impromptu 01\" by Kevin MacLeod (incompetech.com) — Licensed under CC-BY 4.0: https://creativecommons.org/licenses/by/4.0/\n\n#रामायण #Ramayana #BalaKanda #Kavya",
+    "description": "वाल्मीकि पहले कुश-लव को वेदों के अर्थ से जगाते हैं, फिर मधुर राम-कथा सौंपते हैं जिसे वे राम के ही दरबार में गाएँगे।\n\nकथा: काव्या • 17 खंड • हर कड़ी दो भागों में: पहले काव्या कथा सुनाती हैं, फिर ठहरकर चिंतन-प्रश्नों पर विचार होता है जो कथा को आज के निर्णयों और संबंधों से जोड़ते हैं। सरल-आधुनिक हिंदी में, हर पंक्ति के सहज अंग्रेज़ी रूप के साथ।\nस्रोत: आधार: मनमथा नाथ दत्त का गद्य-रामायण (प्रोजेक्ट गुटेनबर्ग के वाल्मीकि-पाठ पर); मूल संरचना, क्रम और पूर्णता ज्यों की त्यों, भाषा सरल-आधुनिक।\n\nयह वीडियो हिंदी कथा है; अंग्रेज़ी कथा इसी चैनल पर अलग अपलोड के रूप में उपलब्ध है।\n\nBackground music: \"Meditation Impromptu 01\" by Kevin MacLeod (incompetech.com) — Licensed under CC-BY 4.0: https://creativecommons.org/licenses/by/4.0/\n\nअध्याय:\n00:00 पिछली बार हमने देखा कि महर्षि वाल्मीकि…\n00:29 राज्य मिलने के बाद पूजनीय महर्षि वाल्मीकि…\n01:03 वाल्मीकि यही सोच रहे थे कि तभी…\n01:36 फिर व्रत का पालन करने वाले वाल्मीकि…\n02:14 वे नाटक के नियम भी समझते थे…\n02:48 एक दिन उन पवित्र और ऊंचे मन…\n03:30 दोनों भाई एक सुर में ऊंचे स्वर…\n04:05 फिर तो उपहारों की झड़ी लग गई।…\n04:39 सत्य बोलने वाले सभी तपस्वियों ने उन्हें…\n05:11 वहीं भरत के बड़े भाई श्रीराम ने…\n05:45 राम के आदेश पर दोनों ने गाना…\n06:22 राम की आज्ञा पाकर वे मार्ग पद्धति…\n06:56 वाल्मीकि ने कुश-लव को पहले वेदार्थ का…\n07:54 इतने महान इतिहास को सुनाने वाल्मीकि स्वयं…\n08:54 कठोर तप वाले ऋषि भी कथा सुनकर…\n09:56 सर्वज्ञ ऋषियों ने गायकों को सोना-मोहरें नहीं…\n10:55 स्वयं मर्यादा-पुरुषोत्तम होकर राम अपनी ही कथा…\n\n#रामायण #Ramayana #BalaKanda #Kavya",
     "tags": [
      "ramayana",
      "ramayan",
@@ -73,7 +142,76 @@
     "category": "Education",
     "playlist": "रामायण — पौराणिक कथाएँ और आज का सच (हिंदी + English)",
     "audience": "general — not made for kids",
-    "chapters": [],
+    "chapters": [
+     {
+      "start": "00:00",
+      "title": "पिछली बार हमने देखा कि महर्षि वाल्मीकि…"
+     },
+     {
+      "start": "00:29",
+      "title": "राज्य मिलने के बाद पूजनीय महर्षि वाल्मीकि…"
+     },
+     {
+      "start": "01:03",
+      "title": "वाल्मीकि यही सोच रहे थे कि तभी…"
+     },
+     {
+      "start": "01:36",
+      "title": "फिर व्रत का पालन करने वाले वाल्मीकि…"
+     },
+     {
+      "start": "02:14",
+      "title": "वे नाटक के नियम भी समझते थे…"
+     },
+     {
+      "start": "02:48",
+      "title": "एक दिन उन पवित्र और ऊंचे मन…"
+     },
+     {
+      "start": "03:30",
+      "title": "दोनों भाई एक सुर में ऊंचे स्वर…"
+     },
+     {
+      "start": "04:05",
+      "title": "फिर तो उपहारों की झड़ी लग गई।…"
+     },
+     {
+      "start": "04:39",
+      "title": "सत्य बोलने वाले सभी तपस्वियों ने उन्हें…"
+     },
+     {
+      "start": "05:11",
+      "title": "वहीं भरत के बड़े भाई श्रीराम ने…"
+     },
+     {
+      "start": "05:45",
+      "title": "राम के आदेश पर दोनों ने गाना…"
+     },
+     {
+      "start": "06:22",
+      "title": "राम की आज्ञा पाकर वे मार्ग पद्धति…"
+     },
+     {
+      "start": "06:56",
+      "title": "वाल्मीकि ने कुश-लव को पहले वेदार्थ का…"
+     },
+     {
+      "start": "07:54",
+      "title": "इतने महान इतिहास को सुनाने वाल्मीकि स्वयं…"
+     },
+     {
+      "start": "08:54",
+      "title": "कठोर तप वाले ऋषि भी कथा सुनकर…"
+     },
+     {
+      "start": "09:56",
+      "title": "सर्वज्ञ ऋषियों ने गायकों को सोना-मोहरें नहीं…"
+     },
+     {
+      "start": "10:55",
+      "title": "स्वयं मर्यादा-पुरुषोत्तम होकर राम अपनी ही कथा…"
+     }
+    ],
     "captions": "Upload Hindi subtitles from hindi_narration_<ch>.txt once timed files exist."
    }
   }
@@ -112,13 +250,13 @@
  "limits_check": {
   "youtube_title_chars": 74,
   "youtube_title_ok": true,
-  "youtube_description_chars": 800,
+  "youtube_description_chars": 1617,
   "youtube_description_ok": true,
   "youtube_tags_chars": 227,
   "youtube_tags_ok": true,
   "youtube_hi_title_chars": 72,
   "youtube_hi_title_ok": true,
-  "youtube_hi_description_chars": 762,
+  "youtube_hi_description_chars": 1491,
   "youtube_hi_description_ok": true
  }
 }

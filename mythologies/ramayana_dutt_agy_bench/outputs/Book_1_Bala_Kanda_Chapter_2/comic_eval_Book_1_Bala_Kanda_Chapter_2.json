@@ -1,0 +1,32 @@
+{
+  "verdict": "PASS",
+  "gate": "structural",
+  "dry_run": false,
+  "model": "antigravity:inherit/pro/flash",
+  "structural_ok": true,
+  "corpus": "ramayana_dutt_agy_bench",
+  "counts": {
+    "slides": 21,
+    "extracted_characters": 40,
+    "extracted_scenes": 16
+  },
+  "storyboard_layer_a": {
+    "layer": "A",
+    "target": "storyboard",
+    "verdict": "PASS",
+    "issues": [],
+    "counts": {
+      "slides": 21
+    }
+  },
+  "judge": {
+    "strengths": [
+      "Coverage and ordering: Slides 1-16 trace every major story beat in sequence from Narada's departure and the Tamasa riverbank walk through the Krauncha shooting, shloka naming, Brahma's visit and mandate, the disciples' chanting, and epic composition; Slides 17-21 follow as a separate insight group covering all five reflections in order without interleaving.",
+      "Fidelity and clarity: Scene captions and dialogue preserve the narration's plot and meanings without invented events, simplifying Sanskrit poetic terms for young readers, while the insight slides faithfully compress each reflection with no added philosophy.",
+      "Ingredient and label discipline: All 21 slides have sequential numbering, consistent Slide01-Slide21 labels matching their titles, valid text_mode/speaker pairings, and only canonical character and location names from the provided entity lists (plus Kavya on insight slides).",
+      "Panel text compliance: Every scene slide's on_slide_text is self-contained and sits cleanly inside the 30-60 word range (45-49 words each), and every insight slide carries a clear question, a 3-layer answer with a concrete step, and Q&A-structured on_slide_text landing on a takeaway lens."
+    ],
+    "verdict": "PASS",
+    "weaknesses": []
+  }
+}

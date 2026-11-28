@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -21,6 +22,10 @@ PROJECT_ROOT = STUDIO_DIR.parent
 import bundle as bundle_mod
 import state as state_mod
 import image_gen as image_gen_mod
+
+_CHUNK_WAV_RE = re.compile(r"^audio_(en|hi)/chunk_\d{3}\.wav$")
+_RANGE_RE = re.compile(r"^bytes=(\d*)-(\d*)$")
+DEFAULT_MYTHOLOGY = "mythologies/ramayana_dutt_agy_bench"
 
 
 def resolve_mythology(name: str) -> tuple:
@@ -43,6 +48,54 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _send_range_error(self, size: int):
+        self.send_response(416)
+        self.send_header("Content-Range", f"bytes */{size}")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def _serve_wav(self, target: Path):
+        size = target.stat().st_size
+        range_hdr = self.headers.get("Range") or self.headers.get("range")
+        if range_hdr:
+            m = _RANGE_RE.fullmatch(range_hdr.strip())
+            if not m or (not m.group(1) and not m.group(2)) or size == 0:
+                return self._send_range_error(size)
+            start_s, end_s = m.group(1), m.group(2)
+            if not start_s:
+                suffix = int(end_s)
+                if suffix <= 0:
+                    return self._send_range_error(size)
+                start, end = max(0, size - suffix), size - 1
+            else:
+                start = int(start_s)
+                end = int(end_s) if end_s else size - 1
+            if start >= size or end < start:
+                return self._send_range_error(size)
+            end = min(end, size - 1)
+            self.send_response(206)
+            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+            length = end - start + 1
+        else:
+            start, end = 0, size - 1
+            self.send_response(200)
+            length = size
+        self.send_header("Content-Type", "audio/wav")
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Length", str(length))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        if length > 0:
+            remaining = length
+            with target.open("rb") as f:
+                f.seek(start)
+                while remaining > 0:
+                    chunk = f.read(min(65536, remaining))
+                    if not chunk:
+                        break
+                    self.wfile.write(chunk)
+                    remaining -= len(chunk)
+
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
         qs = urllib.parse.parse_qs(parsed.query)
@@ -61,12 +114,12 @@ class Handler(BaseHTTPRequestHandler):
     def _do_GET(self, parsed, qs):
         try:
             if parsed.path == "/api/chapters":
-                myth = qs.get("mythology", ["mythologies/ramayana_dutt"])[0]
+                myth = qs.get("mythology", [DEFAULT_MYTHOLOGY])[0]
                 _, outputs = resolve_mythology(myth)
                 return self._json({"mythology": myth,
                                    "chapters": bundle_mod.list_chapters(outputs)})
             if parsed.path == "/api/chapter":
-                myth = qs.get("mythology", ["mythologies/ramayana_dutt"])[0]
+                myth = qs.get("mythology", [DEFAULT_MYTHOLOGY])[0]
                 cid = qs.get("id", [""])[0]
                 if not cid:
                     return self._json({"error": "missing id"}, 400)
@@ -82,7 +135,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json({"error": "unknown job"}, 404)
                 return self._json(job)
             if parsed.path == "/api/studio-image":
-                myth = qs.get("mythology", ["mythologies/ramayana_dutt"])[0]
+                myth = qs.get("mythology", [DEFAULT_MYTHOLOGY])[0]
                 cid = qs.get("chapter", [""])[0]
                 fname = qs.get("file", [""])[0]
                 _, outputs = resolve_mythology(myth)
@@ -119,6 +172,25 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
                 self.wfile.write(body)
+                return
+            if parsed.path == "/api/studio-audio":
+                myth = qs.get("mythology", [DEFAULT_MYTHOLOGY])[0]
+                cid = qs.get("chapter", [""])[0]
+                fname = qs.get("file", [""])[0]
+                _, outputs = resolve_mythology(myth)
+                if not cid or cid not in bundle_mod.list_chapters(outputs):
+                    return self._json({"error": "unknown chapter"}, 404)
+                allowed_tracks = (
+                    f"audio_track_{cid}_en.wav",
+                    f"audio_track_{cid}_hi.wav",
+                )
+                if not _CHUNK_WAV_RE.fullmatch(fname) and fname not in allowed_tracks:
+                    return self._json({"error": "not found"}, 404)
+                chapter_dir = (outputs / cid).resolve()
+                target = (chapter_dir / fname).resolve()
+                if chapter_dir not in target.parents or not target.is_file():
+                    return self._json({"error": "not found"}, 404)
+                self._serve_wav(target)
                 return
         except ValueError as e:
             return self._json({"error": str(e)}, 400)
@@ -195,11 +267,15 @@ class Handler(BaseHTTPRequestHandler):
             for s in ordered:
                 if isinstance(s, dict):
                     ref = s.get("flow_ref", "") or s.get("name", "")
-                    cast.append({"name": s.get("name", ""), "ref": ref})
+                    cast.append({
+                        "name": s.get("name", ""),
+                        "ref": ref,
+                        "kind": s.get("kind", ""),
+                    })
                     if image_gen_mod.sheet_final(imgs, ref) is not None:
                         picked_names.append(s.get("name", ""))
                 elif s:
-                    cast.append({"name": s, "ref": s})
+                    cast.append({"name": s, "ref": s, "kind": ""})
                     if image_gen_mod.sheet_final(imgs, s) is not None:
                         picked_names.append(s)
             return {"prompt": entry["muse_prompt"], "aspect": "16:9",
@@ -236,7 +312,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             n = int(self.headers.get("Content-Length", "0"))
             payload = json.loads(self.rfile.read(n) or b"{}")
-            myth = payload.get("mythology", "mythologies/ramayana_dutt")
+            myth = payload.get("mythology", DEFAULT_MYTHOLOGY)
             cid = payload.get("chapter", "")
             _, outputs = resolve_mythology(myth)
             if cid not in bundle_mod.list_chapters(outputs):

@@ -12,11 +12,11 @@ in v1), so every mapped slide stays on screen (the av-map guarantee that
 each slide is used exactly once is kept on screen, never cut). Every
 segment carries its cue on the timeline (``start_s``/``end_s`` seconds)
 plus the image prompt behind the still (``muse_prompt``), so the manifest
-reads as a cue sheet: which slide is up when, and what is in it. Motion comes from ``--motion`` and the join from
-``--transition`` (see --help; default is a calm Ken Burns drift — slow
-pull-outs and low pans that never crop the frame, light sway and grain,
-holds over 8s renewed into fresh shots, text-heavy discussion shots held
-still — joined by cross-dissolves).
+reads as a cue sheet: which slide is up when, and what is in it. Motion comes from ``--motion`` and the join from ``--transition`` (see
+--help; default is a calm Ken Burns drift — cosine-eased pull-outs and low
+pans with headroom-safe framing, tapered sway, holds over 10s renewed into
+fresh shots, discussion shots held still — joined by locally-compensated
+cross-dissolves so audio and picture stay locked across the whole chapter).
 
 Reads (under <mythology>/outputs/<chapter>/):
     av_mapping_<chapter>.json
@@ -42,6 +42,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import random
 import re
 import shutil
 import subprocess
@@ -57,8 +58,16 @@ SIZE_DEFAULT = (1920, 1080)
 XFADE_DEFAULT_S = 0.5
 # zoompan drifts smoothly only from an oversized plate (downsampled to --size).
 PLATE_W, PLATE_H = 3840, 2160
+# Upper-biased vertical crop anchor (0.22 instead of 0.50 center) so 3:2 art
+# cropped to 16:9 keeps character headroom instead of slicing off crowns/hair.
+HEADROOM_CROP_Y = 0.22
+# Only split a hold when it clears MAX_SHOT_S * SPLIT_HYSTERESIS (~10s), so an
+# 8.5s establishing beat does not fracture into two short 4s cuts.
+MAX_SHOT_S = 8.0
+SPLIT_HYSTERESIS = 1.25
+GRAIN_DEFAULT = 0
 
-MOTIONS = ("kenburns", "static")
+MOTIONS = ("kenburns", "static", "cinematic")
 TRANSITIONS = ("xfade", "cut")
 
 
@@ -81,6 +90,26 @@ def wav_duration_s(path: Path) -> float:
 
 def frames_for(duration_s: float, fps: int) -> int:
     return max(2, round(duration_s * fps))
+
+
+def allocate_frames(durs: list[float], fps: int) -> list[int]:
+    """Convert durations to integer frame counts with zero cumulative drift."""
+    counts: list[int] = []
+    acc_s = 0.0
+    acc_f = 0
+    for d in durs:
+        acc_s += d
+        target_f = max(acc_f + 2, round(acc_s * fps))
+        counts.append(target_f - acc_f)
+        acc_f = target_f
+    return counts
+
+
+def quantize_fade(fade_s: float, fps: int) -> float:
+    """Snap dissolve length to an exact integer frame count."""
+    if fade_s <= 0.0:
+        return 0.0
+    return round(round(fade_s * fps) / float(fps), 6)
 
 
 def split_durations(chunk_s: float, n_images: int) -> list[float]:
@@ -108,169 +137,651 @@ def xfade_offsets(seg_durs: list[float], fade_s: float) -> list[float]:
     return offsets
 
 
-def kenburns_exprs(i: int, frames: int) -> tuple[str, str, str]:
-    """Calm drift per shot: pull-out, pan left, pan right, plus sway.
-
-    No push-ins: tightening the frame crops characters out, while a
-    pull-out only ever reveals. Amplitudes stay small (~15% zoom, pans at
-    a low 1.12 zoom) with a slow ~7s sway (plate coordinates, ~2x output
-    pixels) so motion is felt, not noticed.
-    """
-    f = max(frames, 2)
-    sway_x = f"(12*sin(2*PI*on/200))"
-    sway_y = f"(8*cos(2*PI*on/260))"
-    cx, cy = "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"
-    if i % 3 == 0:  # pull out 1.15 -> 1.0, centered (reveals, never crops)
-        return (f"max(1.15-0.15*on/{f},1.0)",
-                f"{cx}+{sway_x}", f"{cy}+{sway_y}")
-    if i % 3 == 1:  # pan left -> right at a low zoom
-        return ("1.12", f"((iw-iw/zoom)*on/{f})+{sway_x}", f"{cy}+{sway_y}")
-    # pan right -> left at a low zoom
-    return ("1.12",
-            f"((iw-iw/zoom)*(1-on/{f}))+{sway_x}", f"{cy}+{sway_y}")
-
-
-def segment_chain(i: int, motion: str, duration_s: float,
-                  width: int, height: int, fps: int) -> str:
-    """ffmpeg -vf body turning still input [i:v] into a duration_s clip."""
-    if motion == "static":
-        pad = max(0.0, duration_s - 1.0 / fps)
-        return (
-            f"scale={width}:{height}:force_original_aspect_ratio=increase,"
-            f"crop={width}:{height},setsar=1,fps={fps},format=yuv420p,"
-            # stop_mode=clone: the default (add) pads with BLACK frames.
-            f"tpad=stop=-1:stop_mode=clone:stop_duration={pad:.3f}"
-        )
-    z, x, y = kenburns_exprs(i, frames_for(duration_s, fps))
+def _scale_crop(width: int, height: int) -> str:
+    """Scale to cover WxH in BT.709 TV range and crop with headroom bias."""
     return (
-        f"scale={PLATE_W}:{PLATE_H}:force_original_aspect_ratio=increase,"
-        f"crop={PLATE_W}:{PLATE_H},"
-        f"zoompan=z='{z}':x='{x}':y='{y}':"
-        f"d={frames_for(duration_s, fps)}:fps={fps}:s={width}x{height},"
-        f"setsar=1,fps={fps},format=yuv420p,"
-        f"noise=alls=3:allf=t"  # light animated grain, barely visible
+        f"scale={width}:{height}:force_original_aspect_ratio=increase:"
+        f"out_color_matrix=bt709:out_range=tv,"
+        f"crop={width}:{height}:(iw-ow)/2:(ih-oh)*{HEADROOM_CROP_Y}"
     )
 
 
-# Long holds go stale: cut them into renewed shots (same image, new move)
-# the way documentaries do — a dissolve between two moves of one still
-# reads as fresh motion, not a repeated slide.
-MAX_SHOT_S = 8.0
+def _bookend_fades(vdur: float) -> str:
+    """Gentle fade-in from black and fade-out to black on clips >= 3s."""
+    if vdur < 3.0:
+        return ""
+    fin = min(0.8, round(vdur * 0.12, 3))
+    fout = min(1.0, round(vdur * 0.15, 3))
+    fout_st = round(max(fin, vdur - fout), 3)
+    return f",fade=t=in:st=0:d={fin:.3f},fade=t=out:st={fout_st:.3f}:d={fout:.3f}"
+
+
+def _bt709_vui() -> str:
+    """Tag output frames explicitly as BT.709 TV-range for HD players/YouTube."""
+    return (
+        "format=yuv420p,"
+        "setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv"
+    )
+
+
+def kenburns_exprs(i: int, frames: int) -> tuple[str, str, str]:
+    """Calm eased drift per shot: pull-out, pan left, pan right, plus tapered sway.
+
+    No push-ins: tightening the frame crops characters out, while a pull-out
+    only ever reveals. Cosine easing avoids abrupt starts/stops, a sin(PI*on/f)
+    envelope tapers sway to zero at shot endpoints so motion never stalls on
+    frame bounds, and an upper-biased Y anchor (0.25) preserves headroom.
+    """
+    f = max(frames, 2)
+    p = f"(0.5*(1-cos(PI*on/{f})))"
+    env = f"sin(PI*on/{f})"
+    sway_x = f"(10*{env}*sin(2*PI*on/200))"
+    sway_y = f"(6*{env}*cos(2*PI*on/260))"
+    cx = "iw/2-(iw/zoom/2)"
+    cy = "(ih-ih/zoom)*0.25"
+    if i % 3 == 0:  # pull out 1.15 -> 1.0, centered (reveals, never crops)
+        return (f"max(1.15-0.15*{p},1.0)",
+                f"{cx}+{sway_x}", f"{cy}+{sway_y}")
+    if i % 3 == 1:  # pan left -> right at a low zoom
+        return ("1.12", f"((iw-iw/zoom)*{p})+{sway_x}", f"{cy}+{sway_y}")
+    # pan right -> left at a low zoom
+    return ("1.12",
+            f"((iw-iw/zoom)*(1-{p}))+{sway_x}", f"{cy}+{sway_y}")
+
+
+def segment_chain(i: int, motion: str, duration_s: float,
+                  width: int, height: int, fps: int,
+                  n_frames: int | None = None,
+                  grain: int = GRAIN_DEFAULT) -> str:
+    """ffmpeg -vf body turning still input [i:v] into an exact-frame clip."""
+    nf = n_frames if n_frames is not None else frames_for(duration_s, fps)
+    if motion == "static":
+        return (
+            f"{_scale_crop(width, height)},"
+            f"setsar=1,fps={fps},settb=1/{fps},format=yuv420p,"
+            # stop_mode=clone: the default (add) pads with BLACK frames.
+            f"tpad=stop={max(0, nf - 1)}:stop_mode=clone"
+        )
+    z, x, y = kenburns_exprs(i, nf)
+    grain_part = f",noise=alls={grain}:allf=t" if grain > 0 else ""
+    # NOTE: do NOT append a duplicate `,fps={fps}` after zoompan — in ffmpeg 8
+    # that drops 1 frame per shot and starves downstream xfade joins.
+    return (
+        f"{_scale_crop(PLATE_W, PLATE_H)},"
+        f"zoompan=z='{z}':x='{x}':y='{y}':"
+        f"d={nf}:fps={fps}:s={width}x{height},"
+        f"setsar=1,settb=1/{fps},format=yuv420p{grain_part}"
+    )
 
 
 def expand_shots(segments: list[dict],
-                 max_shot_s: float = MAX_SHOT_S) -> list[dict]:
-    """Split over-long screen segments into ~max_shot_s shots."""
+                 max_shot_s: float = MAX_SHOT_S,
+                 motion: str = "kenburns") -> list[dict]:
+    """Split over-long motion segments into ~max_shot_s shots.
+
+    Static holds and establishing B-roll shots are never split (splitting a
+    static slide only creates redundant inputs and self-dissolves). Hysteresis
+    keeps holds up to 1.25 * max_shot_s intact, and the last sub-shot takes any
+    rounding remainder so no milliseconds leak.
+    """
     shots: list[dict] = []
+    threshold = max_shot_s * SPLIT_HYSTERESIS
     for s in segments:
-        n = max(1, math.ceil(s["duration_s"] / max_shot_s))
-        each = round(s["duration_s"] / n, 3)
+        dur = float(s["duration_s"])
+        if (s.get("type") == "establishing"
+                or shot_motion(s, motion) == "static"
+                or dur <= threshold):
+            shots.append({**s, "duration_s": round(dur, 3),
+                          "shot": 1, "shots": 1})
+            continue
+        n = max(1, math.ceil(dur / max_shot_s))
+        each = round(dur / n, 3)
         for k in range(n):
-            shots.append({**s, "duration_s": each,
+            d_k = round(dur - each * (n - 1), 3) if k == n - 1 else each
+            shots.append({**s, "duration_s": d_k,
                           "shot": k + 1, "shots": n})
     return shots
 
 
 def build_video_chain(seg_durs: list[float], motions: list[str],
                       transition: str, fade_s: float,
-                      width: int, height: int, fps: int
+                      width: int, height: int, fps: int,
+                      grain: int = GRAIN_DEFAULT
                       ) -> tuple[str, float]:
     """Picture half of the graph: N stills joined into [vout].
 
-    motions[i] picks the move for shot i, so text-heavy (discussion)
-    shots can hold still while scenes drift.
+    Allocates exact integer frame counts cumulatively across all shots so
+    xfade offsets land on exact frame boundaries with zero drift or starvation.
     """
     n = len(seg_durs)
-    parts = [f"[{i}:v]{segment_chain(i, motions[i], seg_durs[i], width, height, fps)}[v{i}]"
-             for i in range(n)]
-    vdur = sum(seg_durs)
+    frame_counts = allocate_frames(seg_durs, fps)
+    parts = [
+        f"[{i}:v]{segment_chain(i, motions[i], seg_durs[i], width, height, fps, n_frames=frame_counts[i], grain=grain)}[v{i}]"
+        for i in range(n)
+    ]
+    total_frames = sum(frame_counts)
+    vdur = total_frames / float(fps)
     if transition == "xfade" and n > 1:
-        fade = clamp_xfade(fade_s, seg_durs)
-        if fade <= 0.0:  # degenerate sub-frame segments: hard cut instead
+        actual_durs = [fc / float(fps) for fc in frame_counts]
+        fade = clamp_xfade(fade_s, actual_durs)
+        fade_f = round(fade * fps)
+        if fade_f <= 0:  # degenerate sub-frame segments: hard cut instead
             transition = "cut"
         else:
-            offs = xfade_offsets(seg_durs, fade)
-            parts.append(f"[v0][v1]xfade=transition=fade:duration={fade:.3f}:"
-                         f"offset={offs[0]:.3f}[x1]")
+            fade_actual = fade_f / float(fps)
+            acc_f = frame_counts[0]
+            off_f = acc_f - fade_f
+            parts.append(
+                f"[v0][v1]xfade=transition=fade:duration={fade_actual:.6f}:"
+                f"offset={off_f / float(fps):.6f}[x1]"
+            )
+            acc_f = off_f + frame_counts[1]
             for k in range(2, n):
-                parts.append(f"[x{k - 1}][v{k}]"
-                             f"xfade=transition=fade:duration={fade:.3f}:"
-                             f"offset={offs[k - 1]:.3f}[x{k}]")
-            vdur = sum(seg_durs) - fade * (n - 1)
+                off_f = acc_f - fade_f
+                parts.append(
+                    f"[x{k - 1}][v{k}]"
+                    f"xfade=transition=fade:duration={fade_actual:.6f}:"
+                    f"offset={off_f / float(fps):.6f}[x{k}]"
+                )
+                acc_f = off_f + frame_counts[k]
+            total_frames = acc_f
+            vdur = total_frames / float(fps)
             vcat = f"[x{n - 1}]"
     if transition == "cut" or n == 1:
         vcat = "".join(f"[v{i}]" for i in range(n))
         if n > 1:
-            parts.append(f"{vcat}concat=n={n}:v=1:a=0[vcat]")
+            parts.append(f"{vcat}concat=n={n}:v=1:a=0,settb=1/{fps}[vcat]")
             vcat = "[vcat]"
-    parts.append(f"{vcat}trim=0:{vdur:.3f},setpts=PTS-STARTPTS,"
-                 f"fps={fps},format=yuv420p[vout]")
-    return ";".join(parts), vdur
+    fades = _bookend_fades(vdur)
+    parts.append(
+        f"{vcat}trim=0:{vdur:.6f},setpts=PTS-STARTPTS"
+        f"{fades},{_bt709_vui()}[vout]"
+    )
+    return ";".join(parts), round(vdur, 3)
 
 
 def music_bed_chain(music_idx: int, vdur: float, db: float,
                     label: str) -> str:
-    """Loop-ready bed: trimmed to the picture, quiet, faded at both ends."""
+    """Loop-ready 48 kHz stereo bed: trimmed to picture, quiet, faded at ends."""
     vol = 10.0 ** (db / 20.0)
+    fade_in = min(2.0, vdur / 2.0)
     fade_d = min(4.0, vdur / 2.0)
     fade_st = max(0.0, vdur - fade_d)
-    return (f"[{music_idx}:a]atrim=0:{vdur:.3f},volume={vol:.4f},"
-            f"afade=t=in:st=0:d=2,afade=t=out:st={fade_st:.3f}:d={fade_d:.3f}"
-            f"[{label}]")
+    return (
+        f"[{music_idx}:a]atrim=0:{vdur:.3f},"
+        f"aresample=48000,aformat=sample_rates=48000:channel_layouts=stereo,"
+        f"volume={vol:.4f},"
+        f"afade=t=in:st=0:d={fade_in:.3f},"
+        f"afade=t=out:st={fade_st:.3f}:d={fade_d:.3f}"
+        f"[{label}]"
+    )
 
 
 def mix_chain(narr_label: str, bed_label: str, out_label: str) -> str:
-    """Narration at full level with the quiet bed underneath (no renorm)."""
-    return (f"[{narr_label}][{bed_label}]amix=inputs=2:duration=first:"
-            f"dropout_transition=0:normalize=0[{out_label}]")
+    """Narration at full level with quiet bed underneath and peak limiter."""
+    return (
+        f"[{narr_label}][{bed_label}]amix=inputs=2:duration=first:"
+        f"dropout_transition=0:normalize=0,"
+        f"alimiter=limit=0.95:attack=5:release=50[{out_label}]"
+    )
 
 
 def build_audio_chain(first_input: int, count: int, vdur: float,
-                      label: str) -> str:
-    """Join `count` wav inputs into [label], padded/trimmed to the picture."""
+                      label: str, normalize: bool = True) -> str:
+    """Join `count` wav inputs into 48 kHz stereo [label], loudness-leveled."""
     achain = "".join(f"[{first_input + k}:a]" for k in range(count))
     # NOTE: the generic concat filter (not aconcat — missing from some
     # ffmpeg builds, incl. this env's 8.1.1) joins the audio-only inputs.
-    return (f"{achain}concat=n={count}:v=0:a=1,"
-            f"apad,atrim=0:{vdur:.3f},asetpts=PTS-STARTPTS[{label}]")
+    norm_part = "loudnorm=I=-15:TP=-1.5:LRA=11," if normalize else ""
+    return (
+        f"{achain}concat=n={count}:v=0:a=1,{norm_part}"
+        f"aresample=48000,aformat=sample_rates=48000:channel_layouts=stereo,"
+        f"apad,atrim=0:{vdur:.3f},asetpts=PTS-STARTPTS[{label}]"
+    )
 
 
 def build_filter(seg_durs: list[float], motion: str, transition: str,
                  fade_s: float, width: int, height: int, fps: int,
-                 n_audio: int) -> tuple[str, float]:
+                 n_audio: int, grain: int = GRAIN_DEFAULT,
+                 normalize_audio: bool = True) -> tuple[str, float]:
     """One -filter_complex joining N stills + M wavs. Returns (graph, vdur).
 
     Image inputs are 0..N-1 (single stills); audio inputs follow them.
     """
     vpart, vdur = build_video_chain(seg_durs, [motion] * len(seg_durs),
-                                    transition, fade_s, width, height, fps)
+                                    transition, fade_s, width, height, fps,
+                                    grain=grain)
     return ";".join([vpart, build_audio_chain(len(seg_durs), n_audio,
-                                              vdur, "aout")]), vdur
+                                              vdur, "aout",
+                                              normalize=normalize_audio)]), vdur
 
 
 def shot_motion(shot: dict, motion: str) -> str:
-    """Per-shot move: text-heavy discussion shots hold still for readability,
+    """Per-shot move: discussion shots hold still under kenburns,
     narration scenes use the requested --motion."""
     if motion == "kenburns" and shot.get("kind") == "discussion":
         return "static"
     return motion
 
 
-def plan_shots(segments: list[dict], transition: str,
-               fade_s: float) -> tuple[list[dict], float]:
-    """Expand segments to shots, stretched so dissolves cost added time.
+# --- Cinematic Pipeline (headroom-safe multi-camera + B-roll + dust) ----------
 
-    Returns (shots, effective fade). Without the stretch each dissolve
-    would shorten the video below the narration and cut the audio tail.
+def cinematic_exprs(shot_num: int, total_shots: int, i: int,
+                    frames: int, kind: str = "narration",
+                    shot_type: str = "") -> tuple[str, str, str]:
+    """Headroom-safe cosine-eased multi-camera framing across sub-shots.
+
+    Keeps zoom modest (<= 1.18) and vertical anchors upper-biased (0.14-0.18)
+    so character heads never clip off the top edge, while each sub-shot frames
+    a distinct eased move:
+      Establishing: Wide calm push-in (1.00 -> 1.08), centered.
+      Shot 1: Wide establishing push-in (1.00 -> 1.10).
+      Shot 2: Left-weighted gentle focus (1.14 -> 1.18), upper-anchored.
+      Shot 3: Right-weighted gentle focus (1.18 -> 1.14), upper-anchored.
+      Shot 4: Center pull-out reveal (1.16 -> 1.00).
+      Shot 5+: Smooth panoramic sweep across the middle ground (1.12).
+    Discussion slides stay centered-ish (0.38..0.62) so solo hosts never slide
+    off the frame edge.
     """
-    shots = expand_shots(segments)
+    f = max(frames, 2)
+    p = f"(0.5*(1-cos(PI*on/{f})))"
+    cx = "iw/2-(iw/zoom/2)"
+
+    if shot_type == "establishing":
+        return (f"1.00+0.08*{p}",
+                cx,
+                f"(ih-ih/zoom)*(0.24+0.06*{p})")
+
+    if kind == "discussion":
+        slot = (shot_num - 1) % 4
+        if slot == 0:
+            return (f"1.00+0.08*{p}",
+                    cx,
+                    f"(ih-ih/zoom)*(0.18+0.04*{p})")
+        if slot == 1:
+            return (f"1.10+0.04*{p}",
+                    f"(iw-iw/zoom)*(0.38+0.12*{p})",
+                    "(ih-ih/zoom)*0.18")
+        if slot == 2:
+            return (f"1.14-0.04*{p}",
+                    f"(iw-iw/zoom)*(0.62-0.12*{p})",
+                    "(ih-ih/zoom)*0.18")
+        return (f"max(1.12-0.12*{p},1.00)",
+                cx,
+                f"(ih-ih/zoom)*(0.22-0.04*{p})")
+
+    if total_shots <= 1 or shot_num == 1:
+        # Wide establishing dolly push-in (1.00 -> 1.10)
+        return (f"1.00+0.10*{p}",
+                cx,
+                f"(ih-ih/zoom)*(0.16+0.06*{p})")
+    slot = (shot_num - 1) % 4
+    if slot == 1:
+        # Left-weighted medium focus with safe headroom
+        return (f"1.14+0.04*{p}",
+                f"(iw-iw/zoom)*(0.12+0.16*{p})",
+                "(ih-ih/zoom)*0.14")
+    if slot == 2:
+        # Right-weighted medium focus with safe headroom
+        return (f"1.18-0.04*{p}",
+                f"(iw-iw/zoom)*(0.88-0.16*{p})",
+                "(ih-ih/zoom)*0.14")
+    if slot == 3:
+        # Hero center pull-out reveal (1.16 -> 1.00)
+        return (f"max(1.16-0.16*{p},1.00)",
+                cx,
+                f"(ih-ih/zoom)*(0.16+0.06*{p})")
+    # Panoramic sweep for 5th+ sub-shot
+    direction = 1 if (i % 2 == 0) else -1
+    if direction > 0:
+        return ("1.12",
+                f"(iw-iw/zoom)*(0.18+0.64*{p})",
+                "(ih-ih/zoom)*0.18")
+    return ("1.12",
+            f"(iw-iw/zoom)*(0.82-0.64*{p})",
+            "(ih-ih/zoom)*0.18")
+
+
+def cinematic_segment_chain(i: int, shot: dict, width: int,
+                            height: int, fps: int,
+                            n_frames: int | None = None) -> str:
+    """Per-shot zoompan filter string for --motion cinematic."""
+    nf = n_frames if n_frames is not None else frames_for(shot["duration_s"], fps)
+    z, x, y = cinematic_exprs(
+        shot.get("shot", 1),
+        shot.get("shots", 1),
+        i,
+        nf,
+        shot.get("kind", "narration"),
+        shot.get("type") or "",
+    )
+    # No duplicate `,fps={fps}` after zoompan (avoids 1-frame drop per shot).
+    return (
+        f"{_scale_crop(PLATE_W, PLATE_H)},"
+        f"zoompan=z='{z}':x='{x}':y='{y}':"
+        f"d={nf}:fps={fps}:s={width}x{height},"
+        f"setsar=1,settb=1/{fps},format=yuv420p"
+    )
+
+
+def group_shots_by_image(shots: list[dict]) -> list[list[int]]:
+    """Group contiguous shot indices that share the same image path.
+
+    Same-image sub-shots are joined by hard cuts (concat) so angle switches
+    never ghost-dissolve an image onto itself; distinct-image groups are
+    joined by cross-dissolves (xfade).
+    """
+    if not shots:
+        return []
+    groups: list[list[int]] = [[0]]
+    for idx in range(1, len(shots)):
+        if shots[idx].get("image") == shots[idx - 1].get("image"):
+            groups[-1].append(idx)
+        else:
+            groups.append([idx])
+    return groups
+
+
+def plan_shots_cinematic(segments: list[dict], transition: str,
+                         fade_s: float,
+                         fps: int = FPS_DEFAULT) -> tuple[list[dict], float]:
+    """Expand segments to shots with local per-transition dissolve stretch.
+
+    Adds +fade ONLY to the outgoing last shot of each image group that
+    dissolves into the next group. Every group and chunk starts at its exact
+    audio timestamp (0.000s drift across the full chapter).
+    """
+    shots = expand_shots(segments, motion="cinematic")
+    groups = group_shots_by_image(shots)
+    fade = 0.0
+    if transition == "xfade" and len(groups) > 1:
+        group_durs = [sum(shots[i]["duration_s"] for i in g) for g in groups]
+        fade = quantize_fade(clamp_xfade(fade_s, group_durs), fps)
+        if fade > 0:
+            shots = [dict(s) for s in shots]
+            for g in groups[:-1]:
+                last_idx = g[-1]
+                shots[last_idx]["duration_s"] = round(
+                    shots[last_idx]["duration_s"] + fade, 3
+                )
+    return shots, fade
+
+
+def shot_timeline_cinematic(shots: list[dict], transition: str,
+                            fade: float) -> list[dict]:
+    """Stamp start_s/end_s where same-image cuts are contiguous and image changes overlap by fade."""
+    cursor = 0.0
+    for idx, shot in enumerate(shots):
+        if (idx > 0 and transition == "xfade" and fade > 0
+                and shot.get("image") != shots[idx - 1].get("image")):
+            cursor = round(cursor - fade, 3)
+        shot["start_s"] = round(cursor, 3)
+        shot["end_s"] = round(cursor + shot["duration_s"], 3)
+        cursor = shot["end_s"]
+    return shots
+
+
+def build_cinematic_video_chain(
+    shots: list[dict],
+    transition: str,
+    fade_s: float,
+    width: int,
+    height: int,
+    fps: int,
+    dust_plate: Path | None = None,
+    grain: int = GRAIN_DEFAULT,
+) -> tuple[str, float]:
+    """Build the cinematic filtergraph:
+    1. Headroom-safe cosine-eased multi-camera framing (`cinematic_segment_chain`)
+    2. Hard cuts inside the same image + exact-frame `xfade` across images
+    3. Fast animated-crop golden dust-mote overlay + subtle warmth + vignette
+    4. Fade-in/fade-out bookends + explicit BT.709 TV-range color tags
+    """
+    n = len(shots)
+    shot_frames = allocate_frames([s["duration_s"] for s in shots], fps)
+    parts = [
+        f"[{i}:v]{cinematic_segment_chain(i, shots[i], width, height, fps, n_frames=shot_frames[i])}[v{i}]"
+        for i in range(n)
+    ]
+    groups = group_shots_by_image(shots)
+    group_labels: list[str] = []
+    group_frames: list[int] = []
+    for g_idx, g in enumerate(groups):
+        g_nf = sum(shot_frames[i] for i in g)
+        group_frames.append(g_nf)
+        if len(g) == 1:
+            group_labels.append(f"[v{g[0]}]")
+        else:
+            gcat_in = "".join(f"[v{i}]" for i in g)
+            glabel = f"[g{g_idx}]"
+            parts.append(f"{gcat_in}concat=n={len(g)}:v=1:a=0,settb=1/{fps}{glabel}")
+            group_labels.append(glabel)
+
+    total_frames = sum(group_frames)
+    vdur = total_frames / float(fps)
+    m = len(groups)
+    if transition == "xfade" and m > 1:
+        actual_gdurs = [gf / float(fps) for gf in group_frames]
+        fade = clamp_xfade(fade_s, actual_gdurs)
+        fade_f = round(fade * fps)
+        if fade_f <= 0:
+            transition = "cut"
+        else:
+            fade_actual = fade_f / float(fps)
+            acc_f = group_frames[0]
+            off_f = acc_f - fade_f
+            parts.append(
+                f"{group_labels[0]}{group_labels[1]}"
+                f"xfade=transition=fade:duration={fade_actual:.6f}:"
+                f"offset={off_f / float(fps):.6f}[x1]"
+            )
+            acc_f = off_f + group_frames[1]
+            for k in range(2, m):
+                off_f = acc_f - fade_f
+                parts.append(
+                    f"[x{k - 1}]{group_labels[k]}"
+                    f"xfade=transition=fade:duration={fade_actual:.6f}:"
+                    f"offset={off_f / float(fps):.6f}[x{k}]"
+                )
+                acc_f = off_f + group_frames[k]
+            total_frames = acc_f
+            vdur = total_frames / float(fps)
+            vcat = f"[x{m - 1}]"
+    if transition == "cut" or m == 1:
+        if m == 1:
+            vcat = group_labels[0]
+        else:
+            vcat_in = "".join(group_labels)
+            parts.append(f"{vcat_in}concat=n={m}:v=1:a=0[vcat]")
+            vcat = "[vcat]"
+
+    fades = _bookend_fades(vdur)
+    grain_part = f",noise=alls={grain}:allf=t" if grain > 0 else ""
+    finish = (
+        "eq=brightness='0.008*sin(2*PI*t/4.5)':saturation=1.04:eval=frame,"
+        f"vignette=PI/7{fades}{grain_part},{_bt709_vui()}[vout]"
+    )
+
+    if dust_plate is not None and dust_plate.is_file():
+        escaped_dust = str(dust_plate.resolve()).replace("\\", "/").replace(":", "\\:").replace("'", "\\'")
+        scale_dust = (
+            ""
+            if (width == 1920 and height == 1080)
+            else f"scale={int(width * 4 // 3)}:{int(height * 4 // 3)}:force_original_aspect_ratio=increase,"
+        )
+        parts.append(
+            f"{vcat}trim=0:{vdur:.6f},setpts=PTS-STARTPTS,settb=1/{fps},format=yuv420p[vbase]"
+        )
+        # Fast animated crop over looped RGBA dust plate (avoids 32k-frame zoompan).
+        parts.append(
+            f"movie=filename='{escaped_dust}':loop=0,"
+            f"setpts=N/({fps}*TB),settb=1/{fps},format=yuva420p,{scale_dust}"
+            f"crop={width}:{height}:"
+            f"(iw-{width})*(0.5+0.42*sin(2*PI*t/14)):"
+            f"(ih-{height})*(0.5+0.42*cos(2*PI*t/11))[vdust]"
+        )
+        parts.append(f"[vbase][vdust]overlay=shortest=1:format=auto,{finish}")
+    else:
+        parts.append(
+            f"{vcat}trim=0:{vdur:.6f},setpts=PTS-STARTPTS,{finish}"
+        )
+    return ";".join(parts), round(vdur, 3)
+
+
+def _is_wide_image(path: Path) -> bool:
+    """Return True if image is wider than tall (or Pillow is unavailable)."""
+    try:
+        from PIL import Image
+    except ImportError:
+        return True
+    try:
+        with Image.open(path) as im:
+            return im.size[0] > im.size[1]
+    except OSError:
+        return False
+
+
+def inject_location_broll(chunks: list[dict], chapter_dir: Path,
+                          chapter: str,
+                          tracks: list[dict] | None = None) -> list[dict]:
+    """Interleave unused wide location sheets (`sheet_*_final.jpg`) from
+    `comic_render_plan_<chapter>.json` as short (~4.5s) establishing shots on
+    single-slide narration segments when entering a new location.
+    """
+    rp_path = chapter_dir / f"comic_render_plan_{chapter}.json"
+    if not rp_path.is_file():
+        return chunks
+    try:
+        rp = json.loads(rp_path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return chunks
+    roster_by_name = {
+        r.get("name"): r for r in (rp.get("roster") or []) if isinstance(r, dict)
+    }
+    slide_to_sheet: dict[int, tuple[str, str, str]] = {}
+    for s in rp.get("slides") or []:
+        if not isinstance(s, dict):
+            continue
+        s_num = s.get("slide")
+        if not isinstance(s_num, int):
+            continue
+        for subj in s.get("subjects") or []:
+            if not isinstance(subj, dict) or subj.get("kind") != "scene":
+                continue
+            r_entry = roster_by_name.get(subj.get("name")) or {}
+            fref = r_entry.get("flow_ref")
+            if not fref:
+                continue
+            rel = f"studio_images/sheet_{fref}_final.jpg"
+            sp = chapter_dir / rel
+            if sp.is_file() and _is_wide_image(sp):
+                slide_to_sheet[s_num] = (
+                    rel,
+                    f"{subj.get('name')} (Establishing)",
+                    r_entry.get("image_prompt") or "",
+                )
+                break
+
+    if not slide_to_sheet:
+        return chunks
+
+    dur_by_script = (
+        {t["script_index"]: float(t["duration_s"]) for t in tracks}
+        if tracks is not None else {}
+    )
+    enriched: list[dict] = []
+    last_sheet: str | None = None
+    for c in chunks:
+        c_copy = dict(c)
+        slides = list(c_copy.get("slides") or [])
+        images = list(c_copy.get("images") or [])
+        panels = [dict(p) for p in (c_copy.get("panels") or []) if isinstance(p, dict)]
+        chunk_dur = dur_by_script.get(c_copy.get("script_index"))
+        long_enough = chunk_dur is None or chunk_dur >= 18.0
+        if (c_copy.get("kind") == "narration"
+                and long_enough
+                and len(slides) == 1
+                and len(images) == 1
+                and slides[0] in slide_to_sheet):
+            sheet_rel, sheet_title, sheet_prompt = slide_to_sheet[slides[0]]
+            if sheet_rel != last_sheet:
+                last_sheet = sheet_rel
+                if chunk_dur is not None and chunk_dur > 0:
+                    est_share = round(min(0.22, max(0.10, 4.5 / chunk_dur)), 3)
+                else:
+                    est_share = 0.22
+                base_share = round(1.0 - est_share, 3)
+                c_copy["images"] = [sheet_rel, images[0]]
+                base_panel = panels[0] if panels else {
+                    "slide": slides[0], "image": images[0],
+                    "title": f"Slide {slides[0]}", "muse_prompt": None,
+                }
+                base_panel = {**base_panel, "share": base_share}
+                est_panel = {
+                    "slide": slides[0],
+                    "image": sheet_rel,
+                    "title": sheet_title,
+                    "muse_prompt": sheet_prompt,
+                    "type": "establishing",
+                    "share": est_share,
+                }
+                c_copy["panels"] = [est_panel, base_panel]
+        else:
+            for s_num in slides:
+                if s_num in slide_to_sheet:
+                    last_sheet = slide_to_sheet[s_num][0]
+        enriched.append(c_copy)
+    return enriched
+
+
+def ensure_golden_dust_plate(chapter_dir: Path) -> Path | None:
+    """Synthesize a transparent RGBA warm golden dust-mote canvas via Pillow."""
+    try:
+        from PIL import Image, ImageDraw, ImageFilter
+    except ImportError:
+        return None
+    cache_dir = chapter_dir / "studio_images" / "_depth"
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    out_path = cache_dir / "golden_dust_plate_rgba.png"
+    if out_path.is_file():
+        return out_path
+    w, h = 2560, 1440
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(im)
+    rng = random.Random(108)
+    for _ in range(160):
+        x = rng.randint(40, w - 40)
+        y = rng.randint(40, h - 40)
+        r = rng.choice([1, 2, 2, 3, 4])
+        alpha = rng.randint(18, 46)
+        col = (255, 244, 214, alpha)
+        draw.ellipse((x - r, y - r, x + r, y + r), fill=col)
+    im = im.filter(ImageFilter.GaussianBlur(radius=1.8))
+    im.save(out_path)
+    return out_path
+
+
+def plan_shots(segments: list[dict], transition: str,
+               fade_s: float, motion: str = "kenburns",
+               fps: int = FPS_DEFAULT) -> tuple[list[dict], float]:
+    """Expand segments to shots with local per-transition dissolve stretch.
+
+    Adds +fade ONLY to each outgoing shot (0..N-2) so shot k begins fading in
+    at its exact audio timestamp (0.000s drift across the chapter) and the
+    total video length matches the narration.
+    """
+    shots = expand_shots(segments, motion=motion)
     fade = 0.0
     if transition == "xfade" and len(shots) > 1:
-        fade = clamp_xfade(fade_s, [s["duration_s"] for s in shots])
+        fade = quantize_fade(
+            clamp_xfade(fade_s, [s["duration_s"] for s in shots]), fps
+        )
         if fade > 0:
-            extra = fade * (len(shots) - 1) / len(shots)
-            shots = [{**s, "duration_s": round(s["duration_s"] + extra, 3)}
-                     for s in shots]
+            shots = [
+                {**s, "duration_s": round(s["duration_s"] + fade, 3)}
+                if idx < len(shots) - 1 else dict(s)
+                for idx, s in enumerate(shots)
+            ]
     return shots, fade
 
 
@@ -314,17 +825,7 @@ def load_mapping(chapter_dir: Path, chapter: str) -> tuple[list | None, str]:
 
 def resolve_audio(chapter_dir: Path, chapter: str, lang: str,
                   n_seg: int) -> tuple[list[dict] | None, list[str]]:
-    """Map each script segment to its WAV + duration. Returns (tracks, errs)."""
-    manifest_path = chapter_dir / f"audio_manifest_{chapter}.json"
-    manifest: dict = {}
-    if manifest_path.is_file():
-        try:
-            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, OSError):
-            manifest = {}
-    man_slot = {(c.get("index"), lang): c.get(lang, {})
-                for c in manifest.get("chunks", [])
-                if isinstance(c, dict)} if isinstance(manifest, dict) else {}
+    """Map each script segment to its WAV + actual probed duration."""
     width = max(3, len(str(n_seg)))
     tracks: list[dict] = []
     errs: list[str] = []
@@ -332,8 +833,6 @@ def resolve_audio(chapter_dir: Path, chapter: str, lang: str,
         idx = s + 1
         rel = f"audio_{lang}/chunk_{idx:0{width}d}.wav"
         wav = chapter_dir / rel
-        slot = man_slot.get((idx, lang), {})
-        duration = slot.get("duration_s") if slot.get("status") == "ok" else None
         if not wav.is_file():
             errs.append(f"missing audio: {rel} "
                         f"(run generate_audio_gemini.py --lang {lang} first)")
@@ -343,13 +842,11 @@ def resolve_audio(chapter_dir: Path, chapter: str, lang: str,
         except (wave.Error, EOFError, OSError) as e:
             errs.append(f"unreadable audio {rel}: {e}")
             continue
-        if duration is None:
-            duration = probed
-        if duration <= 0:
+        if probed <= 0:
             errs.append(f"zero-duration audio: {rel}")
             continue
         tracks.append({"script_index": s, "file": rel,
-                       "duration_s": round(float(duration), 3)})
+                       "duration_s": probed})
     if errs:
         return None, errs
     return tracks, []
@@ -413,7 +910,7 @@ def plan_segments(chunks: list, tracks: list[dict], chapter_dir: Path,
             if not isinstance(slide, int):
                 m = re.search(r"slide_(\d+)_final\.jpg$", name or "")
                 slide = int(m.group(1)) if m else None
-            segments.append({
+            seg = {
                 "image": name,
                 "slide": slide,
                 "chunk": chunk.get("chunk"),
@@ -425,7 +922,10 @@ def plan_segments(chunks: list, tracks: list[dict], chapter_dir: Path,
                 "end_s": round(start + dur, 3),
                 "title": p.get("title"),
                 "muse_prompt": p.get("muse_prompt"),
-            })
+            }
+            if p.get("type"):
+                seg["type"] = p.get("type")
+            segments.append(seg)
             cursor = round(cursor + dur, 3)
     if errs:
         return None, errs
@@ -442,12 +942,14 @@ def build_ffmpeg_cmd(image_paths: list[Path], audio_paths: list[Path],
     for p in audio_paths:
         cmd += ["-i", str(p)]
     if music_path is not None:
-        cmd += ["-stream_loop", "-1", "-i", str(music_path)]
+        cmd += ["-vn", "-stream_loop", "-1", "-i", str(music_path)]
     return cmd + [
         "-filter_complex", filter_graph,
         "-map", "[vout]", "-map", f"[{audio_label}]",
         "-c:v", "libx264", "-preset", "medium", "-crf", "20",
         "-r", str(fps), "-pix_fmt", "yuv420p",
+        "-colorspace", "bt709", "-color_primaries", "bt709",
+        "-color_trc", "bt709", "-color_range", "tv",
         "-c:a", "aac", "-b:a", "192k",
         "-movflags", "+faststart",
         str(out_path),
@@ -467,10 +969,48 @@ def resolve_music(music: str) -> tuple[Path | None, str]:
     return p, ""
 
 
+def filter_chunks_and_tracks(
+    chunks: list[dict], tracks: list[dict], segments_spec: str
+) -> tuple[list[dict], list[dict]]:
+    """Filter chunks and audio tracks to a 1-based segment range/list (e.g. '1-2,21')."""
+    if not segments_spec or not segments_spec.strip():
+        return chunks, tracks
+    picked: set[int] = set()
+    total = len(chunks)
+    for part in segments_spec.split(","):
+        part = part.strip()
+        if not part:
+            continue
+        if "-" in part:
+            lo_s, hi_s = part.split("-", 1)
+            try:
+                lo, hi = int(lo_s.strip()), int(hi_s.strip())
+            except ValueError:
+                raise ValueError(f"bad --segments range {part!r} (expected N-M)")
+            if lo > hi:
+                lo, hi = hi, lo
+            for k in range(lo, hi + 1):
+                if 1 <= k <= total:
+                    picked.add(k)
+        else:
+            try:
+                k = int(part)
+            except ValueError:
+                raise ValueError(f"bad --segments item {part!r} (expected integer)")
+            if 1 <= k <= total:
+                picked.add(k)
+    sub_chunks = [c for c in chunks if c.get("chunk") in picked]
+    sub_script_indices = {c.get("script_index") for c in sub_chunks}
+    sub_tracks = [t for t in tracks if t.get("script_index") in sub_script_indices]
+    return sub_chunks, sub_tracks
+
+
 def build_one(myth_root: Path, chapter: str, lang: str, motion: str,
               transition: str, fade_s: float, width: int, height: int,
               fps: int, dry_run: bool, skip_missing: bool,
-              music: str = "", music_db: float = -14.0) -> int:
+              music: str = "", music_db: float = -14.0,
+              segments_spec: str = "", grain: int = GRAIN_DEFAULT,
+              normalize_audio: bool = True) -> int:
     chapter_dir = assert_inside(myth_root, Path("outputs") / chapter)
     if not chapter_dir.is_dir():
         print(f"! video: no chapter dir {chapter_dir}", file=sys.stderr)
@@ -488,27 +1028,51 @@ def build_one(myth_root: Path, chapter: str, lang: str, motion: str,
         for e in errs:
             print(f"! video [{lang}]: {e}", file=sys.stderr)
         return 2
+    if motion == "cinematic":
+        chunks = inject_location_broll(chunks, chapter_dir, chapter, tracks=tracks)
+    if segments_spec:
+        try:
+            chunks, tracks = filter_chunks_and_tracks(chunks, tracks, segments_spec)
+        except ValueError as e:
+            print(f"! video [{lang}]: {e}", file=sys.stderr)
+            return 2
+        if not chunks:
+            print(f"! video [{lang}]: --segments {segments_spec!r} matched no chunks",
+                  file=sys.stderr)
+            return 2
     segments, errs = plan_segments(chunks, tracks, chapter_dir,
                                    skip_missing=skip_missing)
     if segments is None:
         for e in errs:
             print(f"! video [{lang}]: {e}", file=sys.stderr)
         return 2
-    shots, fade = plan_shots(segments, transition, fade_s)
-    shots = shot_timeline(shots, transition, fade)
-    seg_durs = [s["duration_s"] for s in shots]
-    motions = [shot_motion(s, motion) for s in shots]
-    vpart, vdur = build_video_chain(seg_durs, motions, transition, fade,
-                                    width, height, fps)
+    if motion == "cinematic":
+        shots, fade = plan_shots_cinematic(segments, transition, fade_s, fps=fps)
+        shots = shot_timeline_cinematic(shots, transition, fade)
+        dust_plate = ensure_golden_dust_plate(chapter_dir) if not dry_run else None
+        vpart, vdur = build_cinematic_video_chain(
+            shots, transition, fade, width, height, fps,
+            dust_plate=dust_plate, grain=grain,
+        )
+    else:
+        shots, fade = plan_shots(segments, transition, fade_s,
+                                 motion=motion, fps=fps)
+        shots = shot_timeline(shots, transition, fade)
+        seg_durs = [s["duration_s"] for s in shots]
+        motions = [shot_motion(s, motion) for s in shots]
+        vpart, vdur = build_video_chain(seg_durs, motions, transition, fade,
+                                        width, height, fps, grain=grain)
     audio_label = "aout"
-    gparts = [vpart, build_audio_chain(len(shots), len(tracks), vdur, "aout")]
+    gparts = [vpart, build_audio_chain(len(shots), len(tracks), vdur, "aout",
+                                       normalize=normalize_audio)]
     if music_path is not None:
         gparts += [music_bed_chain(len(shots) + len(tracks), vdur, music_db,
                                    "mbed"),
                    mix_chain("aout", "mbed", "mix")]
         audio_label = "mix"
     graph = ";".join(gparts)
-    out_path = chapter_dir / f"video_{chapter}_{lang}.mp4"
+    suffix = "_preview" if segments_spec else ""
+    out_path = chapter_dir / f"video_{chapter}_{lang}{suffix}.mp4"
     entry = {
         "lang": lang, "motion": motion, "transition": transition,
         "fade_s": fade,
@@ -527,32 +1091,25 @@ def build_one(myth_root: Path, chapter: str, lang: str, motion: str,
         if shutil.which("ffmpeg") is None:
             print("! video: ffmpeg not found on PATH", file=sys.stderr)
             return 1
+        img_inputs = [chapter_dir / s["image"] for s in shots]
         cmd = build_ffmpeg_cmd(
-            [chapter_dir / s["image"] for s in shots],
+            img_inputs,
             [chapter_dir / t["file"] for t in tracks],
             graph, out_path, fps, music_path=music_path,
             audio_label=audio_label)
         entry["ffmpeg_cmd"] = cmd
+        print(f"video [{lang}]: rendering {len(shots)} shots "
+              f"({vdur:.1f}s, {motion}/{transition}) -> {out_path.name} ...",
+              flush=True)
         proc = subprocess.run(cmd, capture_output=True, text=True)
         if proc.returncode != 0:
-            tail = (proc.stderr or "").strip().splitlines()[-5:]
+            tail = (proc.stderr or "").strip().splitlines()[-25:]
             for line in tail:
                 print(f"! video ffmpeg: {line}", file=sys.stderr)
             return 1
         print(f"video [{lang}]: {len(shots)} shots over "
               f"{len(segments)} segments, {vdur:.1f}s -> {out_path.name}")
-    manifest_path = chapter_dir / f"video_manifest_{chapter}.json"
-    prev: dict = {}
-    if manifest_path.is_file():
-        try:
-            prev = json.loads(manifest_path.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, OSError):
-            prev = {}
-    videos = prev.get("videos", {}) if isinstance(prev, dict) else {}
-    videos[lang] = entry
-    manifest_path.write_text(json.dumps(
-        {"chapter": chapter, "videos": videos},
-        ensure_ascii=False, indent=2), encoding="utf-8")
+    write_manifest_entry(chapter_dir, chapter, f"{lang}{suffix}", entry)
     return 0
 
 
@@ -584,7 +1141,9 @@ def write_manifest_entry(chapter_dir: Path, chapter: str,
 def build_dual(myth_root: Path, chapter: str, motion: str, transition: str,
                fade_s: float, width: int, height: int, fps: int,
                dry_run: bool, skip_missing: bool,
-               music: str = "", music_db: float = -14.0) -> int:
+               music: str = "", music_db: float = -14.0,
+               segments_spec: str = "", grain: int = GRAIN_DEFAULT,
+               normalize_audio: bool = True) -> int:
     """One MP4 carrying both narration tracks (eng + hin), same length.
 
     The picture is cut to the longer track; the shorter is padded with
@@ -611,6 +1170,26 @@ def build_dual(myth_root: Path, chapter: str, motion: str, transition: str,
         for e in (errs if tracks_en is None else errs_hi):
             print(f"! video [dual]: {e}", file=sys.stderr)
         return 2
+    if motion == "cinematic":
+        base_tracks = (
+            tracks_en
+            if sum(t["duration_s"] for t in tracks_en)
+            >= sum(t["duration_s"] for t in tracks_hi)
+            else tracks_hi
+        )
+        chunks = inject_location_broll(chunks, chapter_dir, chapter,
+                                       tracks=base_tracks)
+    if segments_spec:
+        try:
+            _, tracks_hi = filter_chunks_and_tracks(chunks, tracks_hi, segments_spec)
+            chunks, tracks_en = filter_chunks_and_tracks(chunks, tracks_en, segments_spec)
+        except ValueError as e:
+            print(f"! video [dual]: {e}", file=sys.stderr)
+            return 2
+        if not chunks:
+            print(f"! video [dual]: --segments {segments_spec!r} matched no chunks",
+                  file=sys.stderr)
+            return 2
     segs_en, errs = plan_segments(chunks, tracks_en, chapter_dir,
                                   skip_missing=skip_missing)
     segs_hi, errs_hi = plan_segments(chunks, tracks_hi, chapter_dir,
@@ -622,20 +1201,31 @@ def build_dual(myth_root: Path, chapter: str, motion: str, transition: str,
     tot_en = round(sum(s["duration_s"] for s in segs_en), 3)
     tot_hi = round(sum(s["duration_s"] for s in segs_hi), 3)
     base_lang = "en" if tot_en >= tot_hi else "hi"
-    shots, fade = plan_shots(segs_en if base_lang == "en" else segs_hi,
-                             transition, fade_s)
-    shots = shot_timeline(shots, transition, fade)
-    seg_durs = [s["duration_s"] for s in shots]
-    n = len(shots)
-    motions = [shot_motion(s, motion) for s in shots]
-    vpart, vdur = build_video_chain(seg_durs, motions, transition, fade,
-                                    width, height, fps)
+    base_segs = segs_en if base_lang == "en" else segs_hi
+    if motion == "cinematic":
+        shots, fade = plan_shots_cinematic(base_segs, transition, fade_s, fps=fps)
+        shots = shot_timeline_cinematic(shots, transition, fade)
+        dust_plate = ensure_golden_dust_plate(chapter_dir) if not dry_run else None
+        n = len(shots)
+        vpart, vdur = build_cinematic_video_chain(
+            shots, transition, fade, width, height, fps,
+            dust_plate=dust_plate, grain=grain,
+        )
+    else:
+        shots, fade = plan_shots(base_segs, transition, fade_s,
+                                 motion=motion, fps=fps)
+        shots = shot_timeline(shots, transition, fade)
+        seg_durs = [s["duration_s"] for s in shots]
+        n = len(shots)
+        motions = [shot_motion(s, motion) for s in shots]
+        vpart, vdur = build_video_chain(seg_durs, motions, transition, fade,
+                                        width, height, fps, grain=grain)
     me, mh = len(tracks_en), len(tracks_hi)
     # Final per-track labels, with or without the bed mixed in.
     nen_m, nhi_m, nen_w, nhi_w = "aen_m", "ahi_m", "aen_w", "ahi_w"
     gparts = [vpart,
-              build_audio_chain(n, me, vdur, "aen"),
-              build_audio_chain(n + me, mh, vdur, "ahi")]
+              build_audio_chain(n, me, vdur, "aen", normalize=normalize_audio),
+              build_audio_chain(n + me, mh, vdur, "ahi", normalize=normalize_audio)]
     if music_path is not None:
         midx = n + me + mh
         gparts += [music_bed_chain(midx, vdur, music_db, "mbed"),
@@ -649,9 +1239,10 @@ def build_dual(myth_root: Path, chapter: str, motion: str, transition: str,
         gparts += ["[aen]asplit[aen_m][aen_w]",
                    "[ahi]asplit[ahi_m][ahi_w]"]
     graph = ";".join(gparts)
-    out_path = chapter_dir / f"video_{chapter}_dual.mp4"
-    track_en = chapter_dir / f"audio_track_{chapter}_en.wav"
-    track_hi = chapter_dir / f"audio_track_{chapter}_hi.wav"
+    suffix = "_preview" if segments_spec else ""
+    out_path = chapter_dir / f"video_{chapter}_dual{suffix}.mp4"
+    track_en = chapter_dir / f"audio_track_{chapter}_en{suffix}.wav"
+    track_hi = chapter_dir / f"audio_track_{chapter}_hi{suffix}.wav"
     entry = {
         "motion": motion, "transition": transition, "fade_s": fade,
         "fps": fps, "size": [width, height], "base_lang": base_lang,
@@ -677,27 +1268,32 @@ def build_dual(myth_root: Path, chapter: str, motion: str, transition: str,
         for t in tracks_en + tracks_hi:
             cmd += ["-i", str(chapter_dir / t["file"])]
         if music_path is not None:
-            cmd += ["-stream_loop", "-1", "-i", str(music_path)]
+            cmd += ["-vn", "-stream_loop", "-1", "-i", str(music_path)]
         cmd += ["-filter_complex", graph,
                 "-map", "[vout]", "-map", f"[{nen_m}]", "-map", f"[{nhi_m}]",
                 "-metadata:s:a:0", "language=eng",
                 "-metadata:s:a:1", "language=hin",
                 "-c:v", "libx264", "-preset", "medium", "-crf", "20",
                 "-r", str(fps), "-pix_fmt", "yuv420p",
+                "-colorspace", "bt709", "-color_primaries", "bt709",
+                "-color_trc", "bt709", "-color_range", "tv",
                 "-c:a", "aac", "-b:a", "192k",
                 "-movflags", "+faststart", str(out_path),
                 "-map", f"[{nen_w}]", "-c:a", "pcm_s16le", str(track_en),
                 "-map", f"[{nhi_w}]", "-c:a", "pcm_s16le", str(track_hi)]
         entry["ffmpeg_cmd"] = cmd
+        print(f"video [dual]: rendering {n} shots "
+              f"({vdur:.1f}s, {motion}/{transition}) -> {out_path.name} ...",
+              flush=True)
         proc = subprocess.run(cmd, capture_output=True, text=True)
         if proc.returncode != 0:
-            tail = (proc.stderr or "").strip().splitlines()[-5:]
+            tail = (proc.stderr or "").strip().splitlines()[-25:]
             for line in tail:
                 print(f"! video ffmpeg: {line}", file=sys.stderr)
             return 1
         print(f"video [dual]: base {base_lang}, {n} shots, {vdur:.1f}s -> "
               f"{out_path.name} (+ full-length en/hi WAVs)")
-    write_manifest_entry(chapter_dir, chapter, "dual", entry)
+    write_manifest_entry(chapter_dir, chapter, f"dual{suffix}", entry)
     return 0
 
 
@@ -713,8 +1309,10 @@ def main(argv: list[str] | None = None) -> int:
                          "silence-padded to match, and both full-length "
                          "WAVs are written for upload (ignores --lang)")
     ap.add_argument("--motion", choices=MOTIONS, default="kenburns",
-                    help="kenburns: slow zoom/pan drift (default); "
-                         "static: plain hold")
+                    help="kenburns: calm eased zoom/pan drift (default); "
+                         "static: plain hold; "
+                         "cinematic: headroom-safe eased multi-camera framing "
+                         "+ wide location B-roll + animated golden dust/vignette")
     ap.add_argument("--transition", choices=TRANSITIONS, default="xfade",
                     help="xfade: cross-dissolve between images (default); "
                          "cut: hard cut")
@@ -723,7 +1321,12 @@ def main(argv: list[str] | None = None) -> int:
                          "shortest segment)")
     ap.add_argument("--fps", type=int, default=FPS_DEFAULT)
     ap.add_argument("--size", default="1920x1080",
-                    help="output WxH (images are center-cropped to fill)")
+                    help="output WxH (images are headroom-cropped to fill)")
+    ap.add_argument("--grain", type=int, default=GRAIN_DEFAULT,
+                    help="optional temporal film grain strength (default 0: "
+                         "crisper art and ~30%% smaller files)")
+    ap.add_argument("--no-loudnorm", action="store_true",
+                    help="skip EBU R128 loudness normalization on narration")
     ap.add_argument("--dry-run", action="store_true",
                     help="no ffmpeg: validate inputs + write the plan only")
     ap.add_argument("--skip-missing", action="store_true",
@@ -736,6 +1339,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--music-db", type=float, default=-14.0,
                     help="bed level in dB below full scale (default -14: "
                          "audible in silence, well under speech)")
+    ap.add_argument("--segments", default="",
+                    help="optional 1-based segment range/list (e.g. '1-2') "
+                         "to render a fast preview MP4")
     args = ap.parse_args(argv)
     if not args.chapter:
         print("nothing to do: give --chapter", file=sys.stderr)
@@ -750,20 +1356,28 @@ def main(argv: list[str] | None = None) -> int:
     if args.fps < 1 or args.fps > 120:
         print(f"bad --fps {args.fps}", file=sys.stderr)
         return 2
+    if args.grain < 0 or args.grain > 20:
+        print(f"bad --grain {args.grain} (expected 0..20)", file=sys.stderr)
+        return 2
     width, height = parse_size(args.size)
+    norm = not args.no_loudnorm
     if args.dual:
         return build_dual(myth_root, args.chapter, motion=args.motion,
                           transition=args.transition, fade_s=args.xfade_s,
                           width=width, height=height, fps=args.fps,
                           dry_run=args.dry_run,
                           skip_missing=args.skip_missing,
-                          music=args.music, music_db=args.music_db)
+                          music=args.music, music_db=args.music_db,
+                          segments_spec=args.segments, grain=args.grain,
+                          normalize_audio=norm)
     langs = ("en", "hi") if args.lang == "both" else (args.lang,)
     return build(myth_root, args.chapter, list(langs), motion=args.motion,
                  transition=args.transition, fade_s=args.xfade_s,
                  width=width, height=height, fps=args.fps,
                  dry_run=args.dry_run, skip_missing=args.skip_missing,
-                 music=args.music, music_db=args.music_db)
+                 music=args.music, music_db=args.music_db,
+                 segments_spec=args.segments, grain=args.grain,
+                 normalize_audio=norm)
 
 
 if __name__ == "__main__":

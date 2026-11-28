@@ -31,7 +31,33 @@ Rules:
   repeated faces — stage them ONLY via camera language (seen from behind
   with backs to the viewer, softly out of focus, small distant figures, or
   cropped hands/lamps/banners at the frame edge) or omit them entirely and
-  let the on-slide text carry the crowd; corpses and
+  let the on-slide text carry the crowd. On `characters: []` slides where
+  unnamed foreground people appear (musicians, bards, worshippers, theatre
+  audiences), frame them facing squarely away from the camera (never
+  three-quarter angles, which expose profiles/faces) and seated on mats or
+  steps when playing instruments so every drum or vina rests on a lap or floor
+  cradle with zero floating straps. On `characters: []` slides featuring
+  horses, warhorses, elephants, or livestock, stage riderless mounts (fitted
+  saddlecloths, girth straps, breastcollars, snug headstalls with no dangling
+  reins) unless the on-slide text explicitly stages riders: this prevents
+  smeared tiny rider faces. Cap foreground large animals at 6 per terrace row
+  (e.g., at most 4 adult bull elephants + 2 warhorses), state relative height
+  explicitly ("every elephant is a massive full-grown adult roughly twice the
+  shoulder height of the warhorses; horses' heads stay well below every
+  elephant's shoulder line"), separate animal groups with an open gap of bare
+  stone paving, use high-contrast comic-ink wording for small 1K features
+  ("thick, glossy jet-black wet streaks of musth streaming down both cheeks"),
+  and anchor unified motion with explicit per-animal facing ("every horse
+  faces strictly right with head, neck, and muzzle pointing toward the right
+  frame edge"). When a slide already stages 4 or
+  more named principals (at the face cap), omit background crowd nouns
+  (`citizens`, `townsfolk`, `villagers`, `crowd`) completely and open with
+  an explicit positive figure count ("Exactly four figures occupy...") so
+  no unscripted extra face appears. Aim every crowd at its recipient:
+  praising, blessing, or listening figures face the staged cast — bodies
+  and raised hands pointed toward the named receiver (foreground backs to
+  the viewer turned toward the singers) — never backs to the cast with
+  gestures aimed outward. Corpses and
   weapons are props, not characters (a donor's bow appears as the gifted
   object, never with the donor standing behind it).
 * No gratuitous animals or animal-skin props: never add a live animal, hide, skin, or ajina/deerskin mat unless the slide's `characters` list stages that animal, the on-slide text names it, or a staged entity's fixed identity requires it as a functional attribute. A sage's kusha seat needs no deer skin; Maricha's golden-deer lure (a staged beat) keeps its deer.
@@ -44,8 +70,24 @@ Rules:
   vision: luminous, edgeless, set apart from the physical foreground.
 * Principals over minors: stage Rama, Sita, and Lakshmana as distinct
   foreground faces with their signature attributes (Lakshmana: youthful
-  clean-shaven face, golden-cord topknot, bamboo bow in hand, sword at
-  waist); never merge or background them for minor figures. Push
+  clean-shaven face, dark-brown hair in a golden-cord topknot — always
+  state `dark-brown hair` so `golden` never bleeds into blonde hair —
+  bamboo bow, sword at left hip); never merge or background them for
+  minor figures. Honor each attached sheet's locked weapon hand: keep a
+  character's bow/mace/staff in its native sheet hand and use the free
+  hand for single-hand actions (offering a ring or gem, greeting). When
+  both hands are occupied (anjali, lowering a crown, cradling sandals),
+  omit the bow from that character's hands/hip zone rather than slinging
+  it across a left-hip scabbard where bow limbs fuse with the scabbard,
+  and never write `grounded upright`, `resting upright`, or `standing
+  upright` on a long weapon. In peaceful balustrade/terrace scenes AND seated
+  throne/court scenes (no combat), never rest a character's hand on a sword
+  pommel and omit sword/scabbard wording completely: keep both hands empty
+  (flat on the stone rail, resting on carved throne armrests, or joined in
+  anjali) so an attached character sheet does not bleed a floating or clipping
+  scabbard onto the visible hip or lion armrest (Ch6 Slide 13 & Ch7 Slides 9/13
+  precedent). Never write `chin-mudra` (triggers literal chin-touching; use
+  `open palm-outward gesture` instead; Ch7 Slide 5 precedent). Push
   charioteers, attendants, and crowds back (backs, blur, distance, or by
   their vehicle) and disambiguate lookalikes (one feathered bowman is
   Guha, never two).
@@ -78,20 +120,112 @@ Rules:
   exhaust, fumes, or fire beneath chariots and vimanas — divine power
   only, trailing pale dust and petals. Stage ONE cabin and one
   pavilion; never enumerate extra cabins, prows, or trailing cars.
-* Same place, same frame: consecutive slides in one location repeat the
-  place prose identically plus one layout anchor (named landmark per
-  frame edge) so the camera cannot drift. Same ref, same words, same
-  anchor is the ceiling — minor per-render differences remain, since
-  generations cannot share pixels.
-* Positive counts, shut doors, seated figures: never negate a quantity
-  or object ("no second cabin") — state what exists ("the lone craft
-  in an otherwise empty sky"). Close unused openings ("shut bamboo
-  door", never "empty doorway"). Seat figures physically ("both feet
+* Same place, same frame (stationary background lock): consecutive slides in
+  one location MUST keep the SAME establishing framing and lock the setting in
+  a concise 1-2 sentence landmark summary matching the finalized place sheet's
+  exact left/center/right layout (keep the whole `muse_prompt` tight at
+  ~900-1,300 chars; rely on the attached finalized place sheet rather than
+  re-enumerating 15 background props verbatim). Do NOT switch camera angle
+  (e.g. sudden close-up two-shot or low-angle cut) in ways that rearrange or
+  drop stationary landmarks. NEVER invent ad-hoc left/right edge placements for
+  stationary landmarks (trees, huts, fire altars, pillars, rivers, borders)
+  that are not already fixed in the scene's entity identity prose: the
+  finalized place sheet sets the exact location of every stationary landmark,
+  and contradictory left/right wording in panel prompts forces landmarks to
+  teleport between slides. When the finalized place sheet is a high
+  aerial city plate (such as Ayodhya), stage ANY foreground characters,
+  human-scale props (baskets, jars, paddy sheaves, water basins, instruments,
+  scrolls, offerings), livestock, warhorses, elephants, open-air theatres, or
+  civic gatherings - even when `characters` is empty - ON an elevated
+  close-foreground sandstone/marble palace terrace or shaded open-air pavilion
+  overlooking the intact aerial skyline behind them rather than dropping
+  human-scale people, animals, or props directly onto miniature distant
+  avenues, rooftops, or ghats (and never "below the foreground terrace"). Open
+  such shots camera-first on the deck ("From a wide, open elevated
+  close-foreground sandstone terrace spanning the bottom edge, bare stone
+  paving running to the bottom border with a single continuous waist-high
+  carved rear balustrade...") rather than "From a high aerial vantage
+  overlooking a terrace", which flattens the terrace into the river and spawns
+  double-balustrade lanes. Only pure skyline, river, or fortification
+  establishing shots render directly on the bare aerial plate. When on-slide
+  text requires night, a full moon, stars, dawn, or storm over a daylight
+  place sheet, anchor the sky motif explicitly to an open sky quadrant
+  ("High in the open upper-right twilight sky above Ayodhya, a large, bright
+  luminous silver full moon glows amid faint night stars") so the attached
+  daylight sheet does not suppress it.
+  Stage characters in the scene's open zones
+  relative to the fixed landmarks rather than relocating stationary props.
+  When highlighting a seasonal or narrative detail on a fixed place-sheet
+  landmark (blooming lotuses in a courtyard pool, flames in a fire pit),
+  contain it strictly inside its architectural rim and name the adjacent
+  unchanged surface ("bloom cleanly inside the carved stone lotus pool rim
+  beside dry sunlit stone courtyard paving", never "across the courtyard
+  pool", which floods surrounding dry walkways; Ch8 Slide 14 precedent).
+  When the on-slide text names a specific seating or ground surface (kusha
+  grass, reed mat, cushion) over a bare place-sheet floor, explicitly describe
+  that surface spread directly underneath and visibly peeking out from beneath
+  the seated character's folds and legs.
+* Clear staging geometry & active prop holds:
+  - Central obstacles: when a courtyard has a central fire altar or hearth,
+    stage interacting characters together on ONE clear side of it (e.g.,
+    left-to-center foreground) rather than splitting them behind or across it.
+  - Frontal throne/assembly halls: on 3-4 character court scenes, assign
+    explicit asymmetric left/right spatial slots around an open center (such as
+    an open central lotus floor medallion) with counselors angled inward at an
+    open three-quarter stance toward the seated royal center-back — never flat
+    front-facing lineups across the center, and never combine an upstage
+    back-view or inward/bowing stance with frontal forehead-mark wording
+    (`tilak`, `tripundra`) on the same figure (Ch7 Slides 5/11/13 & Ch8 Slide 2
+    precedent). For a camera-facing seated figure (such as a king on a center
+    throne), match anatomical hands to viewer sides: when a recipient stands on
+    viewer-right (the king's anatomical LEFT), rest the king's empty right hand
+    on the viewer-left armrest, turn his head and gaze right toward the
+    recipient, and gesture with his empty left hand toward viewer-right (mirror
+    for a viewer-left recipient; Ch8 Slide 3 precedent).
+  - Solo insight slides (`characters: ["Kavya"]`): seat Kavya alone in a
+    single-seat chair or armchair at a compact table (never on a wide or
+    cushioned bench under plural arches, which can spawn a duplicate Kavya; Ch7
+    Slide 17 precedent), explicitly name her pleated saffron-gold scarf draped
+    over her left shoulder, positively constrain any open window view to leafy
+    courtyard treetops or clear sky (never an open skyline that spawns
+    non-Hindu spherical domes; Ch7 Slide 18 precedent), and keep all paper or
+    notebook desk props strictly unlabelled ("unlabelled folded cream paper",
+    "plain horizontal ink strokes with no letters or numbers" — never write
+    text-magnet phrases like `plan sheet`, `checklist`, `numbered check points`,
+    `chart`, or `diagram`, which render literal English text/digits; Ch8 Slide
+    17 precedent).
+  - Active stringed instruments (`vina`, `tambura`): when a character sings or
+    plays, stage BOTH hands physically on the instrument (one hand fingering
+    the neck/frets, the other plucking strings over the gourd body braced
+    against shoulder/lap or torso) — never a one-hand hip hold with a free
+    gesturing hand, which causes the instrument to float detached.
+  - Bounded foreground listener backs: frame an assembly from behind with at
+    most 2-3 softly blurred centered foreground backs/shoulders (or cropped
+    frame-edge forearms/lamps), never 5+ crowded corner backs.
+  - Explicit positive twin/pair counts: when staging twins or paired lookalikes
+    (e.g., Kusha and Lava), open with an explicit positive count and clear
+    left/right placement ("Exactly two twin brothers — Kusha on the left ...,
+    Lava on the right ...") rather than split relative clauses ("left of
+    Kusha"), which can spawn a duplicate third figure.
+* Positive counts, shut doors, seated figures, absent objects: NEVER write negated
+  headgear or quantity nouns ("no crown", "no mukuta", "no second cabin",
+  "no other vehicle") — the image model attends to the negated noun and
+  renders it. Always state what exists positively ("the lone craft in an
+  otherwise empty sky", "bare-headed with thick exposed dark reddish-brown
+  hair in a topknot"). When the on-slide text says an object or distraction is
+  switched off, left elsewhere, put away in another room, or absent (such as a
+  phone left switched off elsewhere), OMIT that object and its container/pouch
+  completely from the prompt — never draw it face-down, tucked in a pouch, or
+  resting at the far end of a bench — and describe the bare space positively
+  instead. When an uncrowned character shares a frame with
+  crowned royals, state their contrasting garment color and chest ornaments
+  explicitly to prevent palette/crown bleed. Close unused openings ("shut
+  bamboo door", never "empty doorway"). Seat figures physically ("both feet
   on the cabin floor, hands on the rail from inside").
-* Uncrowned keeps its hair: pair every no-crown clause with positive
-  hair ("full jet-black hair tied in a topknot, hair alone on his
-  head"). A handoff stages ONE crown in the giver's hands, giver
-  facing only the receiver.
+* Uncrowned keeps its hair: describe bare-headed figures strictly with
+  positive hair wording ("full jet-black hair tied in a topknot, hair alone
+  on his head") and zero crown/mukuta negation words. A handoff stages ONE
+  crown in the giver's hands, giver facing only the receiver.
 * Exile dress (Ramayana canon): whenever a slide stages Rama during the
   vanavasa exile — after his departure from Ayodhya, through the forest
   years up to the return — fold his exile look into the prose and omit

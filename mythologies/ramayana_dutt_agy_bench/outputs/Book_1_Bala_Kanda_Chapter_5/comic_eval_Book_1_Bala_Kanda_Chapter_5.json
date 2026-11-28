@@ -1,0 +1,32 @@
+{
+  "verdict": "PASS",
+  "gate": "structural",
+  "dry_run": false,
+  "model": "antigravity:inherit/pro/flash",
+  "structural_ok": true,
+  "corpus": "ramayana_dutt_agy_bench",
+  "counts": {
+    "slides": 16,
+    "extracted_characters": 52,
+    "extracted_scenes": 21
+  },
+  "storyboard_layer_a": {
+    "layer": "A",
+    "target": "storyboard",
+    "verdict": "PASS",
+    "issues": [],
+    "counts": {
+      "slides": 16
+    }
+  },
+  "judge": {
+    "strengths": [
+      "Full story and reflection coverage in strict sequence: Slides 1-11 cover every narrative beat in order (Valmiki's meditation and epic scale, Ikshvaku and Sagara's line, clearing ill will, Kosala and Ayodhya's dimensions, Dasharatha's markets and crafts, walls/moat/Shataghnis, theatres/groves/animals, tribute/merchants/palaces, sweet water/music/Siddha chariot, Maharathas' power and restraint, and truthful charitable Brahmanas), followed cleanly by Slides 12-16 covering all five reflections without interleaving.",
+      "High narrative and philosophical fidelity: Slides 1-11 preserve exact text details (six kandas plus Uttara Kanda, 24,000 verses, 500 chapters, 12x10 yojanas, Shataghni spike design, Maharatha mercy rules, Vedic Brahmanas) without inventing events or dialogue, and Slides 12-16 compress each reflection's paradox and real-world practice without adding outside philosophy.",
+      "Strict entity and metadata discipline: Slide numbering (1-16), labels (Slide01-Slide16), and titles match cleanly; characters use only canonical names (Valmiki and Dasharatha on scene slides, Kavya exclusively on insight slides); and locations use only Tamasa Riverbank, Ayodhya, or null on insight slides.",
+      "All panel text meets structural and word-count bounds: every scene slide on_slide_text is self-contained, child-clear, and stays between 44 and 48 words (inside the 30-60 word window), while all five insight slides include multi-layered answers (3+ steps plus concrete actions) and Q&A on_slide_text opening with a real question and ending with a clear takeaway lens."
+    ],
+    "verdict": "PASS",
+    "weaknesses": []
+  }
+}

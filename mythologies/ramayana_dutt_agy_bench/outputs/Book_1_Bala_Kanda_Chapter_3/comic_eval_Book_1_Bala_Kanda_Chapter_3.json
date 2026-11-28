@@ -1,0 +1,32 @@
+{
+  "verdict": "PASS",
+  "gate": "structural",
+  "dry_run": false,
+  "model": "antigravity:inherit/pro/flash",
+  "structural_ok": true,
+  "corpus": "ramayana_dutt_agy_bench",
+  "counts": {
+    "slides": 30,
+    "extracted_characters": 49,
+    "extracted_scenes": 19
+  },
+  "storyboard_layer_a": {
+    "layer": "A",
+    "target": "storyboard",
+    "verdict": "PASS",
+    "issues": [],
+    "counts": {
+      "slides": 30
+    }
+  },
+  "judge": {
+    "strengths": [
+      "Complete chronological coverage across Slides 01-25 for every story beat from Narada's departure and Valmiki's Tamasa yogic vision through Rama's exile, the Lanka war, coronation, and the final book, followed cleanly by all five reflection takeaways in order on Slides 26-30 with zero interleaving.",
+      "High fidelity to the English narration: scene slides accurately preserve details such as the amla-fruit vision, Kaikeyi's obstacle, Guha, Bharadwaja, Bharata's sandals at Nandigrama, Anasuya, Shurpanakha, Jatayu, Shabari, Sampati, Chhayagraha, Sinhika, Hanuman's helplessness decision in Lanka, Trijata's dream, Nala's bridge, and Sita's renunciation without invented plot twists or dialogue.",
+      "Strict entity and label discipline: every character array, Kavya placement on insight slides, canonical location name, Slide01-Slide30 numbering, and matching slide title conforms exactly to the provided lists.",
+      "Consistent panel text quality: all 25 scene slides have self-contained, child-clear captions between 40 and 45 words (comfortably inside the 30-60 word range), and all five insight slides pair a real question and four-layer answer with an on_slide_text Q&A that opens with the question, answers plainly, and lands on a concrete action lens."
+    ],
+    "verdict": "PASS",
+    "weaknesses": []
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "verdict": "PASS",
+  "gate": "structural",
+  "dry_run": false,
+  "model": "antigravity:inherit/pro/flash",
+  "structural_ok": true,
+  "corpus": "ramayana_dutt_agy_bench",
+  "counts": {
+    "slides": 18,
+    "extracted_characters": 52,
+    "extracted_scenes": 21
+  },
+  "storyboard_layer_a": {
+    "layer": "A",
+    "target": "storyboard",
+    "verdict": "PASS",
+    "issues": [],
+    "counts": {
+      "slides": 18
+    }
+  },
+  "judge": {
+    "strengths": [
+      "Full ordered coverage with clean group separation: Slides 1-13 walk chronologically through every story beat from Valmiki's opening frame to Dasharatha's Moon-like rule, and Slides 14-18 cover all five reflection takeaways in exact sequence without interleaving.",
+      "Strict source fidelity across both groups: scene slides preserve canonical details (Atiratha strength, Manu and Amaravati parallels, Angada and Nishka ornaments, Brahmanas' gift restraint, four varna duties, horse origins, and Bhadra/Mandra/Mriga elephants), and insight slides compress the exact reflection arguments and weekly practices without adding outside philosophy.",
+      "Clean entity and label discipline: all scene slides use location 'Ayodhya' and characters [] or ['Dasharatha'], all insight slides use ['Kavya'] with location null, and all 18 slide numbers, zero-padded slide_label strings, and titles match.",
+      "Consistent panel text formatting: every scene slide's on_slide_text is self-contained, child-clear, and 46-49 words (within the 30-60 word range), while every insight slide pairs a real question and a multi-layered answer (First/Second/Third plus weekly action) with Q&A on_slide_text that opens with a question, answers plainly, and ends on a concrete takeaway."
+    ],
+    "verdict": "PASS",
+    "weaknesses": []
+  }
+}

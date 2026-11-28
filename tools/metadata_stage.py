@@ -262,13 +262,31 @@ def _check_limits(yt_title: str, yt_desc: str, tags: list[str]) -> dict:
     }
 
 
+def _load_chapter_info(chapter_dir: Path, chapter: str) -> dict[str, str]:
+    """Resolve chapter copy: hand-locked CHAPTER_INFO -> chapter_info_<ch>.json -> fallback."""
+    if chapter in CHAPTER_INFO:
+        return CHAPTER_INFO[chapter]
+    info_path = chapter_dir / f"chapter_info_{chapter}.json"
+    if info_path.is_file():
+        try:
+            raw = json.loads(info_path.read_text(encoding="utf-8"))
+            req = ("topic_en", "topic_hi", "blurb_en", "blurb_hi")
+            if isinstance(raw, dict) and all(
+                isinstance(raw.get(k), str) and raw[k].strip() for k in req
+            ):
+                return {k: raw[k].strip() for k in req}
+        except (json.JSONDecodeError, OSError):
+            pass
+    return _fallback_info(chapter)
+
+
 def build_metadata(myth_root: Path, chapter: str) -> dict:
     chapter_dir = assert_inside(myth_root, Path("outputs") / chapter)
     script_path = chapter_dir / f"script_{chapter}.json"
     if not script_path.is_file():
         raise SystemExit(f"missing script (run podcast stage first): {script_path}")
     script = json.loads(script_path.read_text(encoding="utf-8"))
-    info = CHAPTER_INFO.get(chapter, _fallback_info(chapter))
+    info = _load_chapter_info(chapter_dir, chapter)
     season, episode, kind = _chapter_numbers(chapter)
 
     durations_en: list[float] | None = None

@@ -1,0 +1,32 @@
+{
+  "verdict": "PASS",
+  "gate": "structural",
+  "dry_run": false,
+  "model": "antigravity:inherit/pro/flash",
+  "structural_ok": true,
+  "corpus": "ramayana_dutt_agy_bench",
+  "counts": {
+    "slides": 30,
+    "extracted_characters": 36,
+    "extracted_scenes": 13
+  },
+  "storyboard_layer_a": {
+    "layer": "A",
+    "target": "storyboard",
+    "verdict": "PASS",
+    "issues": [],
+    "counts": {
+      "slides": 30
+    }
+  },
+  "judge": {
+    "strengths": [
+      "Complete sequential coverage across all 30 slides: Slides 1-25 trace every major story beat from Valmiki's opening question to Narada's closing blessing in exact narrative order, followed without interleaving by insight Slides 26-30 covering all five reflections in order.",
+      "Strict fidelity to the source narration and reflections: scene captions and dialogue (Valmiki on Slide 1, Narada on Slides 2 and 25, Hanuman on Slide 18) stick to the chapter events without inventing characters, plot twists, or unsupported claims, and insight slides preserve each reflection's reasoning (including the public shame before Sita's fire trial on Slides 21 and 29) without adding outside philosophy.",
+      "Clean entity and label discipline: every character, speaker, and location matches the canonical entity lists (with Kavya and null location on insight Slides 26-30), and all slide numbers, titles, and Slide01-Slide30 labels are sequentially well-formed.",
+      "Well-calibrated panel text across both groups: every scene slide (1-25) stays within the 30-60 word limit (39-43 words each) in clear, self-contained language, and every insight slide (26-30) pairs a real question and 3-layer answer (First/Second/Third) with a Q&A on_slide_text that opens with a question, answers plainly, and ends on a concrete weekly practice."
+    ],
+    "verdict": "PASS",
+    "weaknesses": []
+  }
+}

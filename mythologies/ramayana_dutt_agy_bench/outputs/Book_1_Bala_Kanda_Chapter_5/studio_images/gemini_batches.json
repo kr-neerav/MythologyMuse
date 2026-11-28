@@ -1,0 +1,676 @@
+[
+  {
+    "batch_name": "batches/5hohalvf5jpdm3pkcaufzse59fgc8alfn3p3",
+    "chapter": "Book_1_Bala_Kanda_Chapter_5",
+    "kind": "panel",
+    "round": 1,
+    "model": "gemini-3.1-flash-image",
+    "image_size": "1K",
+    "input_file": "files/46296ucn128c",
+    "state": "BATCH_STATE_SUCCEEDED",
+    "submitted_at": "2026-11-25T20:35:30Z",
+    "collected": true,
+    "items": [
+      {
+        "key": "slide_01_candidate_1",
+        "kind": "panel",
+        "label": "Slide01 - Valmiki Composes the Epic",
+        "slide": 1,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-3.1-flash-image",
+        "image_size": "1K",
+        "dest_file": "slide_01_candidate_1.jpg",
+        "candidate_index": 1,
+        "round": 1,
+        "prompt": "Wide eye-level view across a sacred, sunlit bend of the Tamasa river where crystal-clear emerald-and-cerulean water flows over pale river pebbles and clean golden sand, lined with flat weathered stepping stones and tufts of green kusha grass. Overhanging arjuna and kadamba boughs on the left shade floating pink and white water lilies near the shore, while the wide shimmering confluence with the Ganga gleams in the soft distance under luminous late-morning light. Seated alone cross-legged on tufted green kusha grass on the dry sandy bank to the right is Valmiki, an elderly Indian ascetic sage with a weathered warm bronze complexion, bare-headed with exposed snow-white hair bound in a high jatabhara topknot, a long flowing white beard, and a pale sandalwood tilak on his forehead. He wears an ochre-saffron cotton dhoti, a matching uttariya across his left shoulder, a sacred yajnopavita thread, and dark rudraksha beads, eyes peacefully closed and hands resting palms-up in his lap while his brass kamandalu water pot rests flat on a weathered stepping stone beside his knee. Soft golden late-morning light filters across his serene face and the rippling emerald current, evoking timeless poetic stillness., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, single comic panel BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Tamasa Riverbank: treat the attached 'Tamasa Riverbank' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.\n CHARACTER REFERENCE OVERRIDES (highest priority — these win over every character description above):\n- Valmiki: depict this character EXACTLY as shown in the attached 'Valmiki' reference image — same face, same apparent age, same garments and attributes. Ignore any conflicting age, beard, hair, build, or clothing description of Valmiki elsewhere in this prompt; those words describe an older draft, not the final design.",
+        "file_override": " BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Tamasa Riverbank: treat the attached 'Tamasa Riverbank' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.\n CHARACTER REFERENCE OVERRIDES (highest priority — these win over every character description above):\n- Valmiki: depict this character EXACTLY as shown in the attached 'Valmiki' reference image — same face, same apparent age, same garments and attributes. Ignore any conflicting age, beard, hair, build, or clothing description of Valmiki elsewhere in this prompt; those words describe an older draft, not the final design.",
+        "refs": [
+          [
+            "Tamasa Riverbank",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_2/studio_images/sheet_TamasaRiverbank_final.jpg"
+          ],
+          [
+            "Valmiki",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Valmiki_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Tamasa Riverbank": "scene",
+          "Valmiki": "character"
+        }
+      },
+      {
+        "key": "slide_02_candidate_1",
+        "kind": "panel",
+        "label": "Slide02 - The Line of Ikshvaku",
+        "slide": 2,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-3.1-flash-image",
+        "image_size": "1K",
+        "dest_file": "slide_02_candidate_1.jpg",
+        "candidate_index": 1,
+        "round": 1,
+        "prompt": "Wide eye-level view across a sacred, sunlit bend of the Tamasa river where crystal-clear emerald-and-cerulean water flows over pale river pebbles and clean golden sand, lined with flat weathered stepping stones and tufts of green kusha grass. Overhanging arjuna and kadamba boughs on the left shade floating pink and white water lilies near the shore, while the wide shimmering confluence with the Ganga gleams in the soft distance under luminous late-morning light. Seated alone cross-legged on tufted green kusha grass on the dry sandy bank to the right is Valmiki, an elderly Indian ascetic sage with a weathered warm bronze complexion, bare-headed with exposed snow-white hair bound in a high jatabhara topknot, a long flowing white beard, and a pale sandalwood tilak on his forehead. Wearing an ochre-saffron cotton dhoti, a matching uttariya across his left shoulder, a sacred yajnopavita thread, and dark rudraksha beads, he recites with bright open eyes, resting his left hand on his knee and raising his right hand in a teaching mudra as his brass kamandalu water pot rests flat on a weathered stepping stone beside him. High above the distant confluence floats a luminous, edgeless golden vision of a blazing solar emblem and surging ocean swells, set apart from the serene riverbank., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, single comic panel BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Tamasa Riverbank: treat the attached 'Tamasa Riverbank' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.\n CHARACTER REFERENCE OVERRIDES (highest priority — these win over every character description above):\n- Valmiki: depict this character EXACTLY as shown in the attached 'Valmiki' reference image — same face, same apparent age, same garments and attributes. Ignore any conflicting age, beard, hair, build, or clothing description of Valmiki elsewhere in this prompt; those words describe an older draft, not the final design.",
+        "file_override": " BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Tamasa Riverbank: treat the attached 'Tamasa Riverbank' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.\n CHARACTER REFERENCE OVERRIDES (highest priority — these win over every character description above):\n- Valmiki: depict this character EXACTLY as shown in the attached 'Valmiki' reference image — same face, same apparent age, same garments and attributes. Ignore any conflicting age, beard, hair, build, or clothing description of Valmiki elsewhere in this prompt; those words describe an older draft, not the final design.",
+        "refs": [
+          [
+            "Tamasa Riverbank",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_2/studio_images/sheet_TamasaRiverbank_final.jpg"
+          ],
+          [
+            "Valmiki",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Valmiki_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Tamasa Riverbank": "scene",
+          "Valmiki": "character"
+        }
+      },
+      {
+        "key": "slide_03_candidate_1",
+        "kind": "panel",
+        "label": "Slide03 - Set Aside All Ill Will",
+        "slide": 3,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-3.1-flash-image",
+        "image_size": "1K",
+        "dest_file": "slide_03_candidate_1.jpg",
+        "candidate_index": 1,
+        "round": 1,
+        "prompt": "Wide eye-level view across a sacred, sunlit bend of the Tamasa river where crystal-clear emerald-and-cerulean water flows over pale river pebbles and clean golden sand, lined with flat weathered stepping stones and tufts of green kusha grass. Overhanging arjuna and kadamba boughs on the left shade floating pink and white water lilies near the shore, while the wide shimmering confluence with the Ganga gleams in the soft distance under luminous late-morning light. Seated alone cross-legged on tufted green kusha grass on the dry sandy bank to the right is Valmiki, an elderly Indian ascetic sage with a weathered warm bronze complexion, bare-headed with exposed snow-white hair bound in a high jatabhara topknot, a long flowing white beard, and a pale sandalwood tilak on his forehead. Wearing an ochre-saffron cotton dhoti, a matching uttariya across his left shoulder, a sacred yajnopavita thread, and dark rudraksha beads, he leans gently forward with a calm, compassionate gaze, opening both palms outward in warm welcome as his brass kamandalu water pot rests flat on a weathered stepping stone beside his knee. Clear late-morning sunlight illuminates his serene expression and the tranquil riverbend with quiet warmth and clarity., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, single comic panel BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Tamasa Riverbank: treat the attached 'Tamasa Riverbank' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.\n CHARACTER REFERENCE OVERRIDES (highest priority — these win over every character description above):\n- Valmiki: depict this character EXACTLY as shown in the attached 'Valmiki' reference image — same face, same apparent age, same garments and attributes. Ignore any conflicting age, beard, hair, build, or clothing description of Valmiki elsewhere in this prompt; those words describe an older draft, not the final design.",
+        "file_override": " BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Tamasa Riverbank: treat the attached 'Tamasa Riverbank' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.\n CHARACTER REFERENCE OVERRIDES (highest priority — these win over every character description above):\n- Valmiki: depict this character EXACTLY as shown in the attached 'Valmiki' reference image — same face, same apparent age, same garments and attributes. Ignore any conflicting age, beard, hair, build, or clothing description of Valmiki elsewhere in this prompt; those words describe an older draft, not the final design.",
+        "refs": [
+          [
+            "Tamasa Riverbank",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_2/studio_images/sheet_TamasaRiverbank_final.jpg"
+          ],
+          [
+            "Valmiki",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Valmiki_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Tamasa Riverbank": "scene",
+          "Valmiki": "character"
+        }
+      },
+      {
+        "key": "slide_04_candidate_1",
+        "kind": "panel",
+        "label": "Slide04 - Ayodhya by the Sarayu",
+        "slide": 4,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-3.1-flash-image",
+        "image_size": "1K",
+        "dest_file": "slide_04_candidate_1.jpg",
+        "candidate_index": 1,
+        "round": 1,
+        "prompt": "High aerial city vista overlooking Ayodhya, a grand ancient Indian royal capital of warm honey-buff sandstone and ivory marble rising beside the stepped ghats of the calm pale-blue Sarayu river, crowned with gilded kalasha spires, domed pavilions, arched balconies, and saffron-and-crimson pennant flags. Along the left edge, the calm pale-blue Sarayu flows past stepped ghats lined with bare unlit stone pedestals, while tiered honey-sandstone and ivory-marble palaces and courtyards rise across the center-back. On the right, broad stone-paved avenues pass under marigold-draped torana gateways lined with blooming ashoka and mango trees in soft, warm morning sunlight, the clean roads glistening with freshly sprinkled water and scattered bright blossoms. Beyond the fortified city walls, fertile golden grainfields and green groves of Kosala stretch toward the sunlit horizon under a pale-gold sky. Warm slanting morning light catches the gilded spires, fluttering saffron pennants, and serene river surface, conveying vast order and peaceful prosperity., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, single comic panel BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Ayodhya: treat the attached 'Ayodhya' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.",
+        "file_override": " BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Ayodhya: treat the attached 'Ayodhya' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.",
+        "refs": [
+          [
+            "Ayodhya",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Ayodhya_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Ayodhya": "scene"
+        }
+      },
+      {
+        "key": "slide_05_candidate_1",
+        "kind": "panel",
+        "label": "Slide05 - Dasharatha's Busy Capital",
+        "slide": 5,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-3.1-flash-image",
+        "image_size": "1K",
+        "dest_file": "slide_05_candidate_1.jpg",
+        "candidate_index": 1,
+        "round": 1,
+        "prompt": "High aerial city vista framed from an elevated sandstone-and-marble palace terrace with a waist-high carved balustrade overlooking Ayodhya, a grand ancient Indian royal capital of warm honey-buff sandstone and ivory marble rising beside the stepped ghats of the calm pale-blue Sarayu river, crowned with gilded kalasha spires, domed pavilions, arched balconies, and saffron-and-crimson pennant flags. Alone on the foreground terrace stands King Dasharatha, a stately elderly king in his early sixties with a warm copper-tan complexion, a neatly trimmed silver-white moustache and short beard, a kumkum-and-sandalwood tilak, and a domed gold Suryavamsha crown embossed with a sun emblem. Wearing a royal maroon silk dhoti with gold solar brocade, an ivory-and-gold embroidered angavastram, and heavy pearl-and-gold imperial necklaces, he rests his right hand on the balustrade ledge and his left hand on the gold hilt of a ceremonial sword sheathed at his left hip. Below the rail, the intact aerial city shows the Sarayu river and stepped ghats with bare unlit stone pedestals left, tiered palaces center-back, and broad stone-paved avenues passing under marigold-draped torana gateways lined with blooming ashoka and mango trees right, flanked by tall fortified gates, neat rows of artisan shops, and tiny distant figures in soft, warm morning sunlight., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, single comic panel BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Ayodhya: treat the attached 'Ayodhya' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.\n CHARACTER REFERENCE OVERRIDES (highest priority — these win over every character description above):\n- Dasharatha: depict this character EXACTLY as shown in the attached 'Dasharatha' reference image — same face, same apparent age, same garments and attributes. Ignore any conflicting age, beard, hair, build, or clothing description of Dasharatha elsewhere in this prompt; those words describe an older draft, not the final design.",
+        "file_override": " BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Ayodhya: treat the attached 'Ayodhya' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.\n CHARACTER REFERENCE OVERRIDES (highest priority — these win over every character description above):\n- Dasharatha: depict this character EXACTLY as shown in the attached 'Dasharatha' reference image — same face, same apparent age, same garments and attributes. Ignore any conflicting age, beard, hair, build, or clothing description of Dasharatha elsewhere in this prompt; those words describe an older draft, not the final design.",
+        "refs": [
+          [
+            "Ayodhya",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Ayodhya_final.jpg"
+          ],
+          [
+            "Dasharatha",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Dasharatha_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Ayodhya": "scene",
+          "Dasharatha": "character"
+        }
+      },
+      {
+        "key": "slide_06_candidate_1",
+        "kind": "panel",
+        "label": "Slide06 - Walls, Moat, and Shataghnis",
+        "slide": 6,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-3.1-flash-image",
+        "image_size": "1K",
+        "dest_file": "slide_06_candidate_1.jpg",
+        "candidate_index": 1,
+        "round": 1,
+        "prompt": "An elevated aerial establishing view reveals a grand ancient Indian royal capital of warm honey-buff sandstone and ivory marble rising beside the stepped ghats of the calm pale-blue Sarayu river, crowned with gilded kalasha spires, domed pavilions, arched balconies, and saffron-and-crimson pennant flags. Broad stone-paved avenues pass under marigold-draped torana gateways lined with blooming ashoka and mango trees in soft, warm morning sunlight. Massive crenellated sandstone ramparts and a deep water-filled defensive moat encircle the capital, while bare stone pedestals line the river ghats on the left and tall flag-topped watchtowers rise above the honey-sandstone and marble palaces at center-back. Along the broad stone battlements, rows of heavy stone Shataghni cylinders bristling all around with dark iron spikes rest flat in timber-and-iron parapet cradles, watched over by tiny distant guards perched along the high walls. Clear warm morning sunlight catches the iron spikes, rippling moat waters, and tall saffron-and-crimson pennants in an atmosphere of formidable vigilance and royal readiness., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, single comic panel BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Ayodhya: treat the attached 'Ayodhya' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.",
+        "file_override": " BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Ayodhya: treat the attached 'Ayodhya' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.",
+        "refs": [
+          [
+            "Ayodhya",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Ayodhya_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Ayodhya": "scene"
+        }
+      },
+      {
+        "key": "slide_07_candidate_1",
+        "kind": "panel",
+        "label": "Slide07 - Theatres, Groves, and Bards",
+        "slide": 7,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-3.1-flash-image",
+        "image_size": "1K",
+        "dest_file": "slide_07_candidate_1.jpg",
+        "candidate_index": 1,
+        "round": 1,
+        "prompt": "An elevated aerial establishing view reveals a grand ancient Indian royal capital of warm honey-buff sandstone and ivory marble rising beside the stepped ghats of the calm pale-blue Sarayu river, crowned with gilded kalasha spires, domed pavilions, arched balconies, and saffron-and-crimson pennant flags. Broad stone-paved avenues pass under marigold-draped torana gateways lined with blooming ashoka and mango trees in soft, warm morning sunlight. Inside the strong sandstone walls between the stepped river ghats on the left and the marigold-draped torana avenue on the right, lush emerald gardens and cool shaded mango groves weave around open-air pillared amphitheatres and courtyard pavilions below the center-back palaces. Seen from far above as tiny distant figures in colorful silk wraps, clusters of women fill the stepped theatre pavilions while distant bards and scroll-bearing genealogists gather in shaded colonnades with palm-leaf scrolls held in their hands. Along the broad sunlit avenues and garden paths, miniature trains of caparisoned elephants, swift horses, white cows, laden camels, and donkeys move smoothly in bright golden morning light, filling the peaceful capital with lively civic grace., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, single comic panel BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Ayodhya: treat the attached 'Ayodhya' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.",
+        "file_override": " BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Ayodhya: treat the attached 'Ayodhya' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.",
+        "refs": [
+          [
+            "Ayodhya",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Ayodhya_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Ayodhya": "scene"
+        }
+      },
+      {
+        "key": "slide_08_candidate_1",
+        "kind": "panel",
+        "label": "Slide08 - Tribute and Golden Palaces",
+        "slide": 8,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-3.1-flash-image",
+        "image_size": "1K",
+        "dest_file": "slide_08_candidate_1.jpg",
+        "candidate_index": 1,
+        "round": 1,
+        "prompt": "On an elevated palace terrace bounded by a waist-high carved balustrade overlooking the aerial skyline, Dasharatha stands as a stately elderly king of Ayodhya in his early sixties with a warm copper-tan complexion, a neatly trimmed silver-white moustache and short beard, a kumkum-and-sandalwood tilak, and a domed gold Suryavamsha crown embossed with a sun emblem. In a royal maroon silk dhoti with gold solar brocade, an ivory-and-gold embroidered angavastram, heavy pearl-and-gold imperial necklaces, and a gold-hilted ceremonial sword sheathed at his left hip, he extends his right palm in welcome to bowing envoys seen from behind in folded silk turbans facing him with gem-filled gold trays held in both hands. Behind him spreads a grand ancient Indian royal capital of warm honey-buff sandstone and ivory marble rising beside the stepped ghats of the calm pale-blue Sarayu river, crowned with gilded kalasha spires, domed pavilions, arched balconies, and saffron-and-crimson pennant flags. Broad stone-paved avenues pass under marigold-draped torana gateways lined with blooming ashoka and mango trees in soft, warm morning sunlight, where gem-set gilded palaces rise above tiny distant traders and garden pavilions glowing like celestial Amaravati., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, single comic panel BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Ayodhya: treat the attached 'Ayodhya' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.\n CHARACTER REFERENCE OVERRIDES (highest priority — these win over every character description above):\n- Dasharatha: depict this character EXACTLY as shown in the attached 'Dasharatha' reference image — same face, same apparent age, same garments and attributes. Ignore any conflicting age, beard, hair, build, or clothing description of Dasharatha elsewhere in this prompt; those words describe an older draft, not the final design.",
+        "file_override": " BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Ayodhya: treat the attached 'Ayodhya' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.\n CHARACTER REFERENCE OVERRIDES (highest priority — these win over every character description above):\n- Dasharatha: depict this character EXACTLY as shown in the attached 'Dasharatha' reference image — same face, same apparent age, same garments and attributes. Ignore any conflicting age, beard, hair, build, or clothing description of Dasharatha elsewhere in this prompt; those words describe an older draft, not the final design.",
+        "refs": [
+          [
+            "Ayodhya",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Ayodhya_final.jpg"
+          ],
+          [
+            "Dasharatha",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Dasharatha_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Ayodhya": "scene",
+          "Dasharatha": "character"
+        }
+      },
+      {
+        "key": "slide_09_candidate_1",
+        "kind": "panel",
+        "label": "Slide09 - Sweet Waters and Ringing Music",
+        "slide": 9,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-3.1-flash-image",
+        "image_size": "1K",
+        "dest_file": "slide_09_candidate_1.jpg",
+        "candidate_index": 1,
+        "round": 1,
+        "prompt": "An elevated aerial establishing view reveals a grand ancient Indian royal capital of warm honey-buff sandstone and ivory marble rising beside the stepped ghats of the calm pale-blue Sarayu river, crowned with gilded kalasha spires, domed pavilions, arched balconies, and saffron-and-crimson pennant flags. Broad stone-paved avenues pass under marigold-draped torana gateways lined with blooming ashoka and mango trees in soft, warm morning sunlight. Beside the stepped Sarayu river ghats with bare stone pedestals on the left and along the sunlit right-side avenue, woven baskets brimming with white rice and tied golden paddy sheaves rest flat on courtyard terraces next to clear brimming water basins. Across open colonnaded pavilions below the center-back palaces, tiny distant musicians play round dundubhi kettledrums resting on carved frames, mridangas and panava drums held in their hands, and long-necked vinas cradled in their laps while miniature crowds stroll through the festive streets. Luminous golden morning mist wraps the gleaming spires and calm pale-blue river in serene radiance, making the abundant, music-filled capital shine like a celestial chariot resting lightly on earth., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, single comic panel BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Ayodhya: treat the attached 'Ayodhya' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.",
+        "file_override": " BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Ayodhya: treat the attached 'Ayodhya' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.",
+        "refs": [
+          [
+            "Ayodhya",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Ayodhya_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Ayodhya": "scene"
+        }
+      },
+      {
+        "key": "slide_10_candidate_1",
+        "kind": "panel",
+        "label": "Slide10 - Dasharatha's Mighty Maharathas",
+        "slide": 10,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-3.1-flash-image",
+        "image_size": "1K",
+        "dest_file": "slide_10_candidate_1.jpg",
+        "candidate_index": 1,
+        "round": 1,
+        "prompt": "On an elevated palace terrace bounded by a waist-high carved balustrade overlooking the aerial skyline, Dasharatha stands alone as a stately elderly king of Ayodhya in his early sixties with a warm copper-tan complexion, a neatly trimmed silver-white moustache and short beard, a kumkum-and-sandalwood tilak, and a domed gold Suryavamsha crown embossed with a sun emblem. In a royal maroon silk dhoti with gold solar brocade, an ivory-and-gold embroidered angavastram, heavy pearl-and-gold imperial necklaces, and a gold-hilted ceremonial sword sheathed at his left hip, he rests both hands on the balustrade while gazing over his city. Beyond him spreads a grand ancient Indian royal capital of warm honey-buff sandstone and ivory marble rising beside the stepped ghats of the calm pale-blue Sarayu river, crowned with gilded kalasha spires, domed pavilions, arched balconies, and saffron-and-crimson pennant flags. Broad stone-paved avenues pass under marigold-draped torana gateways lined with blooming ashoka and mango trees in soft, warm morning sunlight, filled with orderly columns of swift horse-drawn war chariots trailing pale road dust as tiny distant Maharatha warriors hold lowered bows in their hands inside each wooden car beside charioteers gripping reins., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, single comic panel BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Ayodhya: treat the attached 'Ayodhya' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.\n CHARACTER REFERENCE OVERRIDES (highest priority — these win over every character description above):\n- Dasharatha: depict this character EXACTLY as shown in the attached 'Dasharatha' reference image — same face, same apparent age, same garments and attributes. Ignore any conflicting age, beard, hair, build, or clothing description of Dasharatha elsewhere in this prompt; those words describe an older draft, not the final design.",
+        "file_override": " BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Ayodhya: treat the attached 'Ayodhya' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.\n CHARACTER REFERENCE OVERRIDES (highest priority — these win over every character description above):\n- Dasharatha: depict this character EXACTLY as shown in the attached 'Dasharatha' reference image — same face, same apparent age, same garments and attributes. Ignore any conflicting age, beard, hair, build, or clothing description of Dasharatha elsewhere in this prompt; those words describe an older draft, not the final design.",
+        "refs": [
+          [
+            "Ayodhya",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Ayodhya_final.jpg"
+          ],
+          [
+            "Dasharatha",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Dasharatha_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Ayodhya": "scene",
+          "Dasharatha": "character"
+        }
+      },
+      {
+        "key": "slide_11_candidate_1",
+        "kind": "panel",
+        "label": "Slide11 - Truthful and Generous Brahmanas",
+        "slide": 11,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-3.1-flash-image",
+        "image_size": "1K",
+        "dest_file": "slide_11_candidate_1.jpg",
+        "candidate_index": 1,
+        "round": 1,
+        "prompt": "From an elevated carved sandstone terrace bounded by a waist-high balustrade, the high aerial view overlooks a grand ancient Indian royal capital of warm honey-buff sandstone and ivory marble rising beside the stepped ghats of the calm pale-blue Sarayu river, crowned with gilded kalasha spires, domed pavilions, arched balconies, and saffron-and-crimson pennant flags. Across the intact city below, the Sarayu river and stepped ghats with bare unlit stone pedestals lie to the left, honey-sandstone and marble palaces rise at center-back, and broad stone-paved avenues pass under marigold-draped torana gateways lined with blooming ashoka and mango trees to the right in soft, warm morning sunlight. On the foreground terrace, three scholars in clean cream cotton robes sit cross-legged on flat woven kusha-grass mats, seen strictly from behind with backs turned to the viewer around a recessed brick sacred-fire altar burning bright with golden flames. One extended hand holds a carved wooden ladle above the fire, bound palm-leaf Vedic scriptures rest flat on a low wooden desk beside them, and wide brass platters heaped with grain, folded cloth, and gold coins rest flat on a stone charity plinth bathed in warm dawn glow., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, single comic panel BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Ayodhya: treat the attached 'Ayodhya' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.",
+        "file_override": " BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Ayodhya: treat the attached 'Ayodhya' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.",
+        "refs": [
+          [
+            "Ayodhya",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Ayodhya_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Ayodhya": "scene"
+        }
+      },
+      {
+        "key": "slide_12_candidate_1",
+        "kind": "panel",
+        "label": "Slide12 - Clean the Lens First",
+        "slide": 12,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-3.1-flash-image",
+        "image_size": "1K",
+        "dest_file": "slide_12_candidate_1.jpg",
+        "candidate_index": 1,
+        "round": 1,
+        "prompt": "A single figure occupies a quiet sunlit wooden cafe table beside a spotless glass window: Kavya, a late-twenties Indian woman with a warm medium-brown complexion, calm dark brown almond eyes, a small dark bindi, and shoulder-length wavy jet-black hair. She wears a modern cream cotton-linen kurta with indigo block-printed geometric borders, slim indigo trousers, a saffron-gold scarf draped over her left shoulder, and small matching silver jhumka earrings. Seated comfortably in a medium three-quarter shot with an open, attentive expression, she pauses with her brass pen held naturally in her right hand above an open bound linen notebook resting flat on the teak table while her left hand steadies the page corner. Beside the notebook, a small brass-framed sandglass timer, a freshly polished pair of clear glass spectacles, and a clear glass of water sit flat on the tabletop, letting warm morning sunlight stream through the sparkling windowpane in crisp, clear golden rays across her open pages. Softly blurred potted plants and warm terracotta shelves frame the calm background, evoking quiet clarity and patient listening., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, single comic panel CHARACTER REFERENCE OVERRIDES (highest priority — these win over every character description above):\n- Kavya: depict this character EXACTLY as shown in the attached 'Kavya' reference image — same face, same apparent age, same garments and attributes. Ignore any conflicting age, beard, hair, build, or clothing description of Kavya elsewhere in this prompt; those words describe an older draft, not the final design.",
+        "file_override": " CHARACTER REFERENCE OVERRIDES (highest priority — these win over every character description above):\n- Kavya: depict this character EXACTLY as shown in the attached 'Kavya' reference image — same face, same apparent age, same garments and attributes. Ignore any conflicting age, beard, hair, build, or clothing description of Kavya elsewhere in this prompt; those words describe an older draft, not the final design.",
+        "refs": [
+          [
+            "Kavya",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Kavya_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Kavya": "character"
+        }
+      },
+      {
+        "key": "slide_13_candidate_1",
+        "kind": "panel",
+        "label": "Slide13 - Walls That Welcome",
+        "slide": 13,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-3.1-flash-image",
+        "image_size": "1K",
+        "dest_file": "slide_13_candidate_1.jpg",
+        "candidate_index": 1,
+        "round": 1,
+        "prompt": "A single figure stands inside a peaceful sunlit walled garden courtyard bounded by sturdy honey-sandstone walls and a carved teak courtyard gate latched shut behind her: Kavya, a late-twenties Indian woman with a warm medium-brown complexion, warm dark brown almond eyes, a small dark bindi, and shoulder-length wavy jet-black hair. She wears a modern cream cotton-linen kurta with indigo block-printed geometric borders, slim indigo trousers, a saffron-gold scarf draped over her left shoulder, and small matching silver jhumka earrings. Framed in a balanced medium-wide shot, she stands relaxed with a calm, welcoming smile beside a narrow stone reflection channel floating with pink lotuses, cradling her bound linen notebook securely in her left arm while holding her brass pen naturally in her right hand. Terracotta planters overflowing with white jasmine and climbing marigold vines rest flat along the warm stone paving inside the sheltered courtyard, protected from the softly blurred street beyond the thick wall. Golden late-afternoon sunlight washes gently across the sanctuary walls and her shoulders, creating a mood of steady boundaries and restored warmth., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, single comic panel CHARACTER REFERENCE OVERRIDES (highest priority — these win over every character description above):\n- Kavya: depict this character EXACTLY as shown in the attached 'Kavya' reference image — same face, same apparent age, same garments and attributes. Ignore any conflicting age, beard, hair, build, or clothing description of Kavya elsewhere in this prompt; those words describe an older draft, not the final design.",
+        "file_override": " CHARACTER REFERENCE OVERRIDES (highest priority — these win over every character description above):\n- Kavya: depict this character EXACTLY as shown in the attached 'Kavya' reference image — same face, same apparent age, same garments and attributes. Ignore any conflicting age, beard, hair, build, or clothing description of Kavya elsewhere in this prompt; those words describe an older draft, not the final design.",
+        "refs": [
+          [
+            "Kavya",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Kavya_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Kavya": "character"
+        }
+      },
+      {
+        "key": "slide_14_candidate_1",
+        "kind": "panel",
+        "label": "Slide14 - Joy Grown from Discipline",
+        "slide": 14,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-3.1-flash-image",
+        "image_size": "1K",
+        "dest_file": "slide_14_candidate_1.jpg",
+        "candidate_index": 1,
+        "round": 1,
+        "prompt": "A single figure relaxes beneath the wide leafy canopy of a sunlit mango grove park laden with ripe golden-green mangoes: Kavya, a late-twenties Indian woman with a warm medium-brown complexion, bright dark brown almond eyes, a small dark bindi, and shoulder-length wavy jet-black hair. She wears a modern cream cotton-linen kurta with indigo block-printed geometric borders, slim indigo trousers, a saffron-gold scarf draped over her left shoulder, and small matching silver jhumka earrings. Seated comfortably on a carved sandstone park bench in a relaxed medium shot, she smiles with genuine delight as she writes in her open bound linen notebook resting flat across her lap, holding her brass pen naturally in her right hand while her left hand steadies the page. Resting flat on the stone bench beside her are a carved bamboo flute and a glazed ceramic tea cup, while a dark-screened smartphone lies face-down inside a closed canvas pouch placed at the far end of the bench. Dappled late-morning sunlight filters through rustling mango leaves across flowering shrubs and a winding park path, capturing calm discipline blossoming into quiet joy., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, single comic panel CHARACTER REFERENCE OVERRIDES (highest priority — these win over every character description above):\n- Kavya: depict this character EXACTLY as shown in the attached 'Kavya' reference image — same face, same apparent age, same garments and attributes. Ignore any conflicting age, beard, hair, build, or clothing description of Kavya elsewhere in this prompt; those words describe an older draft, not the final design.",
+        "file_override": " CHARACTER REFERENCE OVERRIDES (highest priority — these win over every character description above):\n- Kavya: depict this character EXACTLY as shown in the attached 'Kavya' reference image — same face, same apparent age, same garments and attributes. Ignore any conflicting age, beard, hair, build, or clothing description of Kavya elsewhere in this prompt; those words describe an older draft, not the final design.",
+        "refs": [
+          [
+            "Kavya",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Kavya_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Kavya": "character"
+        }
+      },
+      {
+        "key": "slide_15_candidate_1",
+        "kind": "panel",
+        "label": "Slide15 - The True Test of Strength",
+        "slide": 15,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-3.1-flash-image",
+        "image_size": "1K",
+        "dest_file": "slide_15_candidate_1.jpg",
+        "candidate_index": 1,
+        "round": 1,
+        "prompt": "A single figure stands poised inside a quiet, sunlit timber-beamed study room arranged for private conversation: Kavya, a late-twenties Indian woman with a warm medium-brown complexion, steady dark brown almond eyes, a small dark bindi, and shoulder-length wavy jet-black hair. She wears a modern cream cotton-linen kurta with indigo block-printed geometric borders, slim indigo trousers, a saffron-gold scarf draped over her left shoulder, and small matching silver jhumka earrings. Framed in a composed medium three-quarter shot beside a round teak table with two woven-cane chairs tucked neatly beside it, she looks ahead with calm dignity and protective empathy, holding her bound linen notebook firmly in her left hand and her brass pen naturally in her right hand. Two warm clay tea cups rest flat on woven coasters at the center of the table, and a large framed indigo-and-gold block-print medallion depicting a stylized spoked chariot wheel ringed with lotus petals hangs centered on the warm plaster wall behind her. Rich golden-hour light enters through louvered wooden shutters, illuminating her quiet posture of restrained strength and gracious mentorship., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, single comic panel CHARACTER REFERENCE OVERRIDES (highest priority — these win over every character description above):\n- Kavya: depict this character EXACTLY as shown in the attached 'Kavya' reference image — same face, same apparent age, same garments and attributes. Ignore any conflicting age, beard, hair, build, or clothing description of Kavya elsewhere in this prompt; those words describe an older draft, not the final design.",
+        "file_override": " CHARACTER REFERENCE OVERRIDES (highest priority — these win over every character description above):\n- Kavya: depict this character EXACTLY as shown in the attached 'Kavya' reference image — same face, same apparent age, same garments and attributes. Ignore any conflicting age, beard, hair, build, or clothing description of Kavya elsewhere in this prompt; those words describe an older draft, not the final design.",
+        "refs": [
+          [
+            "Kavya",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Kavya_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Kavya": "character"
+        }
+      },
+      {
+        "key": "slide_16_candidate_1",
+        "kind": "panel",
+        "label": "Slide16 - Keep Wealth Flowing",
+        "slide": 16,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-3.1-flash-image",
+        "image_size": "1K",
+        "dest_file": "slide_16_candidate_1.jpg",
+        "candidate_index": 1,
+        "round": 1,
+        "prompt": "Kavya sits alone in a sunlit modern study beside an open wooden window overlooking a quiet courtyard fountain where clear water flows smoothly from a carved spout into a stone basin. A late-twenties Indian woman with a warm medium-brown complexion, dark brown almond eyes, a small dark bindi, and shoulder-length wavy jet-black hair, she wears a modern cream cotton-linen kurta with indigo block-printed geometric borders, slim indigo trousers, a saffron-gold scarf draped over her left shoulder, and small silver jhumka earrings both alike. Seated at an open-legged teak writing table, she holds her brass pen in a clean, natural grip in her right hand above her open bound linen notebook lying flat on the tabletop, while her left hand rests palm-up and relaxed beside a small cream envelope resting flat on the wood. A three-quarter eye-level shot frames her slightly off-center with her warm, thoughtful gaze turned toward the viewer and the steady ribbon of sunlit courtyard water visible through the window behind her. Golden morning light streams across the table, her cream kurta, and her indigo trousers, catching the sheen of the brass pen, the silver earrings, and the flowing water in a calm mood of open-handed generosity., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, single comic panel CHARACTER REFERENCE OVERRIDES (highest priority — these win over every character description above):\n- Kavya: depict this character EXACTLY as shown in the attached 'Kavya' reference image — same face, same apparent age, same garments and attributes. Ignore any conflicting age, beard, hair, build, or clothing description of Kavya elsewhere in this prompt; those words describe an older draft, not the final design.",
+        "file_override": " CHARACTER REFERENCE OVERRIDES (highest priority — these win over every character description above):\n- Kavya: depict this character EXACTLY as shown in the attached 'Kavya' reference image — same face, same apparent age, same garments and attributes. Ignore any conflicting age, beard, hair, build, or clothing description of Kavya elsewhere in this prompt; those words describe an older draft, not the final design.",
+        "refs": [
+          [
+            "Kavya",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Kavya_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Kavya": "character"
+        }
+      }
+    ],
+    "collected_at": "2026-11-25T20:43:20Z",
+    "failed_keys": []
+  },
+  {
+    "batch_name": "batches/b8ya3q96q83syzffphv96mbplkdfl87hcp0v",
+    "chapter": "Book_1_Bala_Kanda_Chapter_5",
+    "kind": "panel",
+    "round": 2,
+    "model": "gemini-3.1-flash-image",
+    "image_size": "1K",
+    "input_file": "files/ifmzggl49iio",
+    "state": "BATCH_STATE_SUCCEEDED",
+    "submitted_at": "2026-11-25T20:48:31Z",
+    "collected": true,
+    "items": [
+      {
+        "key": "slide_01_candidate_2",
+        "kind": "panel",
+        "label": "Slide01 - Valmiki Composes the Epic",
+        "slide": 1,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-3.1-flash-image",
+        "image_size": "1K",
+        "dest_file": "slide_01_candidate_2.jpg",
+        "candidate_index": 2,
+        "round": 2,
+        "prompt": "Wide eye-level view across a sacred, sunlit bend of the Tamasa river where crystal-clear emerald-and-cerulean water flows over pale river pebbles and clean golden sand, lined with flat weathered stepping stones and tall tufts of green kusha and darbha grass. Overhanging arjuna and kadamba boughs on the left shade floating pink and white water lilies near the shore, while the wide shimmering confluence with the Ganga gleams in the soft distance under luminous late-morning light. Seated alone cross-legged directly atop a thick spread of cut green kusha grass blades peeking out from beneath his saffron folds on the dry sandy bank to the right is Valmiki, an elderly Indian ascetic sage with a weathered warm bronze complexion, bare-headed with exposed snow-white hair bound in a high jatabhara topknot, a long flowing white beard, and a pale sandalwood tilak on his forehead. He wears an ochre-saffron cotton dhoti, a matching uttariya draped over his left shoulder, a white sacred yajnopavita thread, and dark rudraksha beads, eyes peacefully closed and both empty palms resting open in his lap. His small round brass kamandalu water pot rests flat on a weathered stepping stone beside his knee as the sole object on the riverbank, surrounded only by clean bare golden sand and unbroken tall green kusha grass rising behind him down to the small foreground pebbles. Soft golden late-morning light filters across his serene face and the rippling emerald current, evoking timeless poetic stillness., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, single comic panel BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Tamasa Riverbank: treat the attached 'Tamasa Riverbank' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.\n CHARACTER REFERENCE OVERRIDES (highest priority — these win over every character description above):\n- Valmiki: depict this character EXACTLY as shown in the attached 'Valmiki' reference image — same face, same apparent age, same garments and attributes. Ignore any conflicting age, beard, hair, build, or clothing description of Valmiki elsewhere in this prompt; those words describe an older draft, not the final design.",
+        "file_override": " BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Tamasa Riverbank: treat the attached 'Tamasa Riverbank' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.\n CHARACTER REFERENCE OVERRIDES (highest priority — these win over every character description above):\n- Valmiki: depict this character EXACTLY as shown in the attached 'Valmiki' reference image — same face, same apparent age, same garments and attributes. Ignore any conflicting age, beard, hair, build, or clothing description of Valmiki elsewhere in this prompt; those words describe an older draft, not the final design.",
+        "refs": [
+          [
+            "Tamasa Riverbank",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_2/studio_images/sheet_TamasaRiverbank_final.jpg"
+          ],
+          [
+            "Valmiki",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Valmiki_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Tamasa Riverbank": "scene",
+          "Valmiki": "character"
+        }
+      },
+      {
+        "key": "slide_02_candidate_2",
+        "kind": "panel",
+        "label": "Slide02 - The Line of Ikshvaku",
+        "slide": 2,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-3.1-flash-image",
+        "image_size": "1K",
+        "dest_file": "slide_02_candidate_2.jpg",
+        "candidate_index": 2,
+        "round": 2,
+        "prompt": "Wide eye-level view across a sacred, sunlit bend of the Tamasa river where crystal-clear emerald-and-cerulean water flows over pale river pebbles and clean golden sand, lined with flat weathered stepping stones and tall tufts of green kusha and darbha grass. Overhanging arjuna and kadamba boughs on the left shade floating pink and white water lilies near the shore, while the wide shimmering confluence with the Ganga gleams in the soft distance under luminous late-morning light. Seated alone cross-legged directly atop a thick spread of cut green kusha grass blades peeking out from beneath his saffron folds on the dry sandy bank to the right is Valmiki, an elderly Indian ascetic sage with a weathered warm bronze complexion, bare-headed with exposed snow-white hair bound in a high jatabhara topknot, a long flowing white beard, and a pale sandalwood tilak on his forehead. Wearing an ochre-saffron cotton dhoti, a matching uttariya draped over his left shoulder, a white sacred yajnopavita thread, and dark rudraksha beads, he recites with bright open eyes, resting his empty left hand flat on his knee and raising his empty right hand open in a teaching mudra. His small round brass kamandalu water pot rests flat on a weathered stepping stone beside his knee as the sole object on the riverbank, while unbroken tufts of tall green kusha and darbha grass and clean golden sand rise directly behind him down to the small foreground waterline pebbles. High above the distant confluence floats a luminous, edgeless golden vision of a blazing solar emblem and surging ocean swells, set apart from the serene riverbank., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, single comic panel BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Tamasa Riverbank: treat the attached 'Tamasa Riverbank' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.\n CHARACTER REFERENCE OVERRIDES (highest priority — these win over every character description above):\n- Valmiki: depict this character EXACTLY as shown in the attached 'Valmiki' reference image — same face, same apparent age, same garments and attributes. Ignore any conflicting age, beard, hair, build, or clothing description of Valmiki elsewhere in this prompt; those words describe an older draft, not the final design.",
+        "file_override": " BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Tamasa Riverbank: treat the attached 'Tamasa Riverbank' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.\n CHARACTER REFERENCE OVERRIDES (highest priority — these win over every character description above):\n- Valmiki: depict this character EXACTLY as shown in the attached 'Valmiki' reference image — same face, same apparent age, same garments and attributes. Ignore any conflicting age, beard, hair, build, or clothing description of Valmiki elsewhere in this prompt; those words describe an older draft, not the final design.",
+        "refs": [
+          [
+            "Tamasa Riverbank",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_2/studio_images/sheet_TamasaRiverbank_final.jpg"
+          ],
+          [
+            "Valmiki",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Valmiki_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Tamasa Riverbank": "scene",
+          "Valmiki": "character"
+        }
+      },
+      {
+        "key": "slide_03_candidate_2",
+        "kind": "panel",
+        "label": "Slide03 - Set Aside All Ill Will",
+        "slide": 3,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-3.1-flash-image",
+        "image_size": "1K",
+        "dest_file": "slide_03_candidate_2.jpg",
+        "candidate_index": 2,
+        "round": 2,
+        "prompt": "Wide eye-level view across a sacred, sunlit bend of the Tamasa river where crystal-clear emerald-and-cerulean water flows over pale river pebbles and clean golden sand, lined with flat weathered stepping stones and tall tufts of green kusha and darbha grass. Overhanging arjuna and kadamba boughs on the left shade floating pink and white water lilies near the shore, while the wide shimmering confluence with the Ganga gleams in the soft distance under luminous late-morning light. Seated alone cross-legged directly atop a thick spread of cut green kusha grass blades peeking out from beneath his saffron folds on the dry sandy bank to the right is Valmiki, an elderly Indian ascetic sage with a weathered warm bronze complexion, bare-headed with exposed snow-white hair bound in a high jatabhara topknot, a long flowing white beard, and a pale sandalwood tilak on his forehead. Wearing an ochre-saffron cotton dhoti, a matching uttariya draped over his left shoulder, a white sacred yajnopavita thread, and dark rudraksha beads, he leans gently forward with a calm, compassionate gaze, opening both completely empty palms outward in warm welcome. His small round brass kamandalu water pot rests flat on a weathered stepping stone beside his knee as the sole object on the riverbank, while the clean golden sand, small waterline pebbles, and unbroken tall green kusha grass rising behind and around him stay completely open and bare. Clear late-morning sunlight illuminates his serene expression and the tranquil riverbend with quiet warmth and clarity., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, single comic panel BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Tamasa Riverbank: treat the attached 'Tamasa Riverbank' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.\n CHARACTER REFERENCE OVERRIDES (highest priority — these win over every character description above):\n- Valmiki: depict this character EXACTLY as shown in the attached 'Valmiki' reference image — same face, same apparent age, same garments and attributes. Ignore any conflicting age, beard, hair, build, or clothing description of Valmiki elsewhere in this prompt; those words describe an older draft, not the final design.",
+        "file_override": " BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Tamasa Riverbank: treat the attached 'Tamasa Riverbank' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.\n CHARACTER REFERENCE OVERRIDES (highest priority — these win over every character description above):\n- Valmiki: depict this character EXACTLY as shown in the attached 'Valmiki' reference image — same face, same apparent age, same garments and attributes. Ignore any conflicting age, beard, hair, build, or clothing description of Valmiki elsewhere in this prompt; those words describe an older draft, not the final design.",
+        "refs": [
+          [
+            "Tamasa Riverbank",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_2/studio_images/sheet_TamasaRiverbank_final.jpg"
+          ],
+          [
+            "Valmiki",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Valmiki_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Tamasa Riverbank": "scene",
+          "Valmiki": "character"
+        }
+      },
+      {
+        "key": "slide_07_candidate_2",
+        "kind": "panel",
+        "label": "Slide07 - Theatres, Groves, and Bards",
+        "slide": 7,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-3.1-flash-image",
+        "image_size": "1K",
+        "dest_file": "slide_07_candidate_2.jpg",
+        "candidate_index": 2,
+        "round": 2,
+        "prompt": "Framed from a shaded foreground open-air pillared theatre pavilion and cool mango-shaded garden terrace inside Ayodhya's strong sandstone walls, carved honey-buff sandstone and dark teak pillars support a sloped pavilion roof under overhanging leafy mango boughs laden with golden-green fruit. On the foreground stepped sandstone seating and shaded colonnade at consistent human scale, clusters of women in bright silk wraps sit gathered in the lively theatre alongside seated bards with string instruments resting across their laps and genealogists holding open palm-leaf scrolls in both hands, all viewed from behind or three-quarter rear angles looking toward the open pavilion stage. Beyond the foreground garden terrace and carved stone balustrade stretches the sunlit aerial vista of grand ancient Ayodhya in warm honey-buff sandstone and ivory marble, crowned with gilded kalasha spires, domed pavilions, arched balconies, and saffron-and-crimson pennant flags beside the calm pale-blue Sarayu river. Distant flat palace rooftops remain sunlit bare sandstone, while along the broad sunlit avenue passing under marigold-draped torana gateways in the midground, uniform miniature trains of caparisoned elephants, swift horses, white cows, laden camels, and donkeys move smoothly through bright golden morning light, filling the peaceful capital with lively civic grace., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, single comic panel BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Ayodhya: treat the attached 'Ayodhya' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.",
+        "file_override": " BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Ayodhya: treat the attached 'Ayodhya' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.",
+        "refs": [
+          [
+            "Ayodhya",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Ayodhya_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Ayodhya": "scene"
+        }
+      },
+      {
+        "key": "slide_09_candidate_2",
+        "kind": "panel",
+        "label": "Slide09 - Sweet Waters and Ringing Music",
+        "slide": 9,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-3.1-flash-image",
+        "image_size": "1K",
+        "dest_file": "slide_09_candidate_2.jpg",
+        "candidate_index": 2,
+        "round": 2,
+        "prompt": "Framed from a wide sunlit foreground sandstone-and-marble palace terrace bounded by a waist-high carved balustrade overlooking the grand ancient Indian royal capital of Ayodhya below, warm golden morning light washes across both the terrace and the distant city. Resting flat on the foreground sandstone terrace floor at true human scale are woven baskets brimming with pearly white rice, neatly tied golden paddy sheaves, and a wide carved stone basin brimming with clear, sparkling cool water. Across the opposite half of the sunlit foreground terrace, musicians in festive cotton wraps are framed from behind and three-quarter rear angles at natural human scale, playing a round dundubhi kettledrum resting securely on a carved wooden frame, mridanga and panava drums held in their hands, and long-necked vinas cradled across their laps. Beyond the carved balustrade, the elevated aerial view shows Ayodhya's warm honey-buff sandstone and ivory marble palaces, gilded kalasha spires, marigold-draped torana avenue, and calm pale-blue Sarayu river with bare, quiet stepped stone ghat landings, with every distant rooftop and sunlit avenue clear and luminous beneath golden morning mist so the abundant capital gleams like a celestial chariot resting lightly on earth., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, single comic panel BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Ayodhya: treat the attached 'Ayodhya' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.",
+        "file_override": " BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Ayodhya: treat the attached 'Ayodhya' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.",
+        "refs": [
+          [
+            "Ayodhya",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Ayodhya_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Ayodhya": "scene"
+        }
+      },
+      {
+        "key": "slide_14_candidate_2",
+        "kind": "panel",
+        "label": "Slide14 - Joy Grown from Discipline",
+        "slide": 14,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-3.1-flash-image",
+        "image_size": "1K",
+        "dest_file": "slide_14_candidate_2.jpg",
+        "candidate_index": 2,
+        "round": 2,
+        "prompt": "A single figure relaxes beneath the wide leafy canopy of a sunlit mango grove park laden with ripe golden-green mangoes: Kavya, a late-twenties Indian woman with a warm medium-brown complexion, bright dark brown almond eyes, a small dark bindi, and shoulder-length wavy jet-black hair. She wears a modern cream cotton-linen kurta with indigo block-printed geometric borders, slim indigo trousers, a saffron-gold scarf draped over her left shoulder, thin silver wrist bangles on both wrists alike, and small matching silver jhumka earrings on both ears alike. Seated comfortably on a carved sandstone park bench in a relaxed medium shot, she smiles with genuine delight as she writes in her open bound linen notebook resting flat across her lap, holding her slender brass pen naturally in her right hand while her left hand steadies the page. Resting flat on the stone bench beside her are a carved bamboo flute and a glazed ceramic tea cup, while the far end of the carved sandstone bench stays bare sunlit stone dappled with mango-leaf shadows and a few fallen blossoms. Dappled late-morning sunlight filters through rustling mango leaves across flowering shrubs and a winding park path, capturing calm discipline blossoming into quiet joy., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, single comic panel CHARACTER REFERENCE OVERRIDES (highest priority — these win over every character description above):\n- Kavya: depict this character EXACTLY as shown in the attached 'Kavya' reference image — same face, same apparent age, same garments and attributes. Ignore any conflicting age, beard, hair, build, or clothing description of Kavya elsewhere in this prompt; those words describe an older draft, not the final design.",
+        "file_override": " CHARACTER REFERENCE OVERRIDES (highest priority — these win over every character description above):\n- Kavya: depict this character EXACTLY as shown in the attached 'Kavya' reference image — same face, same apparent age, same garments and attributes. Ignore any conflicting age, beard, hair, build, or clothing description of Kavya elsewhere in this prompt; those words describe an older draft, not the final design.",
+        "refs": [
+          [
+            "Kavya",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Kavya_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Kavya": "character"
+        }
+      }
+    ],
+    "collected_at": "2026-11-25T20:50:06Z",
+    "failed_keys": []
+  },
+  {
+    "batch_name": "batches/ka1nimrhy7t64k2yvpul4oq8phzaowr1l0on",
+    "chapter": "Book_1_Bala_Kanda_Chapter_5",
+    "kind": "panel",
+    "round": 3,
+    "model": "gemini-3.1-flash-image",
+    "image_size": "1K",
+    "input_file": "files/tjzcb0p710hy",
+    "state": "BATCH_STATE_SUCCEEDED",
+    "submitted_at": "2026-11-25T20:52:50Z",
+    "collected": true,
+    "items": [
+      {
+        "key": "slide_01_candidate_3",
+        "kind": "panel",
+        "label": "Slide01 - Valmiki Composes the Epic",
+        "slide": 1,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-3.1-flash-image",
+        "image_size": "1K",
+        "dest_file": "slide_01_candidate_3.jpg",
+        "candidate_index": 3,
+        "round": 3,
+        "prompt": "Wide eye-level view across a sacred, sunlit bend of the Tamasa river where crystal-clear emerald-and-cerulean water flows over pale river pebbles and clean golden sand, lined with flat weathered stepping stones and tall tufts of green kusha and darbha grass. Overhanging arjuna and kadamba boughs on the left shade floating pink and white water lilies near the shore, while the wide shimmering confluence with the Ganga gleams in the soft distance under luminous late-morning light. Seated alone cross-legged directly atop a thick spread of cut green kusha grass blades positioned close to the lower-right foreground edge is Valmiki, an elderly Indian ascetic sage with a weathered warm bronze complexion, bare-headed with exposed snow-white hair bound in a high jatabhara topknot, a long flowing white beard, and a pale sandalwood tilak on his forehead. He wears an ochre-saffron cotton dhoti, a matching uttariya draped over his left shoulder, a white sacred yajnopavita thread, and dark rudraksha beads, eyes peacefully closed and both empty palms resting open upward in his lap. Directly in front of his crossed knees down to the bottom-right frame edge, only cut green kusha grass blades, smooth pale waterline pebbles, and clear shallow emerald river ripples fill the foreground, with his small round brass kamandalu water pot resting flat on a weathered stepping stone beside his knee as the single object next to him and unbroken tall green kusha grass rising directly behind him. Soft golden late-morning light filters across his serene face and the rippling emerald current, evoking timeless poetic stillness., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, single comic panel BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Tamasa Riverbank: treat the attached 'Tamasa Riverbank' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.\n CHARACTER REFERENCE OVERRIDES (highest priority — these win over every character description above):\n- Valmiki: depict this character EXACTLY as shown in the attached 'Valmiki' reference image — same face, same apparent age, same garments and attributes. Ignore any conflicting age, beard, hair, build, or clothing description of Valmiki elsewhere in this prompt; those words describe an older draft, not the final design.",
+        "file_override": " BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Tamasa Riverbank: treat the attached 'Tamasa Riverbank' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.\n CHARACTER REFERENCE OVERRIDES (highest priority — these win over every character description above):\n- Valmiki: depict this character EXACTLY as shown in the attached 'Valmiki' reference image — same face, same apparent age, same garments and attributes. Ignore any conflicting age, beard, hair, build, or clothing description of Valmiki elsewhere in this prompt; those words describe an older draft, not the final design.",
+        "refs": [
+          [
+            "Tamasa Riverbank",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_2/studio_images/sheet_TamasaRiverbank_final.jpg"
+          ],
+          [
+            "Valmiki",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Valmiki_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Tamasa Riverbank": "scene",
+          "Valmiki": "character"
+        }
+      },
+      {
+        "key": "slide_09_candidate_3",
+        "kind": "panel",
+        "label": "Slide09 - Sweet Waters and Ringing Music",
+        "slide": 9,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-3.1-flash-image",
+        "image_size": "1K",
+        "dest_file": "slide_09_candidate_3.jpg",
+        "candidate_index": 3,
+        "round": 3,
+        "prompt": "Framed from a wide sunlit foreground sandstone-and-marble palace terrace bounded by a waist-high carved balustrade overlooking the grand ancient Indian royal capital of Ayodhya below, warm golden morning light washes across both the terrace and the distant city. Resting flat on the left half of the foreground sandstone terrace floor at true human scale are two woven baskets brimming with pearly white rice, neatly tied golden paddy sheaves, and a wide carved stone water basin brimming with clear, sparkling cool water. Across the right half of the sunlit foreground terrace, four well-spaced musicians sit cross-legged on flat woven floor mats facing directly away from the camera so only their backs and draped festive cotton uttariyas are seen as they overlook Ayodhya: the first seated musician strikes a single round dundubhi kettledrum resting securely on a carved wooden cradle on the terrace floor with two short wooden drumsticks gripped in his hands; the second seated musician plays a horizontal mridanga drum resting squarely across his crossed lap with both palms on its drumheads; the third seated musician plays a small hourglass panava drum resting squarely across his lap with both hands on its ends; and the fourth seated musician cradles a single complete long-necked vina with its lone round gourd resting in his lap and its single carved pegbox rising cleanly beside his left shoulder. Beyond the carved balustrade, the elevated aerial view shows Ayodhya's warm honey-buff sandstone and ivory marble palaces, gilded kalasha spires, marigold-draped torana avenue, and calm pale-blue Sarayu river with bare, quiet stepped stone ghat landings, every distant rooftop clear and luminous beneath golden morning mist so the abundant capital gleams like a celestial chariot resting lightly on earth., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, single comic panel BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Ayodhya: treat the attached 'Ayodhya' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.",
+        "file_override": " BACKGROUND / SCENE REFERENCE LOCK (highest priority — wins over every background and camera description above):\n- Ayodhya: treat the attached 'Ayodhya' reference image as the FIXED BACKGROUND PLATE / SET for this panel. Preserve its EXACT camera angle, framing, horizon line, and fixed spatial layout of EVERY stationary landmark (buildings/huts, trees, fire altars/hearths, stone borders, walls, rivers, paths, and immovable props) — do NOT move, mirror, swap left/right, zoom away from, or rearrange any stationary background element. Stage the characters naturally inside this exact fixed setting. Ignore any conflicting left/right landmark placement, background rearrangement, or alternate camera-angle wording elsewhere in this prompt; those words describe an older draft, not the finalized place sheet.",
+        "refs": [
+          [
+            "Ayodhya",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Ayodhya_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Ayodhya": "scene"
+        }
+      }
+    ],
+    "collected_at": "2026-11-25T20:55:26Z",
+    "failed_keys": []
+  }
+]

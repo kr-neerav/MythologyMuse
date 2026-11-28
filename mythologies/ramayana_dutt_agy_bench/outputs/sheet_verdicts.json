@@ -1,0 +1,1385 @@
+{
+ "scope": "book",
+ "entities": {
+  "Agastya": {
+   "name": "Agastya",
+   "flow_ref": "Agastya",
+   "kind": "character",
+   "prompt_sha256": "9af484d0b83ceb6be33bdaaf9a49c2d1b8eee46ac3f5b35ff2e93ec5a245efbf",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Agastya_final.jpg",
+   "final_sha256": "3b0ed903a77a66229a8cd5b691e8ab4c0b126160da9b4ba1c127165e3cea4204",
+   "verdict": "PASS",
+   "decided_at": 1795119231,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 Agastya",
+   "note": "critique PASS: Candidate 1 passes all hard rules with symmetric paired ornaments on both arms and wrists, evenly folded shoulder shawl,",
+   "facts": {
+    "headgear": "bare-headed, grey hair in tall coiled topknot with rudraksha band, full grey beard, curled mustache, white tripundra with red-orange dots",
+    "held_props": "right hand holds a copper-bronze kamandalu water pot by its arched top handle; left hand holds a long hanging dark brown rudraksha mala loop",
+    "palette": "bare chest, white janeu; ochre-yellow dhoti (rust trim); rust-brown left-shoulder angavastram (orange trim); 2 rudraksha necklaces, armlets, bracelets; gold earrings; barefoot"
+   }
+  },
+  "Agni": {
+   "name": "Agni",
+   "flow_ref": "Agni",
+   "kind": "character",
+   "prompt_sha256": "c9ecd1d2c312ac9a3ca34655b095f58e1f8135b14eff3ea68b0081b0be02ad6b",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Agni_final.jpg",
+   "final_sha256": "1fa4842e529e8ffd45f76660dfa90873ef80ae7a481a4edd776403dedf252f49",
+   "verdict": "PASS",
+   "decided_at": 1795119231,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 Agni",
+   "note": "critique PASS: Candidate 2 passes all hard rules and nails the tall kirita-mukuta, 7-flame halo, and clean left-shoulder uttariya drape"
+  },
+  "AshokaGrove": {
+   "name": "Ashoka Grove",
+   "flow_ref": "AshokaGrove",
+   "kind": "scene",
+   "prompt_sha256": "ada9e5de5be96ce15c8bd2b5232a3853e99015d4836fc63ed6a927a51fa67b67",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_AshokaGrove_final.jpg",
+   "final_sha256": "30b877db27f6dad8e4b29e46ede30e5a899a6559fdb2888d8b6ac62b4162e9dd",
+   "verdict": "PASS",
+   "decided_at": 1795119231,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 AshokaGrove",
+   "note": "critique PASS: Both candidates pass hard rules, but Candidate 2 is much stronger and truer to the prompt: it keeps the central raised m"
+  },
+  "Ayodhya": {
+   "name": "Ayodhya",
+   "flow_ref": "Ayodhya",
+   "kind": "scene",
+   "prompt_sha256": "438f4daa792df0bf82b7f2bf139d0cdd14c45e979d1cd56567c7558bdfa7325e",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Ayodhya_final.jpg",
+   "final_sha256": "f9f57dadb5eafe0be33857fb38b7d537202392d9af234a8dfb061687aecf835d",
+   "verdict": "PASS",
+   "decided_at": 1795119231,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 Ayodhya",
+   "note": "critique PASS: Both pass all hard rules; Candidate 1 has stronger depth, grander capital scale, more natural sweeping riverfront ghats,",
+   "facts": {
+    "camera": "aerial_city_plate",
+    "landmarks": "Sarayu river and bare unlit stepped ghats left; honey-sandstone/marble palaces center-back; marigold-draped torana avenue right; stage ANY foreground characters OR human-scale props/instruments/gatherings (even when characters=[]) on an elevated foreground terrace or shaded pavilion overlooking skyline"
+   }
+  },
+  "BharadwajaSHermitage": {
+   "name": "Bharadwaja's Hermitage",
+   "flow_ref": "BharadwajaSHermitage",
+   "kind": "scene",
+   "prompt_sha256": "7aee472d1256b38cb837595c4319705ae95a55d9ee914582fbfffefada3ba6e6",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_BharadwajaSHermitage_final.jpg",
+   "final_sha256": "13d73a5ca81533e053c74d9eef6cef74ceb70c8f1f2a336605db34d8125574a1",
+   "verdict": "PASS",
+   "decided_at": 1795119231,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 BharadwajaSHermitage",
+   "note": "critique PASS: Both pass all hard rules; Candidate 1 gives a far clearer view of the silver-blue and deep-indigo river confluence, an u"
+  },
+  "Bharata": {
+   "name": "Bharata",
+   "flow_ref": "Bharata",
+   "kind": "character",
+   "prompt_sha256": "01366c64730f2e20782da537cb02f5737ac51c362d5a77aec056feb4bbb543ec",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Bharata_final.jpg",
+   "final_sha256": "0e190c725dc6cd3ab959c4cc791fcde295e18966ebda53c71dae7a6c2f71a8ba",
+   "verdict": "PASS",
+   "decided_at": 1795119231,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 Bharata",
+   "note": "critique PASS: Both pass all hard rules; Candidate 1 has better proportions, cleaner linework, more symmetrical armlets, more natural d",
+   "facts": {
+    "headgear": "Gold conical crown with blue and red front gems; dark wavy neck-length hair; clean-shaven; white U-shaped tilak with red center line.",
+    "held_props": "Empty-handed (both right and left hands empty at sides); sheathed dagger with brown scabbard and gold fittings tucked at right hip.",
+    "palette": "Bare-chested, white janeu; cream dhoti (navy-gold trim/sash); navy-blue gold-trim angavastram (left shoulder); pearl necklaces, gold earrings/armlets/bangles/anklets; barefoot."
+   }
+  },
+  "Chitrakuta": {
+   "name": "Chitrakuta",
+   "flow_ref": "Chitrakuta",
+   "kind": "scene",
+   "prompt_sha256": "edbeee177d16625206ea561e30a94f56e7bcddb0f65c2f29f0a10818e9d218af",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Chitrakuta_final.jpg",
+   "final_sha256": "fea5fdde6e9582eb6a78cb2fd1f8b46b0b5ee646691786973e3e265199fedcd7",
+   "verdict": "PASS",
+   "decided_at": 1795119231,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 Chitrakuta",
+   "note": "critique PASS: Both pass cleanly; Candidate 1 has stronger botanical fidelity (clear palasha, kadamba, and mango groves plus rich foreg"
+  },
+  "DandakaForest": {
+   "name": "Dandaka Forest",
+   "flow_ref": "DandakaForest",
+   "kind": "scene",
+   "prompt_sha256": "43d9ab80d149f7edc674fb92f847b377e453c0fd63822c4858bd02accea3f538",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_DandakaForest_final.jpg",
+   "final_sha256": "6b79262c5ec75a2658bb6fec062d2b04985673926695083ec8c22302037a9807",
+   "verdict": "PASS",
+   "decided_at": 1795119232,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 DandakaForest",
+   "note": "critique PASS: Both pass cleanly; Candidate 1 faithfully includes every named prompt detail including blooming white forest jasmine and",
+   "facts": {
+    "camera": "wide_eye_level_under_canopy",
+    "landmarks": "gnarled banyan/sal canopy overhead, mossy earthen path, blooming forest jasmine, rocky stream midground (not open high sky)"
+   }
+  },
+  "Dasharatha": {
+   "name": "Dasharatha",
+   "flow_ref": "Dasharatha",
+   "kind": "character",
+   "prompt_sha256": "882f40631695b743d93fec6cbae70acec530d4c0e1213ef2d1ea00b3c117d957",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Dasharatha_final.jpg",
+   "final_sha256": "c2326faff07756ad47fe806fb58ca54231dc79180aa135d63497b0cf97b7986d",
+   "verdict": "PASS",
+   "decided_at": 1795119232,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 Dasharatha",
+   "note": "critique PASS: Candidate 2 passes all identity, garment, weapon, and physical-support rules with the sword properly sheathed at his lef",
+   "facts": {
+    "headgear": "domed gold Suryavamsha kiritamukuta crown, silver-streaked beard and hair",
+    "held_props": "sheathed sword at left hip when standing; hands follow panel prompt",
+    "palette": "deep royal maroon silk dhoti with broad gold-brocade solar borders, ivory-and-gold embroidered silk angavastram, royal gold chest ornaments"
+   }
+  },
+  "Dushana": {
+   "name": "Dushana",
+   "flow_ref": "Dushana",
+   "kind": "character",
+   "prompt_sha256": "898e4e93f2a929976596476b082fa24d84c2d831d4ee87f18d3e2348cf392a7b",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Dushana_final.jpg",
+   "final_sha256": "50401652b1c189b0171ad03fa7a657cd1f61eff7242e30c977db6ab6568f45a2",
+   "verdict": "PASS",
+   "decided_at": 1795119232,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 Dushana",
+   "note": "critique PASS: Candidate 1 passes all hard rules and matches every roster attribute, including the plain seamless studio backdrop and r"
+  },
+  "Guha": {
+   "name": "Guha",
+   "flow_ref": "Guha",
+   "kind": "character",
+   "prompt_sha256": "2770cb8a70b17641ad413e4d1c0ff1df5fb90885ac877e13aff28fd8a8f14cd2",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Guha_final.jpg",
+   "final_sha256": "9e44f1976c65ee866a3fdc8ec4d54778aa53f3775da671873127146e38cdf830",
+   "verdict": "PASS",
+   "decided_at": 1795119232,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 Guha",
+   "note": "critique PASS: Both candidates satisfy hard rules, but Candidate 1 is exact to the roster prompt: bow held in the left hand on the hand",
+   "facts": {
+    "headgear": "bare-headed; twisted rust-red headband, 2 white-brown feathers at right; wavy black hair in low bun; black mustache, short beard; no tilak",
+    "held_props": "tall strung bamboo bow held vertically in left hand; right hand empty; woven arrow quiver behind right shoulder on cross-strap; dagger tucked at left hip",
+    "palette": "ochre knee-length dhoti, rust-red trim/center; earth-brown angavastram on left shoulder; rust-red sash, rope belt; cowrie necklace, gold hoops, armlets, cord wristlets; barefoot"
+   }
+  },
+  "Hanuman": {
+   "name": "Hanuman",
+   "flow_ref": "Hanuman",
+   "kind": "character",
+   "prompt_sha256": "66f860f26670fd7fa57198d15eb91cc02caa67e8423775934ab4a088b05cc85b",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Hanuman_final.jpg",
+   "final_sha256": "a23ad023e0c24a82d70395228fea4bb487c8e5a2bec3b6819b22437e5e853ac7",
+   "verdict": "PASS",
+   "decided_at": 1795119232,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 Hanuman",
+   "note": "critique PASS: Candidate 1 passes every hard rule and vanara check with a firm right-hand mace grip, clean grounded weight, exact sacre",
+   "facts": {
+    "held_props": "right hand grips fluted golden mace",
+    "headgear": "bare-headed exposed dark reddish-brown hair swept back beneath thin ruby-centered gold forehead circlet",
+    "palette": "saffron-orange silk dhoti, white sacred thread, one golden-furred tail, small round human-type ears both alike"
+   }
+  },
+  "Indrajit": {
+   "name": "Indrajit",
+   "flow_ref": "Indrajit",
+   "kind": "character",
+   "prompt_sha256": "1bb7982fa83bbd984718b588028aebfb5d1363526d345ddc46e15994e6ece3fc",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Indrajit_final.jpg",
+   "final_sha256": "2318d53d4e807ce9ff827a41d75d9a1fa789ac06708123b4cd45b9a6c71a8f28",
+   "verdict": "PASS",
+   "decided_at": 1795119232,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 Indrajit",
+   "note": "critique PASS: Candidate 1 passes all rules with exact prompt handedness (bow in left hand, glowing arrow in right hand) and clean, uno"
+  },
+  "Janasthana": {
+   "name": "Janasthana",
+   "flow_ref": "Janasthana",
+   "kind": "scene",
+   "prompt_sha256": "5a3a3ae0956d7e5cf88c3745e8fe7097d46d4f2257f3ceea0f9001a406a018b0",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Janasthana_final.jpg",
+   "final_sha256": "03cfcf45529b1f63f482e6eaad64f57e66e323f1385b30d1bd608fda5b747e80",
+   "verdict": "PASS",
+   "decided_at": 1795119232,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 Janasthana",
+   "note": "critique PASS: Both pass, and Candidate 2 is stronger as an environment reference: the parnashala is larger and better centered, the op"
+  },
+  "Jatayu": {
+   "name": "Jatayu",
+   "flow_ref": "Jatayu",
+   "kind": "character",
+   "prompt_sha256": "05cf6abffd69430b6f8c8890f7275e64e725a0b8defcb45be895df0f2345c715",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Jatayu_final.jpg",
+   "final_sha256": "bb3e3d5576a1333887996df0c475f0424e0718e7ccb43cc1e71f8be88a52d018",
+   "verdict": "PASS",
+   "decided_at": 1795119232,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 Jatayu",
+   "note": "critique PASS: Both pass, and Candidate 1 is slightly stronger: its weathered vulture neck proportions and gracefully swept silver-whit"
+  },
+  "Kabandha": {
+   "name": "Kabandha",
+   "flow_ref": "Kabandha",
+   "kind": "character",
+   "prompt_sha256": "c616ebd5b56a3c86b7bf65a5dd9e3b22607f58298474c4c998c98ff3355dbee5",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Kabandha_final.jpg",
+   "final_sha256": "72da80ce2ecf211ef545a40015970b792b3bf99b55da984737a207a5f0958272",
+   "verdict": "PASS",
+   "decided_at": 1795119232,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 Kabandha",
+   "note": "critique PASS: Candidate 1 passes all hard rules with exact neckless sloping shoulder anatomy; Candidate 2 fails due to the truncated s"
+  },
+  "Kaikeyi": {
+   "name": "Kaikeyi",
+   "flow_ref": "Kaikeyi",
+   "kind": "character",
+   "prompt_sha256": "66a58d5fc30e46024236d81a6a3997c4549e79f9e5dbdd07866704f5207d82aa",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Kaikeyi_final.jpg",
+   "final_sha256": "41c83320420df565966f14c619578739175e1b224069bdaf0bca7322af3ea5cf",
+   "verdict": "PASS",
+   "decided_at": 1795119232,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 Kaikeyi",
+   "note": "critique PASS: Candidate 1 passes all hard rules and includes every roster ornament (including the gold upper-arm armlets both alike) w",
+   "facts": {
+    "headgear": "Gold crescent-tipped ruby tiara, gold-pearl matha patti/tikka, purple gold-trim veil, black gold-woven braid on right shoulder, red bindi",
+    "held_props": "empty-handed; both right and left hands open at sides, no props worn at hip or back",
+    "palette": "Crimson gold-cuff blouse; crimson-purple gold-border saree, sheer purple veil; gold ruby choker, pearl strands, jhumkas, armlets, waistbelt, anklets, red-gold bangles; barefoot"
+   }
+  },
+  "Kavya": {
+   "name": "Kavya",
+   "flow_ref": "Kavya",
+   "kind": "character",
+   "prompt_sha256": "7c18816bbafa7dd59cc7426bd9ba467b3f97ab96437d3d00d87c972e281c0f95",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Kavya_final.jpg",
+   "final_sha256": "cab475be171b4a54c812d081d31db9dda242c4582af53e89d14e1de743c490cb",
+   "verdict": "PASS",
+   "decided_at": 1795119232,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 Kavya",
+   "note": "critique PASS: Both candidates pass all hard rules; Candidate 1 is selected for its cleaner, more natural right-hand pen grip and stead",
+   "facts": {
+    "headgear": "bare-headed shoulder-length wavy jet-black hair, small dark bindi",
+    "held_props": "bound linen notebook (left) and slender brass pen (right) when writing; omit absent/offstage devices",
+    "palette": "cream cotton-linen kurta with indigo block-printed borders, slim indigo trousers, saffron-gold left-shoulder scarf, matching silver jhumka earrings and thin silver wrist bangles"
+   }
+  },
+  "Khara": {
+   "name": "Khara",
+   "flow_ref": "Khara",
+   "kind": "character",
+   "prompt_sha256": "1d5751133c51334e2712a5a33752ecd94cf28d08980e561635d58ac24864da45",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Khara_final.jpg",
+   "final_sha256": "a4705ef67e52107d995f2334d74a8deccb83b29d9cc6acd580fc69f0bff9e150",
+   "verdict": "PASS",
+   "decided_at": 1795119232,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 Khara",
+   "note": "critique PASS: Both candidates pass all hard rules, but Candidate 1 nails the exact martial stance (left hand clenched at hip), has cle"
+  },
+  "Kishkindha": {
+   "name": "Kishkindha",
+   "flow_ref": "Kishkindha",
+   "kind": "scene",
+   "prompt_sha256": "e3f538539981d68d174bbbfb4879d97057e76c229ae1bb9da868beb0464a1368",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Kishkindha_final.jpg",
+   "final_sha256": "edd52e6e721aaa28b11763dfb3eb6c3859ebb957f709fa991fbd2f07c3554cfc",
+   "verdict": "PASS",
+   "decided_at": 1795119232,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 Kishkindha",
+   "note": "critique PASS: Candidate 1 is a clean edge-to-edge PASS with authentic curved-eave pavilions, grander mountain-valley scale, and full p"
+  },
+  "LakePampa": {
+   "name": "Lake Pampa",
+   "flow_ref": "LakePampa",
+   "kind": "scene",
+   "prompt_sha256": "40f3103002389dbca3485a72c25d7c4905011ae9c1e3459b33b70376f9d09cc8",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_LakePampa_final.jpg",
+   "final_sha256": "c67e235bf50c368ac27f0c98cda714ff924ccdadc09a3a04366527d46e5bf544",
+   "verdict": "PASS",
+   "decided_at": 1795119232,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 LakePampa",
+   "note": "critique PASS: Candidate 1 passes cleanly with true edge-to-edge framing, rich accurate flora, and natural cave-studded cliffs on Mount"
+  },
+  "Lakshmana": {
+   "name": "Lakshmana",
+   "flow_ref": "Lakshmana",
+   "kind": "character",
+   "prompt_sha256": "56cebd00541105eed56eb543d4c9416998b51db2dbba6fc856b4a906269661d0",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Lakshmana_final.jpg",
+   "final_sha256": "5133a86801aa53c1f9dac214dd60919f1354dba0db8ab6dab6fbe64cdbc99a53",
+   "verdict": "PASS",
+   "decided_at": 1795119233,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 Lakshmana",
+   "note": "critique PASS: Both pass, and Candidate 1 matches the prompt's exact handedness (bow in left hand, quiver behind right shoulder) with a",
+   "facts": {
+    "headgear": "Gold tiered mukut crown with beaded arch & green gems; dark wavy shoulder-length hair; clean-shaven; white U-tilak with red center line",
+    "held_props": "Left hand holds tall upright brown wooden bow with gold trim; right hand empty at side; gold quiver of feathered arrows slung behind right shoulder",
+    "palette": "Deep green dhoti (gold lotus hem); golden-ochre angavastram shawl (bare right chest); white janeu; gold/emerald necklaces, armlets, cuffs, belt; gold earrings, anklets; barefoot"
+   }
+  },
+  "Lanka": {
+   "name": "Lanka",
+   "flow_ref": "Lanka",
+   "kind": "scene",
+   "prompt_sha256": "d4a7d8e2a86dc8a3423d24d0ecedac487e1b2c6c351d29fe35d942ee74ec3e3f",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Lanka_final.jpg",
+   "final_sha256": "91bbc7d6185913c643da4c890f7110b175d4cb21fd63e1a148bbff5985b850b6",
+   "verdict": "PASS",
+   "decided_at": 1795119233,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 Lanka",
+   "note": "critique PASS: Candidate 2 passes all hard rules (edge-to-edge comic art, completely empty of figures, strong architectural match), whi",
+   "facts": {
+    "camera": "wide_eye_level_citadel",
+    "landmarks": "jagged rocky Mount Trikuta cliff slopes below golden gilded ramparts, twin arched torana gates, lotus moats, stepped shikhara turrets; stage foreground action on flat terrace clear of cliff"
+   }
+  },
+  "Nala": {
+   "name": "Nala",
+   "flow_ref": "Nala",
+   "kind": "character",
+   "prompt_sha256": "12d03f241aa288d8a6892d140dd75b8384535c3631c02aeb44e2495b0508b5fe",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Nala_final.jpg",
+   "final_sha256": "c55b5a0cfd1e2d8f9aeb603a767a02315e5afd9ddefb91413bad53599a1175eb",
+   "verdict": "PASS",
+   "decided_at": 1795119233,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 Nala",
+   "note": "critique PASS: Candidate 1 passes all hard rules with clean vanara anatomy, exact single tail, matched round ears and earrings, and zer",
+   "facts": {
+    "held_props": "left hand holds coiled golden plumb-line with brass plumb-bob, right hand holds wooden builder's mallet",
+    "headgear": "thick dark-brown hair topknot bound by hammered gold circlet",
+    "palette": "saffron-ochre knee-length pleated dhoti, furred forearms/shins, one long curved tail, small round ears both alike"
+   }
+  },
+  "Nandigrama": {
+   "name": "Nandigrama",
+   "flow_ref": "Nandigrama",
+   "kind": "scene",
+   "prompt_sha256": "0d2c527881c76d86e951cbf1094494a08e5503fcd0695ef292b25e79029feff7",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Nandigrama_final.jpg",
+   "final_sha256": "23a1ad89e9b3d2e887053c70308de9810526c445fdcaf9ddfe8ad4efc6d56d7f",
+   "verdict": "PASS",
+   "decided_at": 1795119233,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 Nandigrama",
+   "note": "critique PASS: Both pass all hard rules; Candidate 1 is stronger with an organic village layout, the full brick-stepped lotus pond visi"
+  },
+  "Narada": {
+   "name": "Narada",
+   "flow_ref": "Narada",
+   "kind": "character",
+   "prompt_sha256": "d8a93b62aada0f07d8650659a93a24d40982f71fc2f628f266f157d047e0c5c3",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Narada_final.jpg",
+   "final_sha256": "a843bc361d0de201d2a67c413028e78ebaa25e5918b99e9a44035f28cab2a6df",
+   "verdict": "PASS",
+   "decided_at": 1795119233,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 Narada",
+   "note": "critique PASS: Candidate 1 passes with authentic wooden toe-knob paduka sandals, cleaner cymbal grip, and full match to garments, marks",
+   "facts": {
+    "headgear": "bare-headed, dark brown hair in high topknot ringed with white flowers, clean-shaven, vertical white U-shaped tilak with red center line",
+    "held_props": "right hand holds upright brown wooden veena with upper gourd resonator against right shoulder; left hand holds small brass corded cymbals (manjira)",
+    "palette": "cream-white dhoti with gold trim; bare chest with golden-yellow angavastram shawl, white sacred thread; double beaded mala, gold earrings/bangles; brown wooden padukas"
+   }
+  },
+  "OceanGod": {
+   "name": "Ocean God",
+   "flow_ref": "OceanGod",
+   "kind": "character",
+   "prompt_sha256": "30ee5795004ae2f30e57d0eafe7ab991ef8383c70592e92ee87104bcfaaad456",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_OceanGod_final.jpg",
+   "final_sha256": "355a4f02c055ba54d7e21516d770aacf238132f295e297a724c195bb50ca0793",
+   "verdict": "PASS",
+   "decided_at": 1795119233,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 OceanGod",
+   "note": "critique PASS: Both pass all hard rules; Candidate 2 is clearly stronger due to the regal raised right hand presenting a prominent, wel"
+  },
+  "OceanShore": {
+   "name": "Ocean Shore",
+   "flow_ref": "OceanShore",
+   "kind": "scene",
+   "prompt_sha256": "f01bda1da4342d2fa697fa973953a38d21a5971460f6ad17fbabcf8ece210550",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_OceanShore_final.jpg",
+   "final_sha256": "aae7f9b72a7873609bb2d53e777a14d142755cc6b80466e79bd26d8d4e73bc44",
+   "verdict": "PASS",
+   "decided_at": 1795119233,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 OceanShore",
+   "note": "critique PASS: Candidate 1 passes all checks and accurately depicts the uninhabited coastal shore from the roster prompt without added ",
+   "facts": {
+    "camera": "wide_eye_level_coastal",
+    "landmarks": "uninhabited crescent pale-sand beach and basalt boulders, leaning coconut palms landward, jagged granite promontory jutting into indigo surf, zero buildings or stairs"
+   }
+  },
+  "Rama": {
+   "name": "Rama",
+   "flow_ref": "Rama",
+   "kind": "character",
+   "prompt_sha256": "ecc4adec833f1e467b990cbeb60e27b51f92cbdf982ee693613308242141e342",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Rama_final.jpg",
+   "final_sha256": "d7a64701efff5e6ec845542d6a0c70f9b218700dacfbef6015b3ce51cb680c92",
+   "verdict": "PASS",
+   "decided_at": 1795119233,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 Rama",
+   "note": "critique PASS: Candidate 1 passes all hard rules as a clean single full-body character sheet matching every roster attribute and prop-s",
+   "facts": {
+    "headgear": "Gold domed crown with red center gem, scalloped back rim; wavy black shoulder-length hair; clean-shaven; white-red U-shaped tilak",
+    "held_props": "Left hand holds tall upright brown-and-gold strung bow; right hand empty; gold quiver of feathered arrows behind right shoulder on brown chest strap",
+    "palette": "Blue skin, bare chest; yellow-gold dhoti (red-gold trim); red shawl (green-gold trim, left shoulder); white janeu; gold/pearl necklaces, armlets, cuffs, belt, anklets; barefoot"
+   }
+  },
+  "Sampati": {
+   "name": "Sampati",
+   "flow_ref": "Sampati",
+   "kind": "character",
+   "prompt_sha256": "f3455a80819f0bb0f521d191e31b00566b4767663b1421e3152109185044701b",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Sampati_final.jpg",
+   "final_sha256": "3784c1c4955042c8e7084ea8152e5209ba575a5a4884696d6d428a01a6fcbba7",
+   "verdict": "PASS",
+   "decided_at": 1795119233,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 Sampati",
+   "note": "critique PASS: Candidate 1 passes all hard rules with clean avian anatomy and accurate roster features; Candidate 2 fails due to a huma"
+  },
+  "Shabari": {
+   "name": "Shabari",
+   "flow_ref": "Shabari",
+   "kind": "character",
+   "prompt_sha256": "d535c2fffe23632993bcdf93763c577edccf66d516a1f7d7607aa6f328999987",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Shabari_final.jpg",
+   "final_sha256": "03a5acbef467c0d7e4908383b90fcc56f7cac1ff7508725205c065823e361d23",
+   "verdict": "PASS",
+   "decided_at": 1795119233,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 Shabari",
+   "note": "critique PASS: Both pass hard rules, and Candidate 2 matches the roster prompt much more closely in hair style, plain saree border stri"
+  },
+  "ShabariSHermitage": {
+   "name": "Shabari's Hermitage",
+   "flow_ref": "ShabariSHermitage",
+   "kind": "scene",
+   "prompt_sha256": "fa6b6d4da87ab3eb0a91e0a37c16d2d80371f73c0b2696c098cc99914e8f251f",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_ShabariSHermitage_final.jpg",
+   "final_sha256": "b66d3209212c4d20e907e1a1a702d31d87d307ea27ad9fbd23c2088f499a3fe8",
+   "verdict": "PASS",
+   "decided_at": 1795119233,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 ShabariSHermitage",
+   "note": "critique PASS: Both pass all hard rules; Candidate 2 has stronger composition, clearer lotus waters, a fuller dark-berry plum tree, no "
+  },
+  "Shringaverapura": {
+   "name": "Shringaverapura",
+   "flow_ref": "Shringaverapura",
+   "kind": "scene",
+   "prompt_sha256": "5959b2be576e813134991d4f590904a9bb8e4bfe88d018251bdfebefb4b1bbbf",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Shringaverapura_final.jpg",
+   "final_sha256": "12cda4dcf88c4da0ef128b81f00eecf82f94dfa951492ecfa24fe820faccf6ee",
+   "verdict": "PASS",
+   "decided_at": 1795119233,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 Shringaverapura",
+   "note": "critique PASS: Both candidates pass all hard rules; Candidate 2 has cleaner architectural grounding on the chief's pavilion plinths, un"
+  },
+  "Sita": {
+   "name": "Sita",
+   "flow_ref": "Sita",
+   "kind": "character",
+   "prompt_sha256": "654dedc6669a90eef8b8200ef690d83624bf643b8a1cf6753571986a82132824",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Sita_final.jpg",
+   "final_sha256": "94e8260935e77f940c913a94d9b71c7755b840d98b539c56430f6da196384e5c",
+   "verdict": "PASS",
+   "decided_at": 1795119233,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 Sita",
+   "note": "critique PASS: Candidate 2 passes every hard rule and matches the prompted right-hand lotus pose and unobstructed ears/jhumkas, whereas",
+   "facts": {
+    "headgear": "bare-headed; center-parted black hair with red sindoor, long braid over right shoulder wrapped in white jasmine; red round bindi",
+    "held_props": "right hand holds a single pink lotus flower on a green stem across her front; left hand empty at her side",
+    "palette": "golden-yellow saree with red/gold lotus borders over red short-sleeved blouse; gold jhumkas, choker, mangalsutra, waist chain, red/gold bangles, silver anklets; bare feet"
+   }
+  },
+  "Sugriva": {
+   "name": "Sugriva",
+   "flow_ref": "Sugriva",
+   "kind": "character",
+   "prompt_sha256": "b3f1c01f6ee97122f70eea375b39be75b44245dd1d8e2a317d5f6e4f0dfe4347",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Sugriva_final.jpg",
+   "final_sha256": "585713dc2965b34c35fb115c36ac6cd0d90facc582b8f0f5ae3c7201b788c376",
+   "verdict": "PASS",
+   "decided_at": 1795119234,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 Sugriva",
+   "note": "critique PASS: Both candidates pass all hard rules; Candidate 2 omits the unprompted white sacred thread across the chest and renders c",
+   "facts": {
+    "headgear": "Tiered gold crown with green gems; wavy shoulder-length dark brown hair; short brown jawline beard/fur; red-and-white U-shaped tilak",
+    "held_props": "empty-handed (both right and left hands open at sides; no weapons or props worn at hip or back)",
+    "palette": "Bare-chested; red dhoti with gold borders; golden-yellow angavastram shawl; white/pink/yellow flower garland; gold necklaces, belt, armbands, cuffs, earrings, anklets; barefoot"
+   }
+  },
+  "Tara": {
+   "name": "Tara",
+   "flow_ref": "Tara",
+   "kind": "character",
+   "prompt_sha256": "50c857d98647bda58f199d98a9de2bac1ae595a1b118590088eda7e2190a5fb6",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Tara_final.jpg",
+   "final_sha256": "6fb5e35c003a95cf12ff5edaa1a815499311c9a6561ad103fed462645b34b1df",
+   "verdict": "PASS",
+   "decided_at": 1795119234,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 Tara",
+   "note": "critique PASS: Both candidates pass all hard rules; Candidate 1 is cleaner and more symmetrical for a reference sheet, with strictly ma"
+  },
+  "Trishira": {
+   "name": "Trishira",
+   "flow_ref": "Trishira",
+   "kind": "character",
+   "prompt_sha256": "ff3c0fa4c6a075221eeb4a2ad66a8b7b901a9819b242a4e96bfd0109c9df2d5c",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Trishira_final.jpg",
+   "final_sha256": "f25eb1ea0411e475557b4b72f9af48505a692228275ba87c0ec0e629e1e4b406",
+   "verdict": "PASS",
+   "decided_at": 1795119234,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 Trishira",
+   "note": "critique PASS: Both candidates pass all hard rules with clean anatomy and solid weapon/quiver support; Candidate 2 matches the roster p"
+  },
+  "Valmiki": {
+   "name": "Valmiki",
+   "flow_ref": "Valmiki",
+   "kind": "character",
+   "prompt_sha256": "99201453c64e66d505d9b17ebc342c2bf70ca1ce22f35cbf9269507f5f1e081c",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Valmiki_final.jpg",
+   "final_sha256": "d37bebce0274e18760c186f632232bd1cdbdb0078c9491c78fa299ad84a6a14b",
+   "verdict": "PASS",
+   "decided_at": 1795119234,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 Valmiki",
+   "note": "critique PASS: Both candidates pass all hard rules; Candidate 1 has more authentic segmented bamboo staff joints and cleaner dhoti plea",
+   "facts": {
+    "headgear": "bare-headed snow-white jatabhara topknot, pale sandalwood tilak",
+    "held_props": "standing sheet carries brass kamandalu; OMIT any walking stick/danda completely in seated or meditating panels (empty palms)",
+    "palette": "ochre-saffron raw cotton dhoti and left-shoulder uttariya, white yajnopavita, dark rudraksha neck and wrist malas"
+   }
+  },
+  "Vasishtha": {
+   "name": "Vasishtha",
+   "flow_ref": "Vasishtha",
+   "kind": "character",
+   "prompt_sha256": "85812134dca40e3d91792d21d882af81ec06e221b8e9a8cdae6db7ce507aa6b4",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Vasishtha_final.jpg",
+   "final_sha256": "03dc3e1efee36aac48ca0bed86729ce79fc4b7ee8478c00f5b170e8d7ebb1ad6",
+   "verdict": "PASS",
+   "decided_at": 1795119234,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 Vasishtha",
+   "note": "critique PASS: Both candidates pass all hard rules; Candidate 1 matches the prompt more closely on the wooden gold-ferruled brahmadanda",
+   "facts": {
+    "headgear": "bare-headed; white hair in coiled topknot with brown rudraksha band, white mustache, long white beard, vertical white U-tilak with red dot",
+    "held_props": "right hand holds brown wooden staff with gold top and bottom caps; left hand holds tied tan palm-leaf manuscript bundle (pothi); nothing at hip or back",
+    "palette": "bare chest; cream gold-bordered dhoti; cream gold-edged angavastram on left shoulder; white janeu; white-bead & brown rudraksha malas, rudraksha right armlet/wristlets; bare feet"
+   }
+  },
+  "Vibhishana": {
+   "name": "Vibhishana",
+   "flow_ref": "Vibhishana",
+   "kind": "character",
+   "prompt_sha256": "07648d27f9ed2e8c34239b18ef37f03109e5e6a885a13dcb60f0a0d6b40cb1ab",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Vibhishana_final.jpg",
+   "final_sha256": "cb1900677d7674140169b7853a05ea34f10670503cc74ec978f31739c1502a73",
+   "verdict": "PASS",
+   "decided_at": 1795119234,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 Vibhishana",
+   "note": "critique PASS: Both candidates pass all hard rules; Candidate 2 fulfills the open-palm gesture of dharma cleanly with natural hand anat"
+  },
+  "Ravana": {
+   "name": "Ravana",
+   "flow_ref": "Ravana",
+   "kind": "character",
+   "prompt_sha256": "0dbca29216b9dcc79fb1736e89aecbdfacc3ce941cd90309e400366c79053886",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Ravana_final.jpg",
+   "final_sha256": "e5ac142b37748bc21767a13847cc03bfd5d59dc3adf832928dfee7801929b1ae",
+   "verdict": "PASS",
+   "decided_at": 1795119325,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 Ravana",
+   "note": "repair PASS: single head, two arms",
+   "facts": {
+    "held_props": "right hand grips curved Chandrahasa sword angled down-right, left hand empty",
+    "headgear": "single head with one tall tiered ruby-inlaid golden kirita-mukuta crown",
+    "palette": "obsidian-bronze skin, two arms only, crimson-and-gold brocade dhoti"
+   }
+  },
+  "Vali": {
+   "name": "Vali",
+   "flow_ref": "Vali",
+   "kind": "character",
+   "prompt_sha256": "4dc2c951a40765f0cf289b20f8bce610c74ba3906efb5d3843bad8a1244108c2",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Vali_final.jpg",
+   "final_sha256": "1ad829a6b142160a360e8d089ced9d1bb97befe2781e936265bdc702c4502d58",
+   "verdict": "PASS",
+   "decided_at": 1795119325,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 Vali",
+   "note": "best candidate after 1-round repair cap (remaining finding: side medallions along garland)"
+  },
+  "RamaExile": {
+   "name": "Rama (Exile)",
+   "flow_ref": "RamaExile",
+   "kind": "character",
+   "prompt_sha256": "8cb1052d921d394b2be2d86de6a54e28a04568b1fce8722d03636128910a6dac",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_RamaExile_final.jpg",
+   "final_sha256": "4164efcf3934908543644e6081e85c8854fc926468c0236d6ae81a70636d38c3",
+   "verdict": "PASS",
+   "decided_at": 1795119991,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 RamaExile",
+   "note": "PASS: bare-headed exile Rama",
+   "facts": {
+    "held_props": "left hand grips vertical Kodanda bow, right hand empty, quiver behind right shoulder",
+    "headgear": "bare-headed full jet-black hair in matted jatabhara topknot, zero crown",
+    "palette": "ochre-saffron valkala bark-cloth dhoti and shawl"
+   }
+  },
+  "LakshmanaExile": {
+   "name": "Lakshmana (Exile)",
+   "flow_ref": "LakshmanaExile",
+   "kind": "character",
+   "prompt_sha256": "cf4bcd80aca29e84b9f036df184b7ad4e979d00d7f62c5b249a21a462af34cc1",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_LakshmanaExile_final.jpg",
+   "final_sha256": "e734fe17ef41d9d5c3009cf987bc39a3808db3c408ebf87952c8ebbbaaa9c049",
+   "verdict": "PASS",
+   "decided_at": 1795119991,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_1 LakshmanaExile",
+   "note": "PASS: bare-headed exile Lakshmana",
+   "facts": {
+    "held_props": "left hand/side holds tall curved wooden bow, quiver behind right shoulder, sheathed sword buckled at left hip, right hand empty",
+    "headgear": "bare-headed thick dark-brown hair in matted jatabhara topknot, zero crown",
+    "palette": "muted forest-green dhoti, ochre-brown diagonal sash"
+   }
+  },
+  "Brahma": {
+   "name": "Brahma",
+   "flow_ref": "Brahma",
+   "kind": "character",
+   "prompt_sha256": "eab4859dda9b72bf82de8a72ea3a63040f7c3b748c5742ecfff64875bf49b344",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_2/studio_images/sheet_Brahma_final.jpg",
+   "final_sha256": "e8618b0edc6421597e6395069752aaec9d49142f925c9d3f57f365145405b9fa",
+   "verdict": "PASS",
+   "decided_at": 1795157533,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_2 Brahma",
+   "note": "Round 1 PASS"
+  },
+  "FemaleKrauncha": {
+   "name": "Female Krauncha",
+   "flow_ref": "FemaleKrauncha",
+   "kind": "character",
+   "prompt_sha256": "f67cf7155e3d8b25a19aeb98d23cc45eee69e9d6cf498345c54e7f90416514b5",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_2/studio_images/sheet_FemaleKrauncha_final.jpg",
+   "final_sha256": "cfad135166326011dccde9f829a668f9e470fa7df0e9c2d88807d791a6bd0c6e",
+   "verdict": "PASS",
+   "decided_at": 1795157533,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_2 FemaleKrauncha",
+   "note": "Round 1 PASS"
+  },
+  "ForestNearTheTamasa": {
+   "name": "Forest Near the Tamasa",
+   "flow_ref": "ForestNearTheTamasa",
+   "kind": "scene",
+   "prompt_sha256": "673e9ea4af3c9b05fb34f05d1e36569d3fb3f7e2bb2cb990b700d082cba5db93",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_2/studio_images/sheet_ForestNearTheTamasa_final.jpg",
+   "final_sha256": "dad15a8f2891a04915a0492087db4329b92c7bb5099716498b34d331f3309a98",
+   "verdict": "PASS",
+   "decided_at": 1795157533,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_2 ForestNearTheTamasa",
+   "note": "Round 1 PASS"
+  },
+  "Hunter": {
+   "name": "Hunter",
+   "flow_ref": "Hunter",
+   "kind": "character",
+   "prompt_sha256": "4d8ecbeff4627a2631f3f5a43fd3754654e22559f555b9887c87e270d4db6300",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_2/studio_images/sheet_Hunter_final.jpg",
+   "final_sha256": "f343486cd07d8d2f2e354af8dc4397069df4d1aa3fd3891462caccea7d5350a3",
+   "verdict": "PASS",
+   "decided_at": 1795157533,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_2 Hunter",
+   "note": "Round 1 PASS"
+  },
+  "MaleKrauncha": {
+   "name": "Male Krauncha",
+   "flow_ref": "MaleKrauncha",
+   "kind": "character",
+   "prompt_sha256": "5242d0a0d4b77c3eba8835a14031f061384c1ce3ecd44e824e917902ff01fc86",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_2/studio_images/sheet_MaleKrauncha_final.jpg",
+   "final_sha256": "3685f1aa2831d103ab65c2fc32efb247c0197f13dc6f6341012fa4ab66dc7a5a",
+   "verdict": "PASS",
+   "decided_at": 1795157533,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_2 MaleKrauncha",
+   "note": "Round 1 PASS"
+  },
+  "TamasaRiverbank": {
+   "name": "Tamasa Riverbank",
+   "flow_ref": "TamasaRiverbank",
+   "kind": "scene",
+   "prompt_sha256": "1ea6ddd23fa0d19996ad3e32a8588ac279f962aec43df6b4421b40f246a5babc",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_2/studio_images/sheet_TamasaRiverbank_final.jpg",
+   "final_sha256": "1876c7831c74e85e5d3befa533be0fb8ae718a8d93583b005432197f2a581e4f",
+   "verdict": "PASS",
+   "decided_at": 1795157533,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_2 TamasaRiverbank",
+   "note": "Round 1 PASS",
+   "facts": {
+    "camera": "wide_eye_level_riverbend",
+    "landmarks": "overhanging arjuna/kadamba trees and lilies in water channel left; pale sand, flat stepping stones, and kusha grass dry bank right; Ganga confluence distant"
+   }
+  },
+  "ValmikiSHermitage": {
+   "name": "Valmiki's Hermitage",
+   "flow_ref": "ValmikiSHermitage",
+   "kind": "scene",
+   "prompt_sha256": "7f74689be64f532b22d823dc1b7d9b7e53d7d56e9791de4d7c50ad564f552ddd",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_2/studio_images/sheet_ValmikiSHermitage_final.jpg",
+   "final_sha256": "ff43f86cd83ef6f8f1691cbe5216d4229e26d6ff027d2904d002a2c1d630c0d5",
+   "verdict": "PASS",
+   "decided_at": 1795157533,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_2 ValmikiSHermitage",
+   "note": "Round 1 PASS"
+  },
+  "Bharadwaja": {
+   "name": "Bharadwaja",
+   "flow_ref": "Bharadwaja",
+   "kind": "character",
+   "prompt_sha256": "9cb9cac6d8a9ddf668b380e9d8d3234e4bc7e10c347c7a8cf60284c65c4ec119",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_2/studio_images/sheet_Bharadwaja_final.jpg",
+   "final_sha256": "711fc2153e8116d88fbbee86de0a9be77d45f06c3cc5b76e2cc66dfad248ff3d",
+   "verdict": "PASS",
+   "decided_at": 1795157659,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_2 Bharadwaja",
+   "note": "Round 2 PASS",
+   "facts": {
+    "held_props": "right hand grips bamboo staff planted on ground, left hand holds brass kamandalu by handle",
+    "headgear": "iron-grey matted hair coiled into tall topknot with rudraksha strand",
+    "palette": "pale saffron-ochre dhoti, cream-saffron left-shoulder angavastram"
+   }
+  },
+  "Jambavan": {
+   "name": "Jambavan",
+   "flow_ref": "Jambavan",
+   "kind": "character",
+   "prompt_sha256": "14792eb9efb7d7bcdee1027ffe59a46230bb9bf55e88db347d0c757d4fafa41b",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_3/studio_images/sheet_Jambavan_final.jpg",
+   "final_sha256": "8af1abbf23b2c5318a7081d21c61e3f3e2d1997ec0298a1c32421bbc4fdcdcff",
+   "verdict": "PASS",
+   "decided_at": 1795266723,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_3 Jambavan",
+   "note": "Round 1 PASS: c1 clean sloth-bear build, grounded staff, strapped herb satchel, matched 5-claw paws"
+  },
+  "MountRishyamukha": {
+   "name": "Mount Rishyamukha",
+   "flow_ref": "MountRishyamukha",
+   "kind": "scene",
+   "prompt_sha256": "7a32e56f7b8f74df7bcce620176c230abccdbb68bf03bf092785e903e11846f8",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_3/studio_images/sheet_MountRishyamukha_final.jpg",
+   "final_sha256": "b3c6b21bb3ecc59a4c587bbf8c7a1dac5e1cef6ce34b629da102c927a1763056",
+   "verdict": "PASS",
+   "decided_at": 1795266723,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_3 MountRishyamukha",
+   "note": "Round 1 PASS: c2 natural red-granite cliff/cave left, hearth clearing center, ashoka/Lake Pampa right"
+  },
+  "RavanaSInnerChambers": {
+   "name": "Ravana's Inner Chambers",
+   "flow_ref": "RavanaSInnerChambers",
+   "kind": "scene",
+   "prompt_sha256": "e7a4473c4cfb3d3deb9d0d390c242e5142ba19b076464ce92ac4f2f14099c465",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_3/studio_images/sheet_RavanaSInnerChambers_final.jpg",
+   "final_sha256": "455438283101dd68b61b7f691e79469bfcf418d0808b71a367fe38310930a261",
+   "verdict": "PASS",
+   "decided_at": 1795266723,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_3 RavanaSInnerChambers",
+   "note": "Round 1 PASS: c2 dais/canopy left, open arched hall center, moonlit balustrade/platform right",
+   "facts": {
+    "camera": "wide_eye_level_night_hall",
+    "landmarks": "single white-marble dais/canopy/throne far left; open polished marble hall with octagonal gold pillars center; moonlit lotus balustrade terrace right"
+   }
+  },
+  "Shurpanakha": {
+   "name": "Shurpanakha",
+   "flow_ref": "Shurpanakha",
+   "kind": "character",
+   "prompt_sha256": "f94c0a53736e0ce7cb11846b2f95d04198aba31989563a21f3edee8bd66205d8",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_3/studio_images/sheet_Shurpanakha_final.jpg",
+   "final_sha256": "5f340686e3215124eede462527979c1f36cacbb501965f8db0b3cdb99832218d",
+   "verdict": "PASS",
+   "decided_at": 1795266723,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_3 Shurpanakha",
+   "note": "Round 1 PASS: c2 hammered bronze jewelry, crimson-black sari, matched talons and kundalas"
+  },
+  "Sinhika": {
+   "name": "Sinhika",
+   "flow_ref": "Sinhika",
+   "kind": "character",
+   "prompt_sha256": "c70fd7ad1505f8b5e6d8a610ccd8ea95e4d3e3f87906c8b64652f76111233e59",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_3/studio_images/sheet_Sinhika_final.jpg",
+   "final_sha256": "efce12168d2b0902aabf3fd475a2e4ebb775e9c8dfa83f6e1960c8a1fdceefe8",
+   "verdict": "PASS",
+   "decided_at": 1795266723,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_3 Sinhika",
+   "note": "Round 1 PASS: c1 right-hand harpoon grip, matched tusks/ears/hoops/claws, clean frame"
+  },
+  "Trijata": {
+   "name": "Trijata",
+   "flow_ref": "Trijata",
+   "kind": "character",
+   "prompt_sha256": "c9130aae4640610ef2a54ffdd495b9976d5fd721fcbee1b2aea8af0002577d4f",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_3/studio_images/sheet_Trijata_final.jpg",
+   "final_sha256": "eb48fa267b6afc4821215e60d5262d6ef0f2439fb3998583fea2676f4e28bf37",
+   "verdict": "PASS",
+   "decided_at": 1795266724,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_3 Trijata",
+   "note": "Round 1 PASS: c1 clean stout elderly rakshasi, supported diya and wrist rosary, matched pairs"
+  },
+  "Vishwamitra": {
+   "name": "Vishwamitra",
+   "flow_ref": "Vishwamitra",
+   "kind": "character",
+   "prompt_sha256": "b3dc7b814ed9ae3a245509a00326dcb46a0c6296b468cc5a2160999f29e0021d",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_3/studio_images/sheet_Vishwamitra_final.jpg",
+   "final_sha256": "64eff742402b7f9b03b1c778ab876231fba52a83421fb9175fdc8c2bf539298a",
+   "verdict": "PASS",
+   "decided_at": 1795266724,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_3 Vishwamitra",
+   "note": "Round 1 PASS: c1 right-hand yogadanda grounded, left-hand brass kamandalu, matched wristlets",
+   "facts": {
+    "headgear": "bare-headed; grey-black jata topknot with 2 rudraksha bands, loose wavy locks; grey beard/mustache; white tripundra, vertical ochre tilak",
+    "held_props": "Right hand holds tall gnarled dark-brown wooden staff (danda) on ground; left hand holds brass kamandalu pot by its top handle; no hip/back gear",
+    "palette": "Saffron-ochre dhoti, matching angavastram over left shoulder (bare right chest), both red-trimmed; white janeu; brown rudraksha 2-strand mala, armlets, wristlets; barefoot"
+   }
+  },
+  "AyodhyaPalace": {
+   "name": "Ayodhya Palace",
+   "flow_ref": "AyodhyaPalace",
+   "kind": "scene",
+   "prompt_sha256": "153770e35812775405699da8f7dcbf045ba2ef60b0c8ad09be6d445e158a4370",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_4/studio_images/sheet_AyodhyaPalace_final.jpg",
+   "final_sha256": "dc548e20f8602ac70e9c7ef01553e52d06949f28265f24d42590257d64167d0c",
+   "verdict": "PASS",
+   "decided_at": 1795300495,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_4 AyodhyaPalace",
+   "note": "Candidate 1 passes: unpopulated 16:9 full-bleed comic line-art Ayodhya Palace sabha with zero text, grounded props, and exact left/center/right architectural landmarks.",
+   "facts": {
+    "camera": "straight_on_symmetrical_eye_level_sabha",
+    "landmarks": "Left: cream-and-rose carved sandstone colonnade with draped crimson silk curtains, cushioned sandstone council bench, two lit brass standing oil lamps, and open arches overlooking an empty sunlit courtyard. Center: pale marble floor with inlaid eight-petaled lotus medallion, three crimson-carpeted marble steps flanked by two pairs of low cushioned seats below the dais, raised dais holding a golden simhasana throne with carved lion armrests and footstool beneath a fringed crimson-and-gold canopy, backed by golden jali lattice screens, two hanging crimson banners, and four suspended brass ceiling lamps. Right: matching sandstone colonnade with crimson silk curtains, cushioned sandstone council bench, two lit brass standing oil lamps, and an arched doorway opening onto carved stone palace stairs."
+   }
+  },
+  "SagesHermitage": {
+   "name": "Sages' Hermitage",
+   "flow_ref": "SagesHermitage",
+   "kind": "scene",
+   "prompt_sha256": "3bbd7e5bd6d974d6d4dc5ba3ac9b9e588458076fb8f9e40d801366b2d2f7fdc9",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_4/studio_images/sheet_SagesHermitage_final.jpg",
+   "final_sha256": "70a3285a29df0afa4317256b829d6b8f1464eea32253b84d836c2b2e8ac6616f",
+   "verdict": "PASS",
+   "decided_at": 1795300495,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_4 SagesHermitage",
+   "note": "Candidate 2 passes: unpopulated 16:9 full-bleed comic line-art hermitage clearing with zero text and clear open left/center/right landmarks.",
+   "facts": {
+    "camera": "wide_eye_level_establishing_courtyard",
+    "landmarks": "Left: circular thatched mud-and-bamboo parnakuti hut with low circular veranda and front-right steps beneath a spreading banyan tree, stacked firewood far left, and two terracotta water jars on low square stone plinths at front-left and rear-left. Center: wide swept pale-ochre packed-earth courtyard bordered by flat river-stones, three semicircular woven kusha-grass mats flanking and fronting a low carved dark wooden seat, a raised square stepped brick Vedic fire altar with soft fire at rear-center, and woods along the rear horizon. Right: smaller rectangular thatched hut flanked by plantain palms and coral-flowering ashoka tree, with a narrow sandy footpath past four low stone markers toward a calm forest river on the far-right edge."
+   }
+  },
+  "Kusha": {
+   "name": "Kusha",
+   "flow_ref": "Kusha",
+   "kind": "character",
+   "prompt_sha256": "bc5b65ca31f38df02e6e30ad0d0f329ae431ef1ba462590efdca141693b38b27",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_4/studio_images/sheet_Kusha_final.jpg",
+   "final_sha256": "85282f0d81fcd2dedb0067976747fd84df481be2cb7c5441fd0a11403860559f",
+   "verdict": "PASS",
+   "decided_at": 1795300495,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_4 Kusha",
+   "note": "Candidate 2 passes: 2:3 twin ascetic boy with single dark rudraksha neck strand, bare-headed topknot, white U-tilak without red dot, saffron-ochre valkala garments, and upright dark rosewood single-gourd vina held in left hand.",
+   "facts": {
+    "held_props": "Upright dark rosewood single-gourd vina resting vertically beside left shoulder and hip, gripped by left hand (right hand empty)",
+    "headgear": "None (bare-headed; glossy black hair in a brahmachari topknot encircled by a dark rudraksha bead band with symmetric temple curls)",
+    "distinguishing_marks": "Vertical white sandalwood-paste U-tilak on forehead without red dot; single dark rudraksha neck strand; thin white yajnopavita; saffron-ochre valkala dhoti and left-shoulder uttariya with russet-red borders; twisted pale grass waist-cord; matching rudraksha upper-arm bands and braided wristlets on both arms"
+   }
+  },
+  "Lava": {
+   "name": "Lava",
+   "flow_ref": "Lava",
+   "kind": "character",
+   "prompt_sha256": "adbfc4a6092bf0dde845e51260ed8e28aa3b0335c2408a123ec3367ef60cdac2",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_4/studio_images/sheet_Lava_final.jpg",
+   "final_sha256": "d8e4b2263e6b27e4255bbb97846f4caee6688c55b15798026a62d505e26b53d9",
+   "verdict": "PASS",
+   "decided_at": 1795300495,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_4 Lava",
+   "note": "Candidate 1 passes: 2:3 twin ascetic boy visually distinct from Kusha with pale fawn-cream/forest-olive garments, vertical white tilak with red central dot, light tulsi beads, and light honey-wood single-gourd vina held in left hand.",
+   "facts": {
+    "held_props": "Light honey-wood single-gourd vina held upright by the upper neck in left hand beside left shoulder and hip (right hand empty)",
+    "headgear": "None (bare-headed; glossy black hair in a brahmachari topknot circled by a pale wooden-bead strand with symmetric temple curls)",
+    "distinguishing_marks": "Vertical white sandalwood-paste forehead tilak with small red central dot; single pale tulsi-wood bead necklace; thin white yajnopavita; pale fawn-cream valkala knee-length dhoti and symmetric double-shoulder uttariya with forest-olive borders; braided brown cord waist sash tied left; matching double-strand wooden-bead wristlets on both wrists and right upper-arm wooden-bead band"
+   }
+  },
+  "Shatrughna": {
+   "name": "Shatrughna",
+   "flow_ref": "Shatrughna",
+   "kind": "character",
+   "prompt_sha256": "da511c6c0a200a37f95b7502e216b50aefd30913900668c3b6ac5f6bf83aadc7",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_4/studio_images/sheet_Shatrughna_final.jpg",
+   "final_sha256": "ac7630916d42ac6defa7dcb433fae9e20ebfc220223cfd5e393cff8e725ebcfb",
+   "verdict": "PASS",
+   "decided_at": 1795300495,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_4 Shatrughna",
+   "note": "Candidate 1 passes: 2:3 royal Ayodhya prince with kiritamukuta crown, emerald-green silk dhoti with gold zari, ivory angavastram, symmetric kundala earrings, and sheathed sword gripped at left hip.",
+   "facts": {
+    "held_props": "Sheathed straight brown-and-gold-chased royal sword at left hip with left hand gripping gold hilt (right hand empty at side)",
+    "headgear": "Ornate gold kiritamukuta crown with ruby cabochons and pearl bead trim over thick dark wavy hair",
+    "distinguishing_marks": "Fine crimson-and-sandalwood royal forehead tilak; matching gold-and-pearl kundala earrings; three-tier gold ruby necklaces; white yajnopavita; deep emerald-green silk dhoti with gold zari borders; embossed gold waist-girdle; ivory silk angavastram over right shoulder and left forearm"
+   }
+  },
+  "Dharmapala": {
+   "name": "Dharmapala",
+   "flow_ref": "Dharmapala",
+   "kind": "character",
+   "prompt_sha256": "7a56cbef3a2b7040fcd55cf3c5f3168b92bd000fd09eb033882738ab52729204",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_7/studio_images/sheet_Dharmapala_final.jpg",
+   "final_sha256": "931a0aa61259ee239e57eb69e2e420ba79234301b0e487f4954e7caae2222330",
+   "verdict": "PASS",
+   "decided_at": 1795684014,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_7 Dharmapala",
+   "note": "",
+   "facts": {
+    "held_props": "Right hand holds a white-cloth-wrapped stack of bound palm-leaf law codices tied with a saffron cord at his right hip; left hand is empty and raised slightly in a deliberative gesture",
+    "headgear": "Structured deep-maroon and gold silk court turban with pleated fan crest fastened at center with a plain round gold pin"
+   }
+  },
+  "Kashyapa": {
+   "name": "Kashyapa",
+   "flow_ref": "Kashyapa",
+   "kind": "character",
+   "prompt_sha256": "fd657f4c355c92b646883e9c0d9f35924fcee880119965a5dbca8680debb246b",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_7/studio_images/sheet_Kashyapa_final.jpg",
+   "final_sha256": "409c85257e4470b0b32cd37389890344bffca10c16a707b39567cd6963962516",
+   "verdict": "PASS",
+   "decided_at": 1795684014,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_7 Kashyapa",
+   "note": "",
+   "facts": {
+    "held_props": "tall knotted bamboo danda staff held upright in right hand with base planted on floor; polished brass spouted kamandalu water pot held by top handle in left hand",
+    "headgear": "none (bare-headed; snow-white matted locks piled into a tall rounded jatabhara topknot secured with two loops of brown rudraksha beads, shoulder-length white locks)"
+   }
+  },
+  "Markandeya": {
+   "name": "Markandeya",
+   "flow_ref": "Markandeya",
+   "kind": "character",
+   "prompt_sha256": "f809f9b778115079f478e278c5e046f4a0d4f7d433a9dd9ae5b2a4a6ae5ddfe2",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_7/studio_images/sheet_Markandeya_final.jpg",
+   "final_sha256": "0642c70fd1b7ded8f1a43b27ff1c5dea14cd05b966e1f479fe7c93661209197d",
+   "verdict": "PASS",
+   "decided_at": 1795684014,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_7 Markandeya",
+   "note": "",
+   "facts": {
+    "held_props": "right hand grips slender wooden staff topped with carved lotus-bud finial upright (bottom tip above ankle level); left hand holds small terracotta kamandalu water vessel by its arched top handle",
+    "headgear": "none"
+   }
+  },
+  "Rashtravardhana": {
+   "name": "Rashtravardhana",
+   "flow_ref": "Rashtravardhana",
+   "kind": "character",
+   "prompt_sha256": "d04ae0f89f1d9e06592b6b21f83b27721acfd66ffe658d35c1a6fe33b48e5125",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_7/studio_images/sheet_Rashtravardhana_final.jpg",
+   "final_sha256": "8bc78e9debac8a382fa6511a425d3e116b4bcf7bb7988961a882c101f09b2562",
+   "verdict": "PASS",
+   "decided_at": 1795684014,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_7 Rashtravardhana",
+   "note": "",
+   "facts": {
+    "held_props": "Rolled cream-white linen scroll tied with a saffron ribbon held at waist height in both hands",
+    "headgear": "Layered burnt-orange silk turban with a woven gold chevron band across the brow"
+   }
+  },
+  "Sumantra": {
+   "name": "Sumantra",
+   "flow_ref": "Sumantra",
+   "kind": "character",
+   "prompt_sha256": "fad4ed2a27c28959d518e1221f4b5aa238caf581d53eec2fa30f733669e8bfdc",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_7/studio_images/sheet_Sumantra_final.jpg",
+   "final_sha256": "a0e02731d9896171eb5e518804a5ad94e7fde7e2b48f79b664d65d5f4a89de33",
+   "verdict": "PASS",
+   "decided_at": 1795684014,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_7 Sumantra",
+   "note": "",
+   "facts": {
+    "held_props": "left hand grips rolled royal palm-leaf ledger scroll tied with a gold-tasseled cord (two hanging gold tassels), right hand empty at side; small brass flap-clasped royal signet-case suspended from the waist sash at right hip",
+    "headgear": "neatly wrapped turmeric-gold silk court turban trimmed with a narrow royal-blue border, with wisps of white hair visible at both temples"
+   }
+  },
+  "Surashtra": {
+   "name": "Surashtra",
+   "flow_ref": "Surashtra",
+   "kind": "character",
+   "prompt_sha256": "3cce55588f366fef57b3af10bfa336c1c19fc9a159ab6487a2b4e5cee8e0d810",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_7/studio_images/sheet_Surashtra_final.jpg",
+   "final_sha256": "6d468e7c8ce122d35a064489f84f6815b9f5c00806512ce331378142bd50956d",
+   "verdict": "PASS",
+   "decided_at": 1795684014,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_7 Surashtra",
+   "note": "",
+   "facts": {
+    "held_props": "bound rectangular wooden revenue tablet with copper corner clasps tucked against left forearm and held in left hand; slender brass stylus held in right hand",
+    "headgear": "softly wound forest-green silk court turban edged with a thin gold border band"
+   }
+  },
+  "Suyajna": {
+   "name": "Suyajna",
+   "flow_ref": "Suyajna",
+   "kind": "character",
+   "prompt_sha256": "ac6fa4604a1a15bc0cb4c9cb5bdecc5f36c5f9c2ae76d9b2acd8661c28050b7f",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_7/studio_images/sheet_Suyajna_final.jpg",
+   "final_sha256": "23ddfaced6ec3eb43d98af8b52fe2f24a72a9fe3abf9568be128e865893c88ec",
+   "verdict": "PASS",
+   "decided_at": 1795684014,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_7 Suyajna",
+   "note": "",
+   "facts": {
+    "held_props": "Carved wooden sruk ritual ghee ladle held upright in right hand; small handled copper achamani water cup/vessel held by its top handle in left hand",
+    "headgear": "none (bare-headed; dark grey-streaked hair coiled into a compact jatamukuta topknot tied with a thin braided sacred kusha-grass band)"
+   }
+  },
+  "Vamadeva": {
+   "name": "Vamadeva",
+   "flow_ref": "Vamadeva",
+   "kind": "character",
+   "prompt_sha256": "6f3280f6bc4793c62a3841fd0c7771926424e38ae0959f07b2de8b7a8f663f80",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_7/studio_images/sheet_Vamadeva_final.jpg",
+   "final_sha256": "ff24f3fe7c2e8a166660add000d07c7cf0ef1afb53e4b7d751c34c59890ef570",
+   "verdict": "PASS",
+   "decided_at": 1795684014,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_7 Vamadeva",
+   "note": "",
+   "facts": {
+    "held_props": "Right hand grips a tall slender knotty bamboo brahma-danda staff vertically with its base resting on the ground; left hand grips the arched handle of a polished copper kamandalu water pot together with a small bundle of fresh green kusha grass.",
+    "headgear": "none (bare-headed; thick silver-white hair coiled into a high neat ascetic jata topknot encircled by two thin dark brown rudraksha bead strands, with soft silver strands framing temples)"
+   }
+  },
+  "Vijaya": {
+   "name": "Vijaya",
+   "flow_ref": "Vijaya",
+   "kind": "character",
+   "prompt_sha256": "5555ff059d644d35d550204574c73615e34a3ff7aa4adcc2d0674acf4636b2cd",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_7/studio_images/sheet_Vijaya_final.jpg",
+   "final_sha256": "8aea9f98d8d3dd7c357027c28ed9efa29e09d2f6bda60ecf1a5789f1baf8cf0e",
+   "verdict": "PASS",
+   "decided_at": 1795684014,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_7 Vijaya",
+   "note": "",
+   "facts": {
+    "held_props": "Polished dark rosewood court baton capped with brass lotus finials at both ends gripped diagonally upward across torso in right hand (left hand empty at side)",
+    "headgear": "Tall pleated crimson-and-gold silk court turban with fanned crest and small gold sunburst medallion on viewer-right front fold"
+   }
+  },
+  "Dhrishti": {
+   "name": "Dhrishti",
+   "flow_ref": "Dhrishti",
+   "kind": "character",
+   "prompt_sha256": "46e7cc9447d9f54b2aa8b4a5bfe6d732d45c128cca22b3d1254e24f6231e7574",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_7/studio_images/sheet_Dhrishti_final.jpg",
+   "final_sha256": "9182f426dd922e6ed93d65b13a1dc3a282f1adaf7b42ff10975973599e4a99f1",
+   "verdict": "PASS",
+   "decided_at": 1795687230,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_7 Dhrishti",
+   "note": "",
+   "facts": {
+    "held_props": "Right hand (viewer's left) grips rolled tan palm-leaf scroll tied with indigo cord at hip; left hand (viewer's right) hangs empty at side wearing single gold signet ring",
+    "headgear": "Folded deep-indigo silk pagdi turban pinned at center front with small gold lotus-bud brooch"
+   }
+  },
+  "Akopa": {
+   "name": "Akopa",
+   "flow_ref": "Akopa",
+   "kind": "character",
+   "prompt_sha256": "2f9a83cde97dbeeb27ff112df608910a05282c161d47036462e104ee82dc7d9b",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_7/studio_images/sheet_Akopa_final.jpg",
+   "final_sha256": "d54d4092cc7780ccb14514fc1e841f6f45dc7e53fcf02c95977810441ca62a80",
+   "verdict": "PASS",
+   "decided_at": 1795689312,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_7 Akopa",
+   "note": "",
+   "facts": {
+    "held_props": "Left hand grips slender ivory judicial rod topped with small brass balance-scale emblem upright beside left shoulder; right hand empty and relaxed at side",
+    "headgear": "none (bare-headed; silver-white hair combed smoothly back)"
+   }
+  },
+  "Gautama": {
+   "name": "Gautama",
+   "flow_ref": "Gautama",
+   "kind": "character",
+   "prompt_sha256": "78eb1a13e50bacdcd7791804d16d30189cecb53a3e70d5f8da9b4ac2321361ec",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_7/studio_images/sheet_Gautama_final.jpg",
+   "final_sha256": "d16c1bb7a041a43bf02e75db0a91872b6b7bd8fc677930386dce3bce5f7f893a",
+   "verdict": "PASS",
+   "decided_at": 1795689312,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_7 Gautama",
+   "note": "",
+   "facts": {
+    "held_props": "Long wooden-bead japa-mala rosary looped in raised right hand at mid-chest; small bundle of fresh green darbha grass in relaxed left hand",
+    "headgear": "none (bare-headed; tall cylindrical ash-grey jatamukuta encircled at base by single dark brown rudraksha strand)"
+   }
+  },
+  "Jabali": {
+   "name": "Jabali",
+   "flow_ref": "Jabali",
+   "kind": "character",
+   "prompt_sha256": "33eee3d8b1d1fb517a80254208af10886c97def90204d9a6631a6b83134ab6c0",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_7/studio_images/sheet_Jabali_final.jpg",
+   "final_sha256": "4dc28c0d047389bbe947e917adccf62596c98fe9b879783d6f8481a2552b567c",
+   "verdict": "PASS",
+   "decided_at": 1795689312,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_7 Jabali",
+   "note": "",
+   "facts": {
+    "held_props": "Red-cord-tied palm-leaf treatise cradled against left forearm and supported by left hand; right hand raised palm-outward, open and empty",
+    "headgear": "none (bare-headed; charcoal-and-silver hair swept back into low nape shikha bun)"
+   }
+  },
+  "Katyayana": {
+   "name": "Katyayana",
+   "flow_ref": "Katyayana",
+   "kind": "character",
+   "prompt_sha256": "e31db815b3e0c06c297b184a702528d54eb124253fbe2fb1dfd6ad05dad56ffe",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_7/studio_images/sheet_Katyayana_final.jpg",
+   "final_sha256": "4e8b7614094998dfc747747855006080cc47fe9a2da072797286320d1a44d314",
+   "verdict": "PASS",
+   "decided_at": 1795689312,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_7 Katyayana",
+   "note": "Best of 3 paid rounds (c3): clean anatomy and padukas; minor residual diagonal stylus tilt",
+   "facts": {
+    "held_props": "Right hand holds tapered bamboo-and-iron lekhani stylus diagonally; left hand grips slender oblong dark-wood-covered palm-leaf Dharmashastra codex bound in yellow silk cord",
+    "headgear": "none (bare-headed; silver-white hair parted cleanly into compact crown topknot tied with narrow crimson band)"
+   }
+  },
+  "AyodhyaInnerPalace": {
+   "name": "Ayodhya Inner Palace",
+   "flow_ref": "AyodhyaInnerPalace",
+   "kind": "scene",
+   "prompt_sha256": "7d72a9e0456be470e73cbc707749781b8e93e1d93dd6114020d8b6ed3d88f142",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_8/studio_images/sheet_AyodhyaInnerPalace_final.jpg",
+   "final_sha256": "c6fd03e1a54383edaea3c98e0549e7a6a6f98f645e4058c81feb8cc074659dbe",
+   "verdict": "PASS",
+   "decided_at": 1795745991,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_8 AyodhyaInnerPalace",
+   "note": "",
+   "facts": {
+    "camera": "Wide straight-on eye-level 16:9 interior establishing view across a rose-tinted marble floor with a continuous rectangular geometric gold-stone border beneath a coffered dark-teak ceiling.",
+    "landmarks": "Left wall: tall fluted brass standing oil lamp on a carved stone plinth, wide carved dark-teak arched doorway with parted saffron-and-gold silk curtains and an inward-open panelled wooden door leaf, plus a second standing brass lamp on a plinth deeper left. Center rear: low two-step marble dais with crimson gold-bordered silk carpet and two symmetrical crimson-and-gold bolsters under a recessed scalloped sandstone arch (with a central wall niche) flanked by twin red-sandstone lotus-capital pillars and two narrower arched side alcoves; six lit brass lotus oil lamps hang by chains in two symmetrical side rows of three, leaving the center ceiling clear. Right wall: colonnade of three scalloped sandstone arches with parted sheer ivory curtains and a tall carved stone lattice screen in the far arch, opening onto a sunlit courtyard with flowering ashoka trees and a carved stone lotus pool at right foreground, casting warm golden morning light onto the right floor."
+   }
+  },
+  "Anga": {
+   "name": "Anga",
+   "flow_ref": "Anga",
+   "kind": "scene",
+   "prompt_sha256": "cb52705690c5d5459453436e73827f6e8cdb107c794a180b7d77ca244591733c",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_9/studio_images/sheet_Anga_final.jpg",
+   "final_sha256": "a284b7c33a10f0da0094c80134c774cc7be593777801480f4552a395946cef48",
+   "verdict": "PASS",
+   "decided_at": 1795789075,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_9 Anga",
+   "note": "",
+   "facts": {
+    "camera": "Elevated wide high-angle establishing view looking across the broad Anga river valley toward a low hazy horizon under a high pale sky",
+    "landmarks": "Left: curved stepped earthen farm terraces, sparse sun-dried banyan and neem trees, conical-thatch mud-brick village huts (upper terrace cluster, mid-slope cluster, and lower-left walled three-hut compound beside a rectangular mud-brick house), and dusty cart tracks merging toward the bridge. Center: broad shallow river winding from upper-center distance to lower-right between pale sandbanks, stone ghat steps along the banks, and a low three-arched sandstone bridge carrying a straight dirt highway directly to the city gate. Right: fortified sandstone capital atop a gentle bluff with crenelated ochre ramparts and cylindrical bastions, twin-towered arched city gate facing the bridge road, tiered pale plaster homes and stairways inside the walls, stepped sandstone palace spires (one tall central spire flanked by smaller spires) on the upper-right skyline, and a dry golden grassy slope in the lower-right foreground."
+   }
+  },
+  "AngaPalace": {
+   "name": "Anga Palace",
+   "flow_ref": "AngaPalace",
+   "kind": "scene",
+   "prompt_sha256": "c24caff0067e2c02f2e10d84b6912a984df0404e1e70ef7350bd655cee2dacdd",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_9/studio_images/sheet_AngaPalace_final.jpg",
+   "final_sha256": "c502b91d83d0a5c9c049187652b6d777e9e6a5fed99ff40c8c3bd2575caa0515",
+   "verdict": "PASS",
+   "decided_at": 1795789075,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_9 AngaPalace",
+   "note": "",
+   "facts": {
+    "camera": "Symmetrical eye-level one-point establishing view looking straight down the covered open-sided royal assembly hall toward the centered throne dais.",
+    "landmarks": "Left: carved honey-sandstone pillar colonnade with scalloped arches and hanging indigo-and-gold silk banners opening onto a sunlit courtyard with rectangular pools, low carved stone lotus basins, and a distant arched pavilion wall. Center: recessed coffered ceiling above a polished pale-marble floor inlaid with a central circular lotus medallion leading to a three-step sandstone dais holding a carved teak-and-gold throne and footstool beneath a crimson-and-gold brocade canopy, flanked on the rear wall by two indigo-and-gold banners and on the floor by two matching tall standing lit brass oil lamps (one left, one right). Right: matching carved honey-sandstone pillar colonnade with scalloped arches and indigo-and-gold silk banners bordering a covered council gallery lined with low carved benches topped with cushioned bolsters and a carved floral-arch doorway leading into a shaded pillared corridor."
+   }
+  },
+  "VibhandakaSHermitage": {
+   "name": "Vibhandaka's Hermitage",
+   "flow_ref": "VibhandakaSHermitage",
+   "kind": "scene",
+   "prompt_sha256": "d51fc5661bd93303918f41ea14503d95a472851df0babeac08924ff1b0eaff7a",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_9/studio_images/sheet_VibhandakaSHermitage_final.jpg",
+   "final_sha256": "b6de615370edb72ba06f383e9d8a79f3e40c70a1841292dbd8ad98f880fe29b3",
+   "verdict": "PASS",
+   "decided_at": 1795789075,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_9 VibhandakaSHermitage",
+   "note": "",
+   "facts": {
+    "camera": "Slightly elevated eye-level wide establishing view across a sun-dappled woodland clearing ringed by dense ancient sal and banyan trees, framed by a thick foreground tree trunk at far left and gnarled banyan roots at far right.",
+    "landmarks": "Left: mud-plastered rectangular ascetic hut on a low mud plinth with steep gable palm-thatch roof, small barred left-side window, low front timber doorway with stone step, two rolled reed mats leaning upright left of the door and one resting horizontally on the plinth right of the door. Center: raised two-tier square red-earth sacrificial fire altar ringed with grey river stones and bordered on four sides by flat woven kusha grass mats, steady ritual flame burning directly beneath an open four-pillared bamboo-and-thatch gable canopy. Center-right midground: winding dirt path curving from behind the altar into the deep emerald forest. Right: mossy stone-rimmed semicircular forest spring spilling into a clear narrow brook flowing diagonally toward bottom-right foreground past gnarled banyan roots and an overhanging ancient banyan tree with hanging aerial roots; two stacks of tied dry firewood bundles sit along the right clearing (larger stack foreground right-center beside the brook, smaller stack midground by the path)."
+   }
+  },
+  "Romapada": {
+   "name": "Romapada",
+   "flow_ref": "Romapada",
+   "kind": "character",
+   "prompt_sha256": "93612ba51ef0a25f682cc3fea5ee38c40189856a2f7afca25259736f1316d556",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_9/studio_images/sheet_Romapada_final.jpg",
+   "final_sha256": "83906d1007437c13a369a12a5e0c1854592ea304e31ffdf805fd4b213e0e240b",
+   "verdict": "PASS",
+   "decided_at": 1795789075,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_9 Romapada",
+   "note": "",
+   "facts": {
+    "headgear": "Tall tiered golden kiritamukuta crown inlaid with deep blue sapphires and chased lotus motifs above a vertical golden-sandalwood tilak with a crimson center stripe; silver-streaked black hair to nape; matching heavy gold wheel kundala earrings on both ears alike",
+    "held_props": "None (completely empty-handed, both arms hanging naturally at his sides with bare unadorned fingers)",
+    "garment": "Deep royal indigo-blue silk dhoti with broad woven gold lotus-and-chevron zari borders and embossed gold kamarbandh waist sash; crimson-maroon gold-bordered silk angavastram draped over his left shoulder with a diagonal fold across his chest to his right hip and a vertical tail hanging down his left side over a white yajnopavita thread (left shoulder to right hip); three layered gold-and-sapphire royal haras, matching sculpted gold keyura armlets, and matching heavy gold kankana bracelets on both arms alike; barefoot",
+    "notes": "Seasoned early-50s monarch with warm wheat-olive skin, trimmed black-and-silver royal moustache and short groomed chin beard, broad-shouldered build. Neutral front-facing full-figure pose on plain grey backdrop; 5 clean digits on both hands and 5 toes on both feet."
+   }
+  },
+  "Vibhandaka": {
+   "name": "Vibhandaka",
+   "flow_ref": "Vibhandaka",
+   "kind": "character",
+   "prompt_sha256": "7cebf5a71f94bef00382782ee9da3ede663bd48e7f9753bc1a89aa9c33b46755",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_9/studio_images/sheet_Vibhandaka_final.jpg",
+   "final_sha256": "ff2f8208e8117f3dc06dad6a8f1f3661e9e50aad9ae4336e93476ecbb8f60b7c",
+   "verdict": "PASS",
+   "decided_at": 1795789075,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_9 Vibhandaka",
+   "note": "",
+   "facts": {
+    "headgear": "bare-headed with thick charcoal-black and iron-grey hair coiled into a towering jatabhara topknot bound at the base by a single dark brown rudraksha bead cord; three crisp horizontal white vibhuti tripundra stripes and a small center dot on the forehead",
+    "held_props": "none (standing completely empty-handed, bare arms hanging relaxed at sides with open palms inward and bare unadorned fingers)",
+    "garment": "coarse rust-terracotta woven bark-cloth valkala dhoti knotted firmly at center waist to calf length, matching rust-terracotta cloth wrap draped over his left shoulder, tawny spotted deerskin draped diagonally from his left shoulder across torso under the waist knot to his right hip, white multi-strand yajnopavita running from his left shoulder to his right waist over the deerskin edge, two-loop dark brown rudraksha mala necklace, single-row rudraksha armlets on both upper arms alike and wristlets on both wrists alike, barefoot",
+    "notes": "around sixty-year-old austere forest sage with warm bronze-brown skin, lean sinewy broad-shouldered build, intense dark brown eyes under heavy iron-grey brows, medium unadorned human ears both alike, dense chest-length iron-grey-and-charcoal beard with full moustache"
+   }
+  },
+  "Shanta": {
+   "name": "Shanta",
+   "flow_ref": "Shanta",
+   "kind": "character",
+   "prompt_sha256": "1d93af039b4dbf5864b2492f6942089af10a37d7b52efc2f52bba273020e03f4",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_9/studio_images/sheet_Shanta_final.jpg",
+   "final_sha256": "8073d92e4093282b737d831d26cd29591ad34a7658ff7aee74476cb7d2e2e90b",
+   "verdict": "PASS",
+   "decided_at": 1795789075,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_9 Shanta",
+   "note": "",
+   "facts": {
+    "headgear": "bare-headed with center-parted glossy jet-black hair, delicate gold maang-tikka forehead jewel, small crimson bindi, and thick jet-black braid woven with diagonal bands of white jasmine blossoms and a gold hair-clasp draped forward over her left shoulder",
+    "held_props": "none (empty-handed, bare unadorned fingers on both hands resting at sides)",
+    "garment": "saffron-vermilion silk sari with broad peacock-teal and burnished-gold zari lotus border (pallu over left shoulder), fitted peacock-teal gold-trimmed silk choli bodice, sculpted gold mekhala waist-belt, gold-and-pearl choker with longer gold pendant hara, matching gold jhumka earrings with pearl drops, gold bajubandh armlets, gold-and-vermilion wrist bangles, and gold payal anklets, barefoot",
+    "notes": "2:3 comic line art on plain neutral-grey backdrop; 5 clean fingers per hand and 5 toes per foot; braid hangs forward over her left shoulder (viewer right); no nose ornament; symmetrical human ears and paired ornaments alike."
+   }
+  },
+  "Indra": {
+   "name": "Indra",
+   "flow_ref": "Indra",
+   "kind": "character",
+   "prompt_sha256": "6117b648f9587c589e16d180d6c1e317b545ac57755fd8bdeabed0e65fa47787",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_9/studio_images/sheet_Indra_final.jpg",
+   "final_sha256": "76662bb488af4be08a63a8273009eec190886f0e40188995f01001e98972136e",
+   "verdict": "PASS",
+   "decided_at": 1795789075,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_9 Indra",
+   "note": "",
+   "facts": {
+    "headgear": "Towering tiered golden kiritamukuta crown inlaid with sky-blue sapphires and sunburst crest over black curling hair, vertical golden-sandalwood urdhva tilak with crimson central streak, framed by a circular Vedic halo of golden lightning rays and storm-azure cloud curls",
+    "held_props": "Double-ended golden Vajra thunderbolt with flared lotus-ribbed prongs held upright by its central grip at waist height in his anatomical left hand (viewer's right); anatomical right arm hangs relaxed at his side with empty open hand",
+    "garment": "Rich storm-blue silk dhoti with gold zari borders and sapphire-set gold girdle, white-and-gold silk angavastram draped over left shoulder and looping across both forearms, golden-white yajnopavita cord from left shoulder to right hip, layered gold sapphire haras, long golden-yellow and white blossom garland with green leaf accents, matching gold keyura armlets, kankana bracelets, makara-kundala ear ornaments, and anklets, barefoot",
+    "notes": "Single head, two arms, ~30yo golden-amber skin, dark-amber eyes and medium human ears both alike; mirrored handedness (Vajra in left hand, right hand empty) locked via Sheet Handedness Pragmatism"
+   }
+  },
+  "Rishyashringa": {
+   "name": "Rishyashringa",
+   "flow_ref": "Rishyashringa",
+   "kind": "character",
+   "prompt_sha256": "20bad69c74b92e358d5914f0d965e9181ca52c845a330852cbf4638d2ba2b928",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_9/studio_images/sheet_Rishyashringa_final.jpg",
+   "final_sha256": "ed5d4b08b8a82a89f7372290ee92306eb5cfd07b0ca262f20821604fad82547f",
+   "verdict": "PASS",
+   "decided_at": 1795789385,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_9 Rishyashringa",
+   "note": "",
+   "facts": {
+    "headgear": "Bare-headed with glossy jet-black hair in a braided jatabhara topknot bound by a brown rudraksha cord, and a single smooth unbranched warm-tan conical horn rising straight from the center forehead midline directly above a vertical white-ash U-shaped tilak",
+    "held_props": "None (standing completely empty-handed with relaxed open hands at sides)",
+    "garment": "Pale-saffron cotton dhoti pleated to the ankles, matching pale-saffron uttariya shawl draped over left shoulder and wrapped across waist, flush white yajnopavita sacred thread from left shoulder to right hip, single-strand brown rudraksha mala necklace, matching single-row brown rudraksha cords on both wrists",
+    "notes": "Serene beardless late-teens ascetic youth, warm golden-wheat skin, matching dark brown eyes and medium unadorned human ears, barefoot; centered single forehead horn rises cleanly to roughly level with the top of the jatabhara topknot"
+   }
+  }
+ }
+}

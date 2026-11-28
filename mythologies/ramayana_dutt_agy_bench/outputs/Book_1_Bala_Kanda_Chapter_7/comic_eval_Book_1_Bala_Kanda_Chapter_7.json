@@ -1,0 +1,32 @@
+{
+  "verdict": "PASS",
+  "gate": "structural",
+  "dry_run": false,
+  "model": "antigravity:inherit/pro/flash",
+  "structural_ok": true,
+  "corpus": "ramayana_dutt_agy_bench",
+  "counts": {
+    "slides": 18,
+    "extracted_characters": 66,
+    "extracted_scenes": 21
+  },
+  "storyboard_layer_a": {
+    "layer": "A",
+    "target": "storyboard",
+    "verdict": "PASS",
+    "issues": [],
+    "counts": {
+      "slides": 18
+    }
+  },
+  "judge": {
+    "strengths": [
+      "Complete, ordered coverage across all 18 slides: Slides 1-13 walk through every narration beat in sequence (Dasharatha's steady Vedic rule, the 8 ministers by name and Sumantra's economics specialty, royal priests Vasishtha and Vamadeva plus all 6 Brahmarshis, the ministers' smile and refusal to lie, internal/external spy networks, absence of malice toward innocent rivals, impartial justice across city and provinces, foreign intelligence and secret counsel, unmatched battle prowess, and the closing Sun-and-rays simile), followed without interleaving by Slides 14-18 covering all 5 reflections in exact order.",
+      "High fidelity to source canon: every story detail, simile (Indra and the Sun amid its rays), and reflection takeaway matches the English narration without invented events, fabricated dialogue (all scene slides use text_mode 'caption' with speaker null), or added philosophy.",
+      "Strict ingredient discipline: all character arrays use only exact canonical names (Dasharatha, Dhrishti, Vijaya, Surashtra, Rashtravardhana, Akopa, Dharmapala, Sumantra, Vasishtha, Vamadeva, Suyajna, Jabali, Kashyapa, Gautama, Markandeya, Katyayana on Slides 1-13; Kavya only on Slides 14-18), all scene locations use 'Ayodhya Palace' or 'Ayodhya' (null on insight slides), and Slide01-Slide18 labels match each slide number and title.",
+      "Strong panel text execution: all 13 scene slides keep on_slide_text self-contained and child-clear between 43 and 50 words (well inside the 30-60 word range), and all 5 insight slides provide real questions, three-layer answers ending in concrete exercises, and Q&A on_slide_text lines (47-52 words) that open with the question, answer plainly, and close with the takeaway practice."
+    ],
+    "verdict": "PASS",
+    "weaknesses": []
+  }
+}

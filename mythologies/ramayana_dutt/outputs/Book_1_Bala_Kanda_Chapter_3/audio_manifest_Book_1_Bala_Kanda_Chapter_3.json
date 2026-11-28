@@ -1,0 +1,376 @@
+{
+ "chapter": "Book_1_Bala_Kanda_Chapter_3",
+ "model": "gemini-3.8-flash-lite-tts",
+ "voice": "Leda",
+ "style": "calm, steady mythological storytelling narration",
+ "langs": [
+  "en",
+  "hi"
+ ],
+ "dry_run": false,
+ "delay_s": 7.0,
+ "daily_budget": 100,
+ "chunks": [
+  {
+   "index": 1,
+   "en": {
+    "chars": 365,
+    "file": "audio_en/chunk_001.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 1446116,
+    "duration_s": 30.0
+   },
+   "hi": {
+    "chars": 317,
+    "file": "audio_hi/chunk_001.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 1423076,
+    "duration_s": 29.52
+   }
+  },
+  {
+   "index": 2,
+   "en": {
+    "chars": 342,
+    "file": "audio_en/chunk_002.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 1584356,
+    "duration_s": 32.88
+   },
+   "hi": {
+    "chars": 308,
+    "file": "audio_hi/chunk_002.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 1476836,
+    "duration_s": 30.64
+   }
+  },
+  {
+   "index": 3,
+   "en": {
+    "chars": 454,
+    "file": "audio_en/chunk_003.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 1801316,
+    "duration_s": 37.4
+   },
+   "hi": {
+    "chars": 388,
+    "file": "audio_hi/chunk_003.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 1924196,
+    "duration_s": 39.96
+   }
+  },
+  {
+   "index": 4,
+   "en": {
+    "chars": 484,
+    "file": "audio_en/chunk_004.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 1885796,
+    "duration_s": 39.16
+   },
+   "hi": {
+    "chars": 358,
+    "file": "audio_hi/chunk_004.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 1772516,
+    "duration_s": 36.8
+   }
+  },
+  {
+   "index": 5,
+   "en": {
+    "chars": 409,
+    "file": "audio_en/chunk_005.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 1674596,
+    "duration_s": 34.76
+   },
+   "hi": {
+    "chars": 354,
+    "file": "audio_hi/chunk_005.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 1463396,
+    "duration_s": 30.36
+   }
+  },
+  {
+   "index": 6,
+   "en": {
+    "chars": 418,
+    "file": "audio_en/chunk_006.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 1686116,
+    "duration_s": 35.0
+   },
+   "hi": {
+    "chars": 356,
+    "file": "audio_hi/chunk_006.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 1536356,
+    "duration_s": 31.88
+   }
+  },
+  {
+   "index": 7,
+   "en": {
+    "chars": 412,
+    "file": "audio_en/chunk_007.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 1856996,
+    "duration_s": 38.56
+   },
+   "hi": {
+    "chars": 384,
+    "file": "audio_hi/chunk_007.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 1774436,
+    "duration_s": 36.84
+   }
+  },
+  {
+   "index": 8,
+   "en": {
+    "chars": 402,
+    "file": "audio_en/chunk_008.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 1762916,
+    "duration_s": 36.6
+   },
+   "hi": {
+    "chars": 358,
+    "file": "audio_hi/chunk_008.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 1630436,
+    "duration_s": 33.84
+   }
+  },
+  {
+   "index": 9,
+   "en": {
+    "chars": 435,
+    "file": "audio_en/chunk_009.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 1807076,
+    "duration_s": 37.52
+   },
+   "hi": {
+    "chars": 378,
+    "file": "audio_hi/chunk_009.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 1856996,
+    "duration_s": 38.56
+   }
+  },
+  {
+   "index": 10,
+   "en": {
+    "chars": 447,
+    "file": "audio_en/chunk_010.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 1845476,
+    "duration_s": 38.32
+   },
+   "hi": {
+    "chars": 426,
+    "file": "audio_hi/chunk_010.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 1822436,
+    "duration_s": 37.84
+   }
+  },
+  {
+   "index": 11,
+   "en": {
+    "chars": 407,
+    "file": "audio_en/chunk_011.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 1676516,
+    "duration_s": 34.8
+   },
+   "hi": {
+    "chars": 371,
+    "file": "audio_hi/chunk_011.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 1734116,
+    "duration_s": 36.0
+   }
+  },
+  {
+   "index": 12,
+   "en": {
+    "chars": 395,
+    "file": "audio_en/chunk_012.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 1697636,
+    "duration_s": 35.24
+   },
+   "hi": {
+    "chars": 348,
+    "file": "audio_hi/chunk_012.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 1691876,
+    "duration_s": 35.12
+   }
+  },
+  {
+   "index": 13,
+   "en": {
+    "chars": 455,
+    "file": "audio_en/chunk_013.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 1970276,
+    "duration_s": 40.92
+   },
+   "hi": {
+    "chars": 384,
+    "file": "audio_hi/chunk_013.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 1952996,
+    "duration_s": 40.56
+   }
+  },
+  {
+   "index": 14,
+   "en": {
+    "chars": 434,
+    "file": "audio_en/chunk_014.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 1691876,
+    "duration_s": 35.12
+   },
+   "hi": {
+    "chars": 385,
+    "file": "audio_hi/chunk_014.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 1649636,
+    "duration_s": 34.24
+   }
+  },
+  {
+   "index": 15,
+   "en": {
+    "chars": 819,
+    "file": "audio_en/chunk_015.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 3078116,
+    "duration_s": 64.0
+   },
+   "hi": {
+    "chars": 679,
+    "file": "audio_hi/chunk_015.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 2953316,
+    "duration_s": 61.4
+   }
+  },
+  {
+   "index": 16,
+   "en": {
+    "chars": 732,
+    "file": "audio_en/chunk_016.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 2813156,
+    "duration_s": 58.48
+   },
+   "hi": {
+    "chars": 626,
+    "file": "audio_hi/chunk_016.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 2755556,
+    "duration_s": 57.28
+   }
+  },
+  {
+   "index": 17,
+   "en": {
+    "chars": 753,
+    "file": "audio_en/chunk_017.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 2901476,
+    "duration_s": 60.32
+   },
+   "hi": {
+    "chars": 665,
+    "file": "audio_hi/chunk_017.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 2914916,
+    "duration_s": 60.6
+   }
+  },
+  {
+   "index": 18,
+   "en": {
+    "chars": 698,
+    "file": "audio_en/chunk_018.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 2868836,
+    "duration_s": 59.64
+   },
+   "hi": {
+    "chars": 630,
+    "file": "audio_hi/chunk_018.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 3058916,
+    "duration_s": 63.6
+   }
+  },
+  {
+   "index": 19,
+   "en": {
+    "chars": 759,
+    "file": "audio_en/chunk_019.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 2651876,
+    "duration_s": 55.12
+   },
+   "hi": {
+    "chars": 654,
+    "file": "audio_hi/chunk_019.wav",
+    "status": "ok",
+    "source": "synthesized",
+    "bytes": 2807396,
+    "duration_s": 58.36
+   }
+  }
+ ]
+}

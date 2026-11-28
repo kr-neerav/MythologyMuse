@@ -19,9 +19,32 @@ and the files, write the verdict, stop.
 
 ## Verdict
 
-PASS, or FAIL with one line per finding: rule broken, what is seen, and
-the exact source-layer fix. Generalize, do not enumerate: a new image
-fails for the same reasons old ones did.
+PASS, or FAIL with one line per finding: severity (`P0` / `P1` / `P2`), rule
+broken, what is seen, and the exact source-layer fix. Generalize, do not
+enumerate: a new image fails for the same reasons old ones did.
+
+### Severity tiers (stop 1K micro-detail churn)
+
+- **P0 (Blocker - always FAIL)**: floating/detached props or limbs, wrong
+  character count or missing/duplicate staged person (including twin
+  duplication), unscripted extra face or smeared blank face, matte/border/
+  letterbox, on-image text or speech bubbles, gross anatomy defect (extra
+  hands/heads/tails), or canon/caption contradiction (wrong actor/action/place,
+  crowned exile Rama, absent device drawn, teleported stationary landmark).
+- **P1 (Identity / Staging - FAIL in R1; fix or surgical `--edit-from` in R2)**:
+  wrong character age/face/garment vs finalized sheet, reversed facing or wrong
+  gesture direction, obstacle/prop collision, unstable one-hand instrument hold,
+  or aerial scale mismatch.
+- **P2 (1K Micro-Detail - advisory note ONLY, never trigger a full from-scratch
+  reroll at 1K)**: sub-5px ornaments or hairline markings lost at 1K
+  (`yajnopavita` chest cord, 4px forehead tilak dot, small waist dagger,
+  occluded secondary rear clay jar, subtle wristlet/anklet asymmetry).
+- **PASS gate**: `0` P0 + `0` P1 -> **PASS** (record any P2 notes without
+  spending another round). When a render has only ONE localized P0/P1 defect
+  (e.g., detached instrument grip, stray hand prop) and all framing, landmarks,
+  and faces already pass, prefer a surgical image-to-image batch edit
+  (`gemini_image_batch.py submit --slides <N> --edit-from <cand> --edit-note
+  "<fix>" --live --wait`) over a full from-scratch multi-ref reroll.
 
 ## Checks
 
@@ -34,7 +57,12 @@ fails for the same reasons old ones did.
   collectives drawn as individuals.
 - Crowds stay undesigned with complete faces or no faces attempted: backs
   to the viewer, soft blur, small distant figures, cropped hands/lamps at
-  the frame edge, or omitted entirely. NEVER "faceless" wording (it renders
+  the frame edge, or omitted entirely. On `characters: []` slides staging
+  foreground crowds, musicians, or civic groups over an aerial city plate
+  (Ch5 Slides 7 & 9 precedent), stage them on a foreground terrace or shaded
+  pavilion plane facing squarely away from the camera (never three-quarter
+  angles, which expose unstaged faces) and seated when holding instruments
+  so drums/vinas rest on laps or floor cradles. NEVER "faceless" wording (it renders
   as blank smeared faces). FAIL any prompt or render with face-negation
   wording ("faceless", "without/no face", "no distinct faces", "no readable
   facial features", "featureless", "blank face", "only X has a visible
@@ -89,13 +117,24 @@ fails for the same reasons old ones did.
   fumes"). Name ONE cabin and one pavilion only — extra pavilion,
   swan-prow, or trailing-cabin nouns grow a second occupied vehicle
   and a duplicate figure (slide 13 rounds 2-3 precedent).
-- Same-location continuity: consecutive slides in one place share
-  identical place prose PLUS one explicit layout anchor (hut at the
-  right, fence at the left, altar center foreground) — prose alone
-  drifts the camera (slides 12-14 precedent: same hermitage).
-  Identical wording still leaves minor per-render differences (no seed
-  or composite support): same ref, same words, same anchor is the
-  ceiling — never promise pixel-identical backgrounds.
+- Same-location continuity: consecutive slides in one place MUST lock to
+  the finalized place sheet's exact camera framing and stationary landmark
+  positions (huts/buildings, trees, fire altars/hearths, stone borders,
+  paths, and immovable props). View `place_sheet_final` and
+  `prev_same_location_image` from the critique packet alongside the
+  candidate before passing any multi-slide location run. FAIL any panel
+  where a stationary landmark moves, swaps left/right, disappears, or
+  shifts relative to other stationary elements (Ch2 slides 10-16 precedent:
+  panel prompts invented "banyan left / fire right" anchors before the
+  place sheet was rendered, contradicting the finalized sheet's "huts left /
+  fire center / banyan right" layout, and the scene ref was labeled as a
+  character instead of a background plate). Fix by: (1) verifying the scene
+  subject carries `kind: "scene"` so the background-plate lock attaches,
+  and (2) rewriting the panel prompt (both copies) to match the finalized
+  place sheet's exact landmark positions and establishing framing (never
+  switching to a conflicting close-up or low-angle cut), then re-render.
+  Identical wording still leaves tiny brushstroke differences, but
+  stationary landmarks must never teleport.
 - Shut doors, don't empty them: an "empty doorway/opening" grows a
   duplicate figure; a SHUT door ("closed bamboo door, no opening, no
   one at it") stays shut (slide 13 precedent: doorway Sita twice).
@@ -105,6 +144,24 @@ fails for the same reasons old ones did.
   physically: "both feet on the cabin floor, hands on the rail from
   inside" keeps Sita in the cabin (slide 13 precedent: she leaned half
   over the rail).
+- Animal/cavalry lineups (`characters: []` and aerial plates): prefer
+  riderless mounts unless the caption explicitly names riders (eliminates
+  smeared tiny rider faces; Ch6 slide 10 precedent). Cap foreground large
+  animals at 6 per terrace row (e.g., at most 4 adult elephants + 2
+  warhorses), verify adult relative scale against neighboring animals
+  (never calf-sized elephants beside horses; Ch6 slide 11 precedent),
+  require an open paving gap between distinct animal groups so tusks
+  never poke neighboring flanks, and FAIL head-on reversed animals in a
+  unison gallop (Ch6 slide 10 R3 precedent: specify per-animal facing
+  "every head pointing right" plus a single rear balustrade with open
+  paving to the bottom edge).
+- Peace-scene belted weapons & sky overrides: FAIL a disembodied or
+  hip-swapped scabbard bleeding from an attached character sheet when
+  the character leans on a balustrade (Ch6 slide 13 precedent: delete
+  sword/scabbard words and rest both empty hands on the rail). When
+  on-slide text names a night sky, full moon, or storm over a daylight
+  place sheet, FAIL missing sky motifs and quadrant-anchor them explicitly
+  ("High in the open upper-right twilight sky...") in both prompt copies.
 - Principals over minors: Rama, Sita, and Lakshmana are never dropped,
   merged, or backgrounded for minor figures (charioteers, attendants,
   citizens). When a panel crowds toward the face cap, minor figures yield
@@ -120,8 +177,21 @@ fails for the same reasons old ones did.
 
 ### 2. Identity consistency (sheets and panels)
 
-- Faces match the finalized sheets. An attached file beats stale prompt
-  words every time.
+- Bounded foreground listener backs: frame assemblies from behind with at most
+  2-3 softly blurred centered foreground backs/shoulders (or cropped edge
+  forearms/lamps), never 5+ crowded corner backs (Ch4 precedent).
+- Obstacle-safe & open 3/4 staging: stage interacting figures together on ONE
+  clear side of a central fire altar or hearth (never split behind/across it).
+  In symmetrical frontal throne/assembly halls, place performers off-center
+  facing inward at an open 3/4 angle toward the seated royal — never pair an
+  upstage-facing pose with frontal forehead-detail demands (Ch4 precedent).
+- Positive twin/pair counts: open twin scenes with an explicit positive count
+  ("Exactly two twin brothers — Kusha on the left ..., Lava on the right ...")
+  rather than split relative clauses ("left of Kusha"), which can spawn a third
+  duplicate figure (Ch4 precedent).
+- Faces match the finalized sheets and `staged_sheet_facts` from the critique
+  packet (`sheet_verdicts.json`). An attached finalized file and its recorded
+  `staged_sheet_facts` beat stale roster `image_prompt` wording every time.
 - Twins share one build; faces, manes, and regalia stay distinct.
 - Ravana: single head, two arms. This is project canon, not a mistake.
 - Exile dress (Ramayana canon): during the vanavasa exile — after Rama's
@@ -200,6 +270,14 @@ fails for the same reasons old ones did.
   waists hide most often: zoom those zones. No PASS with an
   unaccounted object.
 - Seated sages carry no staff: a danda/staff appears ONLY when its bearer is walking or traveling. A seated, meditating, or yoga-pose figure shows NO staff at all — omit it entirely, never "planted beside", "resting nearby", or freestanding (Ch3 slide 2 precedent: Valmiki's staff standing alone beside his seated yoga pose, physically impossible). A staff can never stand on its own. When hands are in dhyana/anjali or otherwise occupied, state the hands empty and the staff absent.
+- Active stringed instruments require a two-hand grip: whenever a character
+  sings or plays a `vina` or `tambura`, BOTH hands must visibly contact the
+  instrument (one hand fingering the neck/frets, the other plucking strings over
+  the gourd body braced against shoulder/lap or torso). FAIL a one-hand hip
+  hold paired with a free gesturing hand, or any instrument hovering detached
+  from both hands and torso (Ch4 Slide 06 precedent: upright vina hanging in
+  mid-air beside Kusha's open gesturing hand; fixed via explicit two-hand play
+  hold across torso).
 - Projectiles stay connected: every arrow, spear, or thrown weapon must
   visibly join its origin to its target in one straight line — tail at
   the string or hand, tip at or biting into the target. FAIL floating
@@ -263,6 +341,7 @@ exhaust.
 ### 6. On-screen text consistency (panels)
 
 - Read the English and Hindi on-slide text alongside the image. FAIL when the image contradicts or confuses the text: wrong actor, action, place, moment, or count.
+- Absent/elsewhere objects stay omitted: FAIL any render that shows an object the English or Hindi caption explicitly says is switched off, left elsewhere, put away in another room, or absent (Ch5 Slide 14 precedent: smartphone on bench/pouch contradicting `"while your phone stays switched off elsewhere"`). Fix by removing the object and its container completely from both prompt copies and describing the bare space positively.
 - Fix at the image source layers only. Text is immutable.
 
 ## Fix layers (close the loop at the source)
@@ -282,25 +361,91 @@ exhaust.
 - Image contradicts on-screen text: fix the image side via the matching
   layer above, never the words.
 
-## Automated loop (agent-driven, at most 3 rounds)
+## Automated loop (agent-driven, at most 3 batched rounds, 50% off every round)
 
-Start only on an explicit per-image instruction ("refine slide 7"). That
-instruction authorizes up to 3 paid rounds of 1 candidate each, nothing
-more. Never loop a whole chapter unasked.
+Start only on an explicit instruction ("refine slide 7", or a chapter art-loop
+instruction). Each target is authorized for at most 3 paid rounds (Round 1
+initial + up to 2 post-QA fix rounds), nothing more. Never loop a whole chapter
+unasked.
 
-- Round 0 is the existing render. Each round: run the critique, cite one
-  source change, spend exactly one single-candidate round via
-  `tools/studio_loop.py --chapter <id> --slide <N> --live` (dry-run
-  first when the prompt changed), view the candidate, critique again.
-  Critique from the 768px thumbnail (`tools/critique_packet.py`); open
-  full-res only to zoom prop-support zones. Thumbnails never replace the
-  zoom: no PASS with an unaccounted object.
-- Before round 1, run the pre-trim gate (`tools/pretrim.py --chapter
-  <id>`): storyboard slides staging more than 5 named faces fail the
-  face cap on arrival, so trim them to the apex beat first (same three
-  files as any wrong-person fix, plus the panel prompt in both copies).
-  Entry count is a proxy — a slide resolved with background hints
-  (backs/blur, no staged faces) needs no storyboard trim.
+**All rounds use Gemini Batch API (`:batchGenerateContent`, 50% off)** — never
+switch to full-price real-time generation after QA feedback unless the user
+explicitly asks for `--realtime`. Collect ALL QA findings for the round,
+finalize every PASS, apply source-layer fixes for every FAIL, and then submit
+ONE batched regeneration job for all remaining unfinalized targets.
+
+- **Round 1 (initial batch, 50% off)**:
+  - Run the pre-trim gate (`tools/pretrim.py --chapter <id>`): storyboard
+    slides staging more than 5 named faces fail the face cap on arrival, so
+    trim them to the apex beat first (same three files as any wrong-person
+    fix, plus the panel prompt in both copies). Entry count is a proxy — a
+    slide resolved with background hints (backs/blur, no staged faces) needs
+    no storyboard trim.
+  - Sheets first: dry-run prescan then submit missing sheets
+    (`tools/gemini_image_batch.py submit --chapter <id> --sheets-missing --count 2 --live --wait`).
+    Critique all Round 1 sheets, finalize PASSes (`tools/finalize.py --chapter <id> --sheet <ref> --candidate <k> --facts-json '{"camera":"...","landmarks":"..."}'`),
+    **Record Sheet Fact Cards** by passing `--facts-json` with `held_props`/`headgear` (characters) or `camera`/`landmarks` (scenes) so `sheet_verdicts.json` and `entity_repository.json` stay locked in sync.
+    **Sheet Handedness Pragmatism**: when a character sheet candidate is anatomically and visually clean with zero defects except mirrored left/right handedness, PASS it and lock the actual rendered handedness into `--facts-json` (syncing the roster prompt wording to match) instead of burning a paid round fighting mirror bias (Ch7 Dhrishti precedent).
+    Apply prompt fixes to ALL failing sheets, then submit Round 2 batch for
+    remaining unfinalized sheets (`--sheets-missing --count 1 --live --wait`)
+    and finalize before rendering panels.
+  - Panels (only when every required sheet final is green): dry-run prescan
+    then submit Round 1 panels with `--smart-count` (2 candidates on complex
+    3+ character Round 1 panels, 1 candidate on simpler panels)
+    (`tools/gemini_image_batch.py submit --chapter <id> --all-slides --smart-count --live --wait`,
+    or `--count 1` for minimum spend).
+- **QA Critique Pass (each round)**:
+  - Run the frame gate (`tools/check_frame.py <candidate>`) before viewing;
+    clean inner panels with matte/border surrounds are cropped for free
+    (`--crop-out <candidate_N+1>`) with no re-render. Note: smooth vertical
+    architectural pillars along left/right frame edges can trigger
+    `check_frame.py` false positives (Ch7 Slide 17 R3 precedent); inspect
+    visually before cropping edge pillars.
+  - Build critique packets (`tools/critique_packet.py --chapter <id> --slide <N>`,
+    auto-picking the latest candidate) and view the 768px thumbnail alongside
+    `staged_sheet_facts` and `staged_character_thumbnails`; open
+    full-res only to zoom prop-support zones. Thumbnails never replace the
+    zoom: no PASS with an unaccounted object.
+  - Finalize every PASS immediately (`tools/finalize.py --chapter <id> --slide <N> --latest`).
+  - For every FAIL, cite the severity (`P0`/`P1`) and finding, and apply the
+    exact source-layer fix (both prompt copies `comic_render_plan` +
+    `comic_muse_prompts`, plus storyboard/Hindi when staging changes). Do NOT
+    live-render individual slides during QA.
+- **Round 2 & Round 3 (post-QA fix batches, 50% off)**:
+  - **Surgical 1-2 defect repair (`--edit-from` / `--edits-json`)**: if a
+    failing panel has only 1-2 localized P0/P1 defects (e.g., detached vina
+    grip, stray scabbard tip, missing upper-right moon, hand prop) while
+    framing, landmarks, and faces already pass, repair that candidate directly
+    via 50%-off Gemini Batch image-to-image edit instead of re-rolling all
+    refs from scratch:
+    - Single target: `tools/gemini_image_batch.py submit --chapter <id> --slides <N> --edit-from <cand> --edit-note "<targeted fix>" --live --wait`
+    - Mixed multi-target batch (combining full re-rolls + per-slide surgical
+      edits in ONE 50%-off job): `tools/gemini_image_batch.py submit --chapter <id> --slides-missing --edits-json <file_or_json> --live --wait`
+  - **Mandatory Pose-Strategy Switch on Round 2**: if Round 1 fails on a
+    prop/scabbard collision, floating weapon during handoff, aerial scale
+    mismatch, or crowd face bleed at the face cap, Round 2 is forbidden from
+    re-wording the same pose — switch physical staging (change weapon
+    grip/zone, insert an elevated close-foreground terrace plane over aerial
+    plates, or drop the background crowd/riders). Hard aerial-plate rule (Ch6
+    slide 10 precedent): NEVER spend Round 2 trying to tune prose scale ratios
+    on a bare aerial avenue — move featured props/animals onto an elevated
+    close-foreground terrace (`From a wide, open elevated close-foreground
+    terrace...`) immediately on Round 2.
+  - **Prompt length discipline on R2/R3 fixes**: keep rewritten `muse_prompt`
+    concise (`<= 1,400` chars, 1-2 sentence place lock relying on the attached
+    finalized place sheet) so tail motifs (sky moon, musth streaks, animal
+    facing) are never diluted past 1,600 chars.
+  - Once ALL failing targets from the round have their source-layer fixes
+    applied, run a `$0` dry-run prescan (`tools/gemini_image_batch.py submit
+    --chapter <id> --slides-missing --count 1`, or `--sheets-missing --count 1`,
+    or explicit `--slides ...` for a single-slide instruction) which checks
+    prescan, ref finals, both-copies prompt sync, and the 3-round budget.
+  - Submit ONE batched job for all failing targets at 50% off
+    (`... --live --wait`, or `--live` followed by `collect --wait`).
+    `tools/loop_batch.py` and `tools/studio_loop.py` also default to Gemini
+    Batch API (`--realtime` is an explicit opt-in escape hatch only).
+  - Critique the new `candidate_2` / `candidate_3` renders, finalize PASSes
+    with `--latest`, and repeat at most through Round 3.
 - Entities once only: evaluate each entity sheet the first time it
   appears; a PASS stands book-wide for that exact final (same roster
   image prompt, same final file) and is never re-critiqued while the
@@ -313,9 +458,10 @@ more. Never loop a whole chapter unasked.
   standing PASS, so skip re-critique; on a new PASS, write or refresh
   its entry. On later slides evaluate only entities without a standing
   PASS, then the panel, and report standing passes used with verdicts.
-- Preflight before round 1: the panel gate is green (all finals picked).
-  The runner's pre-scan fails the round at $0 on gore lexicon, empty
-  prompt, or bad aspect. Never pay for a prompt that fails text checks.
+- Preflight before every batch: the panel gate is green (all finals picked),
+  both prompt copies match, and the runner's pre-scan fails the batch at $0
+  on gore lexicon, face-negation wording, empty prompt, bad aspect, or
+  exhausted round budget. Never pay for a prompt that fails text checks.
 - Round 2 may re-roll unchanged sources exactly once, for pure
   composition luck, and must say so. Every other round cites its source
   change or the loop stops.
