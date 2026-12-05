@@ -30,10 +30,12 @@ DEFAULT_MUSEIMAGES_DIR = Path("/Users/neerav/Documents/Projects/museimages")
 DEFAULT_RESPONSES_URL = "https://api.meta.ai/v1/responses"
 DEFAULT_MODEL = "muse-image-1.0"
 DEFAULT_GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
-DEFAULT_GEMINI_IMAGE_MODEL = "gemini-3.1-flash-image"
+DEFAULT_GEMINI_IMAGE_MODEL = "gemini-nano-banana-2.1"
 DEFAULT_GEMINI_IMAGE_SIZE = "1K"
+DEFAULT_GEMINI_THINKING_LEVEL = "MINIMAL"
 GEMINI_ASPECTS = ("16:9", "2:3", "1:1", "4:3", "3:4", "9:16", "3:2")
 GEMINI_SIZES = ("0.5K", "1K", "2K", "4K")
+GEMINI_THINKING_LEVELS = ("MINIMAL", "MEDIUM", "HIGH")
 MAX_CANDIDATES = 2
 MAX_REFS = 2  # legacy collect_refs cap only; the panel path
 # attaches EVERY finalized ref (see partition_refs)
@@ -113,6 +115,13 @@ def gemini_image_size(explicit: str | None = None) -> str:
     return (explicit or "").strip() or _env_or_dotenv(
         "GEMINI_IMAGE_SIZE", DEFAULT_GEMINI_IMAGE_SIZE
     )
+
+
+def gemini_thinking_level(explicit: str | None = None) -> str:
+    raw = (explicit or "").strip() or _env_or_dotenv(
+        "GEMINI_IMAGE_THINKING_LEVEL", DEFAULT_GEMINI_THINKING_LEVEL
+    )
+    return raw.upper()
 
 
 def gemini_base_url() -> str:
@@ -730,13 +739,16 @@ def build_gemini_request(
     ref_kinds: dict[str, str] | None = None,
     edit_base_inline: tuple[str, Path] | None = None,
     edit_base_file_uri: tuple[str, str, str] | None = None,
+    edit_base_label: str | None = None,
+    thinking_level: str | None = None,
 ) -> dict:
     """Build a Gemini `GenerateContentRequest` body for native image generation.
 
     Used by both real-time `:generateContent` (`inline_refs`) and async
     `:batchGenerateContent` (`file_uri_refs`, where each unique finalized sheet
     is uploaded once via the Files API). Optional `edit_base_*` prepends a
-    near-pass candidate image ahead of sheet references for surgical repair.
+    near-pass candidate image (or finalized hero master for multi-angle
+    variation grids) ahead of sheet references.
     """
     if aspect not in GEMINI_ASPECTS:
         raise ValueError(f"unsupported Gemini aspectRatio {aspect!r}; expected {GEMINI_ASPECTS}")
@@ -748,7 +760,7 @@ def build_gemini_request(
     if edit_base_inline is not None:
         ename, epath = edit_base_inline
         raw = Path(epath).read_bytes()
-        parts.append({"text": _edit_base_part_label(ename)})
+        parts.append({"text": edit_base_label or _edit_base_part_label(ename)})
         parts.append({
             "inlineData": {
                 "mimeType": sniff_mime(raw),
@@ -757,7 +769,7 @@ def build_gemini_request(
         })
     if edit_base_file_uri is not None:
         ename, euri, emime = edit_base_file_uri
-        parts.append({"text": _edit_base_part_label(ename)})
+        parts.append({"text": edit_base_label or _edit_base_part_label(ename)})
         parts.append({
             "fileData": {
                 "fileUri": euri,
@@ -785,12 +797,24 @@ def build_gemini_request(
     img_cfg: dict = {"aspectRatio": aspect}
     if "2.5" not in (model or ""):
         img_cfg["imageSize"] = image_size
+    gen_cfg: dict = {
+        "responseModalities": ["IMAGE"],
+        "imageConfig": img_cfg,
+    }
+    mdl_l = (model or "").lower()
+    want_think = thinking_level if thinking_level is not None else (
+        gemini_thinking_level() if "nano-banana-2.1" in mdl_l else ""
+    )
+    want_think = str(want_think or "").strip().upper()
+    if want_think and want_think not in ("OFF", "NONE"):
+        if want_think not in GEMINI_THINKING_LEVELS:
+            raise ValueError(
+                f"unsupported Gemini thinkingLevel {want_think!r}; expected {GEMINI_THINKING_LEVELS}"
+            )
+        gen_cfg["thinkingConfig"] = {"thinkingLevel": want_think}
     return {
         "contents": [{"role": "user", "parts": parts}],
-        "generationConfig": {
-            "responseModalities": ["IMAGE"],
-            "imageConfig": img_cfg,
-        },
+        "generationConfig": gen_cfg,
     }
 
 

@@ -354,7 +354,7 @@ def main(argv=None) -> int:
     ap.add_argument("--provider", default=None, choices=("meta", "gemini"),
                     help="image backend override (default: IMAGE_PROVIDER env, else meta)")
     ap.add_argument("--model", default=None,
-                    help="Gemini image model override (e.g. gemini-3.1-flash-image)")
+                    help="Gemini image model override (e.g. gemini-nano-banana-2.1)")
     ap.add_argument("--image-size", default=None,
                     help="Gemini image size override (0.5K|1K|2K|4K)")
     ap.add_argument("--allow-missing-refs", action="store_true",

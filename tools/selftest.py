@@ -1858,6 +1858,47 @@ def main() -> int:
               _bv.main(["--mythology", str(_vroot),
                         "--chapter", "Book_1_X_Chapter_8",
                         "--lang", "en", "--dry-run"]) == 2)
+        # hybrid looping video clips: auto-detect studio_videos/slide_XX.mp4,
+        # never split in expand_shots, use -stream_loop -1 in ffmpeg cmd,
+        # and honor --no-video-clips override.
+        (_vch / "audio_en" / "chunk_002.wav").write_bytes(
+            audio.silent_wav(seconds=15.0))
+        (_vch / "studio_videos").mkdir(parents=True, exist_ok=True)
+        (_vch / "studio_videos" / "slide_01.mp4").write_bytes(b"fake-mp4")
+        check("video detects studio_videos clip, skips expand_shots split, honors --no-video-clips",
+              _bv.main(["--mythology", str(_vroot),
+                        "--chapter", "Book_1_X_Chapter_9",
+                        "--lang", "en", "--dry-run", "--fps", "24"]) == 0
+              and (lambda _e: _e["video_clips_used"] == 1
+                   and _e["clip_loop"] == "xfade"
+                   and _e["segments"][0].get("video") == "studio_videos/slide_01.mp4"
+                   and all(not s.get("video") for s in _e["segments"][1:]))(
+                  json.loads((_vch / "video_manifest_Book_1_X_Chapter_9.json")
+                             .read_text(encoding="utf-8"))["videos"]["en"])
+              and len(_bv.expand_shots([{"image": "a", "video": "studio_videos/slide_01.mp4",
+                                         "duration_s": 60.0, "kind": "narration"}],
+                                       motion="kenburns")) == 1
+              and (lambda _cs: len(_cs) == 2
+                   and _cs[0]["duration_s"] == 55.0
+                   and _cs[0]["chunks"] == [1, 2]
+                   and _cs[1]["duration_s"] == 20.0)(
+                  _bv.expand_shots([
+                      {"image": "a", "video": "studio_videos/slide_01.mp4",
+                       "chunk": 1, "duration_s": 25.0, "kind": "narration"},
+                      {"image": "a", "video": "studio_videos/slide_01.mp4",
+                       "chunk": 2, "duration_s": 30.0, "kind": "narration"},
+                      {"image": "b", "video": "studio_videos/slide_02.mp4",
+                       "chunk": 3, "duration_s": 20.0, "kind": "narration"},
+                  ], motion="kenburns"))
+              and "trim=start_frame=0:end_frame=48" in _bv.segment_chain(0, "video", 2.0, 640, 360, 24)
+              and "xfade=transition=fade" in _bv.build_loop_filter(192, 640, 360, 24, "xfade", 0.75)
+              and "reverse" in _bv.build_loop_filter(192, 640, 360, 24, "pingpong", 0.75)
+              and "-stream_loop" in _bv.build_ffmpeg_cmd([(Path("a.mp4"), True, 10.0)], [], "g", Path("o.mp4"), 24)
+              and _bv.main(["--mythology", str(_vroot),
+                            "--chapter", "Book_1_X_Chapter_9",
+                            "--lang", "en", "--dry-run", "--no-video-clips"]) == 0
+              and json.loads((_vch / "video_manifest_Book_1_X_Chapter_9.json")
+                             .read_text(encoding="utf-8"))["videos"]["en"]["video_clips_used"] == 0)
     # video cue sheet: panel shares weight the split, prompts ride along,
     # and every row carries its timeline cue
     with tempfile.TemporaryDirectory() as tmp:
@@ -2917,6 +2958,286 @@ def main() -> int:
               and any("upper_drape" in w for w in _pal_swap)
               and not _pal_match,
               (_pal_swap, _pal_match))
+
+    # --- Google Flow seamless-loop prompt CLI (`tools/flow_loop_prompts.py`) ---
+    import flow_loop_prompts as _flp
+    check("flow_loop_director prompt file present",
+          _flp.PROMPT_FILE.is_file())
+    check("flow_loop_prompts no-args rc=2",
+          _flp.main([]) == 2)
+    with tempfile.TemporaryDirectory() as _flp_tmp:
+        _flp_root = Path(_flp_tmp)
+        _ch0 = _flp_root / "mythologies" / "demo" / "outputs" / "Book_0_Introduction"
+        _ch1 = _flp_root / "mythologies" / "demo" / "outputs" / "Book_1_Bala_Kanda_Chapter_1"
+        for _cd in (_ch0, _ch1):
+            (_cd / "studio_images").mkdir(parents=True)
+        (_ch0 / "studio_images" / "slide_01_final.jpg").write_bytes(b"jpg1")
+        (_ch0 / "av_mapping_Book_0_Introduction.json").write_text(json.dumps({
+            "chapter": "Book_0_Introduction",
+            "chunks": [{"chunk": 1, "kind": "narration", "script_index": 0,
+                        "slides": [1], "images": ["studio_images/slide_01_final.jpg"],
+                        "audio": {"en": {"duration_s": 24.0}, "hi": {"duration_s": 28.0}},
+                        "panels": [{"slide": 1, "image": "studio_images/slide_01_final.jpg",
+                                    "title": "Opening", "share": 1.0}]}],
+        }), encoding="utf-8")
+        (_ch1 / "studio_images" / "slide_01_final.jpg").write_bytes(b"jpg1")
+        (_ch1 / "studio_images" / "slide_02_final.jpg").write_bytes(b"jpg2")
+        # Slide 1 reused across chunks 1 and 2 -> combined 52s -> auto ultra-calm
+        (_ch1 / "av_mapping_Book_1_Bala_Kanda_Chapter_1.json").write_text(json.dumps({
+            "chapter": "Book_1_Bala_Kanda_Chapter_1",
+            "chunks": [
+                {"chunk": 1, "kind": "narration", "script_index": 0,
+                 "slides": [1], "images": ["studio_images/slide_01_final.jpg"],
+                 "audio": {"en": {"duration_s": 26.0}, "hi": {"duration_s": 27.0}},
+                 "panels": [{"slide": 1, "image": "studio_images/slide_01_final.jpg",
+                             "title": "Hermitage", "share": 1.0}]},
+                {"chunk": 2, "kind": "narration", "script_index": 1,
+                 "slides": [1], "images": ["studio_images/slide_01_final.jpg"],
+                 "audio": {"en": {"duration_s": 26.0}, "hi": {"duration_s": 27.0}},
+                 "panels": [{"slide": 1, "image": "studio_images/slide_01_final.jpg",
+                             "title": "Hermitage", "share": 1.0}]},
+                {"chunk": 3, "kind": "narration", "script_index": 2,
+                 "slides": [2], "images": ["studio_images/slide_02_final.jpg"],
+                 "audio": {"en": {"duration_s": 20.0}, "hi": {"duration_s": 22.0}},
+                 "panels": [{"slide": 2, "image": "studio_images/slide_02_final.jpg",
+                             "title": "River", "share": 1.0}]},
+            ],
+        }), encoding="utf-8")
+        _res_01 = _flp.resolve_chapters("0-1", repo_root=_flp_root)
+        _meta1 = _flp.load_chapter_slides(_ch1)
+        _recs1 = [
+            _flp._merge_slide_record(_s, _flp.build_offline_prompt(_s))
+            for _s in _meta1["slides"]
+        ]
+        _jp, _mp, _hp = _flp.write_chapter_outputs(_ch1, _meta1, _recs1)
+        _rc_ro = _flp.process_chapter(_ch1, render_only=True)
+        _rc_dr = _flp.process_chapter(_ch1, dry_run=True)
+        check("flow_loop_prompts resolves 0-1, dedups repeated slides, promotes >45s to ultra-calm, writes JSON/MD/HTML",
+              [p.name for p in _res_01] == ["Book_0_Introduction", "Book_1_Bala_Kanda_Chapter_1"]
+              and _meta1["unique_slides"] == 2
+              and _meta1["slides"][0]["en_hold_s"] == 52.0
+              and _meta1["slides"][0]["motion_tier"] == "ultra-calm"
+              and _meta1["slides"][1]["motion_tier"] == "ambient"
+              and _jp.is_file() and _mp.is_file() and _hp.is_file()
+              and "Copy Prompt" in _hp.read_text(encoding="utf-8")
+              and _rc_ro == 0 and _rc_dr == 0)
+
+    # --- Nano Banana 2.1 + 2x2 2K variation grids (9 images/slide) + build_video cycling ---
+    import base64 as _b64v
+    import io as _iov
+    from PIL import Image as _PILImg
+    import build_video as _bv_var
+    import gemini_image_batch as _gib_var
+    import image_gen as _ig_var
+
+    # 1. Default model is gemini-nano-banana-2.1 and thinkingConfig attaches MINIMAL only for 2.1
+    _req_21 = _ig_var.build_gemini_request(
+        text="test prompt", aspect="16:9", model="gemini-nano-banana-2.1", image_size="2K",
+    )
+    _req_31 = _ig_var.build_gemini_request(
+        text="test prompt", aspect="16:9", model="gemini-3.1-flash-image", image_size="1K",
+    )
+    check("image_gen defaults to gemini-nano-banana-2.1 with MINIMAL thinkingConfig and preserves 3.1-flash-image shape",
+          _ig_var.DEFAULT_GEMINI_IMAGE_MODEL == "gemini-nano-banana-2.1"
+          and _req_21["generationConfig"].get("thinkingConfig") == {"thinkingLevel": "MINIMAL"}
+          and "thinkingConfig" not in _req_31["generationConfig"],
+          (_ig_var.DEFAULT_GEMINI_IMAGE_MODEL, _req_21["generationConfig"], _req_31["generationConfig"]))
+
+    # 2. Variation grid planning (2x 2K grids = 8 slices + 1 hero = 9 images/slide), auto-slicing, usageMetadata
+    with tempfile.TemporaryDirectory() as _vt:
+        _vout = Path(_vt) / "outputs"
+        _vch = "ChVar"
+        _vdir = _vout / _vch
+        _vimgs = _vdir / "studio_images"
+        _vimgs.mkdir(parents=True)
+        (_vdir / f"comic_storyboard_{_vch}.json").write_text(json.dumps([
+            {"slide": 1, "title": "Royal Council", "location": "Ayodhya Palace",
+             "characters": ["Dasharatha", "Sumantra"], "on_slide_text": "King speaks."},
+            {"slide": 2, "title": "Hermitage Walk", "location": "Forest",
+             "characters": ["Rama"], "on_slide_text": "Rama walks."},
+        ]), encoding="utf-8")
+        (_vdir / f"comic_render_plan_{_vch}.json").write_text(json.dumps({
+            "chapter": _vch,
+            "roster": [],
+            "slides": [
+                {
+                    "slide": 1, "title": "Royal Council", "location": "Ayodhya Palace",
+                    "subjects": [{"name": "Dasharatha", "kind": "character", "ref": "Dasharatha"},
+                                 {"name": "Sumantra", "kind": "character", "ref": "Sumantra"}],
+                    "muse_prompt": "Dasharatha sits on the dais while Sumantra speaks beside him.",
+                },
+                {
+                    "slide": 2, "title": "Hermitage Walk", "location": "Forest",
+                    "subjects": [{"name": "Rama", "kind": "character", "ref": "Rama"}],
+                    "muse_prompt": "Rama walks along a sunlit woodland trail.",
+                },
+            ],
+        }), encoding="utf-8")
+        (_vdir / f"comic_muse_prompts_{_vch}.json").write_text(json.dumps({
+            "slides": [
+                {"slide": 1, "muse_prompt": "Dasharatha sits on the dais while Sumantra speaks beside him."},
+                {"slide": 2, "muse_prompt": "Rama walks along a sunlit woodland trail."},
+            ]
+        }), encoding="utf-8")
+        # Finalize ONLY slide 1 (slide 2 intentionally unfinalized)
+        _hero_buf = _iov.BytesIO()
+        _PILImg.new("RGB", (1376, 768), (210, 170, 110)).save(_hero_buf, format="JPEG")
+        (_vimgs / "slide_01_final.jpg").write_bytes(_hero_buf.getvalue())
+
+        # --variations-missing picks only finalized slide 1 -> 2 grids (Grid 1 + Grid 2)
+        _vtgt = _gib_var.resolve_batch_targets(_vout, _vch, variations_missing=True)
+        _vit, _vfat, _vrefs = _gib_var.build_batch_plan(
+            _vout, _vch, _vtgt, count=1, model="gemini-nano-banana-2.1", image_size="2K",
+        )
+        # Explicitly requesting unfinalized slide 2 fails closed at $0
+        _vtgt_s2 = _gib_var.resolve_batch_targets(_vout, _vch, slides="2", variations=True)
+        _vit_s2, _vfat_s2, _ = _gib_var.build_batch_plan(
+            _vout, _vch, _vtgt_s2, count=1, model="gemini-nano-banana-2.1", image_size="2K",
+        )
+        # JSONL uses HERO SCENE MASTER REFERENCE label and deduplicates hero ref upload to 1 file
+        _uploaded = {k: ("https://example.invalid/files/h1", "image/jpeg") for k in _vrefs}
+        _vjsonl = [json.loads(ln) for ln in _gib_var.build_jsonl_lines(_vit, _uploaded).splitlines() if ln.strip()]
+        check("gemini_image_batch --variations-missing plans 2x 2K Pack A/B grids per finalized hero, deduplicates upload, fails closed without hero",
+              len(_vtgt) == 2 and not _vfat and len(_vit) == 2 and len(_vrefs) == 1
+              and _vit[0]["dest_file"] == "slide_01_grid_1.jpg"
+              and _vit[1]["dest_file"] == "slide_01_grid_2.jpg"
+              and _vit[0]["sliced_files"] == [f"slide_01_var_{k:02d}.jpg" for k in range(1, 5)]
+              and _vit[1]["sliced_files"] == [f"slide_01_var_{k:02d}.jpg" for k in range(5, 9)]
+              and _vit[0]["prompt"] != _vit[1]["prompt"]
+              and "BACKGROUND / SCENE REFERENCE LOCK" not in _vit[0]["prompt"]
+              and any("HERO SCENE MASTER REFERENCE" in str(p) for p in _vjsonl[0]["request"]["contents"][0]["parts"])
+              and not _vit_s2 and any("missing finalized hero" in f for f in _vfat_s2),
+              (_vtgt, _vfat, _vfat_s2, len(_vrefs)))
+
+        # Synthesize two 2K (2752x1536) 2x2 grids with 6px black center dividers & 8 structurally distinct quadrants
+        from PIL import ImageDraw as _PILDraw
+
+        def _make_distinct_grid(grid_idx: int) -> str:
+            im = _PILImg.new("RGB", (2752, 1536), (220, 185, 130))
+            dr = _PILDraw.Draw(im)
+            # Each quadrant gets a unique spatial geometry so all 8 slices are structurally distinct from hero & each other
+            qboxes = [(0, 0), (1379, 0), (0, 771), (1379, 771)]
+            for q_i, (ox, oy) in enumerate(qboxes):
+                slot = (grid_idx - 1) * 4 + q_i + 1
+                if slot == 1:
+                    dr.rectangle([ox + 80, oy + 60, ox + 600, oy + 700], fill=(40, 60, 140))
+                elif slot == 2:
+                    dr.rectangle([ox + 720, oy + 50, ox + 1300, oy + 700], fill=(160, 40, 40))
+                elif slot == 3:
+                    dr.rectangle([ox + 60, oy + 420, ox + 1300, oy + 720], fill=(35, 110, 50))
+                elif slot == 4:
+                    dr.ellipse([ox + 350, oy + 120, ox + 980, oy + 640], fill=(20, 20, 30))
+                elif slot == 5:
+                    dr.polygon([(ox + 50, oy + 730), (ox + 680, oy + 40), (ox + 1310, oy + 730)], fill=(120, 55, 145))
+                elif slot == 6:
+                    for _s in range(0, 1350, 180):
+                        dr.rectangle([ox + _s, oy + 20, ox + _s + 90, oy + 740], fill=(55, 85, 95))
+                elif slot == 7:
+                    for _s in range(0, 750, 150):
+                        dr.rectangle([ox + 20, oy + _s, ox + 1340, oy + _s + 75], fill=(95, 50, 30))
+                else:
+                    dr.polygon([(ox + 20, oy + 20), (ox + 1340, oy + 20), (ox + 680, oy + 740)], fill=(30, 95, 125))
+            # Crisp 6px black center dividers
+            dr.rectangle([1373, 0, 1378, 1535], fill=(0, 0, 0))
+            dr.rectangle([0, 765, 2751, 770], fill=(0, 0, 0))
+            buf = _iov.BytesIO()
+            im.save(buf, format="JPEG", quality=95)
+            return _b64v.b64encode(buf.getvalue()).decode("ascii")
+
+        _entry = {"batch_name": "batches/var1", "model": "gemini-nano-banana-2.1", "image_size": "2K", "items": _vit}
+        _fake_resps = [
+            {
+                "key": it["key"],
+                "response": {
+                    "candidates": [{"content": {"parts": [{"inlineData": {"mimeType": "image/jpeg", "data": _make_distinct_grid(int(it["grid_index"]))}}]}}],
+                    "usageMetadata": {
+                        "promptTokenCount": 1738,
+                        "candidatesTokenCount": 2416,
+                        "candidatesTokensDetails": [{"modality": "IMAGE", "tokenCount": 1680}],
+                    },
+                },
+            }
+            for it in _vit
+        ]
+        _save_res = _gib_var.save_batch_results(_vimgs, _entry, inlined_responses=_fake_resps)
+        _all_8_exist = all((_vimgs / f"slide_01_var_{k:02d}.jpg").is_file() for k in range(1, 9))
+        # Confirm sliced panel inner edge has no leftover black divider bar
+        with _PILImg.open(_vimgs / "slide_01_var_01.jpg") as _q1:
+            _q1_w, _q1_h = _q1.size
+            _edge_lum = sum(_q1.getpixel((_q1_w - 1, _q1_h // 2))) / 3.0
+        # Re-checking --variations-missing after slicing returns 0 targets
+        _vtgt_after = _gib_var.resolve_batch_targets(_vout, _vch, variations_missing=True)
+        _us = _save_res["usage_summary"]
+        _va = _save_res.get("variation_audit") or {}
+        check("save_batch_results auto-slices 2x 2K grids into 8 borderless panels (9 total w/ hero), audits distinctness, and tracks usageMetadata USD",
+              len(_save_res["saved"]) == 2 and not _save_res["errors"]
+              and _all_8_exist and 1340 <= _q1_w <= 1372 and 745 <= _q1_h <= 766
+              and _edge_lum > 100.0
+              and _vtgt_after == []
+              and _va.get("kept_count") == 8 and _va.get("flagged_count") == 0
+              and (_vimgs / _gib_var.VARIATIONS_AUDIT_FILE).is_file()
+              and _us["responses_with_usage"] == 2
+              and _us["image_output_tokens"] == 3360
+              and 0.055 <= _us["est_batch_usd"] <= 0.062,
+              (_save_res["errors"], (_q1_w, _q1_h), _edge_lum, _vtgt_after, _va, _us))
+
+        # 3. build_video.plan_segments interleaves Pack A/B across all 9 angles on 36s slide, caps 7.5s slide to 3 interleaved angles, honors --no-variations
+        _chunks_v = [
+            {"chunk": 1, "kind": "narration", "script_index": 0, "slides": [1],
+             "images": ["studio_images/slide_01_final.jpg"],
+             "panels": [{"slide": 1, "image": "studio_images/slide_01_final.jpg", "title": "Council", "share": 1.0}]},
+            {"chunk": 2, "kind": "narration", "script_index": 1, "slides": [1],
+             "images": ["studio_images/slide_01_final.jpg"],
+             "panels": [{"slide": 1, "image": "studio_images/slide_01_final.jpg", "title": "Short Beat", "share": 1.0}]},
+        ]
+        _tracks_v = [
+            {"script_index": 0, "file": "audio_en/chunk_001.wav", "duration_s": 36.0},
+            {"script_index": 1, "file": "audio_en/chunk_002.wav", "duration_s": 7.5},
+        ]
+        _segs_all, _verrs = _bv_var.plan_segments(_chunks_v, _tracks_v, _vdir, use_variations=True, min_variation_s=2.5)
+        _segs_off, _verrs_off = _bv_var.plan_segments(_chunks_v, _tracks_v, _vdir, use_variations=False)
+        _c1_segs = [s for s in (_segs_all or []) if s["chunk"] == 1]
+        _c2_segs = [s for s in (_segs_all or []) if s["chunk"] == 2]
+        _expected_order = [
+            "studio_images/slide_01_final.jpg",
+            "studio_images/slide_01_var_01.jpg",
+            "studio_images/slide_01_var_05.jpg",
+            "studio_images/slide_01_var_02.jpg",
+            "studio_images/slide_01_var_06.jpg",
+            "studio_images/slide_01_var_03.jpg",
+            "studio_images/slide_01_var_07.jpg",
+            "studio_images/slide_01_var_04.jpg",
+            "studio_images/slide_01_var_08.jpg",
+        ]
+        check("build_video.plan_segments interleaves all 9 angles on 36s slide, caps 7.5s slide to 3 angles, keeps exact audio duration, honors --no-variations",
+              not _verrs and not _verrs_off
+              and [s["image"] for s in _c1_segs] == _expected_order
+              and round(sum(s["duration_s"] for s in _c1_segs), 3) == 36.0
+              and [s["image"] for s in _c2_segs] == _expected_order[:3]
+              and round(sum(s["duration_s"] for s in _c2_segs), 3) == 7.5
+              and len(_segs_off or []) == 2,
+              ([s["image"] for s in _c1_segs], [s["image"] for s in _c2_segs], len(_segs_off or []), _verrs))
+
+        # 4. Perceptual duplicate gate catches hero clone + pairwise duplicate, and build_video auto-skips them
+        (_vimgs / "slide_01_var_06.jpg").write_bytes((_vimgs / "slide_01_final.jpg").read_bytes())
+        (_vimgs / "slide_01_var_07.jpg").write_bytes((_vimgs / "slide_01_var_02.jpg").read_bytes())
+        _dup_audit = _gib_var.audit_chapter_variations(_vimgs, slides=[1], write_report=True)
+        _s1_aud = _dup_audit["slides"]["1"]
+        _by_f = {v["file"]: v for v in _s1_aud["variations"]}
+        _segs_filtered, _ = _bv_var.plan_segments(_chunks_v, _tracks_v, _vdir, use_variations=True, skip_flagged_variations=True)
+        _segs_unfiltered, _ = _bv_var.plan_segments(_chunks_v, _tracks_v, _vdir, use_variations=True, skip_flagged_variations=False)
+        _c1_filt = [s for s in (_segs_filtered or []) if s["chunk"] == 1]
+        _c1_unfilt = [s for s in (_segs_unfiltered or []) if s["chunk"] == 1]
+        check("audit_chapter_variations flags hero clone and pairwise duplicate, and build_video skips flagged clones by default",
+              _s1_aud["flagged"] == ["slide_01_var_06.jpg", "slide_01_var_07.jpg"]
+              and _by_f["slide_01_var_06.jpg"]["closest_ref"] == "slide_01_final.jpg"
+              and _by_f["slide_01_var_07.jpg"]["closest_ref"] == "slide_01_var_02.jpg"
+              and len(_c1_filt) == 7
+              and "studio_images/slide_01_var_06.jpg" not in [s["image"] for s in _c1_filt]
+              and "studio_images/slide_01_var_07.jpg" not in [s["image"] for s in _c1_filt]
+              and round(sum(s["duration_s"] for s in _c1_filt), 3) == 36.0
+              and len(_c1_unfilt) == 9,
+              (_s1_aud["flagged"], len(_c1_filt), len(_c1_unfilt)))
 
     print(f"\n{len(FAILS)} failures" if FAILS else "\nSELFTEST PASS")
     return 1 if FAILS else 0

@@ -115,8 +115,9 @@ Set these keys in the repo-root `.env` (see `.env.example`; separate keys isolat
 GEMINI_TTS_API_KEY=...
 GEMINI_IMAGE_API_KEY=...
 IMAGE_PROVIDER=gemini
-GEMINI_IMAGE_MODEL=gemini-3.1-flash-image
+GEMINI_IMAGE_MODEL=gemini-nano-banana-2.1
 GEMINI_IMAGE_SIZE=1K
+GEMINI_IMAGE_THINKING_LEVEL=MINIMAL
 ```
 
 Recommended all-batch workflow (50% Batch discount on EVERY round: Round 1 initial AND Round 2-3 post-QA fixes):
@@ -152,6 +153,15 @@ python3 tools/gemini_image_batch.py submit --chapter <id> --slides <N> \
 #    `--edits-json <path_or_json>` (mixed full re-rolls + per-slide surgical edits in one batch):
 python3 tools/gemini_image_batch.py submit --chapter <id> --slides-missing --count 1 --live --wait
 python3 tools/gemini_image_batch.py submit --chapter <id> --slides-missing --edits-json '{"13":{"edit_from":"slide_13_candidate_2.jpg","edit_note":"..."}}' --live --wait
+
+# 6. Once hero slides (`slide_NN_final.jpg`) are finalized, generate 2x `2K` `2x2`
+#    multi-angle variation grids per slide at 50% off -> 8 sliced angles (`slide_NN_var_01..08.jpg`)
+#    + 1 hero = 9 total images per slide (auto-sliced + perceptual distinctness audited on collect):
+python3 tools/gemini_image_batch.py submit --chapter <id> --variations-missing
+python3 tools/gemini_image_batch.py submit --chapter <id> --variations-missing --live --wait
+# Re-slice or re-audit distinctness locally ($0; writes studio_images/variations_audit.json):
+python3 tools/gemini_image_batch.py slice --chapter <id>
+python3 tools/gemini_image_batch.py audit-variations --chapter <id>
 ```
 
 Omit `--wait` to submit asynchronously and collect later via `python3 tools/gemini_image_batch.py collect --chapter <id> --wait`. Both `tools/loop_batch.py` and `tools/studio_loop.py` also default to 50%-off Gemini Batch API; pass `--realtime` only as an explicit full-price synchronous escape hatch.
@@ -310,6 +320,10 @@ Gemini Batch API (`:batchGenerateContent`), never live single-image calls.
      (or `--sheets-missing --count 1 --live --wait` for sheets).
    - Repeat steps 3-6 for Round 2 (and Round 3 if needed, max 3 paid rounds per
      image). Real-time single-image generation (`--realtime`) is opt-in only.
+7. Multi-angle video variations (50% off Batch, 2x `2K` `2x2` grids -> 9 images/slide):
+   - Dry-run ($0): `python3 tools/gemini_image_batch.py submit --chapter <id> --variations-missing`
+   - Live + auto-slice: `python3 tools/gemini_image_batch.py submit --chapter <id> --variations-missing --live --wait`
+   - Each finalized hero spawns Grid 1 (Pack A tight/character: head-and-shoulders CU, OTS, counter-angle CU, ECU detail insert -> `slide_NN_var_01..04.jpg`) and Grid 2 (Pack B horizon/depth: worm's-eye low-angle, steep 45° high-corner, foreground-occluded depth, atmospheric environment cutaway -> `slide_NN_var_05..08.jpg`). `collect` and `slice` automatically run the `$0` perceptual distinctness gate (`variations_audit.json`, flagging hero clones or pairwise duplicates with `struct_ncc >= 0.72` or `edge_ncc >= 0.45`). `build_video.py` automatically skips flagged clones and interleaves wide/tight shots (`Hero -> var_01 -> var_05 -> var_02 -> var_06 -> var_03 -> var_07 -> var_04 -> var_08`; override with `--no-variations`, `--include-flagged-variations`, or `--min-variation-s`).
 
 Text (English + Hindi) is immutable throughout.
 

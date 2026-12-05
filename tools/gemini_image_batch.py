@@ -24,6 +24,10 @@ Recommended all-batch art loop (50% off on every round):
      python3 tools/gemini_image_batch.py submit --chapter <id> --slides-missing --count 1 --live --wait
   5. Repeat QA -> finalize PASSes -> Round 3 batch (`--slides-missing --count 1 --live --wait`,
      max 3 paid rounds per target).
+  6. Multi-angle video variations at 50% off (2x `2K` `2x2` grids per finalized slide =
+     8 sliced camera angles + 1 hero = 9 images/slide; auto-sliced on collect):
+     python3 tools/gemini_image_batch.py submit --chapter <id> --variations-missing [--live] [--wait]
+     python3 tools/gemini_image_batch.py slice  --chapter <id>   # deterministic $0 re-slice
 
 Key config: reads `GEMINI_IMAGE_API_KEY` or `GEMINI_API_KEY` from environment
 or repo-root `.env` (same key used by `tools/generate_audio_gemini.py`).
@@ -78,6 +82,40 @@ FAILED_STATES = {
 TERMINAL_STATES = SUCCEEDED_STATES | FAILED_STATES
 
 DEFAULT_MAX_ROUNDS = 3
+DEFAULT_VARIATION_GRIDS = 2       # 2 x (2x2 grid) = 8 angle variations + 1 hero = 9 images/slide
+DEFAULT_VARIATION_IMAGE_SIZE = "2K"  # 2752x1536 -> 4 x ~1360x758 panels (~identical to 1K hero)
+VARIATION_MAX_STRUCT_NCC = 0.72   # empirically calibrated: real cuts 0.14-0.62, hero clones >=0.78
+VARIATION_MAX_EDGE_NCC = 0.45     # empirically calibrated: real cuts -0.10-0.31, hero clones >=0.55
+VARIATIONS_AUDIT_FILE = "variations_audit.json"
+
+VARIATION_HERO_LABEL = (
+    "HERO SCENE MASTER REFERENCE (keep exact character faces, ages, beards, crowns, tilaks, "
+    "garments, props, bare unadorned fingers, architecture, lighting, and left-to-right spatial "
+    "character placement; move the virtual camera to 4 distinct angles as instructed):"
+)
+
+VARIATION_STYLE_AND_GRID_RULES = (
+    "CRITICAL CONTINUITY & FORMAT RULES: Treat the attached image as the locked 3D scene master "
+    "reference - preserve the exact character faces, apparent ages, beards, hair, crowns, tilaks "
+    "(never add new tilaks or alter existing forehead marks), garments, jewelry (keep bare "
+    "unadorned fingers unless the hero shows rings), props, architecture, lighting, and classical "
+    "Indian mythological comic-book art style (bold clean ink outlines, rich saturated colors, "
+    "painterly shading, no photorealism), while moving the virtual camera to 4 completely distinct "
+    "camera positions/angles of this exact same moment. Preserve each character's exact left-to-right "
+    "spatial blocking relative to stationary landmarks from the hero image (never teleport characters "
+    "to opposite sides of the room/clearing). "
+    "LAYOUT: Render a strict edge-to-edge 2x2 grid divided into four equal 16:9 panels by crisp, "
+    "thin, solid black horizontal and vertical center divider lines (about 4-6px wide). Fill the "
+    "entire canvas with zero outer border or margin. STRICTLY NO text, NO panel numbers, NO letters, "
+    "NO labels, NO captions, NO speech bubbles, NO watermarks anywhere in the image."
+)
+
+# Official Gemini Batch API USD rates per 1M tokens (input, text/thinking output, image output)
+_BATCH_RATES_PER_1M = {
+    "gemini-nano-banana-2.1": (0.75, 3.75, 15.00),
+    "gemini-3.1-flash-lite-image": (0.125, 0.75, 15.00),
+    "gemini-3.1-flash-image": (0.25, 1.50, 30.00),
+}
 
 
 # --- Batch ledger (per chapter) -----------------------------------------------
@@ -255,10 +293,466 @@ def batch_responses_file(job: dict) -> str | None:
 
 
 # --- Target resolution, round tracking & JSONL plan builder -------------------
-def _target_key(kind: str, slide, sheet_ref) -> tuple[str, str]:
+def _target_key(kind: str, slide, sheet_ref, grid_index: int | None = None) -> tuple[str, str]:
+    if kind == "variation_grid" and slide is not None:
+        g = int(grid_index or sheet_ref or 1)
+        return ("variation_grid", f"{int(slide)}:g{g}")
     if kind == "panel" and slide is not None:
         return ("panel", str(int(slide)))
     return ("sheet", str(sheet_ref or ""))
+
+
+def variation_grid_filename(slide: int, grid_index: int) -> str:
+    return f"slide_{int(slide):02d}_grid_{int(grid_index)}.jpg"
+
+
+def variation_slice_filenames(slide: int, grid_index: int) -> list[str]:
+    base = (int(grid_index) - 1) * 4
+    return [f"slide_{int(slide):02d}_var_{base + k:02d}.jpg" for k in range(1, 5)]
+
+
+def _find_divider(lum_profile: list[float], mid: int, radius: int) -> tuple[int, int]:
+    """Locate a dark center divider band near `mid` (+/- radius). Returns (lo_end, hi_start)."""
+    n = len(lum_profile)
+    lo = max(0, mid - radius)
+    hi = min(n - 1, mid + radius)
+    window = lum_profile[lo : hi + 1]
+    min_val = min(window)
+    if min_val < 45.0:
+        thresh = max(45.0, min_val + 25.0)
+        best_i = lo + window.index(min_val)
+        start = best_i
+        while start > lo and lum_profile[start - 1] <= thresh:
+            start -= 1
+        end = best_i
+        while end < hi and lum_profile[end + 1] <= thresh:
+            end += 1
+        return start, end + 1
+    return mid, mid
+
+
+def slice_grid_2x2(
+    grid_path: Path,
+    out_dir: Path,
+    *,
+    slide: int,
+    grid_index: int = 1,
+    quality: int = 93,
+) -> list[dict]:
+    """Deterministically slice a 2x2 variation grid into 4 borderless 16:9 panels.
+
+    Detects thin dark horizontal/vertical center divider bars near the image
+    midpoints and trims a small inner safety pad (~0.4%, min 4px) so zero black
+    divider slivers remain on quadrant edges.
+    """
+    try:
+        from PIL import Image  # lazy import keeps non-grid paths stdlib-only
+    except ImportError as e:
+        raise RuntimeError(
+            "Pillow is required for 2x2 variation grid slicing (pip install pillow)"
+        ) from e
+
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    with Image.open(grid_path) as im:
+        rgb = im.convert("RGB")
+        w, h = rgb.size
+        gray = rgb.convert("L")
+        px = gray.load()
+
+        ys = range(h // 10, max(h // 10 + 1, 9 * h // 10), max(1, h // 100))
+        xs = range(w // 10, max(w // 10 + 1, 9 * w // 10), max(1, w // 100))
+        col_lum = [sum(px[x, y] for y in ys) / len(ys) for x in range(w)]
+        row_lum = [sum(px[x, y] for x in xs) / len(xs) for y in range(h)]
+
+        vx0, vx1 = _find_divider(col_lum, w // 2, max(20, w // 25))
+        hy0, hy1 = _find_divider(row_lum, h // 2, max(20, h // 25))
+
+        pad_x = max(4, int(w * 0.004))
+        pad_y = max(4, int(h * 0.004))
+
+        boxes = [
+            (0, 0, max(1, vx0 - pad_x), max(1, hy0 - pad_y)),
+            (min(w - 1, vx1 + pad_x), 0, w, max(1, hy0 - pad_y)),
+            (0, min(h - 1, hy1 + pad_y), max(1, vx0 - pad_x), h),
+            (min(w - 1, vx1 + pad_x), min(h - 1, hy1 + pad_y), w, h),
+        ]
+        names = variation_slice_filenames(slide, grid_index)
+        out: list[dict] = []
+        for fname, box in zip(names, boxes):
+            crop = rgb.crop(box)
+            dest = out_dir / fname
+            crop.save(dest, format="JPEG", quality=quality)
+            out.append({
+                "file": fname,
+                "path": str(dest),
+                "dims": list(crop.size),
+            })
+        return out
+
+
+def build_variation_grid_prompt(
+    slide_entry: dict,
+    grid_index: int,
+    *,
+    custom_prompt: str = "",
+    extra: str = "",
+) -> str:
+    """Build a multi-angle 2x2 variation grid prompt anchored to a finalized hero slide.
+
+    Grid 1 (Pack A -> var_01..04): intimate/dialogue coverage (MCU, OTS, counter-angle, insert).
+    Grid 2 (Pack B -> var_05..08): dynamic/spatial coverage (steep low-angle, deep side-profile,
+    steep 40-deg high corner, contextual foreground-framed angle).
+    """
+    if custom_prompt and custom_prompt.strip():
+        body = custom_prompt.strip()
+        if extra and extra.strip():
+            body = f"{body}\nAdditional direction: {extra.strip()}"
+        if "STRICTLY NO text" not in body:
+            body = f"{body}\n\n{VARIATION_STYLE_AND_GRID_RULES}"
+        return body
+
+    title = str(slide_entry.get("title") or f"Slide {slide_entry.get('slide', '')}").strip()
+    location = str(slide_entry.get("location") or "").strip()
+    chars = [
+        str(sub.get("name") or sub.get("ref") or "").strip()
+        for sub in slide_entry.get("subjects") or []
+        if sub.get("kind") != "scene" and (sub.get("name") or sub.get("ref"))
+    ]
+    base_desc = str(slide_entry.get("muse_prompt") or "").strip()
+    if len(base_desc) > 520:
+        base_desc = base_desc[:517].rsplit(" ", 1)[0] + "..."
+
+    cast_line = (
+        f"Staged characters: {', '.join(chars)}."
+        if chars else "No named close-up characters (architectural/environmental scene)."
+    )
+    loc_line = f" Location: {location}." if location else ""
+    ctx = (
+        f"Using the attached finalized hero illustration for '{title}'{loc_line} ({cast_line}) "
+        f"as the locked 3D scene master reference"
+        + (f" - scene summary: {base_desc}" if base_desc else "")
+        + ", generate a 2x2 grid of four dramatically different camera angles of this exact same moment:\n"
+    )
+
+    pack = ((int(grid_index) - 1) % 2) + 1
+    if pack == 1:
+        if len(chars) >= 2:
+            c1, c2 = chars[0], chars[1]
+            quads = (
+                f"- TOP-LEFT PANEL (Tight Head-and-Shoulders Close-Up): Camera pushed tightly in and "
+                f"angled 35-45 degrees off the hero axis onto {c1}. {c1}'s head, crown/hair, and shoulders "
+                "MUST fill at least 55% of the frame height (no full-body standing/seated framing), with "
+                "matching background softly out of focus behind.\n"
+                f"- TOP-RIGHT PANEL (Over-the-Shoulder Medium): Camera positioned right behind one "
+                f"character's draped shoulder/back filling 30-35% of the near frame edge, looking across "
+                f"at {c2} (or {c1}) in sharp focus; strictly keep the hero's left-to-right spatial order.\n"
+                f"- BOTTOM-LEFT PANEL (Counter-Angle Close-Up): Camera rotated 45-60 degrees to the opposite "
+                f"side for a tight head-and-shoulders close-up on {c2} (face and shoulders filling >=50% "
+                "of the frame, no full-body wide shot), matching exact face, expression, garments, and backdrop.\n"
+                "- BOTTOM-RIGHT PANEL (Extreme Close-Up Detail Insert): Tight macro/insert framing where "
+                "hands, gesture, ritual fire, palm-leaf scroll, weapon grip, or focal prop fills >=60% "
+                "of the frame (strictly NO full standing/seated bodies in frame).\n"
+            )
+        elif len(chars) == 1:
+            c1 = chars[0]
+            quads = (
+                f"- TOP-LEFT PANEL (Tight Head-and-Shoulders Close-Up): Tight close-up angled 35-45 degrees "
+                f"off the hero axis on {c1}; face, crown/hair, eyes, and shoulders MUST fill >=55% of the "
+                "frame height (no full-body framing).\n"
+                f"- TOP-RIGHT PANEL (60-Degree Side-Profile Medium Close-Up): Rotated ~60 degrees laterally "
+                f"to a crisp three-quarter/side chest-up framing of {c1} against receding architectural or "
+                "natural depth.\n"
+                f"- BOTTOM-LEFT PANEL (Over-the-Shoulder View): Framed closely behind {c1}'s draped shoulder "
+                "(occupying 30-35% of one edge) looking outward across what they face in the scene "
+                "(balustrade, valley, altar, court, or horizon).\n"
+                f"- BOTTOM-RIGHT PANEL (Extreme Close-Up Detail Insert): Tight close-up where {c1}'s hands, "
+                "gesture, or focal prop/motif fills >=60% of the frame (NO full body in frame).\n"
+            )
+        else:
+            quads = (
+                "- TOP-LEFT PANEL (Steep Low-Angle Landmark): Floor/ground-level camera tilted sharply up "
+                "so stone steps, pillars, ramparts, or ancient trunks fill the foreground and sky/canopy "
+                "fills the top 50% (NEVER eye-level hero framing).\n"
+                "- TOP-RIGHT PANEL (Telephoto Landmark Close-Up): Tight compressed telephoto framing "
+                "isolating the central architectural or natural focal point (gate, altar, spire, bridge, "
+                "or lotus pool) filling >=65% of the frame.\n"
+                "- BOTTOM-LEFT PANEL (Side-Angle Diagonal View): Camera rotated ~60 degrees laterally "
+                "looking lengthwise in deep perspective across the valley, courtyard, terrace, or clearing.\n"
+                "- BOTTOM-RIGHT PANEL (Extreme Close-Up Atmospheric Detail): Macro foreground insert of "
+                "carved sandstone, glowing brass oil lamps, water ripples, blossoms, or banners filling "
+                ">=65% of the frame.\n"
+            )
+    else:
+        if len(chars) >= 1:
+            quads = (
+                "- TOP-LEFT PANEL (Worm's-Eye Low Angle): Camera positioned near the floor/ground tilted "
+                "steeply upward so the horizon sits in the bottom 25% of the frame and carved ceiling beams, "
+                "arches, canopy roof, or forest sky fills the top 50% above the character(s) (strictly "
+                "upward tilt, NEVER eye-level hero framing).\n"
+                "- TOP-RIGHT PANEL (Steep 45-Degree High-Corner Down-Tilt): Camera perched high in an upper "
+                "corner looking steeply 45 degrees downward so the horizon is pushed off the top edge and "
+                "patterned floor/ground fills >=70% of the frame around the character(s) (keep exact "
+                "left-to-right hero positions; NEVER repeat the straight-on hero wide view).\n"
+                "- BOTTOM-LEFT PANEL (Foreground-Occluded Depth Shot): Camera tucked tightly behind a "
+                "carved sandstone pillar, doorway curtain, tall brass oil lamp, bamboo post, or overhanging "
+                "banyan roots occupying ~30% of one foreground edge in soft depth blur, framing the "
+                "character(s) deeper in the midground.\n"
+                "- BOTTOM-RIGHT PANEL (Atmospheric Environment Cutaway): Shift primary visual focus off "
+                "the characters onto the setting and mood - sunlit courtyard arches and lotus pool, curling "
+                "altar smoke catching forest light shafts, or architectural silhouettes under dramatic "
+                "directional light (characters small/absent/edge-framed so this cuts cleanly as B-roll).\n"
+            )
+        else:
+            quads = (
+                "- TOP-LEFT PANEL (Worm's-Eye Upward Tilt): Ground-level angle with horizon in bottom 25% "
+                "and spires, arches, or tall forest canopy filling the top 55%.\n"
+                "- TOP-RIGHT PANEL (Steep 45-Degree High-Angle Overlook): Horizon pushed off the top edge "
+                "so paths, courtyards, rivers, or roofs fill >=75% of the frame from above.\n"
+                "- BOTTOM-LEFT PANEL (Foreground-Occluded Frame-Within-Frame): Carved archway, pillar, "
+                "lamp, or overhanging branches filling ~35% of the foreground border in soft blur looking "
+                "into the sunlit midground.\n"
+                "- BOTTOM-RIGHT PANEL (Opposite-Axis Atmospheric Cutaway): Dramatic directional golden-light "
+                "mood shot emphasizing drifting smoke, water reflections, courtyard shadows, or sky depth.\n"
+            )
+
+    if extra and extra.strip():
+        quads += f"\nAdditional direction: {extra.strip()}\n"
+    return f"{ctx}{quads}\n{VARIATION_STYLE_AND_GRID_RULES}"
+
+
+def summarize_usage(rows: list[dict], model: str) -> dict:
+    """Aggregate Gemini API usageMetadata across batch rows and estimate Batch USD."""
+    prompt_tok = 0
+    cand_tok = 0
+    img_tok = 0
+    counted = 0
+    for row in rows:
+        resp = row.get("response") if isinstance(row, dict) else None
+        if not isinstance(resp, dict):
+            resp = row if isinstance(row, dict) else {}
+        u = resp.get("usageMetadata")
+        if not isinstance(u, dict) or not u:
+            continue
+        counted += 1
+        prompt_tok += int(u.get("promptTokenCount") or 0)
+        cand_tok += int(u.get("candidatesTokenCount") or 0)
+        for det in u.get("candidatesTokensDetails") or []:
+            if isinstance(det, dict) and str(det.get("modality") or "").upper() == "IMAGE":
+                img_tok += int(det.get("tokenCount") or 0)
+    think_text_tok = max(0, cand_tok - img_tok)
+    mdl_l = (model or "").lower()
+    rates = _BATCH_RATES_PER_1M["gemini-nano-banana-2.1"]
+    for k, r in _BATCH_RATES_PER_1M.items():
+        if k in mdl_l:
+            rates = r
+            break
+    est_usd = (
+        prompt_tok * rates[0]
+        + think_text_tok * rates[1]
+        + img_tok * rates[2]
+    ) / 1_000_000.0
+    return {
+        "responses_with_usage": counted,
+        "prompt_tokens": prompt_tok,
+        "text_thinking_tokens": think_text_tok,
+        "image_output_tokens": img_tok,
+        "est_batch_usd": round(est_usd, 4),
+    }
+
+
+def _image_feature_vecs(path: Path, size: tuple[int, int] = (32, 18)) -> tuple[list[float], float, list[float], float]:
+    """Return normalized grayscale structural & edge vectors + their pre-norm magnitudes."""
+    import math
+    from PIL import Image, ImageFilter
+
+    def _flat(im) -> list[float]:
+        fn = getattr(im, "get_flattened_data", None)
+        return [float(v) for v in (fn() if fn else im.getdata())]
+
+    def _norm(vals: list[float]) -> tuple[list[float], float]:
+        mean = sum(vals) / (len(vals) or 1)
+        centered = [v - mean for v in vals]
+        mag = math.sqrt(sum(v * v for v in centered))
+        if mag < 1e-6:
+            return [mean], 0.0
+        return [v / mag for v in centered], mag
+
+    with Image.open(path) as im:
+        gray_full = im.convert("L")
+        gw, gh = gray_full.size
+        gray_sm = gray_full.resize(size, Image.Resampling.BILINEAR)
+        edge_full = gray_full.filter(ImageFilter.FIND_EDGES)
+        # Crop away FIND_EDGES's 1-2px outer border artifact so interior edges drive correlation
+        if gw > 8 and gh > 8:
+            edge_full = edge_full.crop((2, 2, gw - 2, gh - 2))
+        edge_sm = edge_full.resize(size, Image.Resampling.BILINEAR)
+        gv, gm = _norm(_flat(gray_sm))
+        ev, em = _norm(_flat(edge_sm))
+    return gv, gm, ev, em
+
+
+def _vec_ncc(v1: list[float], m1: float, v2: list[float], m2: float) -> float:
+    if m1 == 0.0 and m2 == 0.0:
+        return 1.0 if abs(v1[0] - v2[0]) < 2.0 else 0.0
+    if m1 == 0.0 or m2 == 0.0:
+        return 0.0
+    return sum(a * b for a, b in zip(v1, v2))
+
+
+def image_similarity(path_a: Path, path_b: Path) -> tuple[float, float]:
+    """Compute `(struct_ncc, edge_ncc)` between two images ($0, Pillow-only)."""
+    gv1, gm1, ev1, em1 = _image_feature_vecs(path_a)
+    gv2, gm2, ev2, em2 = _image_feature_vecs(path_b)
+    return (
+        round(_vec_ncc(gv1, gm1, gv2, gm2), 4),
+        round(_vec_ncc(ev1, em1, ev2, em2), 4),
+    )
+
+
+def audit_slide_variations(
+    images: Path,
+    slide: int,
+    *,
+    max_struct_ncc: float = VARIATION_MAX_STRUCT_NCC,
+    max_edge_ncc: float = VARIATION_MAX_EDGE_NCC,
+) -> dict:
+    """Measure perceptual distinctness of all sliced variations for one slide ($0).
+
+    Compares each `slide_NN_var_XX.jpg` against `slide_NN_final.jpg` (hero) and
+    every earlier accepted variation. Any variation exceeding `max_struct_ncc`
+    OR `max_edge_ncc` against an accepted reference is flagged as `near_duplicate`
+    so `build_video.py` skips jump-cut clones automatically.
+    """
+    import re
+
+    images = Path(images)
+    hero = images / f"slide_{int(slide):02d}_final.jpg"
+    pat = re.compile(rf"^slide_{int(slide):02d}_var_(\d+)\.(?:jpg|jpeg|png)$", re.I)
+    var_files: list[tuple[int, Path]] = []
+    if images.is_dir():
+        for p in images.iterdir():
+            if not p.is_file() or p.stat().st_size <= 0:
+                continue
+            m = pat.match(p.name)
+            if m:
+                var_files.append((int(m.group(1)), p))
+    var_files.sort(key=lambda t: t[0])
+
+    accepted_refs: list[tuple[str, tuple[list[float], float, list[float], float]]] = []
+    if hero.is_file() and hero.stat().st_size > 0:
+        accepted_refs.append((hero.name, _image_feature_vecs(hero)))
+
+    items: list[dict] = []
+    kept: list[str] = []
+    flagged: list[str] = []
+    for _, vp in var_files:
+        vfeat = _image_feature_vecs(vp)
+        worst_struct = -1.0
+        worst_edge = -1.0
+        closest_ref = ""
+        worst_score = -2.0
+        for rname, rfeat in accepted_refs:
+            sncc = _vec_ncc(vfeat[0], vfeat[1], rfeat[0], rfeat[1])
+            encc = _vec_ncc(vfeat[2], vfeat[3], rfeat[2], rfeat[3])
+            score = max(sncc - max_struct_ncc, encc - max_edge_ncc)
+            if score > worst_score:
+                worst_score = score
+                worst_struct = sncc
+                worst_edge = encc
+                closest_ref = rname
+        is_dup = bool(
+            accepted_refs and (worst_struct >= max_struct_ncc or worst_edge >= max_edge_ncc)
+        )
+        rec = {
+            "file": vp.name,
+            "status": "near_duplicate" if is_dup else "pass",
+            "struct_ncc": round(worst_struct, 4) if accepted_refs else 0.0,
+            "edge_ncc": round(worst_edge, 4) if accepted_refs else 0.0,
+            "closest_ref": closest_ref,
+        }
+        items.append(rec)
+        if is_dup:
+            flagged.append(vp.name)
+        else:
+            kept.append(vp.name)
+            accepted_refs.append((vp.name, vfeat))
+
+    return {
+        "slide": int(slide),
+        "hero": hero.name if hero.is_file() else None,
+        "total_variations": len(var_files),
+        "kept_count": len(kept),
+        "flagged_count": len(flagged),
+        "kept": kept,
+        "flagged": flagged,
+        "variations": items,
+    }
+
+
+def audit_chapter_variations(
+    images: Path,
+    slides: list[int] | None = None,
+    *,
+    max_struct_ncc: float = VARIATION_MAX_STRUCT_NCC,
+    max_edge_ncc: float = VARIATION_MAX_EDGE_NCC,
+    write_report: bool = True,
+) -> dict:
+    """Audit sliced variations across a chapter and optionally persist `variations_audit.json`."""
+    import re
+
+    images = Path(images)
+    audit_path = images / VARIATIONS_AUDIT_FILE
+    existing_slides: dict[str, dict] = {}
+    if audit_path.is_file():
+        try:
+            prev = json.loads(audit_path.read_text(encoding="utf-8"))
+            if isinstance(prev, dict) and isinstance(prev.get("slides"), dict):
+                existing_slides = dict(prev["slides"])
+        except (json.JSONDecodeError, OSError):
+            pass
+
+    if slides is None:
+        found: set[int] = set()
+        if images.is_dir():
+            for p in images.iterdir():
+                m = re.match(r"^slide_(\d+)_var_\d+\.(?:jpg|jpeg|png)$", p.name, re.I)
+                if m:
+                    found.add(int(m.group(1)))
+        slide_list = sorted(found)
+    else:
+        slide_list = sorted({int(s) for s in slides})
+
+    for snum in slide_list:
+        existing_slides[str(snum)] = audit_slide_variations(
+            images,
+            snum,
+            max_struct_ncc=max_struct_ncc,
+            max_edge_ncc=max_edge_ncc,
+        )
+
+    ordered = {k: existing_slides[k] for k in sorted(existing_slides, key=lambda x: int(x))}
+    total_vars = sum(int(v.get("total_variations") or 0) for v in ordered.values())
+    total_kept = sum(int(v.get("kept_count") or 0) for v in ordered.values())
+    total_flagged = sum(int(v.get("flagged_count") or 0) for v in ordered.values())
+    report = {
+        "thresholds": {
+            "max_struct_ncc": max_struct_ncc,
+            "max_edge_ncc": max_edge_ncc,
+        },
+        "audited_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "slides_audited": len(ordered),
+        "total_variations": total_vars,
+        "kept_count": total_kept,
+        "flagged_count": total_flagged,
+        "slides": ordered,
+    }
+    if write_report and ordered:
+        images.mkdir(parents=True, exist_ok=True)
+        tmp = audit_path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        os.replace(tmp, audit_path)
+    return report
 
 
 def _read_panel_log(images: Path) -> list[dict]:
@@ -290,7 +784,9 @@ def count_paid_rounds(images: Path) -> dict[tuple[str, str], int]:
                 continue
             if it.get("key") in failed_keys:
                 continue
-            tk = _target_key(it.get("kind", "panel"), it.get("slide"), it.get("sheet_ref"))
+            tk = _target_key(
+                it.get("kind", "panel"), it.get("slide"), it.get("sheet_ref"), it.get("grid_index")
+            )
             if tk[1]:
                 seen_in_batch.add(tk)
         for tk in seen_in_batch:
@@ -320,7 +816,9 @@ def last_rendered_prompts(images: Path) -> dict[tuple[str, str], str]:
         for it in entry.get("items") or []:
             if not isinstance(it, dict) or it.get("key") in failed_keys:
                 continue
-            tk = _target_key(it.get("kind", "panel"), it.get("slide"), it.get("sheet_ref"))
+            tk = _target_key(
+                it.get("kind", "panel"), it.get("slide"), it.get("sheet_ref"), it.get("grid_index")
+            )
             if tk[1] and it.get("prompt"):
                 last[tk] = str(it["prompt"])
     return last
@@ -332,7 +830,9 @@ def audit_batch_plan(images: Path, items: list[dict]) -> list[str]:
     warnings: list[str] = []
     seen: set[tuple[str, str]] = set()
     for it in items:
-        tk = _target_key(it.get("kind", "panel"), it.get("slide"), it.get("sheet_ref"))
+        tk = _target_key(
+            it.get("kind", "panel"), it.get("slide"), it.get("sheet_ref"), it.get("grid_index")
+        )
         if tk in seen:
             continue
         seen.add(tk)
@@ -364,15 +864,64 @@ def resolve_batch_targets(
     slides: str | None = None,
     all_slides: bool = False,
     slides_missing: bool = False,
+    variations: bool = False,
+    variations_missing: bool = False,
+    variations_all: bool = False,
+    variation_grids: int = DEFAULT_VARIATION_GRIDS,
 ) -> list[dict]:
-    """Resolve CLI target selectors into studio target dicts."""
-    modes = sum(bool(x) for x in (sheets, sheets_missing, slides, all_slides, slides_missing))
-    if modes != 1:
+    """Resolve CLI target selectors into studio target dicts.
+
+    When `variations`, `variations_missing`, or `variations_all` is set, returns
+    `{"kind": "variation_grid", "slide": N, "grid_index": g}` items (default 2
+    grids per slide = 8 sliced angle variations + 1 hero = 9 images/slide).
+    """
+    if variation_grids < 1 or variation_grids > 4:
+        raise ValueError(f"--variation-grids must be 1..4 (got {variation_grids})")
+
+    if variations and (variations_missing or variations_all):
+        raise ValueError("do not combine --variations with --variations-missing / --variations-all")
+    if variations and (sheets or sheets_missing or slides_missing):
+        raise ValueError("--variations can only be combined with --slides or --all-slides")
+    if variations and not (slides or all_slides):
+        raise ValueError("--variations requires --slides <list> or --all-slides (or use --variations-missing)")
+
+    base_modes = sum(
+        bool(x)
+        for x in (
+            sheets,
+            sheets_missing,
+            slides,
+            all_slides,
+            slides_missing,
+            variations_missing,
+            variations_all,
+        )
+    )
+    if base_modes != 1:
         raise ValueError(
             "pass exactly one of --sheets, --sheets-missing, --slides, "
-            "--all-slides, or --slides-missing"
+            "--all-slides, --slides-missing, --variations-missing, or --variations-all"
         )
     b = bundle_mod.chapter_bundle(outputs, chapter)
+    if variations_missing or variations_all or variations:
+        images = ig.images_dir(outputs, chapter)
+        if slides:
+            slide_nums = [int(x.strip()) for x in slides.split(",") if x.strip()]
+        else:
+            slide_nums = [
+                int(s["slide"])
+                for s in b.get("slides") or []
+                if variations_all or variations or s.get("panel_final")
+            ]
+        out: list[dict] = []
+        for snum in slide_nums:
+            for g in range(1, int(variation_grids) + 1):
+                if variations_missing:
+                    slices = variation_slice_filenames(snum, g)
+                    if all((images / fn).is_file() for fn in slices):
+                        continue
+                out.append({"kind": "variation_grid", "slide": snum, "grid_index": g})
+        return out
     if sheets:
         return [{"kind": "sheet", "ref": x.strip()} for x in sheets.split(",") if x.strip()]
     if sheets_missing:
@@ -394,6 +943,33 @@ def resolve_batch_targets(
         for s in b.get("slides") or []
         if not s.get("panel_final")
     ]
+
+
+def parse_variation_specs(raw_or_path: str) -> dict[int, dict[int, str]]:
+    """Load `--variations-json` mapping slide -> [grid1_prompt, grid2_prompt] or {1: ..., 2: ...}."""
+    s = str(raw_or_path or "").strip()
+    if not s:
+        raise ValueError("empty --variations-json value")
+    p = Path(s)
+    text = p.read_text(encoding="utf-8") if p.is_file() else s
+    data = json.loads(text)
+    if not isinstance(data, dict) or not data:
+        raise ValueError("--variations-json must be a non-empty JSON object mapping slide -> grid prompts")
+    parsed: dict[int, dict[int, str]] = {}
+    for raw_k, val in data.items():
+        tk = _parse_edit_spec_key(raw_k)
+        if tk[0] != "panel":
+            raise ValueError(f"--variations-json key {raw_k!r} must be a slide number (e.g. '2' or 'slide_02')")
+        snum = int(tk[1])
+        if isinstance(val, list):
+            parsed[snum] = {i + 1: str(v).strip() for i, v in enumerate(val) if str(v).strip()}
+        elif isinstance(val, dict):
+            parsed[snum] = {int(gk): str(gv).strip() for gk, gv in val.items() if str(gv).strip()}
+        elif isinstance(val, str) and val.strip():
+            parsed[snum] = {1: val.strip()}
+        else:
+            raise ValueError(f"--variations-json[{raw_k!r}] must be a prompt string, list, or {{grid_index: prompt}}")
+    return parsed
 
 
 def _parse_edit_spec_key(raw_key: str) -> tuple[str, str]:
@@ -453,6 +1029,7 @@ def build_batch_plan(
     edit_from: Path | str | None = None,
     edit_note: str = "",
     edit_specs: dict[str, dict] | None = None,
+    variation_specs: dict[int, dict[int, str]] | None = None,
 ) -> tuple[list[dict], list[str], dict[str, Path]]:
     """Resolve, prescan, and plan all batch items before any upload or spend.
 
@@ -510,14 +1087,26 @@ def build_batch_plan(
     paid_rounds = count_paid_rounds(images)
 
     plan_prompts: dict[int, str] = {}
+    plan_variation_grids: dict[int, dict[int, str]] = {}
     rp_path = Path(outputs) / chapter / f"comic_render_plan_{chapter}.json"
     if rp_path.is_file():
         try:
             rp_raw = json.loads(rp_path.read_text(encoding="utf-8"))
             for s in (rp_raw.get("slides") or []) if isinstance(rp_raw, dict) else []:
-                if isinstance(s, dict) and s.get("slide") is not None and s.get("muse_prompt"):
-                    plan_prompts[int(s["slide"])] = str(s["muse_prompt"])
-        except (json.JSONDecodeError, OSError):
+                if isinstance(s, dict) and s.get("slide") is not None:
+                    sn = int(s["slide"])
+                    if s.get("muse_prompt"):
+                        plan_prompts[sn] = str(s["muse_prompt"])
+                    vgs = s.get("variation_grids")
+                    if isinstance(vgs, list) and vgs:
+                        plan_variation_grids[sn] = {
+                            i + 1: str(v).strip() for i, v in enumerate(vgs) if str(v).strip()
+                        }
+                    elif isinstance(vgs, dict) and vgs:
+                        plan_variation_grids[sn] = {
+                            int(gk): str(gv).strip() for gk, gv in vgs.items() if str(gv).strip()
+                        }
+        except (json.JSONDecodeError, OSError, ValueError):
             pass
 
     aerial_scene_refs: set[str] = set()
@@ -541,6 +1130,68 @@ def build_batch_plan(
     unique_refs: dict[str, Path] = {}
 
     for target in targets:
+        if target.get("kind") == "variation_grid":
+            snum = int(target["slide"])
+            gidx = int(target.get("grid_index") or 1)
+            s_entry = slides_by_num.get(snum)
+            if not s_entry:
+                fatals.append(f"Slide {snum}: not found in chapter bundle")
+                continue
+            hero_path = ig.panel_final(images, snum)
+            if hero_path is None or not hero_path.is_file():
+                fatals.append(
+                    f"Slide {snum} grid {gidx}: missing finalized hero "
+                    f"slide_{snum:02d}_final.jpg (finalize hero slide first)"
+                )
+                continue
+            hero_resolved = hero_path.resolve()
+            tk = _target_key("variation_grid", snum, None, gidx)
+            spent = paid_rounds.get(tk, 0)
+            if max_rounds and max_rounds > 0 and spent >= max_rounds:
+                fatals.append(
+                    f"Slide {snum} grid {gidx}: already spent {spent}/{max_rounds} "
+                    "paid rounds (pass --max-rounds 0 to override)"
+                )
+                continue
+            next_round = spent + 1
+            custom_p = ""
+            if variation_specs and snum in variation_specs and gidx in variation_specs[snum]:
+                custom_p = variation_specs[snum][gidx]
+            elif snum in plan_variation_grids and gidx in plan_variation_grids[snum]:
+                custom_p = plan_variation_grids[snum][gidx]
+            sent_text = build_variation_grid_prompt(
+                s_entry,
+                gidx,
+                custom_prompt=custom_p,
+                extra=extra,
+            )
+            unique_refs[str(hero_resolved)] = hero_resolved
+            dest_file = variation_grid_filename(snum, gidx)
+            req_key = f"slide_{snum:02d}_grid_{gidx}"
+            items.append({
+                "key": req_key,
+                "kind": "variation_grid",
+                "label": f"Slide {snum} (Grid {gidx})",
+                "slide": snum,
+                "sheet_ref": None,
+                "grid_index": gidx,
+                "aspect": "16:9",
+                "model": model,
+                "image_size": image_size,
+                "dest_file": dest_file,
+                "sliced_files": variation_slice_filenames(snum, gidx),
+                "candidate_index": gidx,
+                "round": next_round,
+                "prompt": sent_text,
+                "file_override": "",
+                "refs": [],
+                "ref_kinds": {},
+                "edit_from": str(hero_resolved),
+                "edit_from_name": hero_resolved.name,
+                "edit_base_label": VARIATION_HERO_LABEL,
+            })
+            continue
+
         try:
             resolved = h._resolve_target(outputs, chapter, target)
         except (ValueError, KeyError) as e:
@@ -736,6 +1387,7 @@ def build_jsonl_lines(
             file_uri_refs=file_uri_refs,
             ref_kinds=item.get("ref_kinds"),
             edit_base_file_uri=edit_base_file_uri,
+            edit_base_label=item.get("edit_base_label"),
         )
         lines.append(json.dumps({"key": item["key"], "request": req_body}, ensure_ascii=False))
     return "\n".join(lines) + "\n"
@@ -785,13 +1437,28 @@ def save_batch_results(
             continue
         dest = Path(images) / meta["dest_file"]
         ig._save_image_bytes(base64.b64decode(b64), dest)
-        saved.append({
+        saved_row = {
             "key": key,
             "label": meta["label"],
             "file": meta["dest_file"],
             "path": str(dest),
-        })
-        if meta.get("kind") == "panel" and meta.get("slide") is not None:
+        }
+        if meta.get("kind") == "variation_grid" and meta.get("slide") is not None:
+            gidx = int(meta.get("grid_index") or 1)
+            try:
+                slices = slice_grid_2x2(
+                    dest, Path(images), slide=int(meta["slide"]), grid_index=gidx
+                )
+                saved_row["sliced_files"] = [s["file"] for s in slices]
+                saved_row["sliced_dims"] = [s["dims"] for s in slices]
+            except Exception as exc:
+                errors.append({
+                    "key": key,
+                    "label": meta["label"],
+                    "error": f"grid saved to {dest.name} but slicing failed: {exc}",
+                })
+        saved.append(saved_row)
+        if meta.get("kind") in ("panel", "variation_grid") and meta.get("slide") is not None:
             ref_names = [n for n, _ in meta.get("refs") or []]
             log_rec = {
                 "at": time.time(),
@@ -799,6 +1466,7 @@ def save_batch_results(
                 "model": entry.get("model"),
                 "size": entry.get("image_size"),
                 "aspect": meta.get("aspect"),
+                "kind": meta.get("kind"),
                 "transport": "batchGenerateContent",
                 "batch_name": entry.get("batch_name"),
                 "file_attached": ref_names,
@@ -809,12 +1477,27 @@ def save_batch_results(
                 "prompt": meta.get("prompt", ""),
                 "file_override": meta.get("file_override", ""),
             }
+            if meta.get("grid_index") is not None:
+                log_rec["grid_index"] = int(meta["grid_index"])
+            if saved_row.get("sliced_files"):
+                log_rec["sliced_files"] = saved_row["sliced_files"]
             if meta.get("edit_from"):
                 log_rec["edit_from"] = meta["edit_from"]
                 if meta.get("edit_note"):
                     log_rec["edit_note"] = meta["edit_note"]
             ig.log_panel(Path(images), int(meta["slide"]), log_rec)
-    return {"saved": saved, "errors": errors}
+    usage_summary = summarize_usage(rows, str(entry.get("model") or ""))
+    out = {"saved": saved, "errors": errors, "usage_summary": usage_summary}
+    sliced_slides = sorted({
+        int(it["slide"])
+        for it in (entry.get("items") or [])
+        if it.get("kind") == "variation_grid" and it.get("slide") is not None
+    })
+    if sliced_slides and any(s.get("sliced_files") for s in saved):
+        out["variation_audit"] = audit_chapter_variations(
+            Path(images), slides=sliced_slides, write_report=True
+        )
+    return out
 
 
 # --- Programmatic submit & collect helpers ------------------------------------
@@ -939,6 +1622,8 @@ def collect_batch_entry(
     entry["collected"] = True
     entry["collected_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     entry["failed_keys"] = [e["key"] for e in res["errors"] if e.get("key")]
+    if res.get("usage_summary") and res["usage_summary"].get("responses_with_usage"):
+        entry["usage_summary"] = res["usage_summary"]
     write_ledger(images, ledger)
     report = {
         "batch_name": entry["batch_name"],
@@ -949,6 +1634,17 @@ def collect_batch_entry(
         "saved": res["saved"],
         "errors": res["errors"],
     }
+    if res.get("usage_summary") and res["usage_summary"].get("responses_with_usage"):
+        report["usage_summary"] = res["usage_summary"]
+    if res.get("variation_audit"):
+        va = res["variation_audit"]
+        report["variation_audit"] = {
+            "slides_audited": va["slides_audited"],
+            "total_variations": va["total_variations"],
+            "kept_count": va["kept_count"],
+            "flagged_count": va["flagged_count"],
+            "audit_file": str(Path(images) / VARIATIONS_AUDIT_FILE),
+        }
     return (0 if not res["errors"] else 1), report
 
 
@@ -964,6 +1660,10 @@ def cmd_submit(args) -> int:
             slides=args.slides,
             all_slides=args.all_slides,
             slides_missing=args.slides_missing,
+            variations=args.variations,
+            variations_missing=args.variations_missing,
+            variations_all=args.variations_all,
+            variation_grids=args.variation_grids,
         )
     except ValueError as e:
         print(f"bad invocation: {e}", file=sys.stderr)
@@ -973,6 +1673,14 @@ def cmd_submit(args) -> int:
         print(json.dumps({"chapter": args.chapter, "targets": 0, "note": "nothing to submit"}))
         return 0
 
+    is_variation_mode = targets[0].get("kind") == "variation_grid"
+    if is_variation_mode and (args.edit_from or args.edit_note or args.edits_json):
+        print(
+            "bad invocation: variation grid mode cannot be combined with "
+            "--edit-from / --edit-note / --edits-json",
+            file=sys.stderr,
+        )
+        return 2
     if args.edits_json and (args.edit_from or args.edit_note):
         print("bad invocation: --edits-json cannot be combined with --edit-from / --edit-note", file=sys.stderr)
         return 2
@@ -994,10 +1702,23 @@ def cmd_submit(args) -> int:
             print(f"bad --edits-json: {e}", file=sys.stderr)
             return 2
 
+    variation_specs = None
+    if args.variations_json:
+        try:
+            variation_specs = parse_variation_specs(args.variations_json)
+        except (ValueError, json.JSONDecodeError, OSError) as e:
+            print(f"bad --variations-json: {e}", file=sys.stderr)
+            return 2
+
     model = ig.gemini_image_model(args.model)
-    image_size = ig.gemini_image_size(args.image_size)
+    if is_variation_mode:
+        # Variation 2x2 grids default to 2K (2752x1536 -> four ~1360x758 panels)
+        # even when GEMINI_IMAGE_SIZE=1K for heroes/sheets.
+        image_size = (args.image_size or "").strip() or DEFAULT_VARIATION_IMAGE_SIZE
+    else:
+        image_size = ig.gemini_image_size(args.image_size)
     images = ig.images_dir(outputs, args.chapter)
-    use_smart_count = bool(args.smart_count and args.count is None)
+    use_smart_count = bool(args.smart_count and args.count is None and not is_variation_mode)
     if args.count is not None:
         count = args.count
     elif targets[0]["kind"] == "sheet":
@@ -1024,6 +1745,7 @@ def cmd_submit(args) -> int:
         edit_from=args.edit_from,
         edit_note=args.edit_note,
         edit_specs=edit_specs,
+        variation_specs=variation_specs,
     )
     warnings = audit_batch_plan(images, items)
     inferred_round = args.round or max((int(it.get("round") or 1) for it in items), default=1)
@@ -1040,13 +1762,23 @@ def cmd_submit(args) -> int:
         "planned_requests": len(items),
         "unique_ref_uploads": len(unique_refs),
         "planned_files": [
-            {"key": it["key"], "label": it["label"], "file": it["dest_file"], "round": it["round"]}
+            {
+                "key": it["key"],
+                "label": it["label"],
+                "file": it["dest_file"],
+                "round": it["round"],
+                **({"sliced_files": it["sliced_files"]} if it.get("sliced_files") else {}),
+            }
             for it in items
         ],
         "warnings": warnings,
         "fatal": fatals,
         "live": bool(args.live),
     }
+    if is_variation_mode:
+        summary["variation_grids_per_slide"] = args.variation_grids
+        summary["expected_sliced_variations"] = len(items) * 4
+        summary["total_images_per_slide"] = 1 + args.variation_grids * 4
     if args.edit_from:
         summary["edit_from"] = args.edit_from
         if args.edit_note:
@@ -1167,6 +1899,83 @@ def cmd_collect(args) -> int:
     return rc
 
 
+def cmd_slice(args) -> int:
+    """Deterministically slice existing `slide_NN_grid_G.jpg` grids in studio_images/ ($0)."""
+    import re
+    try:
+        _, outputs = server_mod.resolve_mythology(args.mythology)
+    except ValueError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    images = ig.images_dir(outputs, args.chapter)
+    wanted_slides = None
+    if args.slides:
+        try:
+            wanted_slides = {int(x.strip()) for x in args.slides.split(",") if x.strip()}
+        except ValueError:
+            print(f"bad --slides: {args.slides}", file=sys.stderr)
+            return 2
+    sliced_all: list[dict] = []
+    for p in sorted(images.glob("slide_*_grid_*.jpg")):
+        m = re.match(r"^slide_(\d+)_grid_(\d+)\.jpg$", p.name)
+        if not m:
+            continue
+        snum, gidx = int(m.group(1)), int(m.group(2))
+        if wanted_slides is not None and snum not in wanted_slides:
+            continue
+        out = slice_grid_2x2(p, images, slide=snum, grid_index=gidx)
+        sliced_all.append({
+            "grid": p.name,
+            "slide": snum,
+            "grid_index": gidx,
+            "sliced": [s["file"] for s in out],
+            "dims": [s["dims"] for s in out],
+        })
+    audit = None
+    if sliced_all:
+        audit = audit_chapter_variations(
+            images, slides=sorted({r["slide"] for r in sliced_all}), write_report=True
+        )
+    print(json.dumps({
+        "chapter": args.chapter,
+        "grids_sliced": len(sliced_all),
+        "variations_written": len(sliced_all) * 4,
+        "results": sliced_all,
+        **({"variation_audit": {
+            "kept_count": audit["kept_count"],
+            "flagged_count": audit["flagged_count"],
+            "audit_file": str(images / VARIATIONS_AUDIT_FILE),
+        }} if audit else {}),
+    }, indent=2))
+    return 0
+
+
+def cmd_audit_variations(args) -> int:
+    """Run deterministic $0 perceptual distinctness check across sliced slide variations."""
+    try:
+        _, outputs = server_mod.resolve_mythology(args.mythology)
+    except ValueError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    images = ig.images_dir(outputs, args.chapter)
+    slide_list = None
+    if args.slides:
+        try:
+            slide_list = [int(x.strip()) for x in args.slides.split(",") if x.strip()]
+        except ValueError:
+            print(f"bad --slides: {args.slides}", file=sys.stderr)
+            return 2
+    report = audit_chapter_variations(
+        images,
+        slides=slide_list,
+        max_struct_ncc=args.max_struct_ncc,
+        max_edge_ncc=args.max_edge_ncc,
+        write_report=not args.no_write,
+    )
+    print(json.dumps(report, indent=2))
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(
         description="MythologyMuse Gemini Batch API image generator (50% off)"
@@ -1183,8 +1992,18 @@ def main(argv=None) -> int:
     p_sub.add_argument("--all-slides", action="store_true", help="every slide in the chapter")
     p_sub.add_argument("--slides-missing", action="store_true",
                        help="slides without a slide_NN_final.jpg (R1 or R2/R3 QA fixes)")
+    p_sub.add_argument("--variations", action="store_true",
+                       help="generate multi-angle 2x2 variation grids for --slides / --all-slides (requires finalized hero)")
+    p_sub.add_argument("--variations-missing", action="store_true",
+                       help="all finalized slides missing any sliced 2x2 variation grids (default 2x 2K grids = 9 images/slide)")
+    p_sub.add_argument("--variations-all", action="store_true",
+                       help="all finalized slides: submit 2x2 variation grids even if slices already exist")
+    p_sub.add_argument("--variation-grids", type=int, default=DEFAULT_VARIATION_GRIDS,
+                       help=f"number of 2x2 grids per slide in variation mode (default: {DEFAULT_VARIATION_GRIDS} -> {1 + DEFAULT_VARIATION_GRIDS * 4} images/slide)")
+    p_sub.add_argument("--variations-json", default=None,
+                       help="optional JSON path or inline JSON mapping slide -> [grid1_prompt, grid2_prompt] to override default Pack A/B angles")
     p_sub.add_argument("--count", type=int, default=None,
-                       help="candidates per target (default: 2 for R1 sheets, 1 for R2+ sheets and all slides)")
+                       help="candidates per target (default: 2 for R1 sheets, 1 for R2+ sheets, slides, and variation grids)")
     p_sub.add_argument("--smart-count", action="store_true",
                        help="allocate 2 candidates on R1 panels with >= 3 character refs, 1 on simpler panels and R2+ retries")
     p_sub.add_argument("--edit-from", default=None,
@@ -1194,8 +2013,9 @@ def main(argv=None) -> int:
     p_sub.add_argument("--edits-json", default=None,
                        help="JSON file path or inline JSON mapping target ('13', 'slide_13', or sheet ref) -> {edit_from, edit_note?} for mixed multi-target surgical batch edits")
     p_sub.add_argument("--model", default=None,
-                       help="Gemini image model (default: GEMINI_IMAGE_MODEL or gemini-3.1-flash-image)")
-    p_sub.add_argument("--image-size", default=None, help="0.5K|1K|2K|4K (default: 1K)")
+                       help=f"Gemini image model (default: GEMINI_IMAGE_MODEL or {ig.DEFAULT_GEMINI_IMAGE_MODEL})")
+    p_sub.add_argument("--image-size", default=None,
+                       help="0.5K|1K|2K|4K (default: 1K for sheets/heroes, 2K for variation grids)")
     p_sub.add_argument("--extra", default="")
     p_sub.add_argument("--allow-missing-refs", action="store_true")
     p_sub.add_argument("--max-rounds", type=int, default=DEFAULT_MAX_ROUNDS,
@@ -1219,11 +2039,30 @@ def main(argv=None) -> int:
     p_col.add_argument("--wait", action="store_true", help="poll until the batch completes")
     p_col.add_argument("--poll-s", type=int, default=15)
 
+    p_sl = sub.add_parser("slice", help="deterministically slice existing 2x2 variation grids into slide_NN_var_XX.jpg ($0)")
+    p_sl.add_argument("--mythology", default="mythologies/ramayana_dutt")
+    p_sl.add_argument("--chapter", required=True)
+    p_sl.add_argument("--slides", default=None, help="optional comma-separated slide numbers to slice")
+
+    p_au = sub.add_parser("audit-variations", help="measure perceptual distinctness of sliced variations and write variations_audit.json ($0)")
+    p_au.add_argument("--mythology", default="mythologies/ramayana_dutt")
+    p_au.add_argument("--chapter", required=True)
+    p_au.add_argument("--slides", default=None, help="optional comma-separated slide numbers to audit")
+    p_au.add_argument("--max-struct-ncc", type=float, default=VARIATION_MAX_STRUCT_NCC,
+                      help=f"near-duplicate grayscale structural NCC threshold (default {VARIATION_MAX_STRUCT_NCC})")
+    p_au.add_argument("--max-edge-ncc", type=float, default=VARIATION_MAX_EDGE_NCC,
+                      help=f"near-duplicate edge-map NCC threshold (default {VARIATION_MAX_EDGE_NCC})")
+    p_au.add_argument("--no-write", action="store_true", help="print report without updating variations_audit.json")
+
     args = ap.parse_args(argv)
     if args.cmd == "submit":
         return cmd_submit(args)
     if args.cmd == "status":
         return cmd_status(args)
+    if args.cmd == "slice":
+        return cmd_slice(args)
+    if args.cmd == "audit-variations":
+        return cmd_audit_variations(args)
     return cmd_collect(args)
 
 

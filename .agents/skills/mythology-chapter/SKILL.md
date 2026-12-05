@@ -59,4 +59,4 @@ This spends **\$0 on `MUSE_API_KEY`** and keeps the parent conversation clean.
 4. On completion, report concisely from the workflow's printed JSON summary:
    - Completed / skipped stages and file count.
    - Creator, judge, and fast agent call counts, new entities added, and any inline prescan repairs.
-   - Next explicit commands (audio TTS via `tools/generate_audio_gemini.py`, all-batch 50%-off image art loop via `tools/pretrim.py` + `tools/gemini_image_batch.py` for Round 1 and post-QA Round 2-3 batches).
+   - Next explicit commands (audio TTS via `tools/generate_audio_gemini.py`, all-batch 50%-off image art loop via `tools/pretrim.py` + `tools/gemini_image_batch.py` on `gemini-nano-banana-2.1` for hero rounds, post-finalization 2x `2K` `2x2` variation grids via `tools/gemini_image_batch.py submit --chapter <id> --variations-missing --live --wait` for 9 images/slide, and video assembly via `tools/build_video.py`).

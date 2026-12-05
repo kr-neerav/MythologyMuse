@@ -69,6 +69,11 @@ GRAIN_DEFAULT = 0
 
 MOTIONS = ("kenburns", "static", "cinematic")
 TRANSITIONS = ("xfade", "cut")
+CLIP_LOOPS = ("xfade", "pingpong", "raw")
+CLIP_LOOP_DEFAULT = "xfade"
+CLIP_LOOP_FADE_DEFAULT_S = 0.75
+MIN_VARIATION_SHOT_S = 2.5
+VIDEO_EXTS = (".mp4", ".mov", ".mkv", ".webm")
 
 
 def parse_size(text: str) -> tuple[int, int]:
@@ -140,7 +145,7 @@ def xfade_offsets(seg_durs: list[float], fade_s: float) -> list[float]:
 def _scale_crop(width: int, height: int) -> str:
     """Scale to cover WxH in BT.709 TV range and crop with headroom bias."""
     return (
-        f"scale={width}:{height}:force_original_aspect_ratio=increase:"
+        f"scale={width}:{height}:flags=lanczos:force_original_aspect_ratio=increase:"
         f"out_color_matrix=bt709:out_range=tv,"
         f"crop={width}:{height}:(iw-ow)/2:(ih-oh)*{HEADROOM_CROP_Y}"
     )
@@ -189,12 +194,27 @@ def kenburns_exprs(i: int, frames: int) -> tuple[str, str, str]:
             f"((iw-iw/zoom)*(1-{p}))+{sway_x}", f"{cy}+{sway_y}")
 
 
+def video_segment_chain(width: int, height: int, fps: int,
+                        n_frames: int,
+                        grain: int = GRAIN_DEFAULT) -> str:
+    """ffmpeg -vf body trimming a looped slide video clip to exact n_frames."""
+    grain_part = f",noise=alls={grain}:allf=t" if grain > 0 else ""
+    return (
+        f"{_scale_crop(width, height)},"
+        f"fps={fps},setsar=1,settb=1/{fps},format=yuv420p,"
+        f"trim=start_frame=0:end_frame={n_frames},setpts=PTS-STARTPTS"
+        f"{grain_part}"
+    )
+
+
 def segment_chain(i: int, motion: str, duration_s: float,
                   width: int, height: int, fps: int,
                   n_frames: int | None = None,
                   grain: int = GRAIN_DEFAULT) -> str:
-    """ffmpeg -vf body turning still input [i:v] into an exact-frame clip."""
+    """ffmpeg -vf body turning input [i:v] (still or looping video) into an exact-frame clip."""
     nf = n_frames if n_frames is not None else frames_for(duration_s, fps)
+    if motion == "video":
+        return video_segment_chain(width, height, fps, nf, grain=grain)
     if motion == "static":
         return (
             f"{_scale_crop(width, height)},"
@@ -219,15 +239,34 @@ def expand_shots(segments: list[dict],
                  motion: str = "kenburns") -> list[dict]:
     """Split over-long motion segments into ~max_shot_s shots.
 
-    Static holds and establishing B-roll shots are never split (splitting a
-    static slide only creates redundant inputs and self-dissolves). Hysteresis
-    keeps holds up to 1.25 * max_shot_s intact, and the last sub-shot takes any
-    rounding remainder so no milliseconds leak.
+    Static holds, establishing B-roll shots, and looping video clips are never
+    split (splitting a looping video resets it to frame 0 mid-narration).
+    Consecutive segments backed by the same looping video clip are coalesced
+    into one continuous shot so multi-chunk holds never reset or dissolve onto
+    themselves. Hysteresis keeps holds up to 1.25 * max_shot_s intact, and the
+    last sub-shot takes any rounding remainder so no milliseconds leak.
     """
     shots: list[dict] = []
     threshold = max_shot_s * SPLIT_HYSTERESIS
     for s in segments:
         dur = float(s["duration_s"])
+        if s.get("video"):
+            if shots and shots[-1].get("video") == s["video"]:
+                prev = shots[-1]
+                prev["duration_s"] = round(prev["duration_s"] + dur, 3)
+                if "end_s" in s:
+                    prev["end_s"] = s["end_s"]
+                if s.get("chunk") is not None:
+                    prev_chunks = prev.get("chunks") or (
+                        [prev["chunk"]] if prev.get("chunk") is not None else []
+                    )
+                    if s["chunk"] not in prev_chunks:
+                        prev_chunks = [*prev_chunks, s["chunk"]]
+                    prev["chunks"] = prev_chunks
+                continue
+            shots.append({**s, "duration_s": round(dur, 3),
+                          "shot": 1, "shots": 1})
+            continue
         if (s.get("type") == "establishing"
                 or shot_motion(s, motion) == "static"
                 or dur <= threshold):
@@ -357,8 +396,10 @@ def build_filter(seg_durs: list[float], motion: str, transition: str,
 
 
 def shot_motion(shot: dict, motion: str) -> str:
-    """Per-shot move: discussion shots hold still under kenburns,
-    narration scenes use the requested --motion."""
+    """Per-shot move: video-backed slides loop directly, discussion shots hold
+    still under kenburns, narration scenes use the requested --motion."""
+    if shot.get("video"):
+        return "video"
     if motion == "kenburns" and shot.get("kind") == "discussion":
         return "static"
     return motion
@@ -445,8 +486,10 @@ def cinematic_exprs(shot_num: int, total_shots: int, i: int,
 def cinematic_segment_chain(i: int, shot: dict, width: int,
                             height: int, fps: int,
                             n_frames: int | None = None) -> str:
-    """Per-shot zoompan filter string for --motion cinematic."""
+    """Per-shot filter string for --motion cinematic (looping video or zoompan)."""
     nf = n_frames if n_frames is not None else frames_for(shot["duration_s"], fps)
+    if shot.get("video"):
+        return video_segment_chain(width, height, fps, nf, grain=0)
     z, x, y = cinematic_exprs(
         shot.get("shot", 1),
         shot.get("shots", 1),
@@ -852,8 +895,244 @@ def resolve_audio(chapter_dir: Path, chapter: str, lang: str,
     return tracks, []
 
 
+def find_slide_video(chapter_dir: Path, image_rel: str,
+                     slide: int | None) -> str | None:
+    """Locate a matching looping slide video under ``studio_videos/`` if present."""
+    vdir = chapter_dir / "studio_videos"
+    if not vdir.is_dir():
+        return None
+    candidates: list[str] = []
+    if isinstance(slide, int) and slide > 0:
+        for ext in VIDEO_EXTS:
+            candidates.append(f"slide_{slide:02d}{ext}")
+            candidates.append(f"slide_{slide}{ext}")
+    m_sheet = re.search(r"sheet_(.+)_final\.[a-zA-Z0-9]+$", image_rel or "")
+    if m_sheet:
+        for ext in VIDEO_EXTS:
+            candidates.append(f"sheet_{m_sheet.group(1)}{ext}")
+    for name in candidates:
+        cand = vdir / name
+        if cand.is_file() and cand.stat().st_size > 0:
+            return f"studio_videos/{name}"
+    return None
+
+
+def _flagged_variations(chapter_dir: Path, slide: int) -> set[str]:
+    """Read flagged near-duplicate filenames for `slide` from `variations_audit.json` if present."""
+    audit_path = chapter_dir / "studio_images" / "variations_audit.json"
+    if not audit_path.is_file():
+        return set()
+    try:
+        raw = json.loads(audit_path.read_text(encoding="utf-8"))
+        slides_map = raw.get("slides") if isinstance(raw, dict) else None
+        srec = slides_map.get(str(int(slide))) if isinstance(slides_map, dict) else None
+        flagged = srec.get("flagged") if isinstance(srec, dict) else None
+        return {str(fn) for fn in (flagged or []) if fn}
+    except (json.JSONDecodeError, OSError, ValueError):
+        return set()
+
+
+def interleave_variations(indexed: list[tuple[int, str]]) -> list[str]:
+    """Interleave Pack A (tight/character: 1..4) and Pack B (spatial/cutaway: 5..8).
+
+    Paired with the establishing hero at index 0, this alternates shot scales on
+    every cut: Hero(WS) -> var_01(CU) -> var_05(Low) -> var_02(OTS) ->
+    var_06(High) -> var_03(Counter-CU) -> var_07(Foreground) -> var_04(ECU) ->
+    var_08(Cutaway).
+    """
+    pack_a = [rel for idx, rel in indexed if ((idx - 1) // 4) % 2 == 0]
+    pack_b = [rel for idx, rel in indexed if ((idx - 1) // 4) % 2 == 1]
+    out: list[str] = []
+    for i in range(max(len(pack_a), len(pack_b))):
+        if i < len(pack_a):
+            out.append(pack_a[i])
+        if i < len(pack_b):
+            out.append(pack_b[i])
+    return out
+
+
+def find_slide_variations(
+    chapter_dir: Path,
+    slide: int | None,
+    *,
+    skip_flagged: bool = True,
+    interleave: bool = True,
+) -> list[str]:
+    """Locate sliced multi-angle variation images (`studio_images/slide_NN_var_XX.jpg`).
+
+    Skips near-duplicates flagged in `variations_audit.json` by default and
+    interleaves Pack A (tight) with Pack B (spatial/cutaway) so consecutive
+    video cuts alternate shot scale and camera position.
+    """
+    if not isinstance(slide, int) or slide <= 0:
+        return []
+    idir = chapter_dir / "studio_images"
+    if not idir.is_dir():
+        return []
+    flagged = _flagged_variations(chapter_dir, slide) if skip_flagged else set()
+    pat = re.compile(rf"^slide_{slide:02d}_var_(\d+)\.(?:jpg|jpeg|png)$", re.I)
+    found: list[tuple[int, str]] = []
+    for p in idir.iterdir():
+        if not p.is_file() or p.stat().st_size <= 0:
+            continue
+        if p.name in flagged:
+            continue
+        m = pat.match(p.name)
+        if m:
+            found.append((int(m.group(1)), f"studio_images/{p.name}"))
+    found.sort(key=lambda t: t[0])
+    if interleave:
+        return interleave_variations(found)
+    return [rel for _, rel in found]
+
+
+def probe_video_info(path: Path) -> tuple[float, int]:
+    """Return (duration_s, approx_fps) via ffprobe, falling back to (8.0, 24)."""
+    if shutil.which("ffprobe") is None:
+        return 8.0, 24
+    proc = subprocess.run(
+        [
+            "ffprobe", "-v", "error", "-select_streams", "v:0",
+            "-show_entries", "stream=duration,r_frame_rate",
+            "-of", "csv=p=0", str(path),
+        ],
+        capture_output=True, text=True,
+    )
+    if proc.returncode != 0 or not proc.stdout.strip():
+        return 8.0, 24
+    parts = [p.strip() for p in proc.stdout.strip().splitlines()[0].split(",")]
+    fps = 24
+    dur = 8.0
+    for token in parts:
+        if "/" in token:
+            try:
+                num, den = token.split("/", 1)
+                val = float(num) / float(den)
+                if 1.0 <= val <= 120.0:
+                    fps = round(val)
+            except (ValueError, ZeroDivisionError):
+                pass
+        else:
+            try:
+                val = float(token)
+                if val > 0:
+                    dur = val
+            except ValueError:
+                pass
+    return dur, fps
+
+
+def build_loop_filter(total_frames: int, width: int, height: int, fps: int,
+                      clip_loop: str = CLIP_LOOP_DEFAULT,
+                      loop_fade_s: float = CLIP_LOOP_FADE_DEFAULT_S) -> str:
+    """Build an ffmpeg -filter_complex turning one clip into a seamless loop."""
+    norm = (
+        f"{_scale_crop(width, height)},"
+        f"fps={fps},setsar=1,settb=1/{fps},format=yuv420p"
+    )
+    if clip_loop == "xfade" and loop_fade_s > 0.0:
+        fade_f = round(loop_fade_s * fps)
+        max_fade_f = total_frames // 4
+        fade_f = min(fade_f, max_fade_f)
+        if fade_f >= 2 and total_frames > 2 * fade_f:
+            fade_actual = fade_f / float(fps)
+            offset_actual = (total_frames - 2 * fade_f) / float(fps)
+            return (
+                f"[0:v]{norm},split=2[a][b];"
+                f"[a]trim=start_frame={fade_f}:end_frame={total_frames},"
+                f"setpts=PTS-STARTPTS[main];"
+                f"[b]trim=start_frame=0:end_frame={fade_f},"
+                f"setpts=PTS-STARTPTS[head];"
+                f"[main][head]xfade=transition=fade:"
+                f"duration={fade_actual:.6f}:offset={offset_actual:.6f},"
+                f"settb=1/{fps},setpts=PTS-STARTPTS,{_bt709_vui()}[vout]"
+            )
+    if clip_loop == "pingpong" and total_frames >= 4:
+        return (
+            f"[0:v]{norm},split=2[fwd][revin];"
+            f"[revin]trim=start_frame=1:end_frame={total_frames - 1},"
+            f"setpts=PTS-STARTPTS,reverse,setpts=PTS-STARTPTS[rev];"
+            f"[fwd][rev]concat=n=2:v=1:a=0,settb=1/{fps},"
+            f"setpts=PTS-STARTPTS,{_bt709_vui()}[vout]"
+        )
+    return f"[0:v]{norm},setpts=PTS-STARTPTS,{_bt709_vui()}[vout]"
+
+
+def prepare_video_loop(chapter_dir: Path, video_rel: str,
+                       width: int, height: int, fps: int,
+                       clip_loop: str = CLIP_LOOP_DEFAULT,
+                       loop_fade_s: float = CLIP_LOOP_FADE_DEFAULT_S
+                       ) -> tuple[Path | None, str]:
+    """Normalize and wrap one slide video into a cached seamless loop MP4."""
+    src = chapter_dir / video_rel
+    if not src.is_file():
+        return None, f"missing slide video: {video_rel}"
+    st = src.stat()
+    fade_f = round(max(0.0, loop_fade_s) * fps) if clip_loop == "xfade" else 0
+    cache_dir = chapter_dir / "studio_videos" / "_loops"
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    cache_name = (
+        f"{src.stem}_{clip_loop}_{fade_f}f_{width}x{height}_{fps}fps_"
+        f"{st.st_size}_{st.st_mtime_ns}.mp4"
+    )
+    out_path = cache_dir / cache_name
+    if out_path.is_file() and out_path.stat().st_size > 0:
+        return out_path, ""
+
+    dur_s, _ = probe_video_info(src)
+    total_f = max(4, round(dur_s * fps))
+    fg = build_loop_filter(total_f, width, height, fps,
+                           clip_loop=clip_loop, loop_fade_s=loop_fade_s)
+    tmp_path = cache_dir / f".{cache_name}.tmp.mp4"
+    cmd = [
+        "ffmpeg", "-y", "-v", "error", "-i", str(src),
+        "-filter_complex", fg, "-map", "[vout]", "-an",
+        "-c:v", "libx264", "-preset", "fast", "-crf", "16",
+        "-r", str(fps), "-pix_fmt", "yuv420p",
+        "-colorspace", "bt709", "-color_primaries", "bt709",
+        "-color_trc", "bt709", "-color_range", "tv",
+        str(tmp_path),
+    ]
+    proc = subprocess.run(cmd, capture_output=True, text=True)
+    if proc.returncode != 0 or not tmp_path.is_file():
+        tmp_path.unlink(missing_ok=True)
+        tail = (proc.stderr or "").strip().splitlines()[-10:]
+        return None, f"loop prep failed for {video_rel}: {' | '.join(tail)}"
+    tmp_path.replace(out_path)
+    return out_path, ""
+
+
+def prepare_shot_inputs(chapter_dir: Path, shots: list[dict],
+                        width: int, height: int, fps: int,
+                        clip_loop: str = CLIP_LOOP_DEFAULT,
+                        loop_fade_s: float = CLIP_LOOP_FADE_DEFAULT_S
+                        ) -> tuple[list[tuple[Path, bool, float]] | None, str]:
+    """Resolve each shot to (input_path, is_video, duration_s), caching loops."""
+    resolved_loops: dict[str, Path] = {}
+    inputs: list[tuple[Path, bool, float]] = []
+    for s in shots:
+        vrel = s.get("video")
+        if vrel:
+            if vrel not in resolved_loops:
+                loop_path, err = prepare_video_loop(
+                    chapter_dir, vrel, width, height, fps,
+                    clip_loop=clip_loop, loop_fade_s=loop_fade_s,
+                )
+                if loop_path is None:
+                    return None, err
+                resolved_loops[vrel] = loop_path
+            inputs.append((resolved_loops[vrel], True, float(s["duration_s"])))
+        else:
+            inputs.append((chapter_dir / s["image"], False, float(s["duration_s"])))
+    return inputs, ""
+
+
 def plan_segments(chunks: list, tracks: list[dict], chapter_dir: Path,
-                  skip_missing: bool = False
+                  skip_missing: bool = False,
+                  use_video_clips: bool = True,
+                  use_variations: bool = True,
+                  min_variation_s: float = MIN_VARIATION_SHOT_S,
+                  skip_flagged_variations: bool = True
                   ) -> tuple[list[dict] | None, list[str]]:
     """Expand mapping chunks into per-image screen segments. Returns (segs, errs).
 
@@ -861,6 +1140,13 @@ def plan_segments(chunks: list, tracks: list[dict], chapter_dir: Path,
     timeline (contiguous, covering the track) plus ``muse_prompt``/``title``
     naming what is in the still. Per-image weights come from the mapping's
     panel ``share`` values (even split when a chunk carries no panels).
+    When ``use_video_clips`` is True and a matching ``studio_videos/slide_XX.mp4``
+    exists, ``video`` is attached so the builder loops the video instead of
+    generating synthetic motion on the still.
+    Otherwise, when ``use_variations`` is True and sliced multi-angle stills
+    (``studio_images/slide_XX_var_01.jpg``..``var_08.jpg``) exist, the slide's
+    hold duration is split smoothly across the hero plus variations (capped so
+    each angle holds at least ``min_variation_s`` seconds).
     """
     by_script = {t["script_index"]: t for t in tracks}
     segments: list[dict] = []
@@ -925,6 +1211,40 @@ def plan_segments(chunks: list, tracks: list[dict], chapter_dir: Path,
             }
             if p.get("type"):
                 seg["type"] = p.get("type")
+            if use_video_clips and seg.get("type") != "establishing":
+                vrel = find_slide_video(chapter_dir, name, slide)
+                if vrel:
+                    seg["video"] = vrel
+            if (use_variations and not seg.get("video")
+                    and seg.get("type") != "establishing"):
+                vars_rel = find_slide_variations(
+                    chapter_dir, slide, skip_flagged=skip_flagged_variations
+                )
+                if vars_rel:
+                    max_angles = max(1, int(dur // max(0.5, float(min_variation_s))))
+                    picked_imgs = ([name] + vars_rel)[:max_angles]
+                    if len(picked_imgs) > 1:
+                        sub_each = round(dur / len(picked_imgs), 3)
+                        sub_cursor = start
+                        for v_idx, v_img in enumerate(picked_imgs):
+                            v_dur = (
+                                round(dur - sub_each * (len(picked_imgs) - 1), 3)
+                                if v_idx == len(picked_imgs) - 1
+                                else sub_each
+                            )
+                            v_end = round(sub_cursor + v_dur, 3)
+                            segments.append({
+                                **seg,
+                                "image": v_img,
+                                "duration_s": v_dur,
+                                "start_s": round(sub_cursor, 3),
+                                "end_s": v_end,
+                                "variation": v_idx,
+                                "variations_total": len(picked_imgs),
+                            })
+                            sub_cursor = v_end
+                        cursor = round(cursor + dur, 3)
+                        continue
             segments.append(seg)
             cursor = round(cursor + dur, 3)
     if errs:
@@ -932,13 +1252,25 @@ def plan_segments(chunks: list, tracks: list[dict], chapter_dir: Path,
     return segments, []
 
 
-def build_ffmpeg_cmd(image_paths: list[Path], audio_paths: list[Path],
+def _append_visual_input(cmd: list[str], item: Path | tuple[Path, bool, float]) -> None:
+    if isinstance(item, tuple):
+        p, is_video, dur_s = item
+        if is_video:
+            cmd += ["-stream_loop", "-1", "-t", f"{dur_s + 2.0:.3f}", "-i", str(p)]
+            return
+        cmd += ["-i", str(p)]
+        return
+    cmd += ["-i", str(item)]
+
+
+def build_ffmpeg_cmd(image_paths: list[Path | tuple[Path, bool, float]],
+                     audio_paths: list[Path],
                      filter_graph: str, out_path: Path, fps: int,
                      music_path: Path | None = None,
                      audio_label: str = "aout") -> list[str]:
     cmd = ["ffmpeg", "-y"]
-    for p in image_paths:
-        cmd += ["-i", str(p)]
+    for item in image_paths:
+        _append_visual_input(cmd, item)
     for p in audio_paths:
         cmd += ["-i", str(p)]
     if music_path is not None:
@@ -1010,7 +1342,13 @@ def build_one(myth_root: Path, chapter: str, lang: str, motion: str,
               fps: int, dry_run: bool, skip_missing: bool,
               music: str = "", music_db: float = -14.0,
               segments_spec: str = "", grain: int = GRAIN_DEFAULT,
-              normalize_audio: bool = True) -> int:
+              normalize_audio: bool = True,
+              use_video_clips: bool = True,
+              clip_loop: str = CLIP_LOOP_DEFAULT,
+              clip_loop_fade: float = CLIP_LOOP_FADE_DEFAULT_S,
+              use_variations: bool = True,
+              min_variation_s: float = MIN_VARIATION_SHOT_S,
+              skip_flagged_variations: bool = True) -> int:
     chapter_dir = assert_inside(myth_root, Path("outputs") / chapter)
     if not chapter_dir.is_dir():
         print(f"! video: no chapter dir {chapter_dir}", file=sys.stderr)
@@ -1041,7 +1379,11 @@ def build_one(myth_root: Path, chapter: str, lang: str, motion: str,
                   file=sys.stderr)
             return 2
     segments, errs = plan_segments(chunks, tracks, chapter_dir,
-                                   skip_missing=skip_missing)
+                                   skip_missing=skip_missing,
+                                   use_video_clips=use_video_clips,
+                                   use_variations=use_variations,
+                                   min_variation_s=min_variation_s,
+                                   skip_flagged_variations=skip_flagged_variations)
     if segments is None:
         for e in errs:
             print(f"! video [{lang}]: {e}", file=sys.stderr)
@@ -1073,33 +1415,48 @@ def build_one(myth_root: Path, chapter: str, lang: str, motion: str,
     graph = ";".join(gparts)
     suffix = "_preview" if segments_spec else ""
     out_path = chapter_dir / f"video_{chapter}_{lang}{suffix}.mp4"
+    video_clips_used = sum(1 for s in shots if s.get("video"))
+    variations_used = sum(1 for s in shots if int(s.get("variation") or 0) > 0)
     entry = {
         "lang": lang, "motion": motion, "transition": transition,
         "fade_s": fade,
         "fps": fps, "size": [width, height],
         "segments": shots, "segment_count": len(shots),
+        "video_clips_used": video_clips_used,
+        "variations_used": variations_used,
         "audio_total_s": round(sum(s["duration_s"] for s in segments), 3),
         "video_total_s": round(vdur, 3),
         "video_file": out_path.name, "dry_run": dry_run,
     }
+    if video_clips_used > 0:
+        entry["clip_loop"] = clip_loop
+        entry["clip_loop_fade_s"] = clip_loop_fade if clip_loop == "xfade" else 0.0
     if music_path is not None:
         entry["music"] = {"file": str(music_path), "db": music_db}
     if dry_run:
-        print(f"video [{lang}]: dry-run plan {len(shots)} shots "
+        clip_note = f" ({video_clips_used} looping video clips)" if video_clips_used else ""
+        print(f"video [{lang}]: dry-run plan {len(shots)} shots{clip_note} "
               f"over {len(segments)} segments, {vdur:.1f}s, no ffmpeg call")
     else:
         if shutil.which("ffmpeg") is None:
             print("! video: ffmpeg not found on PATH", file=sys.stderr)
             return 1
-        img_inputs = [chapter_dir / s["image"] for s in shots]
+        shot_inputs, prep_err = prepare_shot_inputs(
+            chapter_dir, shots, width, height, fps,
+            clip_loop=clip_loop, loop_fade_s=clip_loop_fade,
+        )
+        if shot_inputs is None:
+            print(f"! video [{lang}]: {prep_err}", file=sys.stderr)
+            return 1
         cmd = build_ffmpeg_cmd(
-            img_inputs,
+            shot_inputs,
             [chapter_dir / t["file"] for t in tracks],
             graph, out_path, fps, music_path=music_path,
             audio_label=audio_label)
         entry["ffmpeg_cmd"] = cmd
+        clip_note = f", {video_clips_used} video clips/{clip_loop}" if video_clips_used else ""
         print(f"video [{lang}]: rendering {len(shots)} shots "
-              f"({vdur:.1f}s, {motion}/{transition}) -> {out_path.name} ...",
+              f"({vdur:.1f}s, {motion}/{transition}{clip_note}) -> {out_path.name} ...",
               flush=True)
         proc = subprocess.run(cmd, capture_output=True, text=True)
         if proc.returncode != 0:
@@ -1143,7 +1500,13 @@ def build_dual(myth_root: Path, chapter: str, motion: str, transition: str,
                dry_run: bool, skip_missing: bool,
                music: str = "", music_db: float = -14.0,
                segments_spec: str = "", grain: int = GRAIN_DEFAULT,
-               normalize_audio: bool = True) -> int:
+               normalize_audio: bool = True,
+               use_video_clips: bool = True,
+               clip_loop: str = CLIP_LOOP_DEFAULT,
+               clip_loop_fade: float = CLIP_LOOP_FADE_DEFAULT_S,
+               use_variations: bool = True,
+               min_variation_s: float = MIN_VARIATION_SHOT_S,
+               skip_flagged_variations: bool = True) -> int:
     """One MP4 carrying both narration tracks (eng + hin), same length.
 
     The picture is cut to the longer track; the shorter is padded with
@@ -1191,9 +1554,17 @@ def build_dual(myth_root: Path, chapter: str, motion: str, transition: str,
                   file=sys.stderr)
             return 2
     segs_en, errs = plan_segments(chunks, tracks_en, chapter_dir,
-                                  skip_missing=skip_missing)
+                                  skip_missing=skip_missing,
+                                  use_video_clips=use_video_clips,
+                                  use_variations=use_variations,
+                                  min_variation_s=min_variation_s,
+                                  skip_flagged_variations=skip_flagged_variations)
     segs_hi, errs_hi = plan_segments(chunks, tracks_hi, chapter_dir,
-                                     skip_missing=skip_missing)
+                                     skip_missing=skip_missing,
+                                     use_video_clips=use_video_clips,
+                                     use_variations=use_variations,
+                                     min_variation_s=min_variation_s,
+                                     skip_flagged_variations=skip_flagged_variations)
     if segs_en is None or segs_hi is None:
         for e in (errs if segs_en is None else errs_hi):
             print(f"! video [dual]: {e}", file=sys.stderr)
@@ -1243,16 +1614,23 @@ def build_dual(myth_root: Path, chapter: str, motion: str, transition: str,
     out_path = chapter_dir / f"video_{chapter}_dual{suffix}.mp4"
     track_en = chapter_dir / f"audio_track_{chapter}_en{suffix}.wav"
     track_hi = chapter_dir / f"audio_track_{chapter}_hi{suffix}.wav"
+    video_clips_used = sum(1 for s in shots if s.get("video"))
+    variations_used = sum(1 for s in shots if int(s.get("variation") or 0) > 0)
     entry = {
         "motion": motion, "transition": transition, "fade_s": fade,
         "fps": fps, "size": [width, height], "base_lang": base_lang,
         "segments": shots, "segment_count": n,
+        "video_clips_used": video_clips_used,
+        "variations_used": variations_used,
         "en_total_s": tot_en, "hi_total_s": tot_hi,
         "video_total_s": round(vdur, 3),
         "video_file": out_path.name,
         "track_files": {"en": track_en.name, "hi": track_hi.name},
         "dry_run": dry_run,
     }
+    if video_clips_used > 0:
+        entry["clip_loop"] = clip_loop
+        entry["clip_loop_fade_s"] = clip_loop_fade if clip_loop == "xfade" else 0.0
     if music_path is not None:
         entry["music"] = {"file": str(music_path), "db": music_db}
     if dry_run:
@@ -1262,9 +1640,16 @@ def build_dual(myth_root: Path, chapter: str, motion: str, transition: str,
         if shutil.which("ffmpeg") is None:
             print("! video: ffmpeg not found on PATH", file=sys.stderr)
             return 1
+        shot_inputs, prep_err = prepare_shot_inputs(
+            chapter_dir, shots, width, height, fps,
+            clip_loop=clip_loop, loop_fade_s=clip_loop_fade,
+        )
+        if shot_inputs is None:
+            print(f"! video [dual]: {prep_err}", file=sys.stderr)
+            return 1
         cmd = ["ffmpeg", "-y"]
-        for s in shots:
-            cmd += ["-i", str(chapter_dir / s["image"])]
+        for item in shot_inputs:
+            _append_visual_input(cmd, item)
         for t in tracks_en + tracks_hi:
             cmd += ["-i", str(chapter_dir / t["file"])]
         if music_path is not None:
@@ -1282,8 +1667,9 @@ def build_dual(myth_root: Path, chapter: str, motion: str, transition: str,
                 "-map", f"[{nen_w}]", "-c:a", "pcm_s16le", str(track_en),
                 "-map", f"[{nhi_w}]", "-c:a", "pcm_s16le", str(track_hi)]
         entry["ffmpeg_cmd"] = cmd
+        clip_note = f", {video_clips_used} video clips/{clip_loop}" if video_clips_used else ""
         print(f"video [dual]: rendering {n} shots "
-              f"({vdur:.1f}s, {motion}/{transition}) -> {out_path.name} ...",
+              f"({vdur:.1f}s, {motion}/{transition}{clip_note}) -> {out_path.name} ...",
               flush=True)
         proc = subprocess.run(cmd, capture_output=True, text=True)
         if proc.returncode != 0:
@@ -1327,6 +1713,25 @@ def main(argv: list[str] | None = None) -> int:
                          "crisper art and ~30%% smaller files)")
     ap.add_argument("--no-loudnorm", action="store_true",
                     help="skip EBU R128 loudness normalization on narration")
+    ap.add_argument("--no-video-clips", action="store_true",
+                    help="ignore studio_videos/slide_XX.mp4 clips and render "
+                         "from still images only")
+    ap.add_argument("--no-variations", action="store_true",
+                    help="ignore sliced studio_images/slide_XX_var_*.jpg multi-angle "
+                         "variations and hold only slide_XX_final.jpg")
+    ap.add_argument("--include-flagged-variations", action="store_true",
+                    help="keep variations flagged as near-duplicates in variations_audit.json")
+    ap.add_argument("--min-variation-s", type=float, default=MIN_VARIATION_SHOT_S,
+                    help=f"minimum seconds per angle when cycling slide variations "
+                         f"(default {MIN_VARIATION_SHOT_S})")
+    ap.add_argument("--clip-loop", choices=CLIP_LOOPS, default=CLIP_LOOP_DEFAULT,
+                    help="how slide videos loop across long holds: xfade "
+                         "(default, smooth tail-to-head dissolve), pingpong "
+                         "(forward+reverse), or raw (direct loop)")
+    ap.add_argument("--clip-loop-fade", type=float,
+                    default=CLIP_LOOP_FADE_DEFAULT_S,
+                    help="tail-to-head dissolve overlap in seconds for "
+                         "--clip-loop xfade (default 0.75)")
     ap.add_argument("--dry-run", action="store_true",
                     help="no ffmpeg: validate inputs + write the plan only")
     ap.add_argument("--skip-missing", action="store_true",
@@ -1359,8 +1764,19 @@ def main(argv: list[str] | None = None) -> int:
     if args.grain < 0 or args.grain > 20:
         print(f"bad --grain {args.grain} (expected 0..20)", file=sys.stderr)
         return 2
+    if args.clip_loop_fade < 0.0 or args.clip_loop_fade > 3.0:
+        print(f"bad --clip-loop-fade {args.clip_loop_fade} (expected 0..3)",
+              file=sys.stderr)
+        return 2
+    if args.min_variation_s < 0.5 or args.min_variation_s > 60.0:
+        print(f"bad --min-variation-s {args.min_variation_s} (expected 0.5..60)",
+              file=sys.stderr)
+        return 2
     width, height = parse_size(args.size)
     norm = not args.no_loudnorm
+    use_clips = not args.no_video_clips
+    use_vars = not args.no_variations
+    skip_flagged = not args.include_flagged_variations
     if args.dual:
         return build_dual(myth_root, args.chapter, motion=args.motion,
                           transition=args.transition, fade_s=args.xfade_s,
@@ -1369,7 +1785,13 @@ def main(argv: list[str] | None = None) -> int:
                           skip_missing=args.skip_missing,
                           music=args.music, music_db=args.music_db,
                           segments_spec=args.segments, grain=args.grain,
-                          normalize_audio=norm)
+                          normalize_audio=norm,
+                          use_video_clips=use_clips,
+                          clip_loop=args.clip_loop,
+                          clip_loop_fade=args.clip_loop_fade,
+                          use_variations=use_vars,
+                          min_variation_s=args.min_variation_s,
+                          skip_flagged_variations=skip_flagged)
     langs = ("en", "hi") if args.lang == "both" else (args.lang,)
     return build(myth_root, args.chapter, list(langs), motion=args.motion,
                  transition=args.transition, fade_s=args.xfade_s,
@@ -1377,7 +1799,13 @@ def main(argv: list[str] | None = None) -> int:
                  dry_run=args.dry_run, skip_missing=args.skip_missing,
                  music=args.music, music_db=args.music_db,
                  segments_spec=args.segments, grain=args.grain,
-                 normalize_audio=norm)
+                 normalize_audio=norm,
+                 use_video_clips=use_clips,
+                 clip_loop=args.clip_loop,
+                 clip_loop_fade=args.clip_loop_fade,
+                 use_variations=use_vars,
+                 min_variation_s=args.min_variation_s,
+                 skip_flagged_variations=skip_flagged)
 
 
 if __name__ == "__main__":
