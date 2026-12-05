@@ -22,6 +22,7 @@ import re
 import threading
 import time
 import urllib.request
+import uuid
 from pathlib import Path
 
 STUDIO_DIR = Path(__file__).resolve().parent
@@ -467,9 +468,10 @@ def read_chain(images: Path) -> dict:
 
 
 def write_chain(images: Path, chain: dict):
-    tmp = _chain_path(images).with_suffix(".tmp")
+    chain_p = _chain_path(images)
+    tmp = chain_p.with_name(f".{chain_p.name}.{os.getpid()}.{uuid.uuid4().hex[:6]}.tmp")
     tmp.write_text(json.dumps(chain, indent=1), encoding="utf-8")
-    os.replace(tmp, _chain_path(images))
+    os.replace(tmp, chain_p)
 
 
 def sidecar_path(images: Path, safe: str) -> Path:
@@ -494,7 +496,7 @@ def log_panel(images: Path, slide: int, lineage: dict):
     except (json.JSONDecodeError, OSError):
         entries = []
     entries.append({"slide": slide, **lineage})
-    tmp = log.with_suffix(".tmp")
+    tmp = log.with_name(f".{log.name}.{os.getpid()}.{uuid.uuid4().hex[:6]}.tmp")
     tmp.write_text(json.dumps(entries, indent=1), encoding="utf-8")
     os.replace(tmp, log)
 

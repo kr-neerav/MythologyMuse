@@ -3239,6 +3239,89 @@ def main() -> int:
               and len(_c1_unfilt) == 9,
               (_s1_aud["flagged"], len(_c1_filt), len(_c1_unfilt)))
 
+        # 5. Outer black border trimming on 2x2 grids + atomic unique-tmp writes (no .tmp race)
+        _bordered = _PILImg.new("RGB", (2752, 1536), (190, 155, 110))
+        _bdr = _PILDraw.Draw(_bordered)
+        # 6px black outer frame + 6px black center dividers
+        _bdr.rectangle([0, 0, 2751, 5], fill=(0, 0, 0))
+        _bdr.rectangle([0, 1530, 2751, 1535], fill=(0, 0, 0))
+        _bdr.rectangle([0, 0, 5, 1535], fill=(0, 0, 0))
+        _bdr.rectangle([2746, 0, 2751, 1535], fill=(0, 0, 0))
+        _bdr.rectangle([1373, 0, 1378, 1535], fill=(0, 0, 0))
+        _bdr.rectangle([0, 765, 2751, 770], fill=(0, 0, 0))
+        _bgrid = _vimgs / "slide_02_grid_1.jpg"
+        _bordered.save(_bgrid, format="JPEG", quality=95)
+        _bslices = _gib_var.slice_grid_2x2(_bgrid, _vimgs, slide=2, grid_index=1)
+        _outer_lums = []
+        for _bs in _bslices:
+            with _PILImg.open(_bs["path"]) as _bim:
+                _bw, _bh = _bim.size
+                _bg = _bim.convert("L")
+                _outer_lums.extend([
+                    _bg.getpixel((0, _bh // 2)),
+                    _bg.getpixel((_bw - 1, _bh // 2)),
+                    _bg.getpixel((_bw // 2, 0)),
+                    _bg.getpixel((_bw // 2, _bh - 1)),
+                ])
+        import image_gen as _ig_atom
+        _ig_atom.log_panel(_vimgs, 1, {"note": "a"})
+        _ig_atom.log_panel(_vimgs, 2, {"note": "b"})
+        _bv_var.write_manifest_entry(_vdir, _vch, "en", {"ok": 1})
+        _bv_var.write_manifest_entry(_vdir, _vch, "hi", {"ok": 2})
+        _tmp_u1 = _bv_var._unique_tmp(_vdir / "video_test_en.mp4")
+        _tmp_u2 = _bv_var._unique_tmp(_vdir / "video_test_en.mp4")
+        _man_merged = json.loads((_vdir / f"video_manifest_{_vch}.json").read_text(encoding="utf-8"))
+        _stray_tmps = list(_vimgs.glob("*.tmp")) + list(_vdir.glob("*.tmp*"))
+        check("slice_grid_2x2 trims outer black borders, and log_panel/write_manifest_entry/_unique_tmp use collision-free atomic temp files",
+              min(_outer_lums) > 100
+              and _tmp_u1 != _tmp_u2 and _tmp_u1.suffix == ".mp4"
+              and set(_man_merged.get("videos", {}).keys()) == {"en", "hi"}
+              and len(json.loads((_vimgs / "panel_log.json").read_text(encoding="utf-8"))) >= 2
+              and not _stray_tmps,
+              (min(_outer_lums), _tmp_u1.name, _tmp_u2.name, _man_merged, _stray_tmps))
+
+        # 6. Structural variation gate (missing divider, bad aspect, surviving dark border) + visual_qa flagging & contact sheets
+        _s3_dir = _vdir.parent / "struct_qa"
+        _s3_dir.mkdir(parents=True, exist_ok=True)
+        _PILImg.new("RGB", (1376, 768), (210, 170, 110)).save(_s3_dir / "slide_01_final.jpg", format="JPEG")
+        # Grid 1: valid 2x2 dividers; Grid 2: NO dividers (un-gridded single scene)
+        _g1_ok = _PILImg.open(_vimgs / "slide_01_grid_1.jpg")
+        _g1_ok.save(_s3_dir / "slide_01_grid_1.jpg", format="JPEG", quality=95)
+        _g1_slices = _gib_var.slice_grid_2x2(_s3_dir / "slide_01_grid_1.jpg", _s3_dir, slide=1, grid_index=1)
+        _g2_nodiv = _PILImg.new("RGB", (2752, 1536), (180, 150, 120))
+        _g2_nodiv.save(_s3_dir / "slide_01_grid_2.jpg", format="JPEG", quality=95)
+        _g2_slices = _gib_var.slice_grid_2x2(_s3_dir / "slide_01_grid_2.jpg", _s3_dir, slide=1, grid_index=2)
+        # Corrupt var_02 with bad aspect ratio (square) and var_03 with surviving 6px black left bar
+        _PILImg.new("RGB", (800, 800), (140, 110, 90)).save(_s3_dir / "slide_01_var_02.jpg", format="JPEG")
+        _dark_bar = _PILImg.new("RGB", (1360, 756), (170, 140, 100))
+        _PILDraw.Draw(_dark_bar).rectangle([0, 0, 5, 755], fill=(0, 0, 0))
+        _dark_bar.save(_s3_dir / "slide_01_var_03.jpg", format="JPEG", quality=95)
+        _saud = _gib_var.audit_chapter_variations(_s3_dir, slides=[1], write_report=True)
+        _s1_by_f = {v["file"]: v for v in _saud["slides"]["1"]["variations"]}
+        # Flag var_01 via visual_qa, verify re-audit preserves it, build contact sheet, then clear it
+        _fl_res = _gib_var.flag_variations(_s3_dir, ["slide_01_var_01.jpg"], reason="text leak")
+        _saud_after = _gib_var.audit_chapter_variations(_s3_dir, slides=[1], write_report=True)
+        _s1_after = {v["file"]: v for v in _saud_after["slides"]["1"]["variations"]}
+        _qa_sheets = _gib_var.build_variation_contact_sheets(_s3_dir)
+        _clr_res = _gib_var.flag_variations(_s3_dir, ["slide_01_var_01.jpg"], clear=True)
+        check("structural gate catches missing grid dividers, bad aspect, dark borders; visual_qa flags persist across audit and build compact contact sheets",
+              all(s["divider_ok"] for s in _g1_slices)
+              and all(not s["divider_ok"] for s in _g2_slices)
+              and _s1_by_f["slide_01_var_02.jpg"]["status"] == "bad_aspect"
+              and _s1_by_f["slide_01_var_03.jpg"]["status"] == "dark_border"
+              and all(_s1_by_f[f"slide_01_var_{k:02d}.jpg"]["status"] == "layout_missing_divider" for k in range(5, 9))
+              and _saud["structural_flagged_count"] == 6
+              and _fl_res["visual_flagged_count"] == 1
+              and _s1_after["slide_01_var_01.jpg"]["status"] == "visual_qa"
+              and _s1_after["slide_01_var_01.jpg"]["visual_qa_reason"] == "text leak"
+              and len(_qa_sheets["sheets"]) == 1
+              and Path(_qa_sheets["sheets"][0]["path"]).is_file()
+              and 1100 <= _qa_sheets["sheets"][0]["dims"][0] <= 1320
+              and _clr_res["visual_flagged_count"] == 0,
+              (_saud.get("structural_flagged_count"), _s1_by_f.get("slide_01_var_02.jpg"),
+               _s1_by_f.get("slide_01_var_03.jpg"), _s1_by_f.get("slide_01_var_05.jpg"),
+               _fl_res, _qa_sheets, _clr_res))
+
     print(f"\n{len(FAILS)} failures" if FAILS else "\nSELFTEST PASS")
     return 1 if FAILS else 0
 

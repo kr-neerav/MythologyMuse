@@ -156,12 +156,17 @@ python3 tools/gemini_image_batch.py submit --chapter <id> --slides-missing --edi
 
 # 6. Once hero slides (`slide_NN_final.jpg`) are finalized, generate 2x `2K` `2x2`
 #    multi-angle variation grids per slide at 50% off -> 8 sliced angles (`slide_NN_var_01..08.jpg`)
-#    + 1 hero = 9 total images per slide (auto-sliced + perceptual distinctness audited on collect):
-python3 tools/gemini_image_batch.py submit --chapter <id> --variations-missing
-python3 tools/gemini_image_batch.py submit --chapter <id> --variations-missing --live --wait
-# Re-slice or re-audit distinctness locally ($0; writes studio_images/variations_audit.json):
-python3 tools/gemini_image_batch.py slice --chapter <id>
-python3 tools/gemini_image_batch.py audit-variations --chapter <id>
+#    + 1 hero = 9 total images per slide (auto-sliced + outer-border trimmed + distinctness audited).
+#    In Antigravity chat, use workspace skill `.agents/skills/variation-video/SKILL.md`.
+python3 tools/gemini_image_batch.py submit --mythology mythologies/ramayana_dutt_agy_bench --chapter <id> --variations-missing
+python3 tools/gemini_image_batch.py submit --mythology mythologies/ramayana_dutt_agy_bench --chapter <id> --variations-missing --live --wait
+# Re-slice, re-audit structural+distinctness, build QA sheets, or record visual QA flags ($0):
+python3 tools/gemini_image_batch.py slice --mythology mythologies/ramayana_dutt_agy_bench --chapter <id>
+python3 tools/gemini_image_batch.py audit-variations --mythology mythologies/ramayana_dutt_agy_bench --chapter <id>
+python3 tools/gemini_image_batch.py variation-sheets --mythology mythologies/ramayana_dutt_agy_bench --chapter <id>
+python3 tools/gemini_image_batch.py flag-variations --mythology mythologies/ramayana_dutt_agy_bench --chapter <id> --files slide_04_var_02.jpg --reason "visual_qa: text leak"
+# Build EN + HI videos from hero + variations (pass --no-video-clips if studio_videos/ Flow loops exist):
+python3 tools/build_video.py --mythology mythologies/ramayana_dutt_agy_bench --chapter <id> --lang both --motion cinematic --transition xfade --fps 30 --no-video-clips --music assets/music/meditation_impromptu_01.mp3
 ```
 
 Omit `--wait` to submit asynchronously and collect later via `python3 tools/gemini_image_batch.py collect --chapter <id> --wait`. Both `tools/loop_batch.py` and `tools/studio_loop.py` also default to 50%-off Gemini Batch API; pass `--realtime` only as an explicit full-price synchronous escape hatch.

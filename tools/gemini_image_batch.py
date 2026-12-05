@@ -49,6 +49,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+import uuid
 from pathlib import Path
 
 TOOLS_DIR = Path(__file__).resolve().parent
@@ -86,6 +87,10 @@ DEFAULT_VARIATION_GRIDS = 2       # 2 x (2x2 grid) = 8 angle variations + 1 hero
 DEFAULT_VARIATION_IMAGE_SIZE = "2K"  # 2752x1536 -> 4 x ~1360x758 panels (~identical to 1K hero)
 VARIATION_MAX_STRUCT_NCC = 0.72   # empirically calibrated: real cuts 0.14-0.62, hero clones >=0.78
 VARIATION_MAX_EDGE_NCC = 0.45     # empirically calibrated: real cuts -0.10-0.31, hero clones >=0.55
+VARIATION_MIN_ASPECT = 1.60       # 16:9 slices (~1.78); outside flags broken crop/layout
+VARIATION_MAX_ASPECT = 1.95
+VARIATION_DARK_EDGE_LUM = 15.0    # solid-black outer strip threshold
+VARIATION_DARK_EDGE_PX = 3        # consecutive dark outer px required to flag surviving border
 VARIATIONS_AUDIT_FILE = "variations_audit.json"
 
 VARIATION_HERO_LABEL = (
@@ -137,7 +142,7 @@ def read_ledger(images: Path) -> list[dict]:
 def write_ledger(images: Path, entries: list[dict]) -> None:
     Path(images).mkdir(parents=True, exist_ok=True)
     p = ledger_path(images)
-    tmp = p.with_suffix(".tmp")
+    tmp = p.with_name(f".{p.name}.{os.getpid()}.{uuid.uuid4().hex[:6]}.tmp")
     tmp.write_text(json.dumps(entries, ensure_ascii=False, indent=2) + "\n",
                    encoding="utf-8")
     os.replace(tmp, p)
@@ -311,8 +316,14 @@ def variation_slice_filenames(slide: int, grid_index: int) -> list[str]:
     return [f"slide_{int(slide):02d}_var_{base + k:02d}.jpg" for k in range(1, 5)]
 
 
-def _find_divider(lum_profile: list[float], mid: int, radius: int) -> tuple[int, int]:
-    """Locate a dark center divider band near `mid` (+/- radius). Returns (lo_end, hi_start)."""
+def _find_divider_checked(
+    lum_profile: list[float], mid: int, radius: int
+) -> tuple[int, int, bool]:
+    """Locate a dark center divider band near `mid` (+/- radius).
+
+    Returns `(lo_end, hi_start, found)` where `found=False` indicates no dark
+    divider bar was detected (e.g., model emitted a single un-gridded scene).
+    """
     n = len(lum_profile)
     lo = max(0, mid - radius)
     hi = min(n - 1, mid + radius)
@@ -327,8 +338,72 @@ def _find_divider(lum_profile: list[float], mid: int, radius: int) -> tuple[int,
         end = best_i
         while end < hi and lum_profile[end + 1] <= thresh:
             end += 1
-        return start, end + 1
-    return mid, mid
+        return start, end + 1, True
+    return mid, mid, False
+
+
+def _find_divider(lum_profile: list[float], mid: int, radius: int) -> tuple[int, int]:
+    """Locate a dark center divider band near `mid` (+/- radius). Returns (lo_end, hi_start)."""
+    lo_end, hi_start, _ = _find_divider_checked(lum_profile, mid, radius)
+    return lo_end, hi_start
+
+
+def detect_grid_dividers(grid_path: Path) -> dict:
+    """Inspect a 2x2 grid image and report whether both center dividers exist ($0)."""
+    from PIL import Image
+
+    with Image.open(grid_path) as im:
+        gray = im.convert("L")
+        w, h = gray.size
+        px = gray.load()
+        ys = range(h // 10, max(h // 10 + 1, 9 * h // 10), max(1, h // 100))
+        xs = range(w // 10, max(w // 10 + 1, 9 * w // 10), max(1, w // 100))
+        col_lum = [sum(px[x, y] for y in ys) / len(ys) for x in range(w)]
+        row_lum = [sum(px[x, y] for x in xs) / len(xs) for y in range(h)]
+        vx0, vx1, v_found = _find_divider_checked(col_lum, w // 2, max(20, w // 25))
+        hy0, hy1, h_found = _find_divider_checked(row_lum, h // 2, max(20, h // 25))
+    return {
+        "dims": [w, h],
+        "vertical_found": v_found,
+        "horizontal_found": h_found,
+        "vertical_band": [vx0, vx1],
+        "horizontal_band": [hy0, hy1],
+        "ok": bool(v_found and h_found),
+    }
+
+
+def _check_variation_geometry(
+    path: Path,
+    *,
+    min_aspect: float = VARIATION_MIN_ASPECT,
+    max_aspect: float = VARIATION_MAX_ASPECT,
+    dark_lum: float = VARIATION_DARK_EDGE_LUM,
+    dark_px: int = VARIATION_DARK_EDGE_PX,
+) -> list[str]:
+    """Run deterministic $0 geometry/border checks on one sliced variation panel."""
+    from PIL import Image
+
+    issues: list[str] = []
+    with Image.open(path) as im:
+        gray = im.convert("L")
+        w, h = gray.size
+        if w <= 0 or h <= 0:
+            return ["empty_image"]
+        ar = w / float(h)
+        if ar < min_aspect or ar > max_aspect:
+            issues.append("bad_aspect")
+        px = gray.load()
+        xs = range(w // 10, max(w // 10 + 1, 9 * w // 10), max(1, w // 80))
+        ys = range(h // 10, max(h // 10 + 1, 9 * h // 10), max(1, h // 80))
+        n_check = min(dark_px, w // 4, h // 4)
+        if n_check > 0 and len(xs) > 0 and len(ys) > 0:
+            top_dark = all(sum(px[x, k] for x in xs) / len(xs) < dark_lum for k in range(n_check))
+            bot_dark = all(sum(px[x, h - 1 - k] for x in xs) / len(xs) < dark_lum for k in range(n_check))
+            lft_dark = all(sum(px[k, y] for y in ys) / len(ys) < dark_lum for k in range(n_check))
+            rgt_dark = all(sum(px[w - 1 - k, y] for y in ys) / len(ys) < dark_lum for k in range(n_check))
+            if top_dark or bot_dark or lft_dark or rgt_dark:
+                issues.append("dark_border")
+    return issues
 
 
 def slice_grid_2x2(
@@ -342,8 +417,8 @@ def slice_grid_2x2(
     """Deterministically slice a 2x2 variation grid into 4 borderless 16:9 panels.
 
     Detects thin dark horizontal/vertical center divider bars near the image
-    midpoints and trims a small inner safety pad (~0.4%, min 4px) so zero black
-    divider slivers remain on quadrant edges.
+    midpoints and trims a small inner safety pad (~0.4%, min 4px) plus any thin
+    solid-black outer frame (<=2%/side) so zero black slivers remain.
     """
     try:
         from PIL import Image  # lazy import keeps non-grid paths stdlib-only
@@ -365,17 +440,37 @@ def slice_grid_2x2(
         col_lum = [sum(px[x, y] for y in ys) / len(ys) for x in range(w)]
         row_lum = [sum(px[x, y] for x in xs) / len(xs) for y in range(h)]
 
-        vx0, vx1 = _find_divider(col_lum, w // 2, max(20, w // 25))
-        hy0, hy1 = _find_divider(row_lum, h // 2, max(20, h // 25))
+        vx0, vx1, v_found = _find_divider_checked(col_lum, w // 2, max(20, w // 25))
+        hy0, hy1, h_found = _find_divider_checked(row_lum, h // 2, max(20, h // 25))
+        divider_ok = bool(v_found and h_found)
+
+        # Trim any thin solid-black outer border baked around the 2x2 grid (<=2%/side).
+        def _trim_lo(prof: list[float], cap: int) -> int:
+            i = 0
+            while i < cap and prof[i] < 18.0:
+                i += 1
+            return (i + 2) if i > 0 else 0
+
+        def _trim_hi(prof: list[float], cap: int) -> int:
+            n = len(prof)
+            i = 0
+            while i < cap and prof[n - 1 - i] < 18.0:
+                i += 1
+            return n - (i + 2) if i > 0 else n
+
+        ox0 = _trim_lo(col_lum, max(4, w // 50))
+        ox1 = _trim_hi(col_lum, max(4, w // 50))
+        oy0 = _trim_lo(row_lum, max(4, h // 50))
+        oy1 = _trim_hi(row_lum, max(4, h // 50))
 
         pad_x = max(4, int(w * 0.004))
         pad_y = max(4, int(h * 0.004))
 
         boxes = [
-            (0, 0, max(1, vx0 - pad_x), max(1, hy0 - pad_y)),
-            (min(w - 1, vx1 + pad_x), 0, w, max(1, hy0 - pad_y)),
-            (0, min(h - 1, hy1 + pad_y), max(1, vx0 - pad_x), h),
-            (min(w - 1, vx1 + pad_x), min(h - 1, hy1 + pad_y), w, h),
+            (ox0, oy0, max(ox0 + 1, vx0 - pad_x), max(oy0 + 1, hy0 - pad_y)),
+            (min(ox1 - 1, vx1 + pad_x), oy0, ox1, max(oy0 + 1, hy0 - pad_y)),
+            (ox0, min(oy1 - 1, hy1 + pad_y), max(ox0 + 1, vx0 - pad_x), oy1),
+            (min(ox1 - 1, vx1 + pad_x), min(oy1 - 1, hy1 + pad_y), ox1, oy1),
         ]
         names = variation_slice_filenames(slide, grid_index)
         out: list[dict] = []
@@ -387,6 +482,7 @@ def slice_grid_2x2(
                 "file": fname,
                 "path": str(dest),
                 "dims": list(crop.size),
+                "divider_ok": divider_ok,
             })
         return out
 
@@ -616,13 +712,19 @@ def audit_slide_variations(
     *,
     max_struct_ncc: float = VARIATION_MAX_STRUCT_NCC,
     max_edge_ncc: float = VARIATION_MAX_EDGE_NCC,
+    preserved_visual_flags: dict[str, str] | None = None,
 ) -> dict:
-    """Measure perceptual distinctness of all sliced variations for one slide ($0).
+    """Measure structural integrity & perceptual distinctness of slide variations ($0).
 
-    Compares each `slide_NN_var_XX.jpg` against `slide_NN_final.jpg` (hero) and
-    every earlier accepted variation. Any variation exceeding `max_struct_ncc`
-    OR `max_edge_ncc` against an accepted reference is flagged as `near_duplicate`
-    so `build_video.py` skips jump-cut clones automatically.
+    Checks (in order):
+    1. Grid divider integrity on `slide_NN_grid_G.jpg` (when present): flags all
+       4 slices of a grid that lacked a dark vertical or horizontal center bar
+       (`layout_missing_divider`).
+    2. Per-slice geometry (`bad_aspect` outside 1.60..1.95, `dark_border` for
+       surviving >=3px solid-black outer strip).
+    3. Preserved `visual_qa` flags recorded via `flag-variations`.
+    4. Perceptual distinctness (`struct_ncc >= max_struct_ncc` or `edge_ncc >=
+       max_edge_ncc` against `slide_NN_final.jpg` or any earlier accepted slice).
     """
     import re
 
@@ -639,14 +741,39 @@ def audit_slide_variations(
                 var_files.append((int(m.group(1)), p))
     var_files.sort(key=lambda t: t[0])
 
+    # Inspect source 2x2 grids (when present) to catch missing center dividers.
+    grid_dividers: dict[int, dict] = {}
+    bad_divider_grids: set[int] = set()
+    if images.is_dir():
+        gpat = re.compile(rf"^slide_{int(slide):02d}_grid_(\d+)\.(?:jpg|jpeg|png)$", re.I)
+        for gp in sorted(images.iterdir()):
+            if not gp.is_file() or gp.stat().st_size <= 0:
+                continue
+            gm = gpat.match(gp.name)
+            if gm:
+                gidx = int(gm.group(1))
+                info = detect_grid_dividers(gp)
+                grid_dividers[gidx] = info
+                if not info["ok"]:
+                    bad_divider_grids.add(gidx)
+
     accepted_refs: list[tuple[str, tuple[list[float], float, list[float], float]]] = []
     if hero.is_file() and hero.stat().st_size > 0:
         accepted_refs.append((hero.name, _image_feature_vecs(hero)))
 
+    vflags = preserved_visual_flags or {}
     items: list[dict] = []
     kept: list[str] = []
     flagged: list[str] = []
-    for _, vp in var_files:
+    structural_flagged = 0
+    visual_flagged = 0
+
+    for var_num, vp in var_files:
+        gidx = ((var_num - 1) // 4) + 1
+        issues = _check_variation_geometry(vp)
+        if gidx in bad_divider_grids:
+            issues.insert(0, "layout_missing_divider")
+
         vfeat = _image_feature_vecs(vp)
         worst_struct = -1.0
         worst_edge = -1.0
@@ -661,33 +788,63 @@ def audit_slide_variations(
                 worst_struct = sncc
                 worst_edge = encc
                 closest_ref = rname
-        is_dup = bool(
-            accepted_refs and (worst_struct >= max_struct_ncc or worst_edge >= max_edge_ncc)
-        )
-        rec = {
-            "file": vp.name,
-            "status": "near_duplicate" if is_dup else "pass",
-            "struct_ncc": round(worst_struct, 4) if accepted_refs else 0.0,
-            "edge_ncc": round(worst_edge, 4) if accepted_refs else 0.0,
-            "closest_ref": closest_ref,
-        }
-        items.append(rec)
-        if is_dup:
+
+        if issues:
+            status = issues[0]
+            structural_flagged += 1
+            rec = {
+                "file": vp.name,
+                "status": status,
+                "issues": issues,
+                "struct_ncc": round(worst_struct, 4) if accepted_refs else 0.0,
+                "edge_ncc": round(worst_edge, 4) if accepted_refs else 0.0,
+                "closest_ref": closest_ref,
+            }
+            flagged.append(vp.name)
+        elif vp.name in vflags:
+            visual_flagged += 1
+            rec = {
+                "file": vp.name,
+                "status": "visual_qa",
+                "visual_qa_reason": vflags[vp.name],
+                "struct_ncc": round(worst_struct, 4) if accepted_refs else 0.0,
+                "edge_ncc": round(worst_edge, 4) if accepted_refs else 0.0,
+                "closest_ref": closest_ref,
+            }
             flagged.append(vp.name)
         else:
-            kept.append(vp.name)
-            accepted_refs.append((vp.name, vfeat))
+            is_dup = bool(
+                accepted_refs and (worst_struct >= max_struct_ncc or worst_edge >= max_edge_ncc)
+            )
+            rec = {
+                "file": vp.name,
+                "status": "near_duplicate" if is_dup else "pass",
+                "struct_ncc": round(worst_struct, 4) if accepted_refs else 0.0,
+                "edge_ncc": round(worst_edge, 4) if accepted_refs else 0.0,
+                "closest_ref": closest_ref,
+            }
+            if is_dup:
+                flagged.append(vp.name)
+            else:
+                kept.append(vp.name)
+                accepted_refs.append((vp.name, vfeat))
+        items.append(rec)
 
-    return {
+    out = {
         "slide": int(slide),
         "hero": hero.name if hero.is_file() else None,
         "total_variations": len(var_files),
         "kept_count": len(kept),
         "flagged_count": len(flagged),
+        "structural_flagged_count": structural_flagged,
+        "visual_flagged_count": visual_flagged,
         "kept": kept,
         "flagged": flagged,
         "variations": items,
     }
+    if grid_dividers:
+        out["grid_dividers"] = {str(k): v["ok"] for k, v in sorted(grid_dividers.items())}
+    return out
 
 
 def audit_chapter_variations(
@@ -697,6 +854,7 @@ def audit_chapter_variations(
     max_struct_ncc: float = VARIATION_MAX_STRUCT_NCC,
     max_edge_ncc: float = VARIATION_MAX_EDGE_NCC,
     write_report: bool = True,
+    reset_visual_flags: bool = False,
 ) -> dict:
     """Audit sliced variations across a chapter and optionally persist `variations_audit.json`."""
     import re
@@ -724,35 +882,244 @@ def audit_chapter_variations(
         slide_list = sorted({int(s) for s in slides})
 
     for snum in slide_list:
+        preserved: dict[str, str] = {}
+        if not reset_visual_flags:
+            prev_rec = existing_slides.get(str(snum))
+            if isinstance(prev_rec, dict):
+                for vr in prev_rec.get("variations") or []:
+                    if isinstance(vr, dict) and vr.get("status") == "visual_qa" and vr.get("file"):
+                        preserved[str(vr["file"])] = str(vr.get("visual_qa_reason") or "visual_qa")
         existing_slides[str(snum)] = audit_slide_variations(
             images,
             snum,
             max_struct_ncc=max_struct_ncc,
             max_edge_ncc=max_edge_ncc,
+            preserved_visual_flags=preserved,
         )
 
     ordered = {k: existing_slides[k] for k in sorted(existing_slides, key=lambda x: int(x))}
     total_vars = sum(int(v.get("total_variations") or 0) for v in ordered.values())
     total_kept = sum(int(v.get("kept_count") or 0) for v in ordered.values())
     total_flagged = sum(int(v.get("flagged_count") or 0) for v in ordered.values())
+    total_struct_flagged = sum(int(v.get("structural_flagged_count") or 0) for v in ordered.values())
+    total_visual_flagged = sum(int(v.get("visual_flagged_count") or 0) for v in ordered.values())
     report = {
         "thresholds": {
             "max_struct_ncc": max_struct_ncc,
             "max_edge_ncc": max_edge_ncc,
+            "min_aspect": VARIATION_MIN_ASPECT,
+            "max_aspect": VARIATION_MAX_ASPECT,
+            "dark_edge_lum": VARIATION_DARK_EDGE_LUM,
+            "dark_edge_px": VARIATION_DARK_EDGE_PX,
         },
         "audited_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "slides_audited": len(ordered),
         "total_variations": total_vars,
         "kept_count": total_kept,
         "flagged_count": total_flagged,
+        "structural_flagged_count": total_struct_flagged,
+        "visual_flagged_count": total_visual_flagged,
         "slides": ordered,
     }
     if write_report and ordered:
         images.mkdir(parents=True, exist_ok=True)
-        tmp = audit_path.with_suffix(".tmp")
+        tmp = audit_path.with_name(
+            f".{audit_path.name}.{os.getpid()}.{uuid.uuid4().hex[:6]}.tmp"
+        )
         tmp.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         os.replace(tmp, audit_path)
     return report
+
+
+def flag_variations(
+    images: Path,
+    filenames: list[str],
+    *,
+    reason: str = "visual_qa",
+    clear: bool = False,
+) -> dict:
+    """Apply or clear `visual_qa` flags on specific `slide_NN_var_XX.jpg` files in `variations_audit.json`."""
+    import re
+
+    images = Path(images)
+    audit_path = images / VARIATIONS_AUDIT_FILE
+    if not audit_path.is_file():
+        audit_chapter_variations(images, write_report=True)
+    prev = json.loads(audit_path.read_text(encoding="utf-8")) if audit_path.is_file() else {}
+    slides_map = prev.get("slides") if isinstance(prev, dict) else {}
+    if not isinstance(slides_map, dict):
+        slides_map = {}
+
+    by_slide: dict[int, set[str]] = {}
+    invalid: list[str] = []
+    for raw in filenames:
+        fn = Path(str(raw).strip()).name
+        if not fn:
+            continue
+        m = re.match(r"^slide_(\d+)_var_\d+\.(?:jpg|jpeg|png)$", fn, re.I)
+        if not m:
+            invalid.append(fn)
+            continue
+        by_slide.setdefault(int(m.group(1)), set()).add(fn)
+    if invalid:
+        raise ValueError(f"invalid variation filename(s): {', '.join(invalid)}")
+
+    touched: list[int] = sorted(by_slide)
+    for snum in touched:
+        skey = str(snum)
+        srec = slides_map.get(skey)
+        preserved: dict[str, str] = {}
+        if isinstance(srec, dict):
+            for vr in srec.get("variations") or []:
+                if isinstance(vr, dict) and vr.get("status") == "visual_qa" and vr.get("file"):
+                    preserved[str(vr["file"])] = str(vr.get("visual_qa_reason") or "visual_qa")
+        for fn in by_slide[snum]:
+            if clear:
+                preserved.pop(fn, None)
+            else:
+                preserved[fn] = reason or "visual_qa"
+        slides_map[skey] = audit_slide_variations(
+            images,
+            snum,
+            preserved_visual_flags=preserved,
+        )
+
+    ordered = {k: slides_map[k] for k in sorted(slides_map, key=lambda x: int(x))}
+    report = {
+        "thresholds": prev.get("thresholds") or {
+            "max_struct_ncc": VARIATION_MAX_STRUCT_NCC,
+            "max_edge_ncc": VARIATION_MAX_EDGE_NCC,
+            "min_aspect": VARIATION_MIN_ASPECT,
+            "max_aspect": VARIATION_MAX_ASPECT,
+            "dark_edge_lum": VARIATION_DARK_EDGE_LUM,
+            "dark_edge_px": VARIATION_DARK_EDGE_PX,
+        },
+        "audited_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "slides_audited": len(ordered),
+        "total_variations": sum(int(v.get("total_variations") or 0) for v in ordered.values()),
+        "kept_count": sum(int(v.get("kept_count") or 0) for v in ordered.values()),
+        "flagged_count": sum(int(v.get("flagged_count") or 0) for v in ordered.values()),
+        "structural_flagged_count": sum(int(v.get("structural_flagged_count") or 0) for v in ordered.values()),
+        "visual_flagged_count": sum(int(v.get("visual_flagged_count") or 0) for v in ordered.values()),
+        "slides": ordered,
+    }
+    if ordered:
+        tmp = audit_path.with_name(
+            f".{audit_path.name}.{os.getpid()}.{uuid.uuid4().hex[:6]}.tmp"
+        )
+        tmp.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        os.replace(tmp, audit_path)
+    return {
+        "updated_slides": touched,
+        "action": "cleared" if clear else "flagged",
+        "files": sorted({fn for s in by_slide.values() for fn in s}),
+        "kept_count": report["kept_count"],
+        "flagged_count": report["flagged_count"],
+        "visual_flagged_count": report["visual_flagged_count"],
+        "audit_file": str(audit_path),
+    }
+
+
+def build_variation_contact_sheets(
+    images: Path,
+    *,
+    out_dir: Path | None = None,
+    slides: list[int] | None = None,
+    per_sheet: int = 4,
+) -> dict:
+    """Build compact ~1280px contact sheets of Hero + sliced `var_01..08` for low-token visual QA ($0)."""
+    import re
+    from PIL import Image, ImageDraw
+
+    images = Path(images)
+    audit_path = images / VARIATIONS_AUDIT_FILE
+    audit = audit_chapter_variations(images, slides=slides, write_report=not audit_path.is_file())
+    if audit_path.is_file():
+        try:
+            audit = json.loads(audit_path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            pass
+
+    if slides is None:
+        found: set[int] = set()
+        if images.is_dir():
+            for p in images.iterdir():
+                m = re.match(r"^slide_(\d+)_var_\d+\.(?:jpg|jpeg|png)$", p.name, re.I)
+                if m:
+                    found.add(int(m.group(1)))
+        slide_list = sorted(found)
+    else:
+        slide_list = sorted({int(s) for s in slides})
+
+    dest_dir = Path(out_dir) if out_dir else (images / "_qa_sheets")
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    # Remove stale sheets in default _qa_sheets dir so subagent reads only current run
+    for old in dest_dir.glob("qa_sheet_*.jpg"):
+        old.unlink(missing_ok=True)
+
+    per_sheet = max(1, min(8, int(per_sheet)))
+    hero_w, hero_h = 304, 171
+    var_w, var_h = 224, 126
+    gap = 6
+    row_h = var_h * 2 + gap + 24
+    sheet_w = 12 + hero_w + 14 + 4 * var_w + 3 * gap + 12  # ~1260px wide
+
+    sheets_written: list[dict] = []
+    for chunk_idx in range(0, len(slide_list), per_sheet):
+        chunk = slide_list[chunk_idx : chunk_idx + per_sheet]
+        sheet_h = 12 + len(chunk) * row_h
+        canvas = Image.new("RGB", (sheet_w, sheet_h), (24, 24, 28))
+        draw = ImageDraw.Draw(canvas)
+        for r_i, snum in enumerate(chunk):
+            y0 = 10 + r_i * row_h
+            srec = (audit.get("slides") or {}).get(str(snum)) or {}
+            status_by_fn = {
+                str(v.get("file")): str(v.get("status") or "pass")
+                for v in (srec.get("variations") or [])
+                if isinstance(v, dict)
+            }
+            hero_p = images / f"slide_{snum:02d}_final.jpg"
+            hy = y0 + 18 + (var_h * 2 + gap - hero_h) // 2
+            draw.text((14, y0 + 2), f"Slide {snum:02d} HERO", fill=(255, 224, 130))
+            if hero_p.is_file():
+                with Image.open(hero_p) as him:
+                    canvas.paste(him.convert("RGB").resize((hero_w, hero_h), Image.Resampling.LANCZOS), (12, hy))
+            vx_base = 12 + hero_w + 14
+            for v_idx in range(1, 9):
+                fn = f"slide_{snum:02d}_var_{v_idx:02d}.jpg"
+                vp = images / fn
+                col = (v_idx - 1) % 4
+                row = (v_idx - 1) // 4
+                x = vx_base + col * (var_w + gap)
+                y = y0 + 18 + row * (var_h + gap)
+                st = status_by_fn.get(fn, "missing")
+                if vp.is_file():
+                    with Image.open(vp) as vim:
+                        tile = vim.convert("RGB").resize((var_w, var_h), Image.Resampling.LANCZOS)
+                    if st != "pass":
+                        # Dim skipped tiles slightly so visual QA focuses on unflagged kept panels
+                        tile = Image.blend(tile, Image.new("RGB", (var_w, var_h), (20, 20, 24)), 0.55)
+                    canvas.paste(tile, (x, y))
+                tag = f"S{snum:02d}_v{v_idx:02d}" + (f" [SKIP:{st}]" if st != "pass" else "")
+                bar_col = (140, 35, 35) if st != "pass" else (18, 22, 30)
+                draw.rectangle([x, y, x + min(var_w, 8 + len(tag) * 6), y + 14], fill=bar_col)
+                draw.text((x + 3, y + 2), tag, fill=(255, 235, 190) if st == "pass" else (255, 210, 210))
+        out_path = dest_dir / f"qa_sheet_{chunk[0]:02d}_{chunk[-1]:02d}.jpg"
+        canvas.save(out_path, format="JPEG", quality=84)
+        sheets_written.append({
+            "path": str(out_path),
+            "slides": chunk,
+            "dims": [sheet_w, sheet_h],
+        })
+    return {
+        "out_dir": str(dest_dir),
+        "sheets": sheets_written,
+        "slides_count": len(slide_list),
+        "kept_count": audit.get("kept_count", 0),
+        "flagged_count": audit.get("flagged_count", 0),
+        "structural_flagged_count": audit.get("structural_flagged_count", 0),
+        "visual_flagged_count": audit.get("visual_flagged_count", 0),
+    }
 
 
 def _read_panel_log(images: Path) -> list[dict]:
@@ -1643,6 +2010,8 @@ def collect_batch_entry(
             "total_variations": va["total_variations"],
             "kept_count": va["kept_count"],
             "flagged_count": va["flagged_count"],
+            "structural_flagged_count": va.get("structural_flagged_count", 0),
+            "visual_flagged_count": va.get("visual_flagged_count", 0),
             "audit_file": str(Path(images) / VARIATIONS_AUDIT_FILE),
         }
     return (0 if not res["errors"] else 1), report
@@ -1971,8 +2340,53 @@ def cmd_audit_variations(args) -> int:
         max_struct_ncc=args.max_struct_ncc,
         max_edge_ncc=args.max_edge_ncc,
         write_report=not args.no_write,
+        reset_visual_flags=args.reset_visual_flags,
     )
     print(json.dumps(report, indent=2))
+    return 0
+
+
+def cmd_variation_sheets(args) -> int:
+    """Build compact contact sheets of Hero + sliced variations for low-token visual QA ($0)."""
+    try:
+        _, outputs = server_mod.resolve_mythology(args.mythology)
+    except ValueError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    images = ig.images_dir(outputs, args.chapter)
+    slide_list = None
+    if args.slides:
+        try:
+            slide_list = [int(x.strip()) for x in args.slides.split(",") if x.strip()]
+        except ValueError:
+            print(f"bad --slides: {args.slides}", file=sys.stderr)
+            return 2
+    out_dir = Path(args.out_dir) if args.out_dir else None
+    res = build_variation_contact_sheets(
+        images, out_dir=out_dir, slides=slide_list, per_sheet=args.per_sheet
+    )
+    print(json.dumps(res, indent=2))
+    return 0
+
+
+def cmd_flag_variations(args) -> int:
+    """Add or clear visual QA flags in variations_audit.json ($0)."""
+    try:
+        _, outputs = server_mod.resolve_mythology(args.mythology)
+    except ValueError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    images = ig.images_dir(outputs, args.chapter)
+    files = [x.strip() for x in (args.files or "").split(",") if x.strip()]
+    if not files:
+        print("bad invocation: pass --files slide_01_var_02.jpg,...", file=sys.stderr)
+        return 2
+    try:
+        res = flag_variations(images, files, reason=args.reason, clear=args.clear)
+    except ValueError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    print(json.dumps(res, indent=2))
     return 0
 
 
@@ -2044,7 +2458,7 @@ def main(argv=None) -> int:
     p_sl.add_argument("--chapter", required=True)
     p_sl.add_argument("--slides", default=None, help="optional comma-separated slide numbers to slice")
 
-    p_au = sub.add_parser("audit-variations", help="measure perceptual distinctness of sliced variations and write variations_audit.json ($0)")
+    p_au = sub.add_parser("audit-variations", help="run $0 structural + perceptual distinctness audit and write variations_audit.json")
     p_au.add_argument("--mythology", default="mythologies/ramayana_dutt")
     p_au.add_argument("--chapter", required=True)
     p_au.add_argument("--slides", default=None, help="optional comma-separated slide numbers to audit")
@@ -2052,7 +2466,23 @@ def main(argv=None) -> int:
                       help=f"near-duplicate grayscale structural NCC threshold (default {VARIATION_MAX_STRUCT_NCC})")
     p_au.add_argument("--max-edge-ncc", type=float, default=VARIATION_MAX_EDGE_NCC,
                       help=f"near-duplicate edge-map NCC threshold (default {VARIATION_MAX_EDGE_NCC})")
+    p_au.add_argument("--reset-visual-flags", action="store_true",
+                      help="drop preserved visual_qa flags when re-auditing")
     p_au.add_argument("--no-write", action="store_true", help="print report without updating variations_audit.json")
+
+    p_vs = sub.add_parser("variation-sheets", help="render compact ~1280px contact sheets of Hero + sliced variations for flash visual QA ($0)")
+    p_vs.add_argument("--mythology", default="mythologies/ramayana_dutt")
+    p_vs.add_argument("--chapter", required=True)
+    p_vs.add_argument("--slides", default=None, help="optional comma-separated slide numbers")
+    p_vs.add_argument("--out-dir", default=None, help="output dir (default: studio_images/_qa_sheets)")
+    p_vs.add_argument("--per-sheet", type=int, default=4, help="slides per contact sheet (default: 4)")
+
+    p_fl = sub.add_parser("flag-variations", help="add or clear visual_qa flags in variations_audit.json so build_video skips bad angles ($0)")
+    p_fl.add_argument("--mythology", default="mythologies/ramayana_dutt")
+    p_fl.add_argument("--chapter", required=True)
+    p_fl.add_argument("--files", required=True, help="comma-separated variation filenames (e.g. slide_04_var_02.jpg,slide_07_var_04.jpg)")
+    p_fl.add_argument("--reason", default="visual_qa", help="short defect reason recorded in variations_audit.json")
+    p_fl.add_argument("--clear", action="store_true", help="clear visual_qa flag(s) instead of adding")
 
     args = ap.parse_args(argv)
     if args.cmd == "submit":
@@ -2063,6 +2493,10 @@ def main(argv=None) -> int:
         return cmd_slice(args)
     if args.cmd == "audit-variations":
         return cmd_audit_variations(args)
+    if args.cmd == "variation-sheets":
+        return cmd_variation_sheets(args)
+    if args.cmd == "flag-variations":
+        return cmd_flag_variations(args)
     return cmd_collect(args)
 
 

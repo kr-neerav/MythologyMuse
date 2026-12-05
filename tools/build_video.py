@@ -42,11 +42,13 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import random
 import re
 import shutil
 import subprocess
 import sys
+import uuid
 import wave
 from pathlib import Path
 
@@ -74,6 +76,11 @@ CLIP_LOOP_DEFAULT = "xfade"
 CLIP_LOOP_FADE_DEFAULT_S = 0.75
 MIN_VARIATION_SHOT_S = 2.5
 VIDEO_EXTS = (".mp4", ".mov", ".mkv", ".webm")
+
+
+def _unique_tmp(path: Path) -> Path:
+    """Return a unique sibling temp path keeping the target's extension (e.g. .mp4/.wav/.json)."""
+    return path.with_name(f".{path.stem}.{os.getpid()}.{uuid.uuid4().hex[:6]}.tmp{path.suffix}")
 
 
 def parse_size(text: str) -> tuple[int, int]:
@@ -1448,22 +1455,29 @@ def build_one(myth_root: Path, chapter: str, lang: str, motion: str,
         if shot_inputs is None:
             print(f"! video [{lang}]: {prep_err}", file=sys.stderr)
             return 1
+        tmp_out = _unique_tmp(out_path)
         cmd = build_ffmpeg_cmd(
             shot_inputs,
             [chapter_dir / t["file"] for t in tracks],
-            graph, out_path, fps, music_path=music_path,
+            graph, tmp_out, fps, music_path=music_path,
             audio_label=audio_label)
-        entry["ffmpeg_cmd"] = cmd
+        entry["ffmpeg_cmd"] = cmd[:-1] + [str(out_path)]
         clip_note = f", {video_clips_used} video clips/{clip_loop}" if video_clips_used else ""
         print(f"video [{lang}]: rendering {len(shots)} shots "
               f"({vdur:.1f}s, {motion}/{transition}{clip_note}) -> {out_path.name} ...",
               flush=True)
-        proc = subprocess.run(cmd, capture_output=True, text=True)
-        if proc.returncode != 0:
+        try:
+            proc = subprocess.run(cmd, capture_output=True, text=True)
+        except BaseException:
+            tmp_out.unlink(missing_ok=True)
+            raise
+        if proc.returncode != 0 or not tmp_out.is_file():
+            tmp_out.unlink(missing_ok=True)
             tail = (proc.stderr or "").strip().splitlines()[-25:]
             for line in tail:
                 print(f"! video ffmpeg: {line}", file=sys.stderr)
             return 1
+        os.replace(tmp_out, out_path)
         print(f"video [{lang}]: {len(shots)} shots over "
               f"{len(segments)} segments, {vdur:.1f}s -> {out_path.name}")
     write_manifest_entry(chapter_dir, chapter, f"{lang}{suffix}", entry)
@@ -1490,9 +1504,11 @@ def write_manifest_entry(chapter_dir: Path, chapter: str,
             prev = {}
     videos = prev.get("videos", {}) if isinstance(prev, dict) else {}
     videos[key] = entry
-    manifest_path.write_text(json.dumps(
+    tmp = _unique_tmp(manifest_path)
+    tmp.write_text(json.dumps(
         {"chapter": chapter, "videos": videos},
         ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(tmp, manifest_path)
 
 
 def build_dual(myth_root: Path, chapter: str, motion: str, transition: str,
@@ -1647,6 +1663,9 @@ def build_dual(myth_root: Path, chapter: str, motion: str, transition: str,
         if shot_inputs is None:
             print(f"! video [dual]: {prep_err}", file=sys.stderr)
             return 1
+        tmp_out = _unique_tmp(out_path)
+        tmp_en = _unique_tmp(track_en)
+        tmp_hi = _unique_tmp(track_hi)
         cmd = ["ffmpeg", "-y"]
         for item in shot_inputs:
             _append_visual_input(cmd, item)
@@ -1663,20 +1682,37 @@ def build_dual(myth_root: Path, chapter: str, motion: str, transition: str,
                 "-colorspace", "bt709", "-color_primaries", "bt709",
                 "-color_trc", "bt709", "-color_range", "tv",
                 "-c:a", "aac", "-b:a", "192k",
-                "-movflags", "+faststart", str(out_path),
-                "-map", f"[{nen_w}]", "-c:a", "pcm_s16le", str(track_en),
-                "-map", f"[{nhi_w}]", "-c:a", "pcm_s16le", str(track_hi)]
-        entry["ffmpeg_cmd"] = cmd
+                "-movflags", "+faststart", str(tmp_out),
+                "-map", f"[{nen_w}]", "-c:a", "pcm_s16le", str(tmp_en),
+                "-map", f"[{nhi_w}]", "-c:a", "pcm_s16le", str(tmp_hi)]
+        entry["ffmpeg_cmd"] = [
+            str(out_path) if a == str(tmp_out) else
+            str(track_en) if a == str(tmp_en) else
+            str(track_hi) if a == str(tmp_hi) else a
+            for a in cmd
+        ]
         clip_note = f", {video_clips_used} video clips/{clip_loop}" if video_clips_used else ""
         print(f"video [dual]: rendering {n} shots "
               f"({vdur:.1f}s, {motion}/{transition}{clip_note}) -> {out_path.name} ...",
               flush=True)
-        proc = subprocess.run(cmd, capture_output=True, text=True)
-        if proc.returncode != 0:
+        try:
+            proc = subprocess.run(cmd, capture_output=True, text=True)
+        except BaseException:
+            for tp in (tmp_out, tmp_en, tmp_hi):
+                tp.unlink(missing_ok=True)
+            raise
+        if proc.returncode != 0 or not tmp_out.is_file():
+            for tp in (tmp_out, tmp_en, tmp_hi):
+                tp.unlink(missing_ok=True)
             tail = (proc.stderr or "").strip().splitlines()[-25:]
             for line in tail:
                 print(f"! video ffmpeg: {line}", file=sys.stderr)
             return 1
+        os.replace(tmp_out, out_path)
+        if tmp_en.is_file():
+            os.replace(tmp_en, track_en)
+        if tmp_hi.is_file():
+            os.replace(tmp_hi, track_hi)
         print(f"video [dual]: base {base_lang}, {n} shots, {vdur:.1f}s -> "
               f"{out_path.name} (+ full-length en/hi WAVs)")
     write_manifest_entry(chapter_dir, chapter, f"dual{suffix}", entry)
