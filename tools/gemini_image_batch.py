@@ -109,6 +109,9 @@ VARIATION_STYLE_AND_GRID_RULES = (
     "camera positions/angles of this exact same moment. Preserve each character's exact left-to-right "
     "spatial blocking relative to stationary landmarks from the hero image (never teleport characters "
     "to opposite sides of the room/clearing). "
+    "MODESTY & FRAMING: Keep all garments modestly draped and camera angles strictly respectful of "
+    "sacred mythology; never zoom onto any female character's chest, cleavage, midriff, waist, "
+    "hips, buttocks, or lap, and keep all framing free of nudity or groin focus. "
     "LAYOUT: Render a strict edge-to-edge 2x2 grid divided into four equal 16:9 panels by crisp, "
     "thin, solid black horizontal and vertical center divider lines (about 4-6px wide). Fill the "
     "entire canvas with zero outer border or margin. STRICTLY NO text, NO panel numbers, NO letters, "
@@ -546,9 +549,10 @@ def build_variation_grid_prompt(
                 f"- BOTTOM-LEFT PANEL (Counter-Angle Close-Up): Camera rotated 45-60 degrees to the opposite "
                 f"side for a tight head-and-shoulders close-up on {c2} (face and shoulders filling >=50% "
                 "of the frame, no full-body wide shot), matching exact face, expression, garments, and backdrop.\n"
-                "- BOTTOM-RIGHT PANEL (Extreme Close-Up Detail Insert): Tight macro/insert framing where "
-                "hands, gesture, ritual fire, palm-leaf scroll, weapon grip, or focal prop fills >=60% "
-                "of the frame (strictly NO full standing/seated bodies in frame).\n"
+                "- BOTTOM-RIGHT PANEL (Detail Insert - Prop, Hands, or Setting): Tight insert framing where "
+                "hands, gesture, ritual fire, palm-leaf scroll, brass oil lamp, weapon grip, or focal prop "
+                "fills >=60% of the frame (strictly NO female torso, chest, cleavage, midriff, waist, hip, "
+                "or lap crops, and no nudity/groin focus).\n"
             )
         elif len(chars) == 1:
             c1 = chars[0]
@@ -562,8 +566,10 @@ def build_variation_grid_prompt(
                 f"- BOTTOM-LEFT PANEL (Over-the-Shoulder View): Framed closely behind {c1}'s draped shoulder "
                 "(occupying 30-35% of one edge) looking outward across what they face in the scene "
                 "(balustrade, valley, altar, court, or horizon).\n"
-                f"- BOTTOM-RIGHT PANEL (Extreme Close-Up Detail Insert): Tight close-up where {c1}'s hands, "
-                "gesture, or focal prop/motif fills >=60% of the frame (NO full body in frame).\n"
+                f"- BOTTOM-RIGHT PANEL (Detail Insert - Prop, Hands, or Setting): Tight insert framing where "
+                f"{c1}'s hands, gesture, ritual fire, palm-leaf scroll, brass oil lamp, or focal prop/motif "
+                "fills >=60% of the frame (strictly NO female torso, chest, cleavage, midriff, waist, hip, "
+                "or lap crops, and no nudity/groin focus).\n"
             )
         else:
             quads = (

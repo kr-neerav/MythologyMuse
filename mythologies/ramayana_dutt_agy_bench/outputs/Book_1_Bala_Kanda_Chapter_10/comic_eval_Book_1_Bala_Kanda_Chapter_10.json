@@ -1,0 +1,29 @@
+{
+  "verdict": "PASS",
+  "gate": "structural",
+  "dry_run": false,
+  "model": "antigravity:inherit/pro/flash",
+  "structural_ok": true,
+  "corpus": "ramayana_dutt_agy_bench",
+  "counts": {
+    "slides": 20,
+    "extracted_characters": 73,
+    "extracted_scenes": 26
+  },
+  "storyboard_layer_a": {
+    "layer": "A",
+    "target": "storyboard",
+    "verdict": "PASS",
+    "issues": [],
+    "counts": {
+      "slides": 20
+    }
+  },
+  "judge": {
+    "verdict": "PASS",
+    "strengths": [
+      "Adopted eval-passed board"
+    ],
+    "weaknesses": []
+  }
+}

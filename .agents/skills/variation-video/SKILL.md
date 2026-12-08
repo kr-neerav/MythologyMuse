@@ -57,15 +57,16 @@ python3 tools/gemini_image_batch.py variation-sheets \
 
 Launch ONE `research` subagent with `Model: "flash"` and Role `"Variation Visual QA"` using this brief:
 
-> Read ONLY the contact sheet JPEG paths listed below (`studio_images/_qa_sheets/qa_sheet_*.jpg`). For each slide row, compare every UNFLAGGED tile (ignore dimmed tiles labeled `[SKIP:...]`) against that row's HERO on the left. Flag ONLY clear P0 defects:
+> Read ONLY the contact sheet JPEG paths listed below (`studio_images/_qa_sheets/qa_sheet_*.jpg`). For each slide row, compare every UNFLAGGED tile (ignore dimmed tiles labeled `[SKIP:...]`) against that row's HERO on the left. Flag ONLY clear P0 defects (and err on the side of flagging borderline #5 modesty/framing issues for full-res review):
 > 1. On-image text, panel numbers, letters, labels, or speech bubbles
 > 2. Broken/cropped 2x2 grid split (cut-off partial panel, leftover black divider bar)
 > 3. Major character drift vs hero (wrong character/gender/age/garment, missing/extra staged person, crowned exile Rama)
 > 4. Gross anatomy or floating prop defect (extra limbs/heads/hands, detached hovering weapon/vessel)
+> 5. Obscene, immodest, or body-focused framing: nudity or genital/groin obscenity on any character, OR for female characters any wardrobe malfunction, overly revealing/sexualized attire, suggestive pose, or camera zoom/crop focusing on chest, cleavage, midriff/navel, waist, hips, buttocks, or lap. (Traditional bare-torso male attire and male waist/belt/sword/scroll detail inserts in dhoti/angavastra for kings, ministers, warriors, and sages are acceptable and should NOT be flagged.)
 >
-> Ignore minor 1K detail differences or stylistic framing choices. Reply strictly with either `ALL PASS` or one compact line: `FLAG: slide_NN_var_XX.jpg (<short reason>); ...`
+> Also check each row's HERO tile on the left for defect #5; if a HERO fails #5, prefix it as `HERO_FLAG: slide_NN (<short reason>)`. Ignore minor 1K detail differences or stylistic framing choices. Reply strictly with either `ALL PASS` or one compact line: `FLAG: slide_NN_var_XX.jpg (<short reason>); ...`
 
-If the subagent returns any `FLAG:` filenames, record them in `variations_audit.json` so `build_video.py` skips them automatically (`$0`, no re-render needed unless a slide drops below 4 kept variations):
+If the subagent returns borderline `#5` flags where the `~1260px` contact sheet hides detail, open ONLY those flagged full-res files in a quick `flash` check to confirm before deciding. Record every confirmed bad variation in `variations_audit.json` so `build_video.py` skips them automatically (`$0`, no re-render needed unless a slide drops below 4 kept variations); for any confirmed `HERO_FLAG`, repair via 50%-off surgical batch edit (`--edit-from`) or re-roll before building video:
 
 ```bash
 python3 tools/gemini_image_batch.py flag-variations \

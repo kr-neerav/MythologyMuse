@@ -29,8 +29,13 @@ enumerate: a new image fails for the same reasons old ones did.
   character count or missing/duplicate staged person (including twin
   duplication), unscripted extra face or smeared blank face, matte/border/
   letterbox, on-image text or speech bubbles, gross anatomy defect (extra
-  hands/heads/tails), or canon/caption contradiction (wrong actor/action/place,
-  crowned exile Rama, absent device drawn, teleported stationary landmark).
+  hands/heads/tails), obscene/immodest/body-focused framing (nudity or
+  groin obscenity on any character, or on female characters any wardrobe
+  glitch, overly revealing attire, suggestive pose, or camera focus on
+  chest/cleavage/midriff/waist/hips/buttocks/lap; traditional bare-torso
+  male attire and male waist/belt/sword detail inserts are acceptable), or
+  canon/caption contradiction (wrong actor/action/place, crowned exile
+  Rama, absent device drawn, teleported stationary landmark).
 - **P1 (Identity / Staging - FAIL in R1; fix or surgical `--edit-from` in R2)**:
   wrong character age/face/garment vs finalized sheet, reversed facing or wrong
   gesture direction, obstacle/prop collision, unstable one-hand instrument hold,
@@ -243,6 +248,18 @@ enumerate: a new image fails for the same reasons old ones did.
 
 ### 3. Composition safety
 
+- Modesty and sacred dignity (P0 blocker): every character sheet, hero
+  panel, and variation must preserve respectful classical Indian
+  mythological presentation. FAIL any image with accidental nudity or
+  groin obscenity on any character, and for female characters FAIL any
+  wardrobe malfunction, overly revealing/sexualized attire, suggestive
+  posture, or camera framing that zooms in or centers on chest, cleavage,
+  midriff/navel, waist, hips, buttocks, or lap. Traditional bare-torso
+  male attire (kings, ministers, warriors, sages in dhoti/angavastra) and
+  male waist/belt/sword/scroll detail crops pass as long as there is no
+  obscenity. Fix at the source layer (roster prompt for sheets, both panel
+  prompt copies for panels, or `--edit-from` surgical batch edit when only
+  one localized wardrobe/crop defect needs repair).
 - Weapons and gifts are never aimed at a protagonist. Gifts arrive
   hilt-first, raised in blessing, open hands.
 - Defeat reads routed, faltering, or fleeing. No blood, wounds,

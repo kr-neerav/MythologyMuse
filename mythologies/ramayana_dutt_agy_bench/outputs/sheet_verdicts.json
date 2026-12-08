@@ -1366,19 +1366,72 @@
    "name": "Rishyashringa",
    "flow_ref": "Rishyashringa",
    "kind": "character",
-   "prompt_sha256": "20bad69c74b92e358d5914f0d965e9181ca52c845a330852cbf4638d2ba2b928",
+   "prompt_sha256": "7950abffec6dea6c02ae620f50869ce683593d4c27d87af862dc13d4a050a2d6",
    "prompt_source": "comic_render_plan roster",
    "final": "Book_1_Bala_Kanda_Chapter_9/studio_images/sheet_Rishyashringa_final.jpg",
-   "final_sha256": "ed5d4b08b8a82a89f7372290ee92306eb5cfd07b0ca262f20821604fad82547f",
+   "final_sha256": "a0c2d5bfa65e44141c1f3cd170372dfcc4fe9b80f5dae4ecdfa6500a37197bb2",
    "verdict": "PASS",
-   "decided_at": 1795789385,
+   "decided_at": 1796652363,
    "passed_on": "Book_1_Bala_Kanda_Chapter_9 Rishyashringa",
-   "note": "",
+   "note": "PASS: surgical edit removed forehead horn cleanly; forehead, white-ash U-tilak, hairline, topknot, face, body, and garments all preserved cleanly",
    "facts": {
-    "headgear": "Bare-headed with glossy jet-black hair in a braided jatabhara topknot bound by a brown rudraksha cord, and a single smooth unbranched warm-tan conical horn rising straight from the center forehead midline directly above a vertical white-ash U-shaped tilak",
+    "headgear": "Bare-headed with glossy jet-black hair in a braided jatabhara topknot bound by a brown rudraksha cord, smooth clear forehead with a vertical white-ash U-shaped tilak",
     "held_props": "None (standing completely empty-handed with relaxed open hands at sides)",
     "garment": "Pale-saffron cotton dhoti pleated to the ankles, matching pale-saffron uttariya shawl draped over left shoulder and wrapped across waist, flush white yajnopavita sacred thread from left shoulder to right hip, single-strand brown rudraksha mala necklace, matching single-row brown rudraksha cords on both wrists",
-    "notes": "Serene beardless late-teens ascetic youth, warm golden-wheat skin, matching dark brown eyes and medium unadorned human ears, barefoot; centered single forehead horn rises cleanly to roughly level with the top of the jatabhara topknot"
+    "notes": "Serene beardless late-teens ascetic youth, warm golden-wheat skin, matching dark brown eyes and medium unadorned human ears, barefoot, smooth clear forehead with vertical white-ash U-shaped tilak"
+   }
+  },
+  "Courtesans": {
+   "name": "Courtesans",
+   "flow_ref": "Courtesans",
+   "kind": "character",
+   "prompt_sha256": "290172d719f6dd29da1b20659a3f533ef60a016c1c38b522afd07e60821c274a",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_10/studio_images/sheet_Courtesans_final.jpg",
+   "final_sha256": "9271e13c040c393d03aa58f0bdb920142520e34b39ed362ef8a2767cffb72feb",
+   "verdict": "PASS",
+   "decided_at": 1796571955,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_10 Courtesans",
+   "note": "R1 PASS: clean 3-figure group sheet, crisp anatomy and garments, zero overlap",
+   "facts": {
+    "headgear": "bare-headed with glossy black hair in jasmine-woven braids draped forward over right shoulders and small crimson kumkum bindis",
+    "held_props": "empty relaxed hands at sides; barefoot with gold bell anklets",
+    "garments": "left peacock-teal silk antariya with gold paisley border and cream-gold uttariya; center ruby-crimson silk antariya with gold lotus border and pale-gold uttariya across both forearms; right marigold-saffron silk antariya with gold mango-motif border and rose-gold uttariya"
+   }
+  },
+  "ForestNearVibhandakaSHermitage": {
+   "name": "Forest Near Vibhandaka's Hermitage",
+   "flow_ref": "ForestNearVibhandakaSHermitage",
+   "kind": "scene",
+   "prompt_sha256": "05f88060990e03158989a863187f1ef384f2d4f217a38f4c1638bec5bd200cf3",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_10/studio_images/sheet_ForestNearVibhandakaSHermitage_final.jpg",
+   "final_sha256": "a0b3757c8932ea3c6b5709a2b63d0f00ee2685cae13ab6acaf943808ec94ace6",
+   "verdict": "PASS",
+   "decided_at": 1796571955,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_10 ForestNearVibhandakaSHermitage",
+   "note": "R1 PASS: crisp 16:9 eye-level forest clearing matching fixed L-C-R spatial map",
+   "facts": {
+    "camera": "eye-level establishing wide shot looking down a sunlit forest footpath toward the distant hermitage",
+    "landmarks": "left: towering ancient banyan tree with braided aerial roots, mossy flat boulder beside trunk, white jasmine and red hibiscus in bottom-left; center: sun-dappled grassy glade with narrow ochre-earth footpath winding straight to wooden bamboo fence with open gate and peaked thatched hermitage roof among sal trees in far background; right: tall red-blossom ashoka and mango trees overhanging a clear shallow pebble-lined woodland stream with fern banks"
+   }
+  },
+  "RoyalPriest": {
+   "name": "Royal Priest",
+   "flow_ref": "RoyalPriest",
+   "kind": "character",
+   "prompt_sha256": "baa261c0be192b5d964178ed236e21362224790b4c41784a4b5f256b05476672",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_10/studio_images/sheet_RoyalPriest_final.jpg",
+   "final_sha256": "ebfcdad7b7d3b8140ad8989a52c99efc42c300d16aeaae7628fd6c6b7332ee4e",
+   "verdict": "PASS",
+   "decided_at": 1796571955,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_10 RoyalPriest",
+   "note": "R1 PASS: single full-figure front view, crisp anatomy, tripundra, rudraksha, ivory crimson-gold silk",
+   "facts": {
+    "headgear": "bare-headed elderly Brahmin with silver-white hair combed back into neat topknot, three horizontal pale sandalwood tripundra lines and central red tilak dot",
+    "held_props": "empty open hands at sides; barefoot",
+    "garments": "ivory-white silk dhoti with woven crimson-and-gold temple-border hem, matching ivory silk uttariya over left shoulder across torso, double-loop brown rudraksha mala, braided white yajnopavita left-shoulder-to-right-waist, rudraksha upper-arm cords, single plain gold bangle on each wrist"
    }
   }
  }
