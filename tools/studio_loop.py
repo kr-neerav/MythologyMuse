@@ -354,9 +354,9 @@ def main(argv=None) -> int:
     ap.add_argument("--provider", default=None, choices=("meta", "gemini"),
                     help="image backend override (default: IMAGE_PROVIDER env, else meta)")
     ap.add_argument("--model", default=None,
-                    help="Gemini image model override (e.g. gemini-nano-banana-2.1)")
+                    help="Gemini image model override (e.g. gemini-nano-banana-3)")
     ap.add_argument("--image-size", default=None,
-                    help="Gemini image size override (0.5K|1K|2K|4K)")
+                    help="Gemini image size override (0.5K|1K|2K|4K|8K)")
     ap.add_argument("--allow-missing-refs", action="store_true",
                     help="Gemini batch: allow panels whose ref sheets are not yet finalized")
     ap.add_argument("--max-rounds", type=int, default=3,

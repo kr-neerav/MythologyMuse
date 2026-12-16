@@ -1,0 +1,413 @@
+{
+ "chapter": "Book_1_Bala_Kanda_Chapter_11",
+ "model": "gemini-3.8-flash-lite-tts",
+ "voice": "Leda",
+ "style": "calm, steady mythological storytelling narration",
+ "emotion_styles": true,
+ "langs": [
+  "en",
+  "hi"
+ ],
+ "dry_run": false,
+ "delay_s": 7.0,
+ "daily_budget": 100,
+ "chunks": [
+  {
+   "index": 1,
+   "en": {
+    "chars": 409,
+    "file": "audio_en/chunk_001.wav",
+    "emotion": "narrative",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "22096ec9687a4b1b",
+    "bytes": 1604592,
+    "duration_s": 33.43
+   },
+   "hi": {
+    "chars": 346,
+    "file": "audio_hi/chunk_001.wav",
+    "emotion": "narrative",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "012b21c01a251805",
+    "bytes": 1622480,
+    "duration_s": 33.64
+   }
+  },
+  {
+   "index": 2,
+   "en": {
+    "chars": 463,
+    "file": "audio_en/chunk_002.wav",
+    "emotion": "formal",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "79b72f61587cf353",
+    "bytes": 1799876,
+    "duration_s": 37.5,
+    "style": "calm, steady mythological storytelling narration, measured, contemplative, and reflective"
+   },
+   "hi": {
+    "chars": 386,
+    "file": "audio_hi/chunk_002.wav",
+    "emotion": "formal",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "d74ad38393fd301b",
+    "bytes": 1760796,
+    "duration_s": 36.68,
+    "style": "calm, steady mythological storytelling narration, measured, contemplative, and reflective"
+   }
+  },
+  {
+   "index": 3,
+   "en": {
+    "chars": 450,
+    "file": "audio_en/chunk_003.wav",
+    "emotion": "narrative",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "1c576c4874e589ea",
+    "bytes": 1700514,
+    "duration_s": 35.43
+   },
+   "hi": {
+    "chars": 403,
+    "file": "audio_hi/chunk_003.wav",
+    "emotion": "narrative",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "3dda09d7629e9b1d",
+    "bytes": 1740118,
+    "duration_s": 36.25
+   }
+  },
+  {
+   "index": 4,
+   "en": {
+    "chars": 570,
+    "file": "audio_en/chunk_004.wav",
+    "emotion": "enthusiastic",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "ada467b21b473da7",
+    "bytes": 2200814,
+    "duration_s": 45.85,
+    "style": "calm, steady mythological storytelling narration, warm, animated, with quiet wonder"
+   },
+   "hi": {
+    "chars": 449,
+    "file": "audio_hi/chunk_004.wav",
+    "emotion": "enthusiastic",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "68972c1b7cf3006c",
+    "bytes": 1901166,
+    "duration_s": 39.61,
+    "style": "calm, steady mythological storytelling narration, warm, animated, with quiet wonder"
+   }
+  },
+  {
+   "index": 5,
+   "en": {
+    "chars": 445,
+    "file": "audio_en/chunk_005.wav",
+    "emotion": "happy",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "521749618931e85b",
+    "bytes": 1508668,
+    "duration_s": 31.43,
+    "style": "calm, steady mythological storytelling narration, warm and gently joyful"
+   },
+   "hi": {
+    "chars": 394,
+    "file": "audio_hi/chunk_005.wav",
+    "emotion": "happy",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "c245cc5cd031ff43",
+    "bytes": 1728170,
+    "duration_s": 36.0,
+    "style": "calm, steady mythological storytelling narration, warm and gently joyful"
+   }
+  },
+  {
+   "index": 6,
+   "en": {
+    "chars": 439,
+    "file": "audio_en/chunk_006.wav",
+    "emotion": "narrative",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "f1d90b5057816804",
+    "bytes": 1575646,
+    "duration_s": 32.83
+   },
+   "hi": {
+    "chars": 419,
+    "file": "audio_hi/chunk_006.wav",
+    "emotion": "narrative",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "47820bd01944c561",
+    "bytes": 1999576,
+    "duration_s": 41.66
+   }
+  },
+  {
+   "index": 7,
+   "en": {
+    "chars": 479,
+    "file": "audio_en/chunk_007.wav",
+    "emotion": "clear",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "8164e1643fd791f9",
+    "bytes": 1719154,
+    "duration_s": 35.81,
+    "style": "calm, steady mythological storytelling narration, crisp, clear, and attentive"
+   },
+   "hi": {
+    "chars": 426,
+    "file": "audio_hi/chunk_007.wav",
+    "emotion": "clear",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "ffe6e35d2ead3928",
+    "bytes": 1763304,
+    "duration_s": 36.73,
+    "style": "calm, steady mythological storytelling narration, crisp, clear, and attentive"
+   }
+  },
+  {
+   "index": 8,
+   "en": {
+    "chars": 501,
+    "file": "audio_en/chunk_008.wav",
+    "emotion": "enthusiastic",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "236a0b114ec37857",
+    "bytes": 1811926,
+    "duration_s": 37.75,
+    "style": "calm, steady mythological storytelling narration, warm, animated, with quiet wonder"
+   },
+   "hi": {
+    "chars": 419,
+    "file": "audio_hi/chunk_008.wav",
+    "emotion": "enthusiastic",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "0698f2bfecd89bf9",
+    "bytes": 1693950,
+    "duration_s": 35.29,
+    "style": "calm, steady mythological storytelling narration, warm, animated, with quiet wonder"
+   }
+  },
+  {
+   "index": 9,
+   "en": {
+    "chars": 497,
+    "file": "audio_en/chunk_009.wav",
+    "emotion": "happy",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "2ec491ad3f87a790",
+    "bytes": 1735568,
+    "duration_s": 36.16,
+    "style": "calm, steady mythological storytelling narration, warm and gently joyful"
+   },
+   "hi": {
+    "chars": 435,
+    "file": "audio_hi/chunk_009.wav",
+    "emotion": "happy",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "37b2ac8c1403644f",
+    "bytes": 1831302,
+    "duration_s": 38.15,
+    "style": "calm, steady mythological storytelling narration, warm and gently joyful"
+   }
+  },
+  {
+   "index": 10,
+   "en": {
+    "chars": 521,
+    "file": "audio_en/chunk_010.wav",
+    "emotion": "happy",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "abc5c272f00f7410",
+    "bytes": 1920560,
+    "duration_s": 39.85,
+    "style": "calm, steady mythological storytelling narration, warm and gently joyful"
+   },
+   "hi": {
+    "chars": 424,
+    "file": "audio_hi/chunk_010.wav",
+    "emotion": "happy",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "f34edc415f60a22c",
+    "bytes": 1818320,
+    "duration_s": 37.72,
+    "style": "calm, steady mythological storytelling narration, warm and gently joyful"
+   }
+  },
+  {
+   "index": 11,
+   "en": {
+    "chars": 994,
+    "file": "audio_en/chunk_011.wav",
+    "emotion": "narrative",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "87ab16290ac234bc",
+    "bytes": 3183356,
+    "duration_s": 66.32
+   },
+   "hi": {
+    "chars": 840,
+    "file": "audio_hi/chunk_011.wav",
+    "emotion": "narrative",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "6c6c206c5f59713c",
+    "bytes": 3545470,
+    "duration_s": 73.86
+   }
+  },
+  {
+   "index": 12,
+   "en": {
+    "chars": 990,
+    "file": "audio_en/chunk_012.wav",
+    "emotion": "clear",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "34dafd6c3de7d272",
+    "bytes": 3184528,
+    "duration_s": 66.34,
+    "style": "calm, steady mythological storytelling narration, crisp, clear, and attentive"
+   },
+   "hi": {
+    "chars": 900,
+    "file": "audio_hi/chunk_012.wav",
+    "emotion": "clear",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "e49ee1de4f79c712",
+    "bytes": 3480154,
+    "duration_s": 72.5,
+    "style": "calm, steady mythological storytelling narration, crisp, clear, and attentive"
+   }
+  },
+  {
+   "index": 13,
+   "en": {
+    "chars": 997,
+    "file": "audio_en/chunk_013.wav",
+    "emotion": "enthusiastic",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "d2d3b3f70f06427a",
+    "bytes": 3162714,
+    "duration_s": 65.89,
+    "style": "calm, steady mythological storytelling narration, warm, animated, with quiet wonder"
+   },
+   "hi": {
+    "chars": 946,
+    "file": "audio_hi/chunk_013.wav",
+    "emotion": "enthusiastic",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "96dbfce6c84f5187",
+    "bytes": 3995600,
+    "duration_s": 83.08,
+    "style": "calm, steady mythological storytelling narration, warm, animated, with quiet wonder"
+   }
+  },
+  {
+   "index": 14,
+   "en": {
+    "chars": 957,
+    "file": "audio_en/chunk_014.wav",
+    "emotion": "formal",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "74141ea6f89fe736",
+    "bytes": 3291566,
+    "duration_s": 68.57,
+    "style": "calm, steady mythological storytelling narration, measured, contemplative, and reflective"
+   },
+   "hi": {
+    "chars": 818,
+    "file": "audio_hi/chunk_014.wav",
+    "emotion": "formal",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "9f987ee9e3261316",
+    "bytes": 3527992,
+    "duration_s": 73.5,
+    "style": "calm, steady mythological storytelling narration, measured, contemplative, and reflective"
+   }
+  },
+  {
+   "index": 15,
+   "en": {
+    "chars": 1012,
+    "file": "audio_en/chunk_015.wav",
+    "emotion": "happy",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "3a72b3a2dca741c0",
+    "bytes": 3333744,
+    "duration_s": 69.45,
+    "style": "calm, steady mythological storytelling narration, warm and gently joyful"
+   },
+   "hi": {
+    "chars": 917,
+    "file": "audio_hi/chunk_015.wav",
+    "emotion": "happy",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "578fe85fbc5c8330",
+    "bytes": 3851340,
+    "duration_s": 80.24,
+    "style": "calm, steady mythological storytelling narration, warm and gently joyful"
+   }
+  }
+ ]
+}

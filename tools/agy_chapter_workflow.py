@@ -47,6 +47,7 @@ import bridge_stage as bridge  # noqa: E402
 import comic_stage as comic  # noqa: E402
 import finalize as finalize_mod  # noqa: E402
 import flow_video_stage as flowvid  # noqa: E402
+import gemini_decision as decision_qa  # noqa: E402
 import metadata_stage as metadata  # noqa: E402
 import muse_client as mc  # noqa: E402
 import podcast_stage as podcast  # noqa: E402
@@ -80,6 +81,9 @@ DESIGN_BATCH = max(1, int(cfg.get("design_batch", 8)))
 PANEL_BATCH = max(1, int(cfg.get("panel_batch", 5)))
 HINDI_BATCH = max(1, int(cfg.get("hindi_batch", 5)))
 FLOW_BATCH = max(1, int(cfg.get("flow_batch", 3)))
+DECISION_NARRATION_QA = bool(cfg.get("decision_narration_qa", True))
+DECISION_MODEL = str(cfg.get("decision_model") or "").strip() or None
+DECISION_STRICT_REVIEW = bool(cfg.get("decision_strict_review", False))
 STAGES = H.parse_stages(cfg.get("stages", "all"), with_flow_video=WITH_FLOW_VIDEO)
 
 PROMPTS_DIR = ROOT / "prompts"
@@ -110,6 +114,7 @@ STATS = {
     "agent_calls_fast": 0,
     "new_entities_designed": 0,
     "prescan_repairs": 0,
+    "narration_decision": None,
     "started_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
 }
 
@@ -147,13 +152,89 @@ async def run_agent(prompt_text: str, schema: dict, role: str, tier: str):
 
 
 # ==============================================================================
-# STAGE 1: PODCAST (Narration -> QA A -> Reflection -> QA B)
+# STAGE 1: PODCAST (Narration -> QA A -> Decision Faithfulness -> Reflection -> QA B)
 # ==============================================================================
+def _compact_narration_decision(rep: dict) -> dict:
+    return {
+        "band": rep.get("band"),
+        "core_meaning_confirmed": bool(rep.get("core_meaning_confirmed")),
+        "core_meaning_prob": rep.get("core_meaning_prob"),
+        "max_rule": rep.get("max_rule"),
+        "max_prob": rep.get("max_prob"),
+        "flagged_rules": rep.get("flagged_rules") or [],
+        "review_rules": rep.get("review_rules") or [],
+        "model": rep.get("model"),
+        "est_usd": float((rep.get("usage") or {}).get("est_usd", 0.0)),
+        "report_file": rep.get("report_file"),
+    }
+
+
+def run_narration_decision_gate(
+    source_content: str,
+    segs: list[dict],
+    recap_text: str,
+) -> dict | None:
+    """Run Gemini Decision faithfulness gate on candidate narration segments."""
+    try:
+        api_key, base_url, resolved_model = decision_qa.resolve_credentials(model=DECISION_MODEL)
+    except decision_qa.DecisionKeyMissing as exc:
+        log(f"[podcast:narration] decision faithfulness skipped: {exc}")
+        STATS["narration_decision"] = {"skipped": "missing_api_key"}
+        return None
+    try:
+        res = decision_qa.evaluate_narration_faithfulness(
+            source_content,
+            segs,
+            chapter=CHAPTER,
+            lang="both",
+            prev_recap=recap_text,
+            api_key=api_key,
+            base_url=base_url,
+            model=resolved_model,
+        )
+    except (decision_qa.DecisionAPIError, ValueError) as exc:
+        log(f"[podcast:narration] decision faithfulness error: {exc}")
+        STATS["narration_decision"] = {"error": str(exc)}
+        return None
+
+    in_tok = int((res.get("usage") or {}).get("input_tokens", 0))
+    actual_usd = float((res.get("usage") or {}).get("est_usd", 0.0))
+    out_path = CHAPTER_DIR / f"narration_decision_qa_{CHAPTER}.json"
+    report = {
+        **res,
+        "verified_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "thresholds": decision_qa.NARRATION_RULE_THRESHOLDS,
+        "has_prev_recap": bool(recap_text),
+        "redo_command": (
+            f"python3 tools/podcast_stage.py --mythology {MYTHOLOGY} --chapter {CHAPTER} --verify-narration"
+            if res["band"] != "pass"
+            else None
+        ),
+        "summary": {
+            "checked": 1,
+            "passed": 1 if res["band"] == "pass" else 0,
+            "review": 1 if res["band"] == "review" else 0,
+            "flagged": 1 if res["band"] == "flag" else 0,
+            "core_meaning_confirmed": 1 if res["core_meaning_confirmed"] else 0,
+            "errors": 0,
+            "total_input_tokens": in_tok,
+            "est_usd": actual_usd,
+        },
+        "report_file": str(out_path),
+    }
+    _atomic_write_json(out_path, report)
+    STATS["narration_decision"] = _compact_narration_decision(report)
+    return report
+
+
 async def run_podcast_phase(
     kind: str,
     gen_prompt: str,
     qa_prompt: str,
     user_context: str,
+    *,
+    source_content: str = "",
+    recap_text: str = "",
 ) -> tuple[list[dict], str, bool]:
     phase_hdr = (
         "PHASE: NARRATION - apply Rubric A only.\n\n"
@@ -210,6 +291,34 @@ async def run_podcast_phase(
         verdict = podcast.parse_verdict(qa_md)
         log(f"[podcast:{kind}] try {attempt + 1}: {len(segs)} segs -> QA={verdict}")
         if verdict == "APPROVED":
+            if kind == "narration" and DECISION_NARRATION_QA and source_content:
+                dec = run_narration_decision_gate(source_content, segs, recap_text)
+                if dec is not None:
+                    log(
+                        f"[podcast:narration] decision faithfulness try {attempt + 1}: "
+                        f"band={dec['band']} core_meaning={dec['core_meaning_prob']:.3f} "
+                        f"confirmed={dec['core_meaning_confirmed']} "
+                        f"max={dec['max_rule']}({dec['max_prob']:.3f}) "
+                        f"(${dec['usage']['est_usd']:.5f})"
+                    )
+                    must_retry = dec["band"] == "flag" or (
+                        DECISION_STRICT_REVIEW and dec["band"] == "review"
+                    )
+                    if must_retry:
+                        dec_fb = decision_qa.format_narration_decision_feedback(dec)
+                        qa_body = qa_md.rsplit("\n", 1)[0] if "\n" in qa_md else qa_md
+                        qa_md = f"{qa_body}\n\n{dec_fb}\nREJECTED"
+                        attempt += 1
+                        if attempt > MAX_QA_LOOPS:
+                            return segs, qa_md, False
+                        critique = (
+                            "\n\nPREVIOUS DRAFT (revise to faithfully match the original source text "
+                            "and preserve its core meaning without inventing or altering events):\n"
+                            + json.dumps(segs, ensure_ascii=False)
+                            + "\n\n"
+                            + dec_fb
+                        )
+                        continue
             return segs, qa_md, True
 
         attempt += 1
@@ -256,9 +365,31 @@ if "podcast" in STAGES:
             qa1 = (CHAPTER_DIR / f"narration_qa_{CHAPTER}.md").read_text(encoding="utf-8")
             ok1 = True
             log(f"[podcast] adopted saved approved narration ({len(narration)} segs)")
+            if DECISION_NARRATION_QA:
+                dec_path = CHAPTER_DIR / f"narration_decision_qa_{CHAPTER}.json"
+                if dec_path.is_file():
+                    try:
+                        STATS["narration_decision"] = _compact_narration_decision(
+                            json.loads(dec_path.read_text(encoding="utf-8"))
+                        )
+                    except (json.JSONDecodeError, OSError):
+                        pass
+                else:
+                    dec = run_narration_decision_gate(source_content, narration, recap_text)
+                    if dec is not None:
+                        log(
+                            f"[podcast:narration] adopted decision faithfulness: "
+                            f"band={dec['band']} core_meaning={dec['core_meaning_prob']:.3f} "
+                            f"confirmed={dec['core_meaning_confirmed']}"
+                        )
         else:
             narration, qa1, ok1 = await run_podcast_phase(
-                "narration", agent1_prompt, reviewer_prompt, narr_ctx
+                "narration",
+                agent1_prompt,
+                reviewer_prompt,
+                narr_ctx,
+                source_content=source_content,
+                recap_text=recap_text,
             )
             _atomic_write_json(CHAPTER_DIR / f"narration_{CHAPTER}.json", narration)
             _atomic_write_text(CHAPTER_DIR / f"narration_qa_{CHAPTER}.md", qa1 + "\n")

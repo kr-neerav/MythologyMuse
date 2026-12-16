@@ -1,0 +1,1373 @@
+{
+  "chapter": "Book_1_Bala_Kanda_Chapter_3",
+  "model": "gemini-decision-2",
+  "verified_at": "2026-12-16T22:41:48Z",
+  "thresholds": {
+    "missing_or_extra_words": [
+      0.3,
+      0.7
+    ],
+    "pronunciation_error": [
+      0.3,
+      0.75
+    ],
+    "audio_glitch": [
+      0.25,
+      0.7
+    ],
+    "abrupt_cutoff": [
+      0.25,
+      0.7
+    ],
+    "language_or_tag_leak": [
+      0.2,
+      0.65
+    ],
+    "bad_pacing_or_tone": [
+      0.4,
+      0.8
+    ]
+  },
+  "summary": {
+    "chunks_checked": 48,
+    "passed": 42,
+    "review": 5,
+    "flagged": 1,
+    "missing_wavs": 0,
+    "errors": 0,
+    "total_audio_s": 1709.35,
+    "total_input_tokens": 85611,
+    "est_usd": 0.008561
+  },
+  "redo_commands": {
+    "en": "python3 tools/generate_audio_gemini.py --mythology mythologies/ramayana_dutt_agy_bench --chapter Book_1_Bala_Kanda_Chapter_3 --lang en --chunks 18 --redo"
+  },
+  "flagged": [
+    {
+      "chunk": 18,
+      "lang": "en",
+      "file": "audio_en/chunk_018.wav",
+      "band": "flag",
+      "max_prob": 0.7687,
+      "max_rule": "pronunciation_error",
+      "flagged_rules": [
+        "pronunciation_error"
+      ],
+      "review_rules": [],
+      "probs": {
+        "missing_or_extra_words": 0.0371,
+        "language_or_tag_leak": 0.0265,
+        "audio_glitch": 0.0749,
+        "bad_pacing_or_tone": 0.1094,
+        "pronunciation_error": 0.7687,
+        "abrupt_cutoff": 0.0255
+      },
+      "latency_ms": 818.4,
+      "usage": {
+        "input_tokens": 1177,
+        "output_tokens": 0,
+        "est_usd": 0.000118
+      }
+    }
+  ],
+  "review": [
+    {
+      "chunk": 5,
+      "lang": "en",
+      "file": "audio_en/chunk_005.wav",
+      "band": "review",
+      "max_prob": 0.3134,
+      "max_rule": "pronunciation_error",
+      "flagged_rules": [],
+      "review_rules": [
+        "pronunciation_error"
+      ],
+      "probs": {
+        "bad_pacing_or_tone": 0.0716,
+        "abrupt_cutoff": 0.0189,
+        "pronunciation_error": 0.3134,
+        "language_or_tag_leak": 0.0182,
+        "audio_glitch": 0.0557,
+        "missing_or_extra_words": 0.0232
+      },
+      "latency_ms": 1587.7,
+      "usage": {
+        "input_tokens": 1527,
+        "output_tokens": 0,
+        "est_usd": 0.000153
+      }
+    },
+    {
+      "chunk": 7,
+      "lang": "en",
+      "file": "audio_en/chunk_007.wav",
+      "band": "review",
+      "max_prob": 0.3194,
+      "max_rule": "pronunciation_error",
+      "flagged_rules": [],
+      "review_rules": [
+        "pronunciation_error"
+      ],
+      "probs": {
+        "missing_or_extra_words": 0.035,
+        "bad_pacing_or_tone": 0.0941,
+        "pronunciation_error": 0.3194,
+        "audio_glitch": 0.0795,
+        "language_or_tag_leak": 0.027,
+        "abrupt_cutoff": 0.0303
+      },
+      "latency_ms": 1384.7,
+      "usage": {
+        "input_tokens": 1242,
+        "output_tokens": 0,
+        "est_usd": 0.000124
+      }
+    },
+    {
+      "chunk": 9,
+      "lang": "en",
+      "file": "audio_en/chunk_009.wav",
+      "band": "review",
+      "max_prob": 0.3294,
+      "max_rule": "pronunciation_error",
+      "flagged_rules": [],
+      "review_rules": [
+        "pronunciation_error"
+      ],
+      "probs": {
+        "audio_glitch": 0.0639,
+        "abrupt_cutoff": 0.0257,
+        "missing_or_extra_words": 0.0317,
+        "bad_pacing_or_tone": 0.0878,
+        "pronunciation_error": 0.3294,
+        "language_or_tag_leak": 0.0194
+      },
+      "latency_ms": 1335.5,
+      "usage": {
+        "input_tokens": 1479,
+        "output_tokens": 0,
+        "est_usd": 0.000148
+      }
+    },
+    {
+      "chunk": 13,
+      "lang": "en",
+      "file": "audio_en/chunk_013.wav",
+      "band": "review",
+      "max_prob": 0.3205,
+      "max_rule": "pronunciation_error",
+      "flagged_rules": [],
+      "review_rules": [
+        "pronunciation_error"
+      ],
+      "probs": {
+        "missing_or_extra_words": 0.0306,
+        "audio_glitch": 0.0664,
+        "pronunciation_error": 0.3205,
+        "abrupt_cutoff": 0.0324,
+        "language_or_tag_leak": 0.0217,
+        "bad_pacing_or_tone": 0.1459
+      },
+      "latency_ms": 1098.7,
+      "usage": {
+        "input_tokens": 1594,
+        "output_tokens": 0,
+        "est_usd": 0.000159
+      }
+    },
+    {
+      "chunk": 21,
+      "lang": "hi",
+      "file": "audio_hi/chunk_021.wav",
+      "band": "review",
+      "max_prob": 0.6751,
+      "max_rule": "abrupt_cutoff",
+      "flagged_rules": [],
+      "review_rules": [
+        "abrupt_cutoff"
+      ],
+      "probs": {
+        "language_or_tag_leak": 0.0193,
+        "abrupt_cutoff": 0.6751,
+        "audio_glitch": 0.0679,
+        "missing_or_extra_words": 0.0491,
+        "pronunciation_error": 0.0924,
+        "bad_pacing_or_tone": 0.0652
+      },
+      "latency_ms": 1796.3,
+      "usage": {
+        "input_tokens": 2703,
+        "output_tokens": 0,
+        "est_usd": 0.00027
+      }
+    }
+  ],
+  "missing_wavs": [],
+  "errors": [],
+  "chunks": [
+    {
+      "chunk": 1,
+      "lang": "en",
+      "file": "audio_en/chunk_001.wav",
+      "band": "pass",
+      "max_prob": 0.1695,
+      "max_rule": "pronunciation_error",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "pronunciation_error": 0.1695,
+        "abrupt_cutoff": 0.0265,
+        "audio_glitch": 0.0606,
+        "bad_pacing_or_tone": 0.069,
+        "missing_or_extra_words": 0.0264,
+        "language_or_tag_leak": 0.0186
+      },
+      "latency_ms": 2745.5,
+      "usage": {
+        "input_tokens": 1627,
+        "output_tokens": 0,
+        "est_usd": 0.000163
+      }
+    },
+    {
+      "chunk": 2,
+      "lang": "en",
+      "file": "audio_en/chunk_002.wav",
+      "band": "pass",
+      "max_prob": 0.1309,
+      "max_rule": "pronunciation_error",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "missing_or_extra_words": 0.0193,
+        "abrupt_cutoff": 0.0206,
+        "audio_glitch": 0.0432,
+        "language_or_tag_leak": 0.0137,
+        "pronunciation_error": 0.1309,
+        "bad_pacing_or_tone": 0.0506
+      },
+      "latency_ms": 2436.3,
+      "usage": {
+        "input_tokens": 1615,
+        "output_tokens": 0,
+        "est_usd": 0.000161
+      }
+    },
+    {
+      "chunk": 3,
+      "lang": "en",
+      "file": "audio_en/chunk_003.wav",
+      "band": "pass",
+      "max_prob": 0.1435,
+      "max_rule": "pronunciation_error",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "abrupt_cutoff": 0.0223,
+        "bad_pacing_or_tone": 0.1261,
+        "missing_or_extra_words": 0.0342,
+        "language_or_tag_leak": 0.0179,
+        "audio_glitch": 0.0568,
+        "pronunciation_error": 0.1435
+      },
+      "latency_ms": 2848.3,
+      "usage": {
+        "input_tokens": 1866,
+        "output_tokens": 0,
+        "est_usd": 0.000187
+      }
+    },
+    {
+      "chunk": 4,
+      "lang": "en",
+      "file": "audio_en/chunk_004.wav",
+      "band": "pass",
+      "max_prob": 0.1528,
+      "max_rule": "pronunciation_error",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "audio_glitch": 0.0571,
+        "abrupt_cutoff": 0.0422,
+        "missing_or_extra_words": 0.0265,
+        "pronunciation_error": 0.1528,
+        "language_or_tag_leak": 0.0159,
+        "bad_pacing_or_tone": 0.0819
+      },
+      "latency_ms": 1633.2,
+      "usage": {
+        "input_tokens": 1543,
+        "output_tokens": 0,
+        "est_usd": 0.000154
+      }
+    },
+    {
+      "chunk": 5,
+      "lang": "en",
+      "file": "audio_en/chunk_005.wav",
+      "band": "review",
+      "max_prob": 0.3134,
+      "max_rule": "pronunciation_error",
+      "flagged_rules": [],
+      "review_rules": [
+        "pronunciation_error"
+      ],
+      "probs": {
+        "bad_pacing_or_tone": 0.0716,
+        "abrupt_cutoff": 0.0189,
+        "pronunciation_error": 0.3134,
+        "language_or_tag_leak": 0.0182,
+        "audio_glitch": 0.0557,
+        "missing_or_extra_words": 0.0232
+      },
+      "latency_ms": 1587.7,
+      "usage": {
+        "input_tokens": 1527,
+        "output_tokens": 0,
+        "est_usd": 0.000153
+      }
+    },
+    {
+      "chunk": 6,
+      "lang": "en",
+      "file": "audio_en/chunk_006.wav",
+      "band": "pass",
+      "max_prob": 0.2933,
+      "max_rule": "pronunciation_error",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "audio_glitch": 0.061,
+        "pronunciation_error": 0.2933,
+        "bad_pacing_or_tone": 0.0924,
+        "abrupt_cutoff": 0.0317,
+        "missing_or_extra_words": 0.0332,
+        "language_or_tag_leak": 0.0204
+      },
+      "latency_ms": 1284.6,
+      "usage": {
+        "input_tokens": 1287,
+        "output_tokens": 0,
+        "est_usd": 0.000129
+      }
+    },
+    {
+      "chunk": 7,
+      "lang": "en",
+      "file": "audio_en/chunk_007.wav",
+      "band": "review",
+      "max_prob": 0.3194,
+      "max_rule": "pronunciation_error",
+      "flagged_rules": [],
+      "review_rules": [
+        "pronunciation_error"
+      ],
+      "probs": {
+        "missing_or_extra_words": 0.035,
+        "bad_pacing_or_tone": 0.0941,
+        "pronunciation_error": 0.3194,
+        "audio_glitch": 0.0795,
+        "language_or_tag_leak": 0.027,
+        "abrupt_cutoff": 0.0303
+      },
+      "latency_ms": 1384.7,
+      "usage": {
+        "input_tokens": 1242,
+        "output_tokens": 0,
+        "est_usd": 0.000124
+      }
+    },
+    {
+      "chunk": 8,
+      "lang": "en",
+      "file": "audio_en/chunk_008.wav",
+      "band": "pass",
+      "max_prob": 0.256,
+      "max_rule": "pronunciation_error",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "language_or_tag_leak": 0.0184,
+        "audio_glitch": 0.0709,
+        "missing_or_extra_words": 0.0285,
+        "pronunciation_error": 0.256,
+        "abrupt_cutoff": 0.0322,
+        "bad_pacing_or_tone": 0.0986
+      },
+      "latency_ms": 1452.8,
+      "usage": {
+        "input_tokens": 1521,
+        "output_tokens": 0,
+        "est_usd": 0.000152
+      }
+    },
+    {
+      "chunk": 9,
+      "lang": "en",
+      "file": "audio_en/chunk_009.wav",
+      "band": "review",
+      "max_prob": 0.3294,
+      "max_rule": "pronunciation_error",
+      "flagged_rules": [],
+      "review_rules": [
+        "pronunciation_error"
+      ],
+      "probs": {
+        "audio_glitch": 0.0639,
+        "abrupt_cutoff": 0.0257,
+        "missing_or_extra_words": 0.0317,
+        "bad_pacing_or_tone": 0.0878,
+        "pronunciation_error": 0.3294,
+        "language_or_tag_leak": 0.0194
+      },
+      "latency_ms": 1335.5,
+      "usage": {
+        "input_tokens": 1479,
+        "output_tokens": 0,
+        "est_usd": 0.000148
+      }
+    },
+    {
+      "chunk": 10,
+      "lang": "en",
+      "file": "audio_en/chunk_010.wav",
+      "band": "pass",
+      "max_prob": 0.1851,
+      "max_rule": "pronunciation_error",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "pronunciation_error": 0.1851,
+        "bad_pacing_or_tone": 0.0747,
+        "language_or_tag_leak": 0.0177,
+        "audio_glitch": 0.0489,
+        "missing_or_extra_words": 0.0225,
+        "abrupt_cutoff": 0.0202
+      },
+      "latency_ms": 1515.9,
+      "usage": {
+        "input_tokens": 1543,
+        "output_tokens": 0,
+        "est_usd": 0.000154
+      }
+    },
+    {
+      "chunk": 11,
+      "lang": "en",
+      "file": "audio_en/chunk_011.wav",
+      "band": "pass",
+      "max_prob": 0.2107,
+      "max_rule": "pronunciation_error",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "audio_glitch": 0.0552,
+        "pronunciation_error": 0.2107,
+        "bad_pacing_or_tone": 0.0657,
+        "abrupt_cutoff": 0.0212,
+        "missing_or_extra_words": 0.0247,
+        "language_or_tag_leak": 0.0194
+      },
+      "latency_ms": 1211.9,
+      "usage": {
+        "input_tokens": 1265,
+        "output_tokens": 0,
+        "est_usd": 0.000127
+      }
+    },
+    {
+      "chunk": 12,
+      "lang": "en",
+      "file": "audio_en/chunk_012.wav",
+      "band": "pass",
+      "max_prob": 0.1658,
+      "max_rule": "pronunciation_error",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "pronunciation_error": 0.1658,
+        "abrupt_cutoff": 0.0227,
+        "bad_pacing_or_tone": 0.0734,
+        "audio_glitch": 0.0606,
+        "missing_or_extra_words": 0.0208,
+        "language_or_tag_leak": 0.0189
+      },
+      "latency_ms": 1204.2,
+      "usage": {
+        "input_tokens": 1220,
+        "output_tokens": 0,
+        "est_usd": 0.000122
+      }
+    },
+    {
+      "chunk": 13,
+      "lang": "en",
+      "file": "audio_en/chunk_013.wav",
+      "band": "review",
+      "max_prob": 0.3205,
+      "max_rule": "pronunciation_error",
+      "flagged_rules": [],
+      "review_rules": [
+        "pronunciation_error"
+      ],
+      "probs": {
+        "missing_or_extra_words": 0.0306,
+        "audio_glitch": 0.0664,
+        "pronunciation_error": 0.3205,
+        "abrupt_cutoff": 0.0324,
+        "language_or_tag_leak": 0.0217,
+        "bad_pacing_or_tone": 0.1459
+      },
+      "latency_ms": 1098.7,
+      "usage": {
+        "input_tokens": 1594,
+        "output_tokens": 0,
+        "est_usd": 0.000159
+      }
+    },
+    {
+      "chunk": 14,
+      "lang": "en",
+      "file": "audio_en/chunk_014.wav",
+      "band": "pass",
+      "max_prob": 0.2608,
+      "max_rule": "pronunciation_error",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "bad_pacing_or_tone": 0.1127,
+        "missing_or_extra_words": 0.0249,
+        "audio_glitch": 0.0685,
+        "language_or_tag_leak": 0.0219,
+        "abrupt_cutoff": 0.0316,
+        "pronunciation_error": 0.2608
+      },
+      "latency_ms": 1804.4,
+      "usage": {
+        "input_tokens": 1479,
+        "output_tokens": 0,
+        "est_usd": 0.000148
+      }
+    },
+    {
+      "chunk": 15,
+      "lang": "en",
+      "file": "audio_en/chunk_015.wav",
+      "band": "pass",
+      "max_prob": 0.2605,
+      "max_rule": "pronunciation_error",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "abrupt_cutoff": 0.026,
+        "audio_glitch": 0.0653,
+        "pronunciation_error": 0.2605,
+        "language_or_tag_leak": 0.0243,
+        "missing_or_extra_words": 0.0289,
+        "bad_pacing_or_tone": 0.1633
+      },
+      "latency_ms": 2174.1,
+      "usage": {
+        "input_tokens": 1498,
+        "output_tokens": 0,
+        "est_usd": 0.00015
+      }
+    },
+    {
+      "chunk": 16,
+      "lang": "en",
+      "file": "audio_en/chunk_016.wav",
+      "band": "pass",
+      "max_prob": 0.1456,
+      "max_rule": "pronunciation_error",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "pronunciation_error": 0.1456,
+        "abrupt_cutoff": 0.0208,
+        "missing_or_extra_words": 0.0239,
+        "language_or_tag_leak": 0.016,
+        "audio_glitch": 0.0506,
+        "bad_pacing_or_tone": 0.0698
+      },
+      "latency_ms": 2307.8,
+      "usage": {
+        "input_tokens": 1343,
+        "output_tokens": 0,
+        "est_usd": 0.000134
+      }
+    },
+    {
+      "chunk": 17,
+      "lang": "en",
+      "file": "audio_en/chunk_017.wav",
+      "band": "pass",
+      "max_prob": 0.2066,
+      "max_rule": "pronunciation_error",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "abrupt_cutoff": 0.0312,
+        "audio_glitch": 0.0653,
+        "language_or_tag_leak": 0.0192,
+        "bad_pacing_or_tone": 0.1619,
+        "missing_or_extra_words": 0.0251,
+        "pronunciation_error": 0.2066
+      },
+      "latency_ms": 1343.0,
+      "usage": {
+        "input_tokens": 1538,
+        "output_tokens": 0,
+        "est_usd": 0.000154
+      }
+    },
+    {
+      "chunk": 18,
+      "lang": "en",
+      "file": "audio_en/chunk_018.wav",
+      "band": "flag",
+      "max_prob": 0.7687,
+      "max_rule": "pronunciation_error",
+      "flagged_rules": [
+        "pronunciation_error"
+      ],
+      "review_rules": [],
+      "probs": {
+        "missing_or_extra_words": 0.0371,
+        "language_or_tag_leak": 0.0265,
+        "audio_glitch": 0.0749,
+        "bad_pacing_or_tone": 0.1094,
+        "pronunciation_error": 0.7687,
+        "abrupt_cutoff": 0.0255
+      },
+      "latency_ms": 818.4,
+      "usage": {
+        "input_tokens": 1177,
+        "output_tokens": 0,
+        "est_usd": 0.000118
+      }
+    },
+    {
+      "chunk": 19,
+      "lang": "en",
+      "file": "audio_en/chunk_019.wav",
+      "band": "pass",
+      "max_prob": 0.1349,
+      "max_rule": "pronunciation_error",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "bad_pacing_or_tone": 0.0803,
+        "abrupt_cutoff": 0.0233,
+        "missing_or_extra_words": 0.0406,
+        "language_or_tag_leak": 0.0206,
+        "pronunciation_error": 0.1349,
+        "audio_glitch": 0.066
+      },
+      "latency_ms": 1335.3,
+      "usage": {
+        "input_tokens": 1308,
+        "output_tokens": 0,
+        "est_usd": 0.000131
+      }
+    },
+    {
+      "chunk": 20,
+      "lang": "en",
+      "file": "audio_en/chunk_020.wav",
+      "band": "pass",
+      "max_prob": 0.1114,
+      "max_rule": "pronunciation_error",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "bad_pacing_or_tone": 0.0808,
+        "abrupt_cutoff": 0.0284,
+        "pronunciation_error": 0.1114,
+        "missing_or_extra_words": 0.0223,
+        "language_or_tag_leak": 0.0163,
+        "audio_glitch": 0.0505
+      },
+      "latency_ms": 1481.0,
+      "usage": {
+        "input_tokens": 3238,
+        "output_tokens": 0,
+        "est_usd": 0.000324
+      }
+    },
+    {
+      "chunk": 21,
+      "lang": "en",
+      "file": "audio_en/chunk_021.wav",
+      "band": "pass",
+      "max_prob": 0.0918,
+      "max_rule": "pronunciation_error",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "bad_pacing_or_tone": 0.0631,
+        "language_or_tag_leak": 0.0192,
+        "audio_glitch": 0.0776,
+        "abrupt_cutoff": 0.037,
+        "pronunciation_error": 0.0918,
+        "missing_or_extra_words": 0.0505
+      },
+      "latency_ms": 1923.0,
+      "usage": {
+        "input_tokens": 2652,
+        "output_tokens": 0,
+        "est_usd": 0.000265
+      }
+    },
+    {
+      "chunk": 22,
+      "lang": "en",
+      "file": "audio_en/chunk_022.wav",
+      "band": "pass",
+      "max_prob": 0.1706,
+      "max_rule": "pronunciation_error",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "pronunciation_error": 0.1706,
+        "bad_pacing_or_tone": 0.1005,
+        "abrupt_cutoff": 0.023,
+        "audio_glitch": 0.0651,
+        "missing_or_extra_words": 0.0256,
+        "language_or_tag_leak": 0.0169
+      },
+      "latency_ms": 2453.3,
+      "usage": {
+        "input_tokens": 2825,
+        "output_tokens": 0,
+        "est_usd": 0.000282
+      }
+    },
+    {
+      "chunk": 23,
+      "lang": "en",
+      "file": "audio_en/chunk_023.wav",
+      "band": "pass",
+      "max_prob": 0.1475,
+      "max_rule": "pronunciation_error",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "abrupt_cutoff": 0.0206,
+        "language_or_tag_leak": 0.019,
+        "audio_glitch": 0.0633,
+        "bad_pacing_or_tone": 0.0675,
+        "pronunciation_error": 0.1475,
+        "missing_or_extra_words": 0.0269
+      },
+      "latency_ms": 2551.2,
+      "usage": {
+        "input_tokens": 2937,
+        "output_tokens": 0,
+        "est_usd": 0.000294
+      }
+    },
+    {
+      "chunk": 24,
+      "lang": "en",
+      "file": "audio_en/chunk_024.wav",
+      "band": "pass",
+      "max_prob": 0.1003,
+      "max_rule": "pronunciation_error",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "abrupt_cutoff": 0.0195,
+        "audio_glitch": 0.0698,
+        "missing_or_extra_words": 0.0247,
+        "language_or_tag_leak": 0.0158,
+        "pronunciation_error": 0.1003,
+        "bad_pacing_or_tone": 0.0877
+      },
+      "latency_ms": 3337.0,
+      "usage": {
+        "input_tokens": 2984,
+        "output_tokens": 0,
+        "est_usd": 0.000298
+      }
+    },
+    {
+      "chunk": 1,
+      "lang": "hi",
+      "file": "audio_hi/chunk_001.wav",
+      "band": "pass",
+      "max_prob": 0.0535,
+      "max_rule": "audio_glitch",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "pronunciation_error": 0.0388,
+        "bad_pacing_or_tone": 0.05,
+        "language_or_tag_leak": 0.0153,
+        "abrupt_cutoff": 0.0253,
+        "missing_or_extra_words": 0.0199,
+        "audio_glitch": 0.0535
+      },
+      "latency_ms": 3147.1,
+      "usage": {
+        "input_tokens": 1582,
+        "output_tokens": 0,
+        "est_usd": 0.000158
+      }
+    },
+    {
+      "chunk": 2,
+      "lang": "hi",
+      "file": "audio_hi/chunk_002.wav",
+      "band": "pass",
+      "max_prob": 0.0629,
+      "max_rule": "bad_pacing_or_tone",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "abrupt_cutoff": 0.0223,
+        "audio_glitch": 0.0464,
+        "pronunciation_error": 0.0463,
+        "missing_or_extra_words": 0.0167,
+        "language_or_tag_leak": 0.015,
+        "bad_pacing_or_tone": 0.0629
+      },
+      "latency_ms": 2811.1,
+      "usage": {
+        "input_tokens": 1604,
+        "output_tokens": 0,
+        "est_usd": 0.00016
+      }
+    },
+    {
+      "chunk": 3,
+      "lang": "hi",
+      "file": "audio_hi/chunk_003.wav",
+      "band": "pass",
+      "max_prob": 0.1482,
+      "max_rule": "bad_pacing_or_tone",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "abrupt_cutoff": 0.0167,
+        "missing_or_extra_words": 0.0232,
+        "pronunciation_error": 0.0463,
+        "language_or_tag_leak": 0.0199,
+        "bad_pacing_or_tone": 0.1482,
+        "audio_glitch": 0.0577
+      },
+      "latency_ms": 2742.8,
+      "usage": {
+        "input_tokens": 1873,
+        "output_tokens": 0,
+        "est_usd": 0.000187
+      }
+    },
+    {
+      "chunk": 4,
+      "lang": "hi",
+      "file": "audio_hi/chunk_004.wav",
+      "band": "pass",
+      "max_prob": 0.073,
+      "max_rule": "bad_pacing_or_tone",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "language_or_tag_leak": 0.0159,
+        "missing_or_extra_words": 0.0211,
+        "abrupt_cutoff": 0.0214,
+        "audio_glitch": 0.049,
+        "pronunciation_error": 0.0408,
+        "bad_pacing_or_tone": 0.073
+      },
+      "latency_ms": 1583.5,
+      "usage": {
+        "input_tokens": 1772,
+        "output_tokens": 0,
+        "est_usd": 0.000177
+      }
+    },
+    {
+      "chunk": 5,
+      "lang": "hi",
+      "file": "audio_hi/chunk_005.wav",
+      "band": "pass",
+      "max_prob": 0.1065,
+      "max_rule": "pronunciation_error",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "missing_or_extra_words": 0.0223,
+        "language_or_tag_leak": 0.0146,
+        "pronunciation_error": 0.1065,
+        "bad_pacing_or_tone": 0.0609,
+        "abrupt_cutoff": 0.0275,
+        "audio_glitch": 0.0414
+      },
+      "latency_ms": 1304.6,
+      "usage": {
+        "input_tokens": 1589,
+        "output_tokens": 0,
+        "est_usd": 0.000159
+      }
+    },
+    {
+      "chunk": 6,
+      "lang": "hi",
+      "file": "audio_hi/chunk_006.wav",
+      "band": "pass",
+      "max_prob": 0.0603,
+      "max_rule": "bad_pacing_or_tone",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "audio_glitch": 0.0435,
+        "language_or_tag_leak": 0.015,
+        "missing_or_extra_words": 0.0197,
+        "abrupt_cutoff": 0.0263,
+        "pronunciation_error": 0.0429,
+        "bad_pacing_or_tone": 0.0603
+      },
+      "latency_ms": 1345.6,
+      "usage": {
+        "input_tokens": 1375,
+        "output_tokens": 0,
+        "est_usd": 0.000138
+      }
+    },
+    {
+      "chunk": 7,
+      "lang": "hi",
+      "file": "audio_hi/chunk_007.wav",
+      "band": "pass",
+      "max_prob": 0.0605,
+      "max_rule": "bad_pacing_or_tone",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "bad_pacing_or_tone": 0.0605,
+        "abrupt_cutoff": 0.0236,
+        "pronunciation_error": 0.0505,
+        "audio_glitch": 0.0555,
+        "language_or_tag_leak": 0.02,
+        "missing_or_extra_words": 0.0234
+      },
+      "latency_ms": 1001.8,
+      "usage": {
+        "input_tokens": 1288,
+        "output_tokens": 0,
+        "est_usd": 0.000129
+      }
+    },
+    {
+      "chunk": 8,
+      "lang": "hi",
+      "file": "audio_hi/chunk_008.wav",
+      "band": "pass",
+      "max_prob": 0.0796,
+      "max_rule": "pronunciation_error",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "bad_pacing_or_tone": 0.0602,
+        "language_or_tag_leak": 0.0187,
+        "audio_glitch": 0.0514,
+        "missing_or_extra_words": 0.0222,
+        "abrupt_cutoff": 0.0366,
+        "pronunciation_error": 0.0796
+      },
+      "latency_ms": 2258.4,
+      "usage": {
+        "input_tokens": 1545,
+        "output_tokens": 0,
+        "est_usd": 0.000154
+      }
+    },
+    {
+      "chunk": 9,
+      "lang": "hi",
+      "file": "audio_hi/chunk_009.wav",
+      "band": "pass",
+      "max_prob": 0.075,
+      "max_rule": "pronunciation_error",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "language_or_tag_leak": 0.0152,
+        "audio_glitch": 0.0463,
+        "abrupt_cutoff": 0.0252,
+        "pronunciation_error": 0.075,
+        "missing_or_extra_words": 0.0182,
+        "bad_pacing_or_tone": 0.0695
+      },
+      "latency_ms": 2073.9,
+      "usage": {
+        "input_tokens": 1451,
+        "output_tokens": 0,
+        "est_usd": 0.000145
+      }
+    },
+    {
+      "chunk": 10,
+      "lang": "hi",
+      "file": "audio_hi/chunk_010.wav",
+      "band": "pass",
+      "max_prob": 0.1192,
+      "max_rule": "bad_pacing_or_tone",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "audio_glitch": 0.0777,
+        "pronunciation_error": 0.1108,
+        "language_or_tag_leak": 0.0165,
+        "missing_or_extra_words": 0.0261,
+        "bad_pacing_or_tone": 0.1192,
+        "abrupt_cutoff": 0.0353
+      },
+      "latency_ms": 1535.4,
+      "usage": {
+        "input_tokens": 1636,
+        "output_tokens": 0,
+        "est_usd": 0.000164
+      }
+    },
+    {
+      "chunk": 11,
+      "lang": "hi",
+      "file": "audio_hi/chunk_011.wav",
+      "band": "pass",
+      "max_prob": 0.0704,
+      "max_rule": "bad_pacing_or_tone",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "missing_or_extra_words": 0.0184,
+        "abrupt_cutoff": 0.0264,
+        "bad_pacing_or_tone": 0.0704,
+        "audio_glitch": 0.0509,
+        "pronunciation_error": 0.0465,
+        "language_or_tag_leak": 0.0172
+      },
+      "latency_ms": 1159.7,
+      "usage": {
+        "input_tokens": 1446,
+        "output_tokens": 0,
+        "est_usd": 0.000145
+      }
+    },
+    {
+      "chunk": 12,
+      "lang": "hi",
+      "file": "audio_hi/chunk_012.wav",
+      "band": "pass",
+      "max_prob": 0.0909,
+      "max_rule": "bad_pacing_or_tone",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "missing_or_extra_words": 0.0207,
+        "audio_glitch": 0.0568,
+        "pronunciation_error": 0.0499,
+        "abrupt_cutoff": 0.0249,
+        "language_or_tag_leak": 0.0192,
+        "bad_pacing_or_tone": 0.0909
+      },
+      "latency_ms": 1214.9,
+      "usage": {
+        "input_tokens": 1232,
+        "output_tokens": 0,
+        "est_usd": 0.000123
+      }
+    },
+    {
+      "chunk": 13,
+      "lang": "hi",
+      "file": "audio_hi/chunk_013.wav",
+      "band": "pass",
+      "max_prob": 0.139,
+      "max_rule": "bad_pacing_or_tone",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "audio_glitch": 0.0649,
+        "missing_or_extra_words": 0.0337,
+        "bad_pacing_or_tone": 0.139,
+        "pronunciation_error": 0.125,
+        "abrupt_cutoff": 0.0277,
+        "language_or_tag_leak": 0.0272
+      },
+      "latency_ms": 2245.6,
+      "usage": {
+        "input_tokens": 1661,
+        "output_tokens": 0,
+        "est_usd": 0.000166
+      }
+    },
+    {
+      "chunk": 14,
+      "lang": "hi",
+      "file": "audio_hi/chunk_014.wav",
+      "band": "pass",
+      "max_prob": 0.0831,
+      "max_rule": "bad_pacing_or_tone",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "abrupt_cutoff": 0.035,
+        "audio_glitch": 0.0561,
+        "pronunciation_error": 0.0812,
+        "missing_or_extra_words": 0.0228,
+        "bad_pacing_or_tone": 0.0831,
+        "language_or_tag_leak": 0.0173
+      },
+      "latency_ms": 2461.7,
+      "usage": {
+        "input_tokens": 1653,
+        "output_tokens": 0,
+        "est_usd": 0.000165
+      }
+    },
+    {
+      "chunk": 15,
+      "lang": "hi",
+      "file": "audio_hi/chunk_015.wav",
+      "band": "pass",
+      "max_prob": 0.1508,
+      "max_rule": "bad_pacing_or_tone",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "missing_or_extra_words": 0.0231,
+        "audio_glitch": 0.0693,
+        "bad_pacing_or_tone": 0.1508,
+        "language_or_tag_leak": 0.0233,
+        "abrupt_cutoff": 0.0183,
+        "pronunciation_error": 0.0842
+      },
+      "latency_ms": 2175.9,
+      "usage": {
+        "input_tokens": 1445,
+        "output_tokens": 0,
+        "est_usd": 0.000144
+      }
+    },
+    {
+      "chunk": 16,
+      "lang": "hi",
+      "file": "audio_hi/chunk_016.wav",
+      "band": "pass",
+      "max_prob": 0.1162,
+      "max_rule": "pronunciation_error",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "abrupt_cutoff": 0.0225,
+        "pronunciation_error": 0.1162,
+        "bad_pacing_or_tone": 0.0849,
+        "language_or_tag_leak": 0.0189,
+        "missing_or_extra_words": 0.031,
+        "audio_glitch": 0.0649
+      },
+      "latency_ms": 3090.9,
+      "usage": {
+        "input_tokens": 1407,
+        "output_tokens": 0,
+        "est_usd": 0.000141
+      }
+    },
+    {
+      "chunk": 17,
+      "lang": "hi",
+      "file": "audio_hi/chunk_017.wav",
+      "band": "pass",
+      "max_prob": 0.1633,
+      "max_rule": "bad_pacing_or_tone",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "missing_or_extra_words": 0.0216,
+        "pronunciation_error": 0.055,
+        "language_or_tag_leak": 0.0236,
+        "bad_pacing_or_tone": 0.1633,
+        "abrupt_cutoff": 0.0221,
+        "audio_glitch": 0.0564
+      },
+      "latency_ms": 1296.8,
+      "usage": {
+        "input_tokens": 1416,
+        "output_tokens": 0,
+        "est_usd": 0.000142
+      }
+    },
+    {
+      "chunk": 18,
+      "lang": "hi",
+      "file": "audio_hi/chunk_018.wav",
+      "band": "pass",
+      "max_prob": 0.094,
+      "max_rule": "bad_pacing_or_tone",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "abrupt_cutoff": 0.0181,
+        "language_or_tag_leak": 0.0212,
+        "audio_glitch": 0.0535,
+        "pronunciation_error": 0.0646,
+        "bad_pacing_or_tone": 0.094,
+        "missing_or_extra_words": 0.0186
+      },
+      "latency_ms": 1343.4,
+      "usage": {
+        "input_tokens": 1325,
+        "output_tokens": 0,
+        "est_usd": 0.000132
+      }
+    },
+    {
+      "chunk": 19,
+      "lang": "hi",
+      "file": "audio_hi/chunk_019.wav",
+      "band": "pass",
+      "max_prob": 0.0636,
+      "max_rule": "bad_pacing_or_tone",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "missing_or_extra_words": 0.0268,
+        "language_or_tag_leak": 0.0176,
+        "audio_glitch": 0.0587,
+        "bad_pacing_or_tone": 0.0636,
+        "abrupt_cutoff": 0.0249,
+        "pronunciation_error": 0.0494
+      },
+      "latency_ms": 777.9,
+      "usage": {
+        "input_tokens": 1340,
+        "output_tokens": 0,
+        "est_usd": 0.000134
+      }
+    },
+    {
+      "chunk": 20,
+      "lang": "hi",
+      "file": "audio_hi/chunk_020.wav",
+      "band": "pass",
+      "max_prob": 0.0477,
+      "max_rule": "bad_pacing_or_tone",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "audio_glitch": 0.0361,
+        "language_or_tag_leak": 0.0157,
+        "bad_pacing_or_tone": 0.0477,
+        "missing_or_extra_words": 0.0184,
+        "abrupt_cutoff": 0.025,
+        "pronunciation_error": 0.0296
+      },
+      "latency_ms": 2124.0,
+      "usage": {
+        "input_tokens": 3283,
+        "output_tokens": 0,
+        "est_usd": 0.000328
+      }
+    },
+    {
+      "chunk": 21,
+      "lang": "hi",
+      "file": "audio_hi/chunk_021.wav",
+      "band": "review",
+      "max_prob": 0.6751,
+      "max_rule": "abrupt_cutoff",
+      "flagged_rules": [],
+      "review_rules": [
+        "abrupt_cutoff"
+      ],
+      "probs": {
+        "language_or_tag_leak": 0.0193,
+        "abrupt_cutoff": 0.6751,
+        "audio_glitch": 0.0679,
+        "missing_or_extra_words": 0.0491,
+        "pronunciation_error": 0.0924,
+        "bad_pacing_or_tone": 0.0652
+      },
+      "latency_ms": 1796.3,
+      "usage": {
+        "input_tokens": 2703,
+        "output_tokens": 0,
+        "est_usd": 0.00027
+      }
+    },
+    {
+      "chunk": 22,
+      "lang": "hi",
+      "file": "audio_hi/chunk_022.wav",
+      "band": "pass",
+      "max_prob": 0.0739,
+      "max_rule": "bad_pacing_or_tone",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "pronunciation_error": 0.0548,
+        "language_or_tag_leak": 0.0157,
+        "bad_pacing_or_tone": 0.0739,
+        "abrupt_cutoff": 0.0298,
+        "audio_glitch": 0.0425,
+        "missing_or_extra_words": 0.0282
+      },
+      "latency_ms": 4515.8,
+      "usage": {
+        "input_tokens": 2730,
+        "output_tokens": 0,
+        "est_usd": 0.000273
+      }
+    },
+    {
+      "chunk": 23,
+      "lang": "hi",
+      "file": "audio_hi/chunk_023.wav",
+      "band": "pass",
+      "max_prob": 0.0552,
+      "max_rule": "bad_pacing_or_tone",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "pronunciation_error": 0.0397,
+        "language_or_tag_leak": 0.0163,
+        "abrupt_cutoff": 0.0258,
+        "bad_pacing_or_tone": 0.0552,
+        "audio_glitch": 0.0454,
+        "missing_or_extra_words": 0.021
+      },
+      "latency_ms": 3875.9,
+      "usage": {
+        "input_tokens": 2925,
+        "output_tokens": 0,
+        "est_usd": 0.000293
+      }
+    },
+    {
+      "chunk": 24,
+      "lang": "hi",
+      "file": "audio_hi/chunk_024.wav",
+      "band": "pass",
+      "max_prob": 0.0732,
+      "max_rule": "bad_pacing_or_tone",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "missing_or_extra_words": 0.0236,
+        "abrupt_cutoff": 0.0222,
+        "audio_glitch": 0.0494,
+        "pronunciation_error": 0.0532,
+        "language_or_tag_leak": 0.0137,
+        "bad_pacing_or_tone": 0.0732
+      },
+      "latency_ms": 1404.3,
+      "usage": {
+        "input_tokens": 3022,
+        "output_tokens": 0,
+        "est_usd": 0.000302
+      }
+    }
+  ]
+}

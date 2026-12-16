@@ -567,6 +567,14 @@ def generate(argv: list[str] | None = None) -> int:
                          "WAVs so chunk joins have a clean breath (0=off)")
     ap.add_argument("--ignore-budget", action="store_true",
                     help="run even if planned syntheses exceed --daily-budget")
+    ap.add_argument("--verify-audio", action="store_true",
+                    help="after synthesis, audit WAVs against transcripts with "
+                         "Gemini Decision (gemini-decision-2) into audio_qa_<ch>.json")
+    ap.add_argument("--verify-only", action="store_true",
+                    help="skip TTS synthesis and only run Gemini Decision audio QA "
+                         "on existing WAVs (combine with --dry-run for $0 plan)")
+    ap.add_argument("--decision-model", default="",
+                    help="override Gemini Decision model for --verify-audio/--verify-only")
     ap.add_argument("--dry-run", action="store_true",
                     help="no key, no network: silent WAVs + manifest only")
     args = ap.parse_args(argv)
@@ -578,6 +586,30 @@ def generate(argv: list[str] | None = None) -> int:
     use_emotions = not args.no_emotion_styles
 
     myth_root = resolve_mythology_root(args.mythology)
+
+    if args.verify_only:
+        import gemini_decision as gd
+        try:
+            rep = gd.verify_chapter_audio(
+                myth_root,
+                args.chapter,
+                lang=args.lang,
+                chunks_spec=args.chunks,
+                dry_run=args.dry_run,
+                model=args.decision_model or None,
+            )
+        except (ValueError, FileNotFoundError, gd.DecisionKeyMissing) as e:
+            print(f"audio QA error: {e}", file=sys.stderr)
+            return 2
+        except gd.DecisionAPIError as e:
+            print(f"audio QA API error: {e}", file=sys.stderr)
+            return 1
+        compact = {k: v for k, v in rep.items() if k != "chunks"}
+        print(json.dumps(compact, ensure_ascii=False, indent=2), flush=True)
+        if args.dry_run:
+            return 0
+        s = rep["summary"]
+        return 1 if (s["flagged"] or s["review"] or s["missing_wavs"] or s["errors"]) else 0
     ch_dir = assert_inside(myth_root, Path("outputs") / args.chapter)
     script_path = assert_inside(
         myth_root, Path("outputs") / args.chapter / f"script_{args.chapter}.json")
@@ -876,7 +908,42 @@ def generate(argv: list[str] | None = None) -> int:
     )
     print(f"audio_{args.lang}: {ok}/{total} chunks ok -> "
           f"{manifest_path.relative_to(myth_root)}", flush=True)
-    return 1 if failures else 0
+
+    qa_failed = False
+    if args.verify_audio:
+        import gemini_decision as gd
+        try:
+            rep = gd.verify_chapter_audio(
+                myth_root,
+                args.chapter,
+                lang=args.lang,
+                chunks_spec=args.chunks,
+                dry_run=args.dry_run,
+                model=args.decision_model or None,
+            )
+            if args.dry_run:
+                print(
+                    f"audio_qa (dry-run): {rep['chunks_planned']} chunks planned, "
+                    f"est ~{rep['est_input_tokens']} tokens (${rep['est_usd']:.5f})",
+                    flush=True,
+                )
+            else:
+                s = rep["summary"]
+                print(
+                    f"audio_qa ({rep['model']}): pass={s['passed']} review={s['review']} "
+                    f"flag={s['flagged']} errors={s['errors']} "
+                    f"(${s['est_usd']:.5f}) -> {rep['report_file']}",
+                    flush=True,
+                )
+                for lg, cmd in (rep.get("redo_commands") or {}).items():
+                    print(f"  redo [{lg}]: {cmd}", flush=True)
+                if s["flagged"] or s["review"] or s["missing_wavs"] or s["errors"]:
+                    qa_failed = True
+        except Exception as e:
+            print(f"audio_qa failed: {e}", file=sys.stderr, flush=True)
+            qa_failed = True
+
+    return 1 if (failures or qa_failed) else 0
 
 
 if __name__ == "__main__":

@@ -1,0 +1,71 @@
+{
+  "chapter": "Book_1_Bala_Kanda_Chapter_7",
+  "lang": "both",
+  "model": "gemini-decision-2",
+  "segment_count": 9,
+  "band": "review",
+  "core_meaning_confirmed": false,
+  "core_meaning_prob": 0.4936,
+  "max_prob": 0.5572,
+  "max_rule": "bilingual_meaning_drift",
+  "flagged_rules": [],
+  "review_rules": [
+    "bilingual_meaning_drift",
+    "factual_or_plot_distortion",
+    "core_meaning_loss",
+    "major_omission"
+  ],
+  "probs": {
+    "core_meaning_loss": 0.5064,
+    "factual_or_plot_distortion": 0.5377,
+    "fabricated_events": 0.0747,
+    "major_omission": 0.363,
+    "meaning_or_tone_shift": 0.0473,
+    "bilingual_meaning_drift": 0.5572
+  },
+  "latency_ms": 317.4,
+  "usage": {
+    "input_tokens": 3668,
+    "output_tokens": 0,
+    "est_usd": 0.000367
+  },
+  "verified_at": "2026-12-16T23:32:28Z",
+  "thresholds": {
+    "core_meaning_loss": [
+      0.25,
+      0.55
+    ],
+    "factual_or_plot_distortion": [
+      0.25,
+      0.65
+    ],
+    "fabricated_events": [
+      0.25,
+      0.7
+    ],
+    "major_omission": [
+      0.3,
+      0.7
+    ],
+    "meaning_or_tone_shift": [
+      0.25,
+      0.65
+    ],
+    "bilingual_meaning_drift": [
+      0.3,
+      0.7
+    ]
+  },
+  "has_prev_recap": true,
+  "redo_command": "python3 tools/podcast_stage.py --mythology mythologies/ramayana_dutt_agy_bench --chapter Book_1_Bala_Kanda_Chapter_7 --verify-narration",
+  "summary": {
+    "checked": 1,
+    "passed": 0,
+    "review": 1,
+    "flagged": 0,
+    "core_meaning_confirmed": 0,
+    "errors": 0,
+    "total_input_tokens": 3668,
+    "est_usd": 0.000367
+  }
+}

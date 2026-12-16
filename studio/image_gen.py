@@ -31,11 +31,11 @@ DEFAULT_MUSEIMAGES_DIR = Path("/Users/neerav/Documents/Projects/museimages")
 DEFAULT_RESPONSES_URL = "https://api.meta.ai/v1/responses"
 DEFAULT_MODEL = "muse-image-1.0"
 DEFAULT_GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
-DEFAULT_GEMINI_IMAGE_MODEL = "gemini-nano-banana-2.1"
+DEFAULT_GEMINI_IMAGE_MODEL = "gemini-nano-banana-3"
 DEFAULT_GEMINI_IMAGE_SIZE = "1K"
 DEFAULT_GEMINI_THINKING_LEVEL = "MINIMAL"
 GEMINI_ASPECTS = ("16:9", "2:3", "1:1", "4:3", "3:4", "9:16", "3:2")
-GEMINI_SIZES = ("0.5K", "1K", "2K", "4K")
+GEMINI_SIZES = ("0.5K", "1K", "2K", "4K", "8K")
 GEMINI_THINKING_LEVELS = ("MINIMAL", "MEDIUM", "HIGH")
 MAX_CANDIDATES = 2
 MAX_REFS = 2  # legacy collect_refs cap only; the panel path
@@ -805,7 +805,9 @@ def build_gemini_request(
     }
     mdl_l = (model or "").lower()
     want_think = thinking_level if thinking_level is not None else (
-        gemini_thinking_level() if "nano-banana-2.1" in mdl_l else ""
+        gemini_thinking_level()
+        if ("nano-banana-3" in mdl_l or "nano-banana-2.1" in mdl_l)
+        else ""
     )
     want_think = str(want_think or "").strip().upper()
     if want_think and want_think not in ("OFF", "NONE"):

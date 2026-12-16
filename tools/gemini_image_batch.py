@@ -85,8 +85,10 @@ TERMINAL_STATES = SUCCEEDED_STATES | FAILED_STATES
 DEFAULT_MAX_ROUNDS = 3
 DEFAULT_VARIATION_GRIDS = 2       # 2 x (2x2 grid) = 8 angle variations + 1 hero = 9 images/slide
 DEFAULT_VARIATION_IMAGE_SIZE = "2K"  # 2752x1536 -> 4 x ~1360x758 panels (~identical to 1K hero)
-VARIATION_MAX_STRUCT_NCC = 0.72   # empirically calibrated: real cuts 0.14-0.62, hero clones >=0.78
-VARIATION_MAX_EDGE_NCC = 0.45     # empirically calibrated: real cuts -0.10-0.31, hero clones >=0.55
+VARIATION_MAX_STRUCT_NCC = 0.78   # calibrated on Ch 0-10: sky/ground cuts reach 0.70-0.73, hero clones >=0.78
+VARIATION_MAX_EDGE_NCC = 0.45     # shift-tolerant signed (gx,gy) gradient NCC: real cuts -0.07..0.37, clones >=0.45
+VARIATION_EDGE_SHIFT_X = 2        # horizontal shift search (+/-2px on 32x18 grid) to catch slight crop/pan clones
+VARIATION_EDGE_SHIFT_Y = 1        # vertical shift search (+/-1px on 32x18 grid)
 VARIATION_MIN_ASPECT = 1.60       # 16:9 slices (~1.78); outside flags broken crop/layout
 VARIATION_MAX_ASPECT = 1.95
 VARIATION_DARK_EDGE_LUM = 15.0    # solid-black outer strip threshold
@@ -95,20 +97,23 @@ VARIATIONS_AUDIT_FILE = "variations_audit.json"
 
 VARIATION_HERO_LABEL = (
     "HERO SCENE MASTER REFERENCE (keep exact character faces, ages, beards, crowns, tilaks, "
-    "garments, props, bare unadorned fingers, architecture, lighting, and left-to-right spatial "
-    "character placement; move the virtual camera to 4 distinct angles as instructed):"
+    "garments, props, bare unadorned fingers, architectural/natural style, and lighting; relocate "
+    "the virtual camera boldly to 4 distinct angles and focal lengths as instructed - never repeat "
+    "the hero's exact wide composition):"
 )
 
 VARIATION_STYLE_AND_GRID_RULES = (
     "CRITICAL CONTINUITY & FORMAT RULES: Treat the attached image as the locked 3D scene master "
     "reference - preserve the exact character faces, apparent ages, beards, hair, crowns, tilaks "
     "(never add new tilaks or alter existing forehead marks), garments, jewelry (keep bare "
-    "unadorned fingers unless the hero shows rings), props, architecture, lighting, and classical "
-    "Indian mythological comic-book art style (bold clean ink outlines, rich saturated colors, "
-    "painterly shading, no photorealism), while moving the virtual camera to 4 completely distinct "
-    "camera positions/angles of this exact same moment. Preserve each character's exact left-to-right "
-    "spatial blocking relative to stationary landmarks from the hero image (never teleport characters "
-    "to opposite sides of the room/clearing). "
+    "unadorned fingers unless the hero shows rings), props, architectural/natural setting details, "
+    "lighting, and classical Indian mythological comic-book art style (bold clean ink outlines, "
+    "rich saturated colors, painterly shading, no photorealism). Keep characters in the same "
+    "physical locations and relative facing within the 3D scene (never teleport characters to "
+    "unrelated places), while boldly relocating the virtual camera in 3D space (close-ups, "
+    "90-degree lateral profile moves, high/low tilts, and reverse-angle views naturally shift or "
+    "replace the visible background landmarks). NEVER clone the hero's wide frame with minor edits, "
+    "erased characters, added smoke, or a foreground pillar/tree pasted over the hero composition. "
     "MODESTY & FRAMING: Keep all garments modestly draped and camera angles strictly respectful of "
     "sacred mythology; never zoom onto any female character's chest, cleavage, midriff, waist, "
     "hips, buttocks, or lap, and keep all framing free of nudity or groin focus. "
@@ -120,6 +125,7 @@ VARIATION_STYLE_AND_GRID_RULES = (
 
 # Official Gemini Batch API USD rates per 1M tokens (input, text/thinking output, image output)
 _BATCH_RATES_PER_1M = {
+    "gemini-nano-banana-3": (0.75, 3.75, 15.00),
     "gemini-nano-banana-2.1": (0.75, 3.75, 15.00),
     "gemini-3.1-flash-lite-image": (0.125, 0.75, 15.00),
     "gemini-3.1-flash-image": (0.25, 1.50, 30.00),
@@ -499,9 +505,10 @@ def build_variation_grid_prompt(
 ) -> str:
     """Build a multi-angle 2x2 variation grid prompt anchored to a finalized hero slide.
 
-    Grid 1 (Pack A -> var_01..04): intimate/dialogue coverage (MCU, OTS, counter-angle, insert).
-    Grid 2 (Pack B -> var_05..08): dynamic/spatial coverage (steep low-angle, deep side-profile,
-    steep 40-deg high corner, contextual foreground-framed angle).
+    Grid 1 (Pack A -> var_01..04): intimate/dialogue coverage (tight CU, tight OTS/90-deg profile,
+    opposite-side counter-angle CU, macro detail insert).
+    Grid 2 (Pack B -> var_05..08): dynamic/spatial coverage (close heroic low-angle, steep overhead
+    high-corner, 90-deg lateral profile medium, tight environmental B-roll close-up).
     """
     if custom_prompt and custom_prompt.strip():
         body = custom_prompt.strip()
@@ -540,19 +547,21 @@ def build_variation_grid_prompt(
             c1, c2 = chars[0], chars[1]
             quads = (
                 f"- TOP-LEFT PANEL (Tight Head-and-Shoulders Close-Up): Camera pushed tightly in and "
-                f"angled 35-45 degrees off the hero axis onto {c1}. {c1}'s head, crown/hair, and shoulders "
-                "MUST fill at least 55% of the frame height (no full-body standing/seated framing), with "
-                "matching background softly out of focus behind.\n"
-                f"- TOP-RIGHT PANEL (Over-the-Shoulder Medium): Camera positioned right behind one "
-                f"character's draped shoulder/back filling 30-35% of the near frame edge, looking across "
-                f"at {c2} (or {c1}) in sharp focus; strictly keep the hero's left-to-right spatial order.\n"
-                f"- BOTTOM-LEFT PANEL (Counter-Angle Close-Up): Camera rotated 45-60 degrees to the opposite "
-                f"side for a tight head-and-shoulders close-up on {c2} (face and shoulders filling >=50% "
-                "of the frame, no full-body wide shot), matching exact face, expression, garments, and backdrop.\n"
-                "- BOTTOM-RIGHT PANEL (Detail Insert - Prop, Hands, or Setting): Tight insert framing where "
-                "hands, gesture, ritual fire, palm-leaf scroll, brass oil lamp, weapon grip, or focal prop "
-                "fills >=60% of the frame (strictly NO female torso, chest, cleavage, midriff, waist, hip, "
-                "or lap crops, and no nudity/groin focus).\n"
+                f"angled 35-45 degrees off the hero axis onto {c1} on the left third. {c1}'s head, "
+                "crown/hair, and shoulders MUST fill at least 55% of the frame height (no full-body "
+                "standing/seated framing), with matching background softly out of focus behind.\n"
+                f"- TOP-RIGHT PANEL (Tight Over-the-Shoulder Medium Close-Up): Camera pushed close "
+                f"behind one character's draped shoulder and back of head (filling 35-40% of one edge), "
+                f"framing {c2} (or {c1}) chest-up in sharp focus across the frame (tight chest-up OTS, "
+                "NEVER the hero's full-body wide view).\n"
+                f"- BOTTOM-LEFT PANEL (Opposite-Side Off-Center Counter-Angle Close-Up): Camera rotated "
+                f"55-70 degrees to the opposite side placing {c2} on the RIGHT third (opposite side of "
+                "frame from TOP-LEFT) in a tight head-and-shoulders close-up filling >=55% of frame "
+                "height, facing across the frame toward the other character.\n"
+                "- BOTTOM-RIGHT PANEL (Detail Insert - Prop, Hands, or Setting): Tight macro insert "
+                "where hands, gesture, ritual fire, palm-leaf scroll, brass oil lamp, weapon grip, or "
+                "focal prop fills >=65% of the frame (strictly NO female torso, chest, cleavage, "
+                "midriff, waist, hip, or lap crops, and no nudity/groin focus).\n"
             )
         elif len(chars) == 1:
             c1 = chars[0]
@@ -560,62 +569,91 @@ def build_variation_grid_prompt(
                 f"- TOP-LEFT PANEL (Tight Head-and-Shoulders Close-Up): Tight close-up angled 35-45 degrees "
                 f"off the hero axis on {c1}; face, crown/hair, eyes, and shoulders MUST fill >=55% of the "
                 "frame height (no full-body framing).\n"
-                f"- TOP-RIGHT PANEL (60-Degree Side-Profile Medium Close-Up): Rotated ~60 degrees laterally "
-                f"to a crisp three-quarter/side chest-up framing of {c1} against receding architectural or "
-                "natural depth.\n"
-                f"- BOTTOM-LEFT PANEL (Over-the-Shoulder View): Framed closely behind {c1}'s draped shoulder "
-                "(occupying 30-35% of one edge) looking outward across what they face in the scene "
-                "(balustrade, valley, altar, court, or horizon).\n"
-                f"- BOTTOM-RIGHT PANEL (Detail Insert - Prop, Hands, or Setting): Tight insert framing where "
+                f"- TOP-RIGHT PANEL (Tight 90-Degree Pure Side-Profile Close-Up): Relocate the camera a "
+                f"full 90 degrees laterally so {c1} is framed chest-up in crisp pure side profile "
+                "(head and shoulders filling >=55% of frame height, facing strictly left or right across "
+                "the frame, replacing the hero's front-facing backdrop with lateral depth - NEVER a "
+                "slight zoom of the hero).\n"
+                f"- BOTTOM-LEFT PANEL (Tight Over-the-Shoulder Reverse View): Camera tucked closely behind "
+                f"{c1}'s draped shoulder and back of head (occupying 35-40% of one edge) looking strictly "
+                "outward along their gaze at what they face (balustrade, valley, altar, court, or horizon).\n"
+                f"- BOTTOM-RIGHT PANEL (Detail Insert - Prop, Hands, or Setting): Tight macro insert where "
                 f"{c1}'s hands, gesture, ritual fire, palm-leaf scroll, brass oil lamp, or focal prop/motif "
-                "fills >=60% of the frame (strictly NO female torso, chest, cleavage, midriff, waist, hip, "
+                "fills >=65% of the frame (strictly NO female torso, chest, cleavage, midriff, waist, hip, "
                 "or lap crops, and no nudity/groin focus).\n"
             )
         else:
             quads = (
-                "- TOP-LEFT PANEL (Steep Low-Angle Landmark): Floor/ground-level camera tilted sharply up "
-                "so stone steps, pillars, ramparts, or ancient trunks fill the foreground and sky/canopy "
-                "fills the top 50% (NEVER eye-level hero framing).\n"
-                "- TOP-RIGHT PANEL (Telephoto Landmark Close-Up): Tight compressed telephoto framing "
-                "isolating the central architectural or natural focal point (gate, altar, spire, bridge, "
-                "or lotus pool) filling >=65% of the frame.\n"
-                "- BOTTOM-LEFT PANEL (Side-Angle Diagonal View): Camera rotated ~60 degrees laterally "
-                "looking lengthwise in deep perspective across the valley, courtyard, terrace, or clearing.\n"
-                "- BOTTOM-RIGHT PANEL (Extreme Close-Up Atmospheric Detail): Macro foreground insert of "
-                "carved sandstone, glowing brass oil lamps, water ripples, blossoms, or banners filling "
-                ">=65% of the frame.\n"
+                "- TOP-LEFT PANEL (Extreme Ground-Level Vertical Tilt): Camera placed at ground or water "
+                "level tilted sharply 50 degrees upward at ONE towering spire, gateway, cliff, or ancient "
+                "tree canopy filling >=60% of the frame against sky (NEVER a wide eye-level panorama).\n"
+                "- TOP-RIGHT PANEL (Tight 100mm Telephoto Focal Close-Up): Tight compressed telephoto "
+                "framing isolating ONE central architectural or natural landmark (carved torana gate, "
+                "temple shikhara, altar, bridge, or lotus pool) filling >=70% of the frame.\n"
+                "- BOTTOM-LEFT PANEL (Reverse-Axis Inside-Out Perspective): Relocate the camera 120-180 "
+                "degrees to the opposite side of the courtyard, riverbank, or clearing looking BACK "
+                "across the scene so horizon and landmark alignment are completely inverted from the hero.\n"
+                "- BOTTOM-RIGHT PANEL (Extreme Macro Atmospheric Detail): Tight macro foreground insert "
+                "of carved sandstone relief, glowing brass oil lamps, water ripples, garlands, or banners "
+                "filling >=70% of the frame.\n"
             )
     else:
-        if len(chars) >= 1:
+        if len(chars) >= 2:
+            c1, c2 = chars[0], chars[1]
             quads = (
-                "- TOP-LEFT PANEL (Worm's-Eye Low Angle): Camera positioned near the floor/ground tilted "
-                "steeply upward so the horizon sits in the bottom 25% of the frame and carved ceiling beams, "
-                "arches, canopy roof, or forest sky fills the top 50% above the character(s) (strictly "
-                "upward tilt, NEVER eye-level hero framing).\n"
-                "- TOP-RIGHT PANEL (Steep 45-Degree High-Corner Down-Tilt): Camera perched high in an upper "
-                "corner looking steeply 45 degrees downward so the horizon is pushed off the top edge and "
-                "patterned floor/ground fills >=70% of the frame around the character(s) (keep exact "
-                "left-to-right hero positions; NEVER repeat the straight-on hero wide view).\n"
-                "- BOTTOM-LEFT PANEL (Foreground-Occluded Depth Shot): Camera tucked tightly behind a "
-                "carved sandstone pillar, doorway curtain, tall brass oil lamp, bamboo post, or overhanging "
-                "banyan roots occupying ~30% of one foreground edge in soft depth blur, framing the "
-                "character(s) deeper in the midground.\n"
-                "- BOTTOM-RIGHT PANEL (Atmospheric Environment Cutaway): Shift primary visual focus off "
-                "the characters onto the setting and mood - sunlit courtyard arches and lotus pool, curling "
-                "altar smoke catching forest light shafts, or architectural silhouettes under dramatic "
-                "directional light (characters small/absent/edge-framed so this cuts cleanly as B-roll).\n"
+                f"- TOP-LEFT PANEL (Close Heroic Low-Angle Medium): Move the camera CLOSE and low "
+                f"(waist-up/knee-up, NOT hero wide distance) tilted steeply 40 degrees upward at {c1} "
+                "(filling >=55% of frame height) towering against carved arches, ceiling beams, canopy, "
+                "or sky filling the upper frame.\n"
+                "- TOP-RIGHT PANEL (Steep 50-Degree Overhead High-Corner Down-Tilt): Camera perched high "
+                "overhead in an upper corner looking steeply downward so the horizon disappears off the "
+                "top edge and patterned floor, path, courtyard, mat, or stream fills >=75% of the frame "
+                "around the characters.\n"
+                f"- BOTTOM-LEFT PANEL (90-Degree Lateral Medium Two-Shot): Relocate the camera a full 90 "
+                f"degrees to the side edge of the scene so {c1} and {c2} face each other across the frame "
+                "in waist-up medium profile (filling >=50% of frame height), rotating the hero's backdrop "
+                "completely out of view (NEVER paste a pillar or tree onto the hero's wide angle).\n"
+                "- BOTTOM-RIGHT PANEL (Tight Environmental B-Roll Close-Up): 85mm close-up isolating ONE "
+                "evocative setting motif from the scene (flickering brass oil lamp and flower petals, "
+                "curling yajna smoke and embers, carved sandstone archway in golden sunbeams, rippling "
+                "water, or sunlit blossoms/foliage) filling >=65% of the frame with no full-body "
+                "characters (NEVER reuse the hero's wide composition with characters removed).\n"
+            )
+        elif len(chars) == 1:
+            c1 = chars[0]
+            quads = (
+                f"- TOP-LEFT PANEL (Close Heroic Low-Angle Medium): Move the camera CLOSE and low "
+                f"(waist-up/knee-up, NOT hero wide distance) tilted steeply 40 degrees upward at {c1} "
+                "(filling >=55% of frame height) towering against arches, ceiling beams, canopy, or sky.\n"
+                "- TOP-RIGHT PANEL (Steep 50-Degree Overhead High-Corner Down-Tilt): Camera perched high "
+                "overhead looking steeply downward so the horizon disappears off the top edge and floor, "
+                f"terrace, path, mat, or stream fills >=75% of the frame around {c1}.\n"
+                f"- BOTTOM-LEFT PANEL (Opposite-Quarter Waist-Up Action Shot): Move the camera 60-90 "
+                f"degrees around to {c1}'s opposite side at tight waist-up medium distance (filling >=55% "
+                "of frame height) emphasizing gesture, expression, and directional rim light against a "
+                "completely rotated backdrop (NEVER paste a pillar or tree onto the hero's wide angle).\n"
+                "- BOTTOM-RIGHT PANEL (Tight Environmental B-Roll Close-Up): 85mm close-up isolating ONE "
+                "evocative setting motif from the scene (flickering brass diya, curling altar smoke and "
+                "embers, carved stone balustrade/arch in sunbeams, rippling water, or sunlit forest "
+                "blossoms) filling >=65% of the frame with no character (NEVER reuse the hero's wide "
+                "composition with the character erased).\n"
             )
         else:
             quads = (
-                "- TOP-LEFT PANEL (Worm's-Eye Upward Tilt): Ground-level angle with horizon in bottom 25% "
-                "and spires, arches, or tall forest canopy filling the top 55%.\n"
-                "- TOP-RIGHT PANEL (Steep 45-Degree High-Angle Overlook): Horizon pushed off the top edge "
-                "so paths, courtyards, rivers, or roofs fill >=75% of the frame from above.\n"
-                "- BOTTOM-LEFT PANEL (Foreground-Occluded Frame-Within-Frame): Carved archway, pillar, "
-                "lamp, or overhanging branches filling ~35% of the foreground border in soft blur looking "
-                "into the sunlit midground.\n"
-                "- BOTTOM-RIGHT PANEL (Opposite-Axis Atmospheric Cutaway): Dramatic directional golden-light "
-                "mood shot emphasizing drifting smoke, water reflections, courtyard shadows, or sky depth.\n"
+                "- TOP-LEFT PANEL (Tight Diagonal Low-Angle Corridor/Edge Lead-In): Low camera tucked "
+                "closely along one stone wall, riverbank steps, or forest trail edge looking sharply "
+                "diagonally down receding pillars, trunks, or arches in deep perspective (zero centered "
+                "wide panorama).\n"
+                "- TOP-RIGHT PANEL (Steep 50-Degree Overhead High-Angle Overlook): Horizon pushed "
+                "completely off the top edge so paths, courtyards, rivers, or roofs fill >=80% of the "
+                "frame directly from above.\n"
+                "- BOTTOM-LEFT PANEL (Close Backlit Architectural/Canopy Silhouette): Camera relocated "
+                "close to a parapet, archway, or boulder framing one bold backlit tower, torana, or "
+                "ancient tree filling >=55% of the frame against dramatic sunlit clouds or sky.\n"
+                "- BOTTOM-RIGHT PANEL (Tight 85mm Environmental Mood Close-Up): Isolate ONE atmospheric "
+                "detail (drifting altar smoke catching light shafts, glowing oil lamps reflecting on "
+                "water, carved temple frieze, or wind-swept blossoms) filling >=70% of the frame - NEVER "
+                "repeat the hero's full wide panorama.\n"
             )
 
     if extra and extra.strip():
@@ -644,7 +682,7 @@ def summarize_usage(rows: list[dict], model: str) -> dict:
                 img_tok += int(det.get("tokenCount") or 0)
     think_text_tok = max(0, cand_tok - img_tok)
     mdl_l = (model or "").lower()
-    rates = _BATCH_RATES_PER_1M["gemini-nano-banana-2.1"]
+    rates = _BATCH_RATES_PER_1M["gemini-nano-banana-3"]
     for k, r in _BATCH_RATES_PER_1M.items():
         if k in mdl_l:
             rates = r
@@ -663,14 +701,12 @@ def summarize_usage(rows: list[dict], model: str) -> dict:
     }
 
 
-def _image_feature_vecs(path: Path, size: tuple[int, int] = (32, 18)) -> tuple[list[float], float, list[float], float]:
-    """Return normalized grayscale structural & edge vectors + their pre-norm magnitudes."""
+def _image_feature_vecs(
+    path: Path, size: tuple[int, int] = (32, 18)
+) -> tuple[list[float], float, list[list[float]], list[list[float]]]:
+    """Return normalized grayscale structural vector + 2D signed (gx, gy) gradient grids."""
     import math
-    from PIL import Image, ImageFilter
-
-    def _flat(im) -> list[float]:
-        fn = getattr(im, "get_flattened_data", None)
-        return [float(v) for v in (fn() if fn else im.getdata())]
+    from PIL import Image
 
     def _norm(vals: list[float]) -> tuple[list[float], float]:
         mean = sum(vals) / (len(vals) or 1)
@@ -680,18 +716,23 @@ def _image_feature_vecs(path: Path, size: tuple[int, int] = (32, 18)) -> tuple[l
             return [mean], 0.0
         return [v / mag for v in centered], mag
 
+    w, h = size
     with Image.open(path) as im:
-        gray_full = im.convert("L")
-        gw, gh = gray_full.size
-        gray_sm = gray_full.resize(size, Image.Resampling.BILINEAR)
-        edge_full = gray_full.filter(ImageFilter.FIND_EDGES)
-        # Crop away FIND_EDGES's 1-2px outer border artifact so interior edges drive correlation
-        if gw > 8 and gh > 8:
-            edge_full = edge_full.crop((2, 2, gw - 2, gh - 2))
-        edge_sm = edge_full.resize(size, Image.Resampling.BILINEAR)
-        gv, gm = _norm(_flat(gray_sm))
-        ev, em = _norm(_flat(edge_sm))
-    return gv, gm, ev, em
+        gray_sm = im.convert("L").resize(size, Image.Resampling.BILINEAR)
+        px = gray_sm.load()
+        lum = [float(px[x, y]) for y in range(h) for x in range(w)]
+        gv, gm = _norm(lum)
+        # Signed finite-difference gradients on the 32x18 grid avoid the sky-top / inked-bottom
+        # unsigned texture-density bias of FIND_EDGES while preserving real structural edges.
+        gx = [
+            [lum[y * w + x + 1] - lum[y * w + x] for x in range(w - 1)]
+            for y in range(h - 1)
+        ]
+        gy = [
+            [lum[(y + 1) * w + x] - lum[y * w + x] for x in range(w - 1)]
+            for y in range(h - 1)
+        ]
+    return gv, gm, gx, gy
 
 
 def _vec_ncc(v1: list[float], m1: float, v2: list[float], m2: float) -> float:
@@ -702,13 +743,66 @@ def _vec_ncc(v1: list[float], m1: float, v2: list[float], m2: float) -> float:
     return sum(a * b for a, b in zip(v1, v2))
 
 
+def _sgrad_ncc_shifted(
+    gx1: list[list[float]],
+    gy1: list[list[float]],
+    gx2: list[list[float]],
+    gy2: list[list[float]],
+    *,
+    max_dx: int = VARIATION_EDGE_SHIFT_X,
+    max_dy: int = VARIATION_EDGE_SHIFT_Y,
+) -> float:
+    """Shift-tolerant signed (gx, gy) gradient cosine similarity (catches slightly shifted clones)."""
+    import math
+
+    h = len(gx1)
+    w = len(gx1[0]) if h else 0
+    if h <= 0 or w <= 0:
+        return 0.0
+    best = -1.0
+    for dy in range(-max_dy, max_dy + 1):
+        y0a, y1a = max(0, dy), min(h, h + dy)
+        y0b = max(0, -dy)
+        n_rows = y1a - y0a
+        if n_rows <= 0:
+            continue
+        for dx in range(-max_dx, max_dx + 1):
+            x0a, x1a = max(0, dx), min(w, w + dx)
+            x0b = max(0, -dx)
+            n_cols = x1a - x0a
+            if n_cols <= 0:
+                continue
+            sa = sb = ab = 0.0
+            for i in range(n_rows):
+                r1x, r1y = gx1[y0a + i], gy1[y0a + i]
+                r2x, r2y = gx2[y0b + i], gy2[y0b + i]
+                for j in range(n_cols):
+                    xa, xb = x0a + j, x0b + j
+                    a1, a2 = r1x[xa], r1y[xa]
+                    b1, b2 = r2x[xb], r2y[xb]
+                    sa += a1 * a1 + a2 * a2
+                    sb += b1 * b1 + b2 * b2
+                    ab += a1 * b1 + a2 * b2
+            if sa > 1e-6 and sb > 1e-6:
+                val = ab / math.sqrt(sa * sb)
+            else:
+                val = 0.0
+            if val > best:
+                best = val
+    return best if best > -1.0 else 0.0
+
+
 def image_similarity(path_a: Path, path_b: Path) -> tuple[float, float]:
-    """Compute `(struct_ncc, edge_ncc)` between two images ($0, Pillow-only)."""
-    gv1, gm1, ev1, em1 = _image_feature_vecs(path_a)
-    gv2, gm2, ev2, em2 = _image_feature_vecs(path_b)
+    """Compute `(struct_ncc, edge_ncc)` between two images ($0, Pillow-only).
+
+    `struct_ncc` is full-frame 32x18 grayscale NCC; `edge_ncc` is shift-tolerant
+    signed `(gx, gy)` gradient NCC on the same 32x18 grid.
+    """
+    gv1, gm1, gx1, gy1 = _image_feature_vecs(path_a)
+    gv2, gm2, gx2, gy2 = _image_feature_vecs(path_b)
     return (
         round(_vec_ncc(gv1, gm1, gv2, gm2), 4),
-        round(_vec_ncc(ev1, em1, ev2, em2), 4),
+        round(_sgrad_ncc_shifted(gx1, gy1, gx2, gy2), 4),
     )
 
 
@@ -763,7 +857,7 @@ def audit_slide_variations(
                 if not info["ok"]:
                     bad_divider_grids.add(gidx)
 
-    accepted_refs: list[tuple[str, tuple[list[float], float, list[float], float]]] = []
+    accepted_refs: list[tuple[str, tuple[list[float], float, list[list[float]], list[list[float]]]]] = []
     if hero.is_file() and hero.stat().st_size > 0:
         accepted_refs.append((hero.name, _image_feature_vecs(hero)))
 
@@ -787,7 +881,7 @@ def audit_slide_variations(
         worst_score = -2.0
         for rname, rfeat in accepted_refs:
             sncc = _vec_ncc(vfeat[0], vfeat[1], rfeat[0], rfeat[1])
-            encc = _vec_ncc(vfeat[2], vfeat[3], rfeat[2], rfeat[3])
+            encc = _sgrad_ncc_shifted(vfeat[2], vfeat[3], rfeat[2], rfeat[3])
             score = max(sncc - max_struct_ncc, encc - max_edge_ncc)
             if score > worst_score:
                 worst_score = score
@@ -1240,19 +1334,26 @@ def resolve_batch_targets(
     variations: bool = False,
     variations_missing: bool = False,
     variations_all: bool = False,
+    variations_under: int | None = None,
     variation_grids: int = DEFAULT_VARIATION_GRIDS,
 ) -> list[dict]:
     """Resolve CLI target selectors into studio target dicts.
 
-    When `variations`, `variations_missing`, or `variations_all` is set, returns
-    `{"kind": "variation_grid", "slide": N, "grid_index": g}` items (default 2
-    grids per slide = 8 sliced angle variations + 1 hero = 9 images/slide).
+    When `variations`, `variations_missing`, `variations_all`, or `variations_under`
+    is set, returns `{"kind": "variation_grid", "slide": N, "grid_index": g}` items
+    (default 2 grids per slide = 8 sliced angle variations + 1 hero = 9 images/slide).
     """
     if variation_grids < 1 or variation_grids > 4:
         raise ValueError(f"--variation-grids must be 1..4 (got {variation_grids})")
+    if variations_under is not None and (variations_under < 1 or variations_under > variation_grids * 4):
+        raise ValueError(
+            f"--variations-under must be 1..{variation_grids * 4} (got {variations_under})"
+        )
 
-    if variations and (variations_missing or variations_all):
-        raise ValueError("do not combine --variations with --variations-missing / --variations-all")
+    if variations and (variations_missing or variations_all or variations_under is not None):
+        raise ValueError(
+            "do not combine --variations with --variations-missing / --variations-all / --variations-under"
+        )
     if variations and (sheets or sheets_missing or slides_missing):
         raise ValueError("--variations can only be combined with --slides or --all-slides")
     if variations and not (slides or all_slides):
@@ -1268,15 +1369,17 @@ def resolve_batch_targets(
             slides_missing,
             variations_missing,
             variations_all,
+            variations_under is not None,
         )
     )
     if base_modes != 1:
         raise ValueError(
             "pass exactly one of --sheets, --sheets-missing, --slides, "
-            "--all-slides, --slides-missing, --variations-missing, or --variations-all"
+            "--all-slides, --slides-missing, --variations-missing, --variations-all, "
+            "or --variations-under"
         )
     b = bundle_mod.chapter_bundle(outputs, chapter)
-    if variations_missing or variations_all or variations:
+    if variations_missing or variations_all or variations or variations_under is not None:
         images = ig.images_dir(outputs, chapter)
         if slides:
             slide_nums = [int(x.strip()) for x in slides.split(",") if x.strip()]
@@ -1286,6 +1389,36 @@ def resolve_batch_targets(
                 for s in b.get("slides") or []
                 if variations_all or variations or s.get("panel_final")
             ]
+        if variations_under is not None:
+            audit_path = images / VARIATIONS_AUDIT_FILE
+            slides_audit: dict = {}
+            if audit_path.is_file():
+                try:
+                    raw = json.loads(audit_path.read_text(encoding="utf-8"))
+                    if isinstance(raw, dict) and isinstance(raw.get("slides"), dict):
+                        slides_audit = raw["slides"]
+                except (json.JSONDecodeError, OSError):
+                    slides_audit = {}
+            out_under: list[dict] = []
+            for snum in slide_nums:
+                srec = slides_audit.get(str(snum))
+                if not isinstance(srec, dict):
+                    srec = audit_slide_variations(images, snum)
+                if int(srec.get("kept_count") or 0) >= int(variations_under):
+                    continue
+                kept_set = set(srec.get("kept") or [])
+                # Target only weak grids (<3 passing slices out of 4); fallback to weakest grid.
+                grid_kept = [
+                    (g, sum(1 for fn in variation_slice_filenames(snum, g) if fn in kept_set))
+                    for g in range(1, int(variation_grids) + 1)
+                ]
+                weak = [g for g, cnt in grid_kept if cnt < 3]
+                if not weak:
+                    min_cnt = min(cnt for _, cnt in grid_kept)
+                    weak = [g for g, cnt in grid_kept if cnt == min_cnt]
+                for g in weak:
+                    out_under.append({"kind": "variation_grid", "slide": snum, "grid_index": g})
+            return out_under
         out: list[dict] = []
         for snum in slide_nums:
             for g in range(1, int(variation_grids) + 1):
@@ -2038,6 +2171,7 @@ def cmd_submit(args) -> int:
             variations=args.variations,
             variations_missing=args.variations_missing,
             variations_all=args.variations_all,
+            variations_under=args.variations_under,
             variation_grids=args.variation_grids,
         )
     except ValueError as e:
@@ -2396,6 +2530,49 @@ def cmd_flag_variations(args) -> int:
     return 0
 
 
+def cmd_qa_variations(args) -> int:
+    """Run Gemini Decision (`gemini-decision-2`) visual QA on unflagged variations."""
+    import gemini_decision as gd
+
+    try:
+        _, outputs = server_mod.resolve_mythology(args.mythology)
+    except ValueError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    images = ig.images_dir(outputs, args.chapter)
+    slide_list = None
+    if args.slides:
+        try:
+            slide_list = [int(x.strip()) for x in args.slides.split(",") if x.strip()]
+        except ValueError:
+            print(f"bad --slides: {args.slides}", file=sys.stderr)
+            return 2
+    try:
+        rep = gd.qa_chapter_variations(
+            images,
+            slides=slide_list,
+            resolution=args.resolution,
+            check_heroes=not args.no_hero_check,
+            apply_flags=args.apply,
+            include_review_in_apply=args.apply_review,
+            dry_run=not args.live,
+            workers=args.workers,
+            model=args.model,
+        )
+    except (ValueError, FileNotFoundError, gd.DecisionKeyMissing) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    except gd.DecisionAPIError as e:
+        print(f"api error: {e}", file=sys.stderr)
+        return 1
+    compact = {k: v for k, v in rep.items() if k != "all_results"}
+    print(json.dumps(compact, ensure_ascii=False, indent=2))
+    if not args.live:
+        return 0
+    s = rep["summary"]
+    return 1 if (s["flagged"] or s["review"] or s["hero_flags"] or s["errors"]) else 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(
         description="MythologyMuse Gemini Batch API image generator (50% off)"
@@ -2418,6 +2595,8 @@ def main(argv=None) -> int:
                        help="all finalized slides missing any sliced 2x2 variation grids (default 2x 2K grids = 9 images/slide)")
     p_sub.add_argument("--variations-all", action="store_true",
                        help="all finalized slides: submit 2x2 variation grids even if slices already exist")
+    p_sub.add_argument("--variations-under", type=int, default=None, metavar="N",
+                       help="rescue low-yield finalized slides with <N kept variations in variations_audit.json (re-submits only weak grids with <3 kept slices)")
     p_sub.add_argument("--variation-grids", type=int, default=DEFAULT_VARIATION_GRIDS,
                        help=f"number of 2x2 grids per slide in variation mode (default: {DEFAULT_VARIATION_GRIDS} -> {1 + DEFAULT_VARIATION_GRIDS * 4} images/slide)")
     p_sub.add_argument("--variations-json", default=None,
@@ -2435,7 +2614,7 @@ def main(argv=None) -> int:
     p_sub.add_argument("--model", default=None,
                        help=f"Gemini image model (default: GEMINI_IMAGE_MODEL or {ig.DEFAULT_GEMINI_IMAGE_MODEL})")
     p_sub.add_argument("--image-size", default=None,
-                       help="0.5K|1K|2K|4K (default: 1K for sheets/heroes, 2K for variation grids)")
+                       help="0.5K|1K|2K|4K|8K (default: 1K for sheets/heroes, 2K for variation grids)")
     p_sub.add_argument("--extra", default="")
     p_sub.add_argument("--allow-missing-refs", action="store_true")
     p_sub.add_argument("--max-rounds", type=int, default=DEFAULT_MAX_ROUNDS,
@@ -2471,7 +2650,7 @@ def main(argv=None) -> int:
     p_au.add_argument("--max-struct-ncc", type=float, default=VARIATION_MAX_STRUCT_NCC,
                       help=f"near-duplicate grayscale structural NCC threshold (default {VARIATION_MAX_STRUCT_NCC})")
     p_au.add_argument("--max-edge-ncc", type=float, default=VARIATION_MAX_EDGE_NCC,
-                      help=f"near-duplicate edge-map NCC threshold (default {VARIATION_MAX_EDGE_NCC})")
+                      help=f"near-duplicate shift-tolerant signed-gradient NCC threshold (default {VARIATION_MAX_EDGE_NCC})")
     p_au.add_argument("--reset-visual-flags", action="store_true",
                       help="drop preserved visual_qa flags when re-auditing")
     p_au.add_argument("--no-write", action="store_true", help="print report without updating variations_audit.json")
@@ -2490,6 +2669,21 @@ def main(argv=None) -> int:
     p_fl.add_argument("--reason", default="visual_qa", help="short defect reason recorded in variations_audit.json")
     p_fl.add_argument("--clear", action="store_true", help="clear visual_qa flag(s) instead of adding")
 
+    p_qa = sub.add_parser("qa-variations", help="run Gemini Decision (gemini-decision-2) visual QA on unflagged variations (default: dry-run)")
+    p_qa.add_argument("--mythology", default="mythologies/ramayana_dutt")
+    p_qa.add_argument("--chapter", required=True)
+    p_qa.add_argument("--slides", default=None, help="optional comma-separated slide numbers")
+    p_qa.add_argument("--resolution", choices=("low", "medium", "high"), default="medium",
+                      help="image prefill resolution (default: medium, ~530 tok/img)")
+    p_qa.add_argument("--no-hero-check", action="store_true", help="skip hero modesty check")
+    p_qa.add_argument("--apply", action="store_true",
+                      help="auto-record `flag`-band variations into variations_audit.json")
+    p_qa.add_argument("--apply-review", action="store_true",
+                      help="with --apply, also record `review`-band items into variations_audit.json")
+    p_qa.add_argument("--workers", type=int, default=6, help="parallel request workers (default: 6)")
+    p_qa.add_argument("--model", default=None, help="override Gemini Decision model (default: gemini-decision-2)")
+    p_qa.add_argument("--live", action="store_true", help="call live Decisions API (default: dry-run)")
+
     args = ap.parse_args(argv)
     if args.cmd == "submit":
         return cmd_submit(args)
@@ -2503,6 +2697,8 @@ def main(argv=None) -> int:
         return cmd_variation_sheets(args)
     if args.cmd == "flag-variations":
         return cmd_flag_variations(args)
+    if args.cmd == "qa-variations":
+        return cmd_qa_variations(args)
     return cmd_collect(args)
 
 

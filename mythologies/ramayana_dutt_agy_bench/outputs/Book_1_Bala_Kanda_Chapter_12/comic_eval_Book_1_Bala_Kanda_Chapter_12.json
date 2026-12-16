@@ -1,0 +1,32 @@
+{
+  "verdict": "PASS",
+  "gate": "structural",
+  "dry_run": false,
+  "model": "antigravity:inherit/pro/flash",
+  "structural_ok": true,
+  "corpus": "ramayana_dutt_agy_bench",
+  "counts": {
+    "slides": 18,
+    "extracted_characters": 73,
+    "extracted_scenes": 27
+  },
+  "storyboard_layer_a": {
+    "layer": "A",
+    "target": "storyboard",
+    "verdict": "PASS",
+    "issues": [],
+    "counts": {
+      "slides": 18
+    }
+  },
+  "judge": {
+    "strengths": [
+      "Coverage and ordering hold cleanly: Slides 1-13 trace every story beat in sequence (spring's arrival, appointing Rishyashringa, summoning court scholars, Dasharatha's confession, Vasishtha's endorsement, four-son blessing, Brahma-Rakshasa warning, and inner-palace retreat), followed by Slides 14-18 covering all five reflections without interleaving.",
+      "Fidelity stays solid across narration and reflections: dialogue on Slides 3, 4, 7, 9, 10, and 11 preserves canonical details like the Sarayu northern-bank instructions and Vasishtha speaking before Rishyashringa's blessing, while Slides 14-18 compress each reflection faithfully without inventing events or philosophy.",
+      "Entity and structural discipline pass on all 18 slides: characters use only canonical names (Dasharatha, Rishyashringa, Sumantra, Vasishtha, Suyajna, Vamadeva, Jabali, Kashyapa, plus Kavya on insight slides), locations use only Ayodhya, Ayodhya Palace, and Ayodhya Inner Palace, and numbering, titles, and Slide01-Slide18 labels match consistently.",
+      "Panel text meets every length and format rule: all 13 scene slides have self-contained, child-clear on_slide_text between 40 and 48 words (inside the 30-60 word band), and all 5 insight slides pair real questions with 3-layer answers and Q&A on_slide_text ending on concrete takeaway actions."
+    ],
+    "verdict": "PASS",
+    "weaknesses": []
+  }
+}

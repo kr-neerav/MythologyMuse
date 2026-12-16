@@ -34,7 +34,7 @@ python3 tools/selftest.py
 Use the workspace skill `.agents/skills/mythology-chapter/SKILL.md` in Antigravity chat (e.g., *"Run chapter Book_1_Bala_Kanda_Chapter_7"*). It invokes `tools/agy_chapter_workflow.py` via `run_workflow`:
 
 - **3-tier model routing**: `creator_model` (`inherit`, run chat at **High** thinking) for narration, reflection, entity design, storyboard, and panel prompts (~900-1,300 char target); `judge_model` (`pro`) for narration QA, reflection QA, and storyboard eval; `fast_model` (`flash`) for entity extraction, Stage H Hindi storyboard, Ch.7+ metadata copy (`chapter_info_<ch>.json`), optional `--semantic` AV-map, and optional Flow video director.
-- **Built-in upgrades**: Stage V eval runs *before* Stage F/H; Stage S receives only this chapter's Stage E entities; Stage P enforces `$0` sheet guards (empty-handed non-warriors, no micro finger rings, no `chin-mudra`/`sandals` traps); Stage F enforces inline face-cap (`max_faces`, default 5, pass 4 for Gemini Image) and `prescan_prompt` auto-heal (gore, face-negation, seated-throne sword, solo wide bench, aerial plate, >1600 char bloat); optional `sheets_first: true` pauses before Stage F when new entities need sheets so Stage F inherits 100% locked `--facts-json` sheet facts; Stage F and Stage H run in parallel with per-chunk resume; `output_root` shadow mode for zero-risk A/B tests.
+- **Built-in upgrades**: Stage 1 narration runs a `gemini-decision-2` faithfulness gate (`decision_narration_qa`, default `true`, ~$0.0005-$0.001/ch, writing `narration_decision_qa_<ch>.json`) confirming core meaning matches the original source text and triggering a revision loop on high-confidence alteration/fabrication/omission; Stage V eval runs *before* Stage F/H; Stage S receives only this chapter's Stage E entities; Stage P enforces `$0` sheet guards (empty-handed non-warriors, no micro finger rings, no `chin-mudra`/`sandals` traps); Stage F enforces inline face-cap (`max_faces`, default 5, pass 4 for Gemini Image) and `prescan_prompt` auto-heal (gore, face-negation, seated-throne sword, solo wide bench, aerial plate, >1600 char bloat); optional `sheets_first: true` pauses before Stage F when new entities need sheets so Stage F inherits 100% locked `--facts-json` sheet facts; Stage F and Stage H run in parallel with per-chunk resume; `output_root` shadow mode for zero-risk A/B tests.
 - **Compatibility**: emits the exact same artifact schemas as `tools/run_chapter.py` so `studio/`, `generate_audio_gemini.py`, `build_video.py`, and `comic-art-critique` work unchanged.
 
 ## Run one chapter via Meta API CLI (legacy; dry-run first, always)
@@ -84,6 +84,7 @@ Exit codes on every stage:
 | File | Stage | Contents |
 |---|---|---|
 | `narration_<ch>.json` / `narration_qa_<ch>.md` | podcast | Kavya story segments / reviewer verdict (Rubric A) |
+| `narration_decision_qa_<ch>.json` | podcast / decision QA | `gemini-decision-2` faithfulness check vs original chapter text (`core_meaning_confirmed`, `core_meaning_prob`, defect probs) |
 | `discussion_<ch>.json` / `discussion_qa_<ch>.md` | podcast | Q→A→takeaway reflection / reviewer verdict (Rubric B) |
 | `script_<ch>.json` | podcast | narration + discussion combined |
 | `english_narration_<ch>.txt` / `hindi_narration_<ch>.txt` | bridge | flat lines, emotion tags stripped |
@@ -115,7 +116,7 @@ Set these keys in the repo-root `.env` (see `.env.example`; separate keys isolat
 GEMINI_TTS_API_KEY=...
 GEMINI_IMAGE_API_KEY=...
 IMAGE_PROVIDER=gemini
-GEMINI_IMAGE_MODEL=gemini-nano-banana-2.1
+GEMINI_IMAGE_MODEL=gemini-nano-banana-3
 GEMINI_IMAGE_SIZE=1K
 GEMINI_IMAGE_THINKING_LEVEL=MINIMAL
 ```
@@ -160,9 +161,16 @@ python3 tools/gemini_image_batch.py submit --chapter <id> --slides-missing --edi
 #    In Antigravity chat, use workspace skill `.agents/skills/variation-video/SKILL.md`.
 python3 tools/gemini_image_batch.py submit --mythology mythologies/ramayana_dutt_agy_bench --chapter <id> --variations-missing
 python3 tools/gemini_image_batch.py submit --mythology mythologies/ramayana_dutt_agy_bench --chapter <id> --variations-missing --live --wait
-# Re-slice, re-audit structural+distinctness, build QA sheets, or record visual QA flags ($0):
+# Re-slice, re-audit structural+distinctness, run headless Gemini Decision QA (~$0.01-$0.02/ch), build QA sheets, or record flags:
 python3 tools/gemini_image_batch.py slice --mythology mythologies/ramayana_dutt_agy_bench --chapter <id>
 python3 tools/gemini_image_batch.py audit-variations --mythology mythologies/ramayana_dutt_agy_bench --chapter <id>
+python3 tools/gemini_image_batch.py qa-variations --mythology mythologies/ramayana_dutt_agy_bench --chapter <id>             # dry-run ($0)
+python3 tools/gemini_image_batch.py qa-variations --mythology mythologies/ramayana_dutt_agy_bench --chapter <id> --live --apply
+# Read-only batch audit across all completed chapters (variations + EN/HI audio + narration faithfulness -> decision_qa_report.{md,html,json}):
+python3 tools/gemini_decision.py verify-narration --mythology mythologies/ramayana_dutt_agy_bench --chapter <id>              # dry-run ($0)
+python3 tools/gemini_decision.py verify-narration --mythology mythologies/ramayana_dutt_agy_bench --chapter <id> --live       # live (~$0.001/ch)
+python3 tools/gemini_decision.py audit-all --mythology mythologies/ramayana_dutt_agy_bench                                   # dry-run ($0)
+python3 tools/gemini_decision.py audit-all --mythology mythologies/ramayana_dutt_agy_bench --live                            # read-only full report
 python3 tools/gemini_image_batch.py variation-sheets --mythology mythologies/ramayana_dutt_agy_bench --chapter <id>
 python3 tools/gemini_image_batch.py flag-variations --mythology mythologies/ramayana_dutt_agy_bench --chapter <id> --files slide_04_var_02.jpg --reason "visual_qa: text leak"
 # Build EN + HI videos from hero + variations (pass --no-video-clips if studio_videos/ Flow loops exist):
@@ -196,7 +204,11 @@ python3 tools/generate_audio_gemini.py --chapter Book_1_Bala_Kanda_Chapter_1 --d
 python3 tools/generate_audio_gemini.py --chapter Book_1_Bala_Kanda_Chapter_1 --lang en   # English only
 python3 tools/generate_audio_gemini.py --chapter Book_1_Bala_Kanda_Chapter_1 --lang both # default
 python3 tools/generate_audio_gemini.py --chapter Book_1_Bala_Kanda_Chapter_1 --chunks 9,15 --redo
+python3 tools/generate_audio_gemini.py --chapter Book_1_Bala_Kanda_Chapter_1 --verify-only --dry-run  # $0 audio QA plan
+python3 tools/generate_audio_gemini.py --chapter Book_1_Bala_Kanda_Chapter_1 --verify-only            # live audio QA (~$0.005/ch)
 ```
+
+Add `--verify-audio` during synthesis (or run `--verify-only` standalone) to audit every EN/HI WAV against its script transcript using `gemini-decision-2` (`tools/gemini_decision.py`), writing `audio_qa_<ch>.json` and printing exact `--chunks ... --redo` commands for skipped phrases, mispronounced Sanskrit names, glitches, cutoffs, or leaked tags.
 
 Model: `gemini-3.8-flash-lite-tts` (Google's cost-efficient single-speaker
 workhorse; override with `GEMINI_TTS_MODEL`, e.g. `gemini-3.8-flash-tts` for
@@ -328,7 +340,7 @@ Gemini Batch API (`:batchGenerateContent`), never live single-image calls.
 7. Multi-angle video variations (50% off Batch, 2x `2K` `2x2` grids -> 9 images/slide):
    - Dry-run ($0): `python3 tools/gemini_image_batch.py submit --chapter <id> --variations-missing`
    - Live + auto-slice: `python3 tools/gemini_image_batch.py submit --chapter <id> --variations-missing --live --wait`
-   - Each finalized hero spawns Grid 1 (Pack A tight/character: head-and-shoulders CU, OTS, counter-angle CU, ECU detail insert -> `slide_NN_var_01..04.jpg`) and Grid 2 (Pack B horizon/depth: worm's-eye low-angle, steep 45° high-corner, foreground-occluded depth, atmospheric environment cutaway -> `slide_NN_var_05..08.jpg`). `collect` and `slice` automatically run the `$0` perceptual distinctness gate (`variations_audit.json`, flagging hero clones or pairwise duplicates with `struct_ncc >= 0.72` or `edge_ncc >= 0.45`). `build_video.py` automatically skips flagged clones and interleaves wide/tight shots (`Hero -> var_01 -> var_05 -> var_02 -> var_06 -> var_03 -> var_07 -> var_04 -> var_08`; override with `--no-variations`, `--include-flagged-variations`, or `--min-variation-s`).
+   - Each finalized hero spawns Grid 1 (Pack A tight/character: head-and-shoulders CU, tight OTS / 90° profile CU, opposite-side counter-angle CU, macro detail insert -> `slide_NN_var_01..04.jpg`) and Grid 2 (Pack B dynamic/spatial: close heroic low-angle medium, steep 50° overhead high-corner, 90° lateral profile medium, tight 85mm environmental B-roll insert -> `slide_NN_var_05..08.jpg`). `collect` and `slice` automatically run the `$0` perceptual distinctness gate (`variations_audit.json`, flagging hero clones or pairwise duplicates with `struct_ncc >= 0.78` or shift-tolerant signed-gradient `edge_ncc >= 0.45`). Use `--variations-under N` (e.g. `--variations-under 5`) to re-roll only weak grids on low-yield slides. `build_video.py` automatically skips flagged clones and interleaves wide/tight shots (`Hero -> var_01 -> var_05 -> var_02 -> var_06 -> var_03 -> var_07 -> var_04 -> var_08`; override with `--no-variations`, `--include-flagged-variations`, or `--min-variation-s`).
 
 Text (English + Hindi) is immutable throughout.
 

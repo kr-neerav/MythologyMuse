@@ -318,6 +318,8 @@ def run_chapter(
     reject_first: bool = False,
     prev_recap: str = "",
     auto_recap: bool = True,
+    verify_narration: bool = False,
+    decision_model: str | None = None,
 ) -> int:
     chapter = chapter_id  # canonical dir/file stem
     content = load_chapter_content(myth_root, chapter)
@@ -369,7 +371,39 @@ def run_chapter(
     print(f"discussion: {len(discussion or [])} segs QA={parse_verdict(qa2)}")
     audit_segments(discussion, REFL_WORD_BUDGET, "discussion")
     print(f"script  : {len(script)} segs total")
-    if ok1 and ok2:
+
+    dec_failed = False
+    if verify_narration:
+        import gemini_decision as gd
+        try:
+            rep = gd.verify_chapter_narration(
+                myth_root,
+                chapter,
+                lang="both",
+                dry_run=dry_run,
+                model=decision_model,
+            )
+            if dry_run:
+                print(
+                    f"narration_decision_qa (dry-run): {rep['segments_planned']} segs, "
+                    f"est ~{rep['est_input_tokens']} tokens (${rep['est_usd']:.6f})"
+                )
+            else:
+                print(
+                    f"narration_decision_qa ({rep['model']}): band={rep['band']} "
+                    f"core_meaning={rep['core_meaning_prob']:.3f} "
+                    f"confirmed={rep['core_meaning_confirmed']} "
+                    f"max={rep['max_rule']}({rep['max_prob']:.3f}) "
+                    f"(${rep['usage']['est_usd']:.6f}) -> {rep['report_file']}"
+                )
+                if rep["band"] == "flag":
+                    print(gd.format_narration_decision_feedback(rep), file=sys.stderr)
+                    dec_failed = True
+        except Exception as e:
+            print(f"narration_decision_qa failed: {e}", file=sys.stderr)
+            dec_failed = True
+
+    if ok1 and ok2 and not dec_failed:
         print("PODCAST STAGE PASS")
         return 0
     print("PODCAST STAGE did not reach APPROVED within budget", file=sys.stderr)
@@ -386,6 +420,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dry-run-reject-first", action="store_true")
     ap.add_argument("--prev-recap", default="")
     ap.add_argument("--no-auto-recap", action="store_true")
+    ap.add_argument("--verify-narration", action="store_true",
+                    help="after podcast generation, verify narration faithfulness against the original chapter "
+                         "using Gemini Decision (gemini-decision-2) into narration_decision_qa_<ch>.json")
+    ap.add_argument("--verify-only", action="store_true",
+                    help="skip generation and only run Gemini Decision narration faithfulness QA on existing narration_<ch>.json")
+    ap.add_argument("--decision-model", default="",
+                    help="override Gemini Decision model for --verify-narration/--verify-only")
     args = ap.parse_args(argv)
 
     if not args.chapter:
@@ -400,6 +441,26 @@ def main(argv: list[str] | None = None) -> int:
         # contract rc=2 (they exit 1 on their own).
         print(e.code, file=sys.stderr)
         return 2
+    if args.verify_only:
+        import gemini_decision as gd
+        try:
+            rep = gd.verify_chapter_narration(
+                myth_root,
+                args.chapter,
+                lang="both",
+                dry_run=args.dry_run,
+                model=args.decision_model or None,
+            )
+        except (ValueError, FileNotFoundError, gd.DecisionKeyMissing) as e:
+            print(f"narration QA error: {e}", file=sys.stderr)
+            return 2
+        except gd.DecisionAPIError as e:
+            print(f"narration QA API error: {e}", file=sys.stderr)
+            return 1
+        print(json.dumps(rep, ensure_ascii=False, indent=2), flush=True)
+        if args.dry_run:
+            return 0
+        return 0 if rep.get("band") == "pass" else 1
     default_prompts = Path(__file__).resolve().parent.parent / "prompts"
     prompts_dir = Path(args.prompts_dir) if args.prompts_dir else default_prompts
     if not prompts_dir.is_dir():
@@ -412,6 +473,8 @@ def main(argv: list[str] | None = None) -> int:
         reject_first=args.dry_run_reject_first,
         prev_recap=args.prev_recap,
         auto_recap=not args.no_auto_recap,
+        verify_narration=args.verify_narration,
+        decision_model=args.decision_model or None,
     )
 
 

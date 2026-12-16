@@ -1433,6 +1433,509 @@
     "held_props": "empty open hands at sides; barefoot",
     "garments": "ivory-white silk dhoti with woven crimson-and-gold temple-border hem, matching ivory silk uttariya over left shoulder across torso, double-loop brown rudraksha mala, braided white yajnopavita left-shoulder-to-right-waist, rudraksha upper-arm cords, single plain gold bangle on each wrist"
    }
+  },
+  "ForestsAndHills": {
+   "name": "Forests and Hills",
+   "flow_ref": "ForestsAndHills",
+   "kind": "scene",
+   "prompt_sha256": "7bbb88c69a42285a165994e6d2a72a3c1586089669d9fcd7ca6eecc714ad8ccd",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_11/studio_images/sheet_ForestsAndHills_final.jpg",
+   "final_sha256": "57af9fa61ddae14c4ddde2b8a2a294baebac215798509ea2d81a3bc4927f0cdb",
+   "verdict": "PASS",
+   "decided_at": 1796772788,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_11 ForestsAndHills",
+   "note": "PASS: clean 16:9 uninhabited wilderness mountain pass; candidate 1 had unrequested distant temple spires on right ridge",
+   "facts": {
+    "camera": "Slightly elevated wide establishing view looking east along a winding ochre-earth mountain trail through an uninhabited forested hill pass.",
+    "landmarks": "Left: steep weathered red-sandstone cliff ridge topped with tall sal trees, hanging banyan aerial roots, and tangled wild bamboo thickets overhanging the left side of the road. Center: unpaved ochre-earth trail curving from wide bottom-center foreground through a rocky saddle pass flanked by mossy grey boulders toward distant layered blue-green forested hills and mist-veiled valleys under a pale golden sky. Right: broad terraced green hillside sloping down into dense woods and a clear narrow rocky stream bordered by wild ferns and flat river stones along the bottom-right edge."
+   }
+  },
+  "SacrificialGround": {
+   "name": "Sacrificial Ground",
+   "flow_ref": "SacrificialGround",
+   "kind": "scene",
+   "prompt_sha256": "48719800105aaa54e86b1904bc9e74b8507f4070593b2b9ec5bc30a24f3c168a",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_13/studio_images/sheet_SacrificialGround_final.jpg",
+   "final_sha256": "38464a04506dc09ac317e8240d145935db269014a57ea763fa08423afa15a943",
+   "verdict": "PASS",
+   "decided_at": 1796773708,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_13 SacrificialGround",
+   "note": "",
+   "facts": {
+    "camera": "Fixed elevated frontal wide establishing shot centered on the straight foreground sandstone ceremonial path leading to the central yajna-vedi altar",
+    "landmarks": "Left: tiered sandstone-and-teakwood offering pavilion under crimson-and-saffron silk canopies with brass vessels, painted clay jars, fruit/rice baskets, and stacked kusha grass bundles. Center: raised three-tiered red-brick and cream-sandstone yajna-vedi altar with sunken brick fire pit framed by four corner teakwood pillars draped in marigold and mango-leaf garlands, approached by a straight swept sandstone path from bottom center. Right: row of three tall octagonal gold-banded carved wooden yupa posts ahead of three open-sided pyramidal-roofed sandstone pavilions with woven kusha mats and tall brass oil lamps. Perimeter and background: low carved cream-sandstone wall with brass kalasha finials and saffron pennants, single carved sandstone arched rear gateway centered behind the altar, curving blue-silver Sarayu River beyond, and distant banyan and ashoka treeline under a pale-gold dawn sky.",
+    "lighting": "Warm golden morning sunlight casting shadows toward the left across pale-ochre compacted earth under a clear pale-gold dawn sky"
+   }
+  },
+  "Subahu": {
+   "name": "Subahu",
+   "flow_ref": "Subahu",
+   "kind": "character",
+   "prompt_sha256": "5b46133574508420601e9e7938154f63fdac1a14513a6104c05331fc26c7fefa",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_19/studio_images/sheet_Subahu_final.jpg",
+   "final_sha256": "394a67e760b5e680decd5956d2fc44c0d94394ac0bf4f5795f4ba0c01b5fdcbc",
+   "verdict": "PASS",
+   "decided_at": 1796884360,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_19 Subahu",
+   "note": "PASS R1 c2 (synced right-hip sword handedness per pragmatism)",
+   "facts": {
+    "headgear": "jagged blackened-bronze and dull-gold rakshasa crown with central crimson stone accent",
+    "held_props": "both hands empty and slightly clenched at sides; curved dark-iron sword in leather-and-bronze belt sheath at his right hip (viewer left); spiked blackened-iron war mace slung diagonally across his back over his left shoulder (viewer right)",
+    "garments": "deep smoky charcoal-brown bare torso with crisscrossed dark leather studded-bronze chest straps and pale ash marks on both shoulders; dark crimson and soot-black pleated dhoti with gold geometric borders, hammered-bronze girdle, deep burgundy waist sash; bronze armlets, wrist bracers, and anklets both alike"
+   }
+  },
+  "VishwamitraSSacrificialAltar": {
+   "name": "Vishwamitra's Sacrificial Altar",
+   "flow_ref": "VishwamitraSSacrificialAltar",
+   "kind": "scene",
+   "prompt_sha256": "14b03f635a3ecec0865ee06f8413045ca690835532fab9d2998c923f12f2194e",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_19/studio_images/sheet_VishwamitraSSacrificialAltar_final.jpg",
+   "final_sha256": "4fbf3451478a75ba799ecc118481a1e56e29d6d63e8a5c255c6ea3f3fcb8a9fb",
+   "verdict": "PASS",
+   "decided_at": 1796884360,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_19 VishwamitraSSacrificialAltar",
+   "note": "PASS R1 c1 (clean empty establishing layout, clear foreground)",
+   "facts": {
+    "camera": "wide straight-on eye-level establishing shot in warm golden dusk twilight",
+    "landmarks": "center: raised stepped square mud-plastered brick sacrificial platform with two stone front steps flanked by firewood stacks beneath a four-pillared conical timber-and-thatch pavilion hung with mango-leaf and white marigold garlands, recessed brick fire pit with steady bright sacred flame at center, three woven kusha-grass mats around fire with copper ladle on left mat and copper bowl and kalasha pot on right mat, white rice-flour kolam motifs on ochre earth in front and sides; left: thatched mud-and-bamboo hermitage hut with stone veranda and two steps beneath a towering ancient banyan tree with hanging aerial roots, low woven-bamboo fence and curving beaten-earth footpath on foreground left; right: calm forest stream flowing past mossy stones and flowering ashoka/sal trees on right edge with a simple timber gateway arch (torana) on the mid-right woodland trail; wooded foothills under golden twilight sky behind"
+   }
+  },
+  "Garuda": {
+   "name": "Garuda",
+   "flow_ref": "Garuda",
+   "kind": "character",
+   "prompt_sha256": "68beb98e9b9ef65a3cdfae2a4e1dab39511186ed45b7cb83746844c1459b917e",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_15/studio_images/sheet_Garuda_final.jpg",
+   "final_sha256": "1105e5721a18d6caf3de35caedc6f4f14c7404f987e2c7caf03c7b4c7cbcadec",
+   "verdict": "PASS",
+   "decided_at": 1796884374,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_15 Garuda",
+   "note": "",
+   "facts": {
+    "headgear": "tall tiered golden kirita-mukuta crown studded with crimson rubies",
+    "held_props": "empty-handed (bare open hands relaxed at sides)",
+    "distinguishing_features": "radiant burnished-gold skin, aquiline golden eagle beak, amber eyes, white U-shaped Vaishnava tilak with central red line, two vast layered burnished-gold crimson-and-white eagle wings rising symmetrically behind shoulders, pleated crimson silk dhoti with gold border and saffron-gold sash knotted at left hip"
+   }
+  },
+  "NandanaGrove": {
+   "name": "Nandana Grove",
+   "flow_ref": "NandanaGrove",
+   "kind": "scene",
+   "prompt_sha256": "10d30cdd29a563c99f0446a1a006786f8b6b630861afe0835d987e982d4ff26d",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_15/studio_images/sheet_NandanaGrove_final.jpg",
+   "final_sha256": "1ec5250d4841385d3cd56d8bb6e33f8bb0e1eeef2377564058143a29eea9f572",
+   "verdict": "PASS",
+   "decided_at": 1796884374,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_15 NandanaGrove",
+   "note": "",
+   "facts": {
+    "camera": "wide eye-level establishing shot looking down a central pale-marble garden walkway toward distant golden Amaravati spires in clouds",
+    "landmarks": "left: single open-sided carved ivory-marble pavilion with gilded pillars, lotus-finial roof, low carved sandstone balustrade, and overhanging pink-white flowering Parijata trees; center: pale-marble walkway curving around an octagonal turquoise lotus pond with pink and white lotuses flanked by four carved stone lamp-pillars (two foreground, two midground) opening to a flowering meadow; right: low arched white-marble footbridge over a clear turquoise brook below mossy ledges and terraced golden-fruited Kalpavriksha trees; far background: pearlescent clouds framing distant golden temple spires of Amaravati"
+   }
+  },
+  "Vishnu": {
+   "name": "Vishnu",
+   "flow_ref": "Vishnu",
+   "kind": "character",
+   "prompt_sha256": "0c9ca61ae55de7a5f2e9ceed0a74d04e5fc16d77318413903c4fad3eb8bc0d79",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_16/studio_images/sheet_Vishnu_final.jpg",
+   "final_sha256": "b99f7c89ccfc7812abd73a562b3ef9be0090a1077e5f75799c13a95e91e3ec66",
+   "verdict": "PASS",
+   "decided_at": 1796884461,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_16 Vishnu",
+   "note": "",
+   "facts": {
+    "headgear": "tall ornate golden conical kirita-mukuta crown inlaid with rubies and pearls, radiant circular golden lotus-petal prabhamandala halo behind head, white U-shaped Vaishnava urdhva-pundra tilak with central red line",
+    "held_props": "upper right hand holds glowing golden spoked Sudarshana chakra on index finger; upper left hand holds ivory-white Panchajanya shankha conch; lower left hand firmly grips the shaft of a tall ornate golden Kaumodaki gada mace held downward at his left side; lower right hand open palm-outward",
+    "distinguishing_features": "four symmetrical muscular arms, luminous dark raincloud-blue (meghashyama) skin, white U-shaped Vaishnava tilak with central red line, long wavy raven-black hair, glowing crimson Kaustubha chest gem, knee-length five-colored Vaijayanti flower garland, crimson-and-gold silk angavastram draped over lower arms, pleated golden-yellow pitambara dhoti with crimson-gold borders",
+    "garments": "luminous deep raincloud-blue complexion, four symmetrical arms, lustrous golden-yellow silk pitambara dhoti pleated to ankles with gold-and-crimson borders, ivory-and-gold silk angavastram draped over his left shoulder, white yajnopavita thread, crimson Kaustubha chest gem under gold-and-pearl collar necklace, knee-length white-and-pink floral Vaijayanti garland, matched golden armlets and wrist bangles on all four arms, golden makara ear ornaments, golden anklets, bare feet"
+   }
+  },
+  "CelestialRealm": {
+   "name": "Celestial Realm",
+   "flow_ref": "CelestialRealm",
+   "kind": "scene",
+   "prompt_sha256": "543c447b45f3cd32709fd4a06d4ef5cb34620070bf863c9d442de7082e0ca9e4",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_16/studio_images/sheet_CelestialRealm_final.jpg",
+   "final_sha256": "f127b17e9237116ddc86e299e110f42465b42b3895bae2af7a8468bd71187f5d",
+   "verdict": "PASS",
+   "decided_at": 1796884461,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_16 CelestialRealm",
+   "note": "",
+   "facts": {
+    "camera": "wide level eye-level establishing shot looking directly across the raised octagonal inlaid-marble assembly terrace toward the central domed golden dais",
+    "landmarks": "left: curved white-marble lotus-pillar colonnade, carved arched gateway, and steps up to a domed golden cloud-ringed pavilion; center: octagonal lotus-inlaid marble floor leading to a raised circular golden dais under a four-pillar domed golden canopy, with a curved lotus-filled celestial pool directly behind the dais under warm golden dawn rays; right: stepped white-marble pavilion with tiered golden shikara spire, low carved marble balustrade lined with brass oil lamps, and coral-blossom parijata trees in marble planters"
+   }
+  },
+  "Kausalya": {
+   "name": "Kausalya",
+   "flow_ref": "Kausalya",
+   "kind": "character",
+   "prompt_sha256": "c245767f0fe79c6dc676c5b2cae98f5ed19ca73ce8184012d096b925b2f73351",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_16/studio_images/sheet_Kausalya_final.jpg",
+   "final_sha256": "0606f3bcf3e829bf09ad5404109259a20747c678efafe4fca61c3b7bcc7b0ffd",
+   "verdict": "PASS",
+   "decided_at": 1796884461,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_16 Kausalya",
+   "note": "",
+   "facts": {
+    "headgear": "bare-headed with glossy black hair in a low nape chignon encircled by a white jasmine wreath and a small golden crescent ornament on her left side, red vermilion bindi and sindoor parting",
+    "garments": "ivory-cream and saffron-gold silk sari with wide gold-brocade lotus borders draped over her left shoulder, fitted elbow-length maroon-crimson silk choli blouse with gold trim, pearl-and-gold choker, long golden medallion haram, matched gold-and-ruby bangle stacks, golden jhumka earrings, golden anklets, bare feet",
+    "held_props": "none (both hands empty at sides)"
+   }
+  },
+  "MessengerOfPrajapati": {
+   "name": "Messenger of Prajapati",
+   "flow_ref": "MessengerOfPrajapati",
+   "kind": "character",
+   "prompt_sha256": "84b0fe42a5c0c030c32c768262fdb59e1d3c030578df7378d7d183720082bfaa",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_16/studio_images/sheet_MessengerOfPrajapati_final.jpg",
+   "final_sha256": "167338c63130eac131fc5e762d70b259119ae37a7c2236e17de1d320697a836f",
+   "verdict": "PASS",
+   "decided_at": 1796884461,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_16 MessengerOfPrajapati",
+   "note": "",
+   "facts": {
+    "headgear": "bare-headed (no crown or circlet) with thick dark-black wavy lion-like mane framed by a radiant circular golden halo behind his head, vertical crimson-and-gold forehead tilak",
+    "garments": "smoky obsidian-dark brown skin with warm ember-gold sheen, luminous amber-gold eyes, short trimmed black beard and moustache, deep crimson-red silk dhoti with woven gold borders, matching crimson silk angavastram over left shoulder, thin gold-white yajnopavita across chest, broad hammered-gold collar necklace and double golden medallion chain, matched gold armlets, wide carved gold wrist cuffs, gold ring earrings, thick gold anklets, bare feet",
+    "held_props": "none (both hands empty at sides)"
+   }
+  },
+  "Sumitra": {
+   "name": "Sumitra",
+   "flow_ref": "Sumitra",
+   "kind": "character",
+   "prompt_sha256": "52c49ec874a21122edd49bf0babac120ce526262ab39a19ee30261975a9f689d",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_16/studio_images/sheet_Sumitra_final.jpg",
+   "final_sha256": "f4ba48a203bac40e06bb1ee509b5e7f438bfc9d330ff37a919bc472b01d1be0c",
+   "verdict": "PASS",
+   "decided_at": 1796884461,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_16 Sumitra",
+   "note": "",
+   "facts": {
+    "headgear": "sheer gold-bordered emerald-green silk odhani veil draped smoothly over her head and shoulders, delicate golden drop maang-tikka at center hairline, red kumkum bindi and sindoor parting, long thick black braid with spaced circular golden hair-clasps draped forward over her left shoulder",
+    "garments": "deep emerald-green silk sari with broad antique-gold borders and tiny gold floral motifs draped over her left shoulder, fitted elbow-length deep lotus-magenta silk choli blouse with gold trim, gold-and-emerald collar necklace and slender gold chain, matched gold-and-emerald bangles, golden chandbali earrings, gold-bead anklets, bare feet",
+    "held_props": "none (both hands empty at sides)"
+   }
+  },
+  "Maricha": {
+   "name": "Maricha",
+   "flow_ref": "Maricha",
+   "kind": "character",
+   "prompt_sha256": "7dbf1b71c2bf8045a1681546785844485381bfaad8462606e907ed1c39f9acb6",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_19/studio_images/sheet_Maricha_final.jpg",
+   "final_sha256": "110347764ac0d6e500bb34697c99fa0a95517af0463810bedea6d1e4b040128d",
+   "verdict": "PASS",
+   "decided_at": 1796884522,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_19 Maricha",
+   "note": "PASS R2 c3 (clean single full-figure standing portrait, grounded staff grip)",
+   "facts": {
+    "headgear": "bare-headed with iron-grey streaked black hair gathered into an ascetic jatabhara topknot tied with a brown rudraksha band, pale ash tilak on forehead",
+    "held_props": "right hand firmly grips a tall carved dark ebony staff inlaid with brass bands planted on the floor; left hand holds a looped strand of brown rudraksha prayer beads",
+    "garments": "weathered ash-tinted dusky bronze bare torso with charcoal-brown silk uttariya draped over his left shoulder, rudraksha bead necklace layered with a tarnished gold medallion chain, muted burnt-ochre woven cotton dhoti with dark border stripes, dull gold keyura armlets on both upper arms alike, tarnished copper bangles on both wrists alike, barefoot"
+   }
+  },
+  "AshwiniKumars": {
+   "name": "Ashwini Kumars",
+   "flow_ref": "AshwiniKumars",
+   "kind": "character",
+   "prompt_sha256": "a73d0d709b08bd6ad96bb9e93d1d3520fd4a9546bd7f5c3f8e04a4b841374ba4",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_17/studio_images/sheet_AshwiniKumars_final.jpg",
+   "final_sha256": "87b017855696f6612801542e1fdc49c1e0b7d459f0cfdafffafb28f6cfa71b66",
+   "verdict": "PASS",
+   "decided_at": 1796884548,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_17 AshwiniKumars",
+   "note": "Round 1 PASS",
+   "facts": {
+    "held_props": "empty hands on both twins, bare unadorned fingers",
+    "headgear": "matching golden kirita-mukuta crowns embossed with twin-star/horse-crest medallions, circular dawn-gold halos; left twin wears teal angavastram over right shoulder + ivory dhoti, right twin wears crimson angavastram over left shoulder + saffron dhoti"
+   }
+  },
+  "Brihaspati": {
+   "name": "Brihaspati",
+   "flow_ref": "Brihaspati",
+   "kind": "character",
+   "prompt_sha256": "95fff4f0c9fc71ef8e3ee1acc038063cd78a1a7ea1c30c1c238bc3906f171979",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_17/studio_images/sheet_Brihaspati_final.jpg",
+   "final_sha256": "2682a5af7f4f7cf267ca80d864bd2f4efb2a9fe7b03359561cf1908f5c1b468a",
+   "verdict": "PASS",
+   "decided_at": 1796884548,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_17 Brihaspati",
+   "note": "Round 1 PASS",
+   "facts": {
+    "held_props": "empty hands, relaxed open palms, bare unadorned fingers",
+    "headgear": "high silver-white jatamukuta topknot with slim gold fillet and centered golden lotus-bud ornament, pale-gold circular halo; turmeric-yellow dhoti, cream-gold angavastram over left shoulder, rudraksha garland/armlets/wrist malas"
+   }
+  },
+  "Dwivida": {
+   "name": "Dwivida",
+   "flow_ref": "Dwivida",
+   "kind": "character",
+   "prompt_sha256": "ff4d2ef7ccdb649b49bdda17de78b46793178c438cab0305e711638fa68994e5",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_17/studio_images/sheet_Dwivida_final.jpg",
+   "final_sha256": "98150102957b9ee6d99101dbb027014a85b32d135665a50e75fe6f1e996690f2",
+   "verdict": "PASS",
+   "decided_at": 1796884548,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_17 Dwivida",
+   "note": "Round 1 PASS",
+   "facts": {
+    "held_props": "empty hands, bare unadorned fingers",
+    "headgear": "bare-headed golden-furred simian vanara with small round ears both alike, single rooted golden tail curving right; crimson short dhoti with gold twin-horse-head clasp, rudraksha mala, gold armlets/cuffs/anklets"
+   }
+  },
+  "Gandhamadana": {
+   "name": "Gandhamadana",
+   "flow_ref": "Gandhamadana",
+   "kind": "character",
+   "prompt_sha256": "04ae2347a4f97f0a9652eefa93e4d643381debcbc18da1cbe0e488a179ee970b",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_17/studio_images/sheet_Gandhamadana_final.jpg",
+   "final_sha256": "d82decc71fac83ae408c75c11a71c8329f1a9aaf174b37101b552bfe3b898925",
+   "verdict": "PASS",
+   "decided_at": 1796884548,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_17 Gandhamadana",
+   "note": "Round 1 PASS",
+   "facts": {
+    "held_props": "empty hands, bare unadorned fingers",
+    "headgear": "brown topknot with gold-and-emerald brow fillet, small round ears with green drop earrings both alike, single rooted tan-gold tail curving up left; emerald-green dhoti with gold-saffron pleats and crimson waistband"
+   }
+  },
+  "Kubera": {
+   "name": "Kubera",
+   "flow_ref": "Kubera",
+   "kind": "character",
+   "prompt_sha256": "12d4980e7e990424c65890360e83f506ed6df1f8ba73662c58040e86b3c5d5ed",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_17/studio_images/sheet_Kubera_final.jpg",
+   "final_sha256": "2c385a2691511699aabee57a25289cccdf754822d48e6e11a69fa8bfd8bde34a",
+   "verdict": "PASS",
+   "decided_at": 1796884548,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_17 Kubera",
+   "note": "Round 1 PASS",
+   "facts": {
+    "held_props": "empty hands, bare unadorned fingers",
+    "headgear": "emerald-studded golden kirita-mukuta crown and wide beaded circular halo; stout joyful build, handlebar moustache and short dark beard, crimson gold-bordered angavastram over left shoulder, emerald lotus-patterned dhoti"
+   }
+  },
+  "Mainda": {
+   "name": "Mainda",
+   "flow_ref": "Mainda",
+   "kind": "character",
+   "prompt_sha256": "7ea399f2648187b5b95085f39bb2866100d38765473ecaece29df1289c6928ea",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_17/studio_images/sheet_Mainda_final.jpg",
+   "final_sha256": "d8a33091f44b71214f939d647469310ddca7e3047dfe898dde76c2a7fb7e1535",
+   "verdict": "PASS",
+   "decided_at": 1796884548,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_17 Mainda",
+   "note": "Round 1 PASS",
+   "facts": {
+    "held_props": "empty hands, bare unadorned fingers",
+    "headgear": "brown topknot bound with braided teal-gold band, small round ears with gold crescent earrings both alike, single rooted chestnut-brown tail curving up left; ivory dhoti with teal waist drape and circular gold sun-clasp, braided teal-gold necklace"
+   }
+  },
+  "MountRikshavana": {
+   "name": "Mount Rikshavana",
+   "flow_ref": "MountRikshavana",
+   "kind": "scene",
+   "prompt_sha256": "d66e9641bfb52d386d8396f84307a7ddf6c3970aad4ec0a13b2266aa9a6f5e69",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_17/studio_images/sheet_MountRikshavana_final.jpg",
+   "final_sha256": "b41d223f05672d3a0c3cc906752c32cb22e58735bb49868c5070a4974dc28930",
+   "verdict": "PASS",
+   "decided_at": 1796884548,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_17 MountRikshavana",
+   "note": "Round 1 PASS",
+   "facts": {
+    "camera": "elevated wide establishing shot looking across a broad sunlit sandstone mountain plateau toward a distant cliff waterfall and misty peaks",
+    "landmarks": "left: towering layered ochre sandstone cliff with two dark arched cave mouths on a mid-ledge draped by a huge gnarled banyan tree with hanging aerial roots; center: broad open flat sunlit sandstone plateau overlooking a turquoise plunge pool fed by a white vertical waterfall down the far cliff with small carved stone shrines flanking the pool; right: steep wooded slope with tall emerald trees, orange-red flowering shrubs, and a winding stone-lined footpath ascending toward foreground right"
+   }
+  },
+  "Nila": {
+   "name": "Nila",
+   "flow_ref": "Nila",
+   "kind": "character",
+   "prompt_sha256": "a82d95bff1864679316731ea01178455a992c9cb28ec5e94f27a351fdd1df24e",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_17/studio_images/sheet_Nila_final.jpg",
+   "final_sha256": "cd5461e377abd6d6ce00e4229e3862d23d861c32304607f27611961329189b10",
+   "verdict": "PASS",
+   "decided_at": 1796884548,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_17 Nila",
+   "note": "Round 1 PASS",
+   "facts": {
+    "held_props": "empty hands, bare unadorned fingers",
+    "headgear": "dark hair topknot with gold-and-gem flame diadem brow crown, small round ears with orange flame-drop earrings both alike, dark indigo-slate fur with single rooted indigo tail curving up right; fiery orange-red dhoti with dark indigo waist sash, orange beaded mala, flame gold armlets"
+   }
+  },
+  "Parjanya": {
+   "name": "Parjanya",
+   "flow_ref": "Parjanya",
+   "kind": "character",
+   "prompt_sha256": "9e6ae81e2e795aa2a1f231a9491328486a8cf36a5ad107b5e1d42b70c2c96d37",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_17/studio_images/sheet_Parjanya_final.jpg",
+   "final_sha256": "76f1444f46c7d564572efd5607c5173f7f24d9b770874603c2f057bb558fa89c",
+   "verdict": "PASS",
+   "decided_at": 1796884548,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_17 Parjanya",
+   "note": "Round 1 PASS",
+   "facts": {
+    "held_props": "empty hands, bare unadorned fingers",
+    "headgear": "golden kirita-mukuta crown backed by a grey rain-cloud circular halo with six radiating golden lightning bolts; slate-blue complexion, dark beard and moustache, lightning forehead tilak, dark charcoal-grey gold-bordered angavastram over left shoulder, deep violet-indigo dhoti with silver borders"
+   }
+  },
+  "Sharabha": {
+   "name": "Sharabha",
+   "flow_ref": "Sharabha",
+   "kind": "character",
+   "prompt_sha256": "0c187e22d6004a33aace2e5bd5427424643f791301bbf976524f18bd47950013",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_17/studio_images/sheet_Sharabha_final.jpg",
+   "final_sha256": "2632b70fac4cf047554ed2119cc6c296fc4544523725ceba76c24f49ebf5ae0e",
+   "verdict": "PASS",
+   "decided_at": 1796884548,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_17 Sharabha",
+   "note": "Round 1 PASS",
+   "facts": {
+    "held_props": "empty hands, bare unadorned fingers",
+    "headgear": "bare-headed massive charcoal-grey furred simian vanara with wild dark mane/beard, small round ears both alike, single thick rooted charcoal-grey tail curving right; dark navy-indigo gold-bordered dhoti with knotted saffron waist sash, bronze armlets/cuffs/anklets, rudraksha mala"
+   }
+  },
+  "SunGod": {
+   "name": "Sun God",
+   "flow_ref": "SunGod",
+   "kind": "character",
+   "prompt_sha256": "d1a9527b49ec02c3c34cc11a80ce016a78f6fdef21fba5af8a084c94357d21d4",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_17/studio_images/sheet_SunGod_final.jpg",
+   "final_sha256": "91d6dccde7cefbd9685cf83cbe7086ae5da61b39cf49a9838f9b8f24abdf9468",
+   "verdict": "PASS",
+   "decided_at": 1796884548,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_17 SunGod",
+   "note": "Round 1 PASS",
+   "facts": {
+    "held_props": "empty hands, bare unadorned fingers",
+    "headgear": "golden kirita-mukuta crown topped by a small solar disc backed by a ten-ray golden flame sun halo; radiant golden complexion, crimson gold-bordered dhoti with ruby belt clasp, golden angavastram over left shoulder"
+   }
+  },
+  "Sushena": {
+   "name": "Sushena",
+   "flow_ref": "Sushena",
+   "kind": "character",
+   "prompt_sha256": "a297f7903fbb6a2f1c8f28fd85a6a3dcbe8406655bde8478ac471bf01ea63c1b",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_17/studio_images/sheet_Sushena_final.jpg",
+   "final_sha256": "6aeae278d00f5ba394dd007f14e06eecc8d16af467625d2e7f0244dfffd4eeb9",
+   "verdict": "PASS",
+   "decided_at": 1796884549,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_17 Sushena",
+   "note": "Round 1 PASS",
+   "facts": {
+    "held_props": "empty hands, bare unadorned fingers",
+    "headgear": "bare-headed silver-white-furred elder simian vanara with white beard, three horizontal white tilak lines, small round ears both alike, single rooted silver-grey tail curving down left; deep teal-blue silver-bordered dhoti with pale aqua waist sash, silver armlets/cuffs/anklets, white-and-rudraksha mala"
+   }
+  },
+  "Varuna": {
+   "name": "Varuna",
+   "flow_ref": "Varuna",
+   "kind": "character",
+   "prompt_sha256": "e87c7897c7fefdaf7a1b6b4bb22dc42f5a628c77489be547bb63a0092d5ef9a4",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_17/studio_images/sheet_Varuna_final.jpg",
+   "final_sha256": "0bd0809c261e246336abb201938a6c2744fe050ec05110fa3cb158ec5884a171",
+   "verdict": "PASS",
+   "decided_at": 1796884549,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_17 Varuna",
+   "note": "Round 1 PASS",
+   "facts": {
+    "held_props": "empty hands, bare unadorned fingers; coiled golden pasha noose rope slung neatly at his left hip belt",
+    "headgear": "golden kirita-mukuta crown inset with turquoise gems backed by a scalloped turquoise-and-gold ocean-wave halo; pale luminous blue-white complexion, seafoam-green silk angavastram over left shoulder, deep teal lotus-bordered dhoti, pearl-and-gold necklaces"
+   }
+  },
+  "Vishwakarma": {
+   "name": "Vishwakarma",
+   "flow_ref": "Vishwakarma",
+   "kind": "character",
+   "prompt_sha256": "3a64ff219995fa1cd85102a170b85a81d8981aa9c46476d896d7f9ce76ab2dd8",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_17/studio_images/sheet_Vishwakarma_final.jpg",
+   "final_sha256": "cbe418cb181b55244db1e2257e71f314e6117005a4c3c212996267668bdbd42b",
+   "verdict": "PASS",
+   "decided_at": 1796884549,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_17 Vishwakarma",
+   "note": "Round 1 PASS",
+   "facts": {
+    "held_props": "empty hands, bare unadorned fingers",
+    "headgear": "octagonal stepped-gold kirita-mukuta crown backed by a geometric starburst gold halo; sunlit-bronze complexion, grey-streaked dark hair and trimmed beard/moustache, square gold ear studs both alike, copper-saffron angavastram over left shoulder, indigo-slate dhoti with lotus belt clasp, flat geometric gold collar"
+   }
+  },
+  "WindGod": {
+   "name": "Wind God",
+   "flow_ref": "WindGod",
+   "kind": "character",
+   "prompt_sha256": "9d1ba550ce843fe845f56d6cfcbc49acc83e9fdce25531cef0a082e87b5516b0",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_17/studio_images/sheet_WindGod_final.jpg",
+   "final_sha256": "6415a7b5d5e775ced3d9f45908281c3aa836e96b5bbe0afedbadd9c8009ef15f",
+   "verdict": "PASS",
+   "decided_at": 1796884549,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_17 WindGod",
+   "note": "Round 1 PASS",
+   "facts": {
+    "held_props": "empty hands, open relaxed palms, bare unadorned fingers",
+    "headgear": "pale-gold kirita-mukuta crown topped with a slender crescent backed by a circular pale-gold wind-spiral halo; pale silver-ivory complexion, windswept dark hair, winged gold earrings both alike, sheer sky-blue and pearl-white angavastram draped symmetrically over both shoulders and billowing cleanly outward, ivory dhoti with sky-blue wind-scroll borders"
+   }
+  },
+  "TaraVanara": {
+   "name": "Tara (Monkey Chief)",
+   "flow_ref": "TaraVanara",
+   "kind": "character",
+   "prompt_sha256": "7df16eddc86a85d5290cceb2eac4dabec82a8b81a40f09b672f944b80bfc199c",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_17/studio_images/sheet_TaraVanara_final.jpg",
+   "final_sha256": "e8df374c5f165621e353c71fab8fc4151a689c84a0996843f9288459a3faadd2",
+   "verdict": "PASS",
+   "decided_at": 1796885316,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_17 TaraVanara",
+   "note": "Round 1 PASS (Brihaspati's son Tara, male monkey chief)",
+   "facts": {
+    "held_props": "empty hands, bare unadorned fingers",
+    "headgear": "dark-brown topknot with slim gold brow fillet and centered tiny golden lotus emblem, three horizontal white tilak lines with saffron dot, small round ears with gold studs both alike, single rooted golden-ochre tail curving up left; turmeric-saffron dhoti with cream-gold borders, white yajnopavita, rudraksha mala, gold armlets/cuffs/anklets"
+   }
+  },
+  "PoorBrahmin": {
+   "name": "Poor Brahmin",
+   "flow_ref": "PoorBrahmin",
+   "kind": "character",
+   "prompt_sha256": "75b11d54267a9b0e846841dcf49573573c33acb8cfa75431f50487d71bdc21e9",
+   "prompt_source": "comic_render_plan roster",
+   "final": "Book_1_Bala_Kanda_Chapter_14/studio_images/sheet_PoorBrahmin_final.jpg",
+   "final_sha256": "27021580cede59fad2808cc0abd52fc48bdc5608da4307d3c28698b90978499d",
+   "verdict": "PASS",
+   "decided_at": 1796885374,
+   "passed_on": "Book_1_Bala_Kanda_Chapter_14 PoorBrahmin",
+   "note": "",
+   "facts": {
+    "headgear": "bare-headed, thinning grey-streaked dark hair shaved at front crown with small back shikha tuft, three horizontal pale vibhuti ash stripes across forehead",
+    "garments": "faded off-white coarse cotton dhoti to mid-calf with narrow earthy-ochre border and stitched mend near hem, lightly frayed pale cream cotton uttariya draped over left shoulder and diagonally across chest, white yajnopavita thread, single strand of small brown rudraksha beads around neck, bare arms/wrists/feet",
+    "held_props": "none (both hands empty at sides)"
+   }
   }
  }
 }

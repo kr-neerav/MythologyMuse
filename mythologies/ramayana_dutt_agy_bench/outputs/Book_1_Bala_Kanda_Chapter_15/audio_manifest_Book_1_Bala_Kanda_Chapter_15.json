@@ -1,0 +1,480 @@
+{
+ "chapter": "Book_1_Bala_Kanda_Chapter_15",
+ "model": "gemini-3.8-flash-lite-tts",
+ "voice": "Leda",
+ "style": "calm, steady mythological storytelling narration",
+ "emotion_styles": true,
+ "langs": [
+  "en",
+  "hi"
+ ],
+ "dry_run": false,
+ "delay_s": 7.0,
+ "daily_budget": 100,
+ "chunks": [
+  {
+   "index": 1,
+   "en": {
+    "chars": 498,
+    "file": "audio_en/chunk_001.wav",
+    "emotion": "narrative",
+    "status": "ok",
+    "source": "reused",
+    "live": true,
+    "bytes": 2011318,
+    "duration_s": 41.9,
+    "hash": "d06d041a0815e782",
+    "warnings": [
+     "short_trail_silence:0.008s"
+    ]
+   },
+   "hi": {
+    "chars": 463,
+    "file": "audio_hi/chunk_001.wav",
+    "emotion": "narrative",
+    "status": "ok",
+    "source": "reused",
+    "live": true,
+    "bytes": 2013460,
+    "duration_s": 41.95,
+    "hash": "e157021f002ddfab",
+    "warnings": [
+     "short_trail_silence:0.014s"
+    ]
+   }
+  },
+  {
+   "index": 2,
+   "en": {
+    "chars": 518,
+    "file": "audio_en/chunk_002.wav",
+    "emotion": "sad",
+    "status": "ok",
+    "source": "reused",
+    "live": true,
+    "bytes": 2117942,
+    "duration_s": 44.12,
+    "hash": "b3a55f7a079e096e",
+    "warnings": [
+     "clipped:3",
+     "short_trail_silence:0.007s"
+    ]
+   },
+   "hi": {
+    "chars": 419,
+    "file": "audio_hi/chunk_002.wav",
+    "emotion": "sad",
+    "status": "ok",
+    "source": "reused",
+    "live": true,
+    "bytes": 1932768,
+    "duration_s": 40.27,
+    "hash": "db4c0dc33d125006",
+    "warnings": [
+     "short_trail_silence:0.005s"
+    ]
+   }
+  },
+  {
+   "index": 3,
+   "en": {
+    "chars": 399,
+    "file": "audio_en/chunk_003.wav",
+    "emotion": "narrative",
+    "status": "ok",
+    "source": "reused",
+    "live": true,
+    "bytes": 1592568,
+    "duration_s": 33.18,
+    "hash": "12fa3a086cffdd5f",
+    "warnings": [
+     "short_trail_silence:0.002s"
+    ]
+   },
+   "hi": {
+    "chars": 406,
+    "file": "audio_hi/chunk_003.wav",
+    "emotion": "narrative",
+    "status": "ok",
+    "source": "reused",
+    "live": true,
+    "bytes": 1773700,
+    "duration_s": 36.95,
+    "hash": "7c9cb612be2a6cb5",
+    "warnings": [
+     "short_trail_silence:0.009s"
+    ]
+   }
+  },
+  {
+   "index": 4,
+   "en": {
+    "chars": 459,
+    "file": "audio_en/chunk_004.wav",
+    "emotion": "clear",
+    "status": "ok",
+    "source": "reused",
+    "live": true,
+    "bytes": 1820042,
+    "duration_s": 37.92,
+    "hash": "38e451f6561d327f",
+    "warnings": [
+     "short_trail_silence:0.003s"
+    ]
+   },
+   "hi": {
+    "chars": 423,
+    "file": "audio_hi/chunk_004.wav",
+    "emotion": "clear",
+    "status": "ok",
+    "source": "reused",
+    "live": true,
+    "bytes": 1834984,
+    "duration_s": 38.23,
+    "hash": "d153af6b851cb973"
+   }
+  },
+  {
+   "index": 5,
+   "en": {
+    "chars": 420,
+    "file": "audio_en/chunk_005.wav",
+    "emotion": "enthusiastic",
+    "status": "ok",
+    "source": "reused",
+    "live": true,
+    "bytes": 1623314,
+    "duration_s": 33.82,
+    "hash": "f76666c87285eb9e",
+    "warnings": [
+     "short_trail_silence:0.022s"
+    ]
+   },
+   "hi": {
+    "chars": 411,
+    "file": "audio_hi/chunk_005.wav",
+    "emotion": "enthusiastic",
+    "status": "ok",
+    "source": "reused",
+    "live": true,
+    "bytes": 1721728,
+    "duration_s": 35.87,
+    "hash": "cbd33dcf76dab8d2",
+    "warnings": [
+     "short_trail_silence:0.022s"
+    ]
+   }
+  },
+  {
+   "index": 6,
+   "en": {
+    "chars": 429,
+    "file": "audio_en/chunk_006.wav",
+    "emotion": "formal",
+    "status": "ok",
+    "source": "reused",
+    "live": true,
+    "bytes": 1806644,
+    "duration_s": 37.64,
+    "hash": "7ec5ff134723979e"
+   },
+   "hi": {
+    "chars": 451,
+    "file": "audio_hi/chunk_006.wav",
+    "emotion": "formal",
+    "status": "ok",
+    "source": "reused",
+    "live": true,
+    "bytes": 1989148,
+    "duration_s": 41.44,
+    "hash": "17b04a01b4d42045",
+    "warnings": [
+     "short_trail_silence:0.010s"
+    ]
+   }
+  },
+  {
+   "index": 7,
+   "en": {
+    "chars": 548,
+    "file": "audio_en/chunk_007.wav",
+    "emotion": "sad",
+    "status": "ok",
+    "source": "reused",
+    "live": true,
+    "bytes": 2066588,
+    "duration_s": 43.05,
+    "hash": "d4a6ca4f469b0aaf",
+    "warnings": [
+     "short_trail_silence:0.017s"
+    ]
+   },
+   "hi": {
+    "chars": 465,
+    "file": "audio_hi/chunk_007.wav",
+    "emotion": "sad",
+    "status": "ok",
+    "source": "reused",
+    "live": true,
+    "bytes": 2125964,
+    "duration_s": 44.29,
+    "hash": "7c8c6dd6398de27d",
+    "warnings": [
+     "short_trail_silence:0.000s"
+    ]
+   }
+  },
+  {
+   "index": 8,
+   "en": {
+    "chars": 539,
+    "file": "audio_en/chunk_008.wav",
+    "emotion": "enthusiastic",
+    "status": "ok",
+    "source": "reused",
+    "live": true,
+    "bytes": 1992934,
+    "duration_s": 41.52,
+    "hash": "bba9634b9178a256",
+    "warnings": [
+     "short_trail_silence:0.011s"
+    ]
+   },
+   "hi": {
+    "chars": 510,
+    "file": "audio_hi/chunk_008.wav",
+    "emotion": "enthusiastic",
+    "status": "ok",
+    "source": "reused",
+    "live": true,
+    "bytes": 2165408,
+    "duration_s": 45.11,
+    "hash": "0ce0cd5194111abb",
+    "warnings": [
+     "short_trail_silence:0.018s"
+    ]
+   }
+  },
+  {
+   "index": 9,
+   "en": {
+    "chars": 398,
+    "file": "audio_en/chunk_009.wav",
+    "emotion": "happy",
+    "status": "ok",
+    "source": "reused",
+    "live": true,
+    "bytes": 1589854,
+    "duration_s": 33.12,
+    "hash": "1a1fdd7c1b284f42",
+    "warnings": [
+     "short_trail_silence:0.009s"
+    ]
+   },
+   "hi": {
+    "chars": 408,
+    "file": "audio_hi/chunk_009.wav",
+    "emotion": "happy",
+    "status": "ok",
+    "source": "reused",
+    "live": true,
+    "bytes": 1750558,
+    "duration_s": 36.47,
+    "hash": "2c328dc1dd482504",
+    "warnings": [
+     "short_trail_silence:0.001s"
+    ]
+   }
+  },
+  {
+   "index": 10,
+   "en": {
+    "chars": 411,
+    "file": "audio_en/chunk_010.wav",
+    "emotion": "formal",
+    "status": "ok",
+    "source": "reused",
+    "live": true,
+    "bytes": 1671988,
+    "duration_s": 34.83,
+    "hash": "29beed919e713840",
+    "warnings": [
+     "short_trail_silence:0.008s"
+    ]
+   },
+   "hi": {
+    "chars": 395,
+    "file": "audio_hi/chunk_010.wav",
+    "emotion": "formal",
+    "status": "ok",
+    "source": "reused",
+    "live": true,
+    "bytes": 1887144,
+    "duration_s": 39.31,
+    "hash": "5c22fcce734c4ca9",
+    "warnings": [
+     "short_trail_silence:0.005s"
+    ]
+   }
+  },
+  {
+   "index": 11,
+   "en": {
+    "chars": 791,
+    "file": "audio_en/chunk_011.wav",
+    "emotion": "clear",
+    "status": "ok",
+    "source": "reused",
+    "live": true,
+    "bytes": 2814688,
+    "duration_s": 58.64,
+    "hash": "46cbbb2077ba0946",
+    "warnings": [
+     "short_trail_silence:0.002s"
+    ]
+   },
+   "hi": {
+    "chars": 782,
+    "file": "audio_hi/chunk_011.wav",
+    "emotion": "clear",
+    "status": "ok",
+    "source": "reused",
+    "live": true,
+    "bytes": 3152368,
+    "duration_s": 65.67,
+    "hash": "2c82dddeb4f01840",
+    "warnings": [
+     "short_trail_silence:0.027s"
+    ]
+   }
+  },
+  {
+   "index": 12,
+   "en": {
+    "chars": 970,
+    "file": "audio_en/chunk_012.wav",
+    "emotion": "sad",
+    "status": "ok",
+    "source": "reused",
+    "live": true,
+    "bytes": 3465112,
+    "duration_s": 72.19,
+    "hash": "f5a204c62b598b94",
+    "warnings": [
+     "short_trail_silence:0.011s"
+    ]
+   },
+   "hi": {
+    "chars": 867,
+    "file": "audio_hi/chunk_012.wav",
+    "emotion": "sad",
+    "status": "ok",
+    "source": "reused",
+    "live": true,
+    "bytes": 3779170,
+    "duration_s": 78.73,
+    "hash": "f172b4f7324d07f4",
+    "warnings": [
+     "short_trail_silence:0.008s"
+    ]
+   }
+  },
+  {
+   "index": 13,
+   "en": {
+    "chars": 881,
+    "file": "audio_en/chunk_013.wav",
+    "emotion": "narrative",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "c698fa85494564a9",
+    "bytes": 3309398,
+    "duration_s": 68.94,
+    "warnings": [
+     "short_trail_silence:0.015s"
+    ]
+   },
+   "hi": {
+    "chars": 802,
+    "file": "audio_hi/chunk_013.wav",
+    "emotion": "narrative",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "6620c50e04052fb5",
+    "bytes": 3329518,
+    "duration_s": 69.36,
+    "warnings": [
+     "short_trail_silence:0.016s"
+    ]
+   }
+  },
+  {
+   "index": 14,
+   "en": {
+    "chars": 879,
+    "file": "audio_en/chunk_014.wav",
+    "emotion": "enthusiastic",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "f4b8fbd720dedfd9",
+    "bytes": 2976238,
+    "duration_s": 62.0,
+    "style": "calm, steady mythological storytelling narration, warm, animated, with quiet wonder",
+    "warnings": [
+     "short_trail_silence:0.016s"
+    ]
+   },
+   "hi": {
+    "chars": 811,
+    "file": "audio_hi/chunk_014.wav",
+    "emotion": "enthusiastic",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "a716d240d1cbd9f7",
+    "bytes": 3354624,
+    "duration_s": 69.89,
+    "style": "calm, steady mythological storytelling narration, warm, animated, with quiet wonder",
+    "warnings": [
+     "short_trail_silence:0.033s"
+    ]
+   }
+  },
+  {
+   "index": 15,
+   "en": {
+    "chars": 937,
+    "file": "audio_en/chunk_015.wav",
+    "emotion": "formal",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "ef850a4fae07066f",
+    "bytes": 3285704,
+    "duration_s": 68.45,
+    "style": "calm, steady mythological storytelling narration, measured, contemplative, and reflective",
+    "warnings": [
+     "short_trail_silence:0.019s"
+    ]
+   },
+   "hi": {
+    "chars": 833,
+    "file": "audio_hi/chunk_015.wav",
+    "emotion": "formal",
+    "status": "ok",
+    "source": "synthesized",
+    "live": true,
+    "hash": "5cb734115731da5a",
+    "bytes": 3429800,
+    "duration_s": 71.45,
+    "style": "calm, steady mythological storytelling narration, measured, contemplative, and reflective",
+    "warnings": [
+     "short_trail_silence:0.037s"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,66 @@
+{
+  "chapter": "Book_1_Bala_Kanda_Chapter_11",
+  "lang": "both",
+  "model": "gemini-decision-2",
+  "segment_count": 10,
+  "band": "pass",
+  "core_meaning_confirmed": true,
+  "core_meaning_prob": 0.899,
+  "max_prob": 0.164,
+  "max_rule": "factual_or_plot_distortion",
+  "flagged_rules": [],
+  "review_rules": [],
+  "probs": {
+    "core_meaning_loss": 0.101,
+    "factual_or_plot_distortion": 0.164,
+    "fabricated_events": 0.0289,
+    "major_omission": 0.0259,
+    "meaning_or_tone_shift": 0.0258,
+    "bilingual_meaning_drift": 0.0889
+  },
+  "latency_ms": 362.9,
+  "usage": {
+    "input_tokens": 4448,
+    "output_tokens": 0,
+    "est_usd": 0.000445
+  },
+  "verified_at": "2026-12-16T23:34:06Z",
+  "thresholds": {
+    "core_meaning_loss": [
+      0.25,
+      0.55
+    ],
+    "factual_or_plot_distortion": [
+      0.25,
+      0.65
+    ],
+    "fabricated_events": [
+      0.25,
+      0.7
+    ],
+    "major_omission": [
+      0.3,
+      0.7
+    ],
+    "meaning_or_tone_shift": [
+      0.25,
+      0.65
+    ],
+    "bilingual_meaning_drift": [
+      0.3,
+      0.7
+    ]
+  },
+  "has_prev_recap": true,
+  "redo_command": null,
+  "summary": {
+    "checked": 1,
+    "passed": 1,
+    "review": 0,
+    "flagged": 0,
+    "core_meaning_confirmed": 1,
+    "errors": 0,
+    "total_input_tokens": 4448,
+    "est_usd": 0.000445
+  }
+}

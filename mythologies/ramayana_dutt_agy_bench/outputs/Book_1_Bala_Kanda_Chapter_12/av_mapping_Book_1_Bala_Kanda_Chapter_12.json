@@ -1,0 +1,696 @@
+{
+  "chapter": "Book_1_Bala_Kanda_Chapter_12",
+  "strategy": "narration->scene, discussion->insight; even contiguous distribution v1",
+  "script_segments": 13,
+  "slides": 18,
+  "prompts_source": "comic_muse_prompts_Book_1_Bala_Kanda_Chapter_12.json",
+  "timing": "absolute-s (audio probed)",
+  "langs_absolute": [
+    "en",
+    "hi"
+  ],
+  "chunks": [
+    {
+      "chunk": 1,
+      "kind": "narration",
+      "script_index": 0,
+      "slides": [
+        1
+      ],
+      "images": [
+        "studio_images/slide_01_final.jpg"
+      ],
+      "images_missing": [],
+      "audio": {
+        "en": {
+          "file": "audio_en/chunk_001.wav",
+          "duration_s": 27.791
+        },
+        "hi": {
+          "file": "audio_hi/chunk_001.wav",
+          "duration_s": 29.639
+        }
+      },
+      "panels": [
+        {
+          "slide": 1,
+          "image": "studio_images/slide_01_final.jpg",
+          "image_missing": false,
+          "muse_prompt": "From a wide, open elevated close-foreground sandstone terrace spanning the bottom edge, bare stone paving runs to the bottom border with a single continuous waist-high carved rear balustrade overlooking Ayodhya: the calm pale-blue Sarayu river and stepped ghats lie left, honey-sandstone and marble palaces with gilded spires rise center-back, and marigold-draped torana avenues lined with blooming ashoka and mango trees stretch right. Standing alone at center-left in an open three-quarter view gazing across his flowering city with a hopeful smile, King Dasharatha is a stately elderly monarch in his early sixties with warm copper-tan skin, a neatly trimmed silver-white moustache and short beard, a kumkum-and-sandalwood tilak, and a domed gold Suryavamsha crown embossed with a sun emblem. He wears a deep royal maroon silk dhoti with broad gold-brocade solar borders, an ivory-and-gold embroidered silk angavastram, and heavy pearl-and-gold necklaces, resting both empty hands flat on the carved stone rail. Warm golden spring morning sunlight bathes the terrace and blooming avenues below, with scattered blossoms resting on the balustrade in a serene, hopeful mood.",
+          "slide_label": "Slide01 - Spring Awakens a Wish",
+          "title": "Spring Awakens a Wish",
+          "type": "scene",
+          "share": 1.0,
+          "en": {
+            "start_s": 0.0,
+            "end_s": 27.791,
+            "duration_s": 27.791
+          },
+          "hi": {
+            "start_s": 0.0,
+            "end_s": 29.639,
+            "duration_s": 29.639
+          }
+        }
+      ]
+    },
+    {
+      "chunk": 2,
+      "kind": "narration",
+      "script_index": 1,
+      "slides": [
+        2,
+        3
+      ],
+      "images": [
+        "studio_images/slide_02_final.jpg",
+        "studio_images/slide_03_final.jpg"
+      ],
+      "images_missing": [],
+      "audio": {
+        "en": {
+          "file": "audio_en/chunk_002.wav",
+          "duration_s": 37.199
+        },
+        "hi": {
+          "file": "audio_hi/chunk_002.wav",
+          "duration_s": 38.358
+        }
+      },
+      "panels": [
+        {
+          "slide": 2,
+          "image": "studio_images/slide_02_final.jpg",
+          "image_missing": false,
+          "muse_prompt": "From a straight-on symmetrical eye-level view of Ayodhya Palace's assembly hall, carved sandstone colonnades with crimson curtains, council benches, and lit brass standing lamps flank the pale marble floor's central lotus medallion, with crimson-carpeted steps rising to the empty golden simhasana throne beneath its crimson-and-gold canopy and golden jali screens. Standing barefoot at center-right beside the open medallion, Sage Rishyashringa is a slender, serene beardless youth in his late teens with warm golden-wheat skin, dark-brown eyes, and bare-headed glossy jet-black hair coiled in a braided jatabhara topknot bound with a rudraksha cord. Wearing a contrasting pale-saffron cotton dhoti, matching uttariya over his left shoulder, white yajnopavita thread, and brown rudraksha necklace and wrist cords, he glows with a soft heavenly warmth, his empty left hand relaxed at his side and his empty right hand raised palm-outward in quiet grace. Opposite him at center-left, elderly King Dasharatha, copper-tan with a trimmed silver-white beard, domed gold Suryavamsha crown, royal maroon gold-brocade dhoti, ivory-and-gold angavastram, and pearl-and-gold necklaces, bows his crowned head deeply with both empty palms joined in reverent anjali under warm daylight and brass lamplight.",
+          "slide_label": "Slide02 - Bowing to the Sage",
+          "title": "Bowing to the Sage",
+          "type": "scene",
+          "share": 0.5,
+          "en": {
+            "start_s": 27.791,
+            "end_s": 46.39,
+            "duration_s": 18.599
+          },
+          "hi": {
+            "start_s": 29.639,
+            "end_s": 48.818,
+            "duration_s": 19.179
+          }
+        },
+        {
+          "slide": 3,
+          "image": "studio_images/slide_03_final.jpg",
+          "image_missing": false,
+          "muse_prompt": "From a straight-on symmetrical eye-level view of Ayodhya Palace's assembly hall, carved sandstone colonnades with crimson curtains, council benches, and lit brass standing lamps flank the pale marble floor's central lotus medallion, with crimson-carpeted steps rising to the empty golden simhasana throne beneath its crimson-and-gold canopy and golden jali screens. Standing barefoot at center-right beside the open medallion, Sage Rishyashringa is a slender beardless youth in his late teens with warm golden-wheat skin, gentle dark-brown eyes, a vertical white-ash U-shaped tilak on his smooth forehead, and bare-headed glossy jet-black hair coiled in a braided jatabhara topknot bound by a rudraksha cord. Dressed in a contrasting pale-saffron cotton dhoti, matching uttariya over his left shoulder, white yajnopavita thread, and brown rudraksha necklace and wrist cords, he speaks his solemn consent with calm radiance, raising his empty right hand in a steady open palm-outward gesture while his empty left hand rests relaxed at his side. Facing him at center-left with head lifted in joyful relief, elderly King Dasharatha, copper-tan with a trimmed silver-white beard, domed gold Suryavamsha crown, royal maroon gold-brocade dhoti, ivory-and-gold angavastram, and pearl-and-gold necklaces, listens intently with both empty palms joined at his chest in warm sunlit and lamplit majesty.",
+          "slide_label": "Slide03 - Rishyashringa Agrees",
+          "title": "Rishyashringa Agrees",
+          "type": "scene",
+          "share": 0.5,
+          "en": {
+            "start_s": 46.39,
+            "end_s": 64.99,
+            "duration_s": 18.6
+          },
+          "hi": {
+            "start_s": 48.818,
+            "end_s": 67.997,
+            "duration_s": 19.179
+          }
+        }
+      ]
+    },
+    {
+      "chunk": 3,
+      "kind": "narration",
+      "script_index": 2,
+      "slides": [
+        4
+      ],
+      "images": [
+        "studio_images/slide_04_final.jpg"
+      ],
+      "images_missing": [],
+      "audio": {
+        "en": {
+          "file": "audio_en/chunk_003.wav",
+          "duration_s": 32.514
+        },
+        "hi": {
+          "file": "audio_hi/chunk_003.wav",
+          "duration_s": 32.543
+        }
+      },
+      "panels": [
+        {
+          "slide": 4,
+          "image": "studio_images/slide_04_final.jpg",
+          "image_missing": false,
+          "muse_prompt": "From a straight-on symmetrical eye-level view of Ayodhya Palace's assembly hall, carved sandstone colonnades with crimson curtains, council benches, and lit brass lamps flank the pale marble floor's central lotus medallion and crimson-carpeted steps rising to the golden simhasana throne beneath its crimson-and-gold canopy and golden jali screens. Seated on the dais throne with both feet resting on the footstool, elderly King Dasharatha, copper-tan with a trimmed silver-white beard, kumkum-and-sandalwood tilak, domed gold Suryavamsha crown, maroon gold-brocade dhoti, ivory-and-gold angavastram, and pearl-and-gold necklaces, rests his empty right hand on the viewer-left lion armrest, turns his head right with earnest energy, and gestures with his empty left hand toward viewer-right. Standing on viewer-right below the steps angled inward in swift readiness, lean elder counselor Sumantra in his late sixties has sandalwood-tan skin, white moustache and combed white beard, and a turmeric-gold silk turban trimmed in royal blue. Clad in a cream royal-blue-and-gold bordered dhoti, royal-blue angavastram, gold-and-blue sash suspending a brass signet-case at his right hip, white sacred thread, and gold medallion, he grips his gold-tasseled palm-leaf ledger scroll in his left hand with his empty right hand held at his chest in warm sunlit and lamplit court splendor.",
+          "slide_label": "Slide04 - Calling the Court Scholars",
+          "title": "Calling the Court Scholars",
+          "type": "scene",
+          "share": 1.0,
+          "en": {
+            "start_s": 64.99,
+            "end_s": 97.504,
+            "duration_s": 32.514
+          },
+          "hi": {
+            "start_s": 67.997,
+            "end_s": 100.54,
+            "duration_s": 32.543
+          }
+        }
+      ]
+    },
+    {
+      "chunk": 4,
+      "kind": "narration",
+      "script_index": 3,
+      "slides": [
+        5,
+        6
+      ],
+      "images": [
+        "studio_images/slide_05_final.jpg",
+        "studio_images/slide_06_final.jpg"
+      ],
+      "images_missing": [],
+      "audio": {
+        "en": {
+          "file": "audio_en/chunk_004.wav",
+          "duration_s": 31.115
+        },
+        "hi": {
+          "file": "audio_hi/chunk_004.wav",
+          "duration_s": 33.204
+        }
+      },
+      "panels": [
+        {
+          "slide": 5,
+          "image": "studio_images/slide_05_final.jpg",
+          "image_missing": false,
+          "muse_prompt": "From a wide, open elevated close-foreground sandstone terrace spanning the bottom edge, bare stone paving runs to the bottom border with a single continuous waist-high carved rear balustrade overlooking Ayodhya: Sarayu river left, palaces center-back, marigold avenues right. Exactly four figures occupy the morning-lit terrace: at left facing right, Sumantra, sandalwood-tan with white beard, turmeric-gold blue-trimmed turban, cream dhoti, royal-blue angavastram, and brass signet-case suspended at his right hip, joins empty palms in anjali. Walking left at center-left, Vasishtha, ivory-sandalwood with long white beard, bare-headed white topknot, ivory gold-bordered dhoti and shawl, white sacred thread, and crystal-rudraksha malas, grips his gold-ferruled wooden staff in his right hand and holds tied palm-leaf scriptures in his left. At center-right, Suyajna, wheatish-copper with iron-grey beard, bare-headed kusha-tied topknot, ivory vermilion-bordered dhoti, shawl, and rudraksha beads, holds a wooden sruk ladle in his right hand and carries a copper achamani cup by its handle in his left. At right, Jabali, bronze-brown with silver-peppered beard, bare-headed low charcoal-silver nape bun, ochre-russet dhoti, sandalwood shawl, tulsi beads, and wooden padukas, cradles a red-cord treatise on his left forearm, raising his empty right hand palm-outward.",
+          "slide_label": "Slide05 - Sumantra Gathers the Sages",
+          "title": "Sumantra Gathers the Sages",
+          "type": "scene",
+          "share": 0.5,
+          "en": {
+            "start_s": 97.504,
+            "end_s": 113.061,
+            "duration_s": 15.557
+          },
+          "hi": {
+            "start_s": 100.54,
+            "end_s": 117.142,
+            "duration_s": 16.602
+          }
+        },
+        {
+          "slide": 6,
+          "image": "studio_images/slide_06_final.jpg",
+          "image_missing": false,
+          "muse_prompt": "In a straight-on symmetrical eye-level view of Ayodhya Palace's assembly hall, sandstone colonnades with crimson curtains and brass lamps flank the open central lotus marble medallion and crimson steps rising center-back to the empty canopied golden throne. Exactly four distinct figures stand side by side across four widely spaced lanes with clear floor gaps between every person in warm golden daylight. On far viewer-left beside the left bench, bare-headed Kashyapa in snow-white jatabhara, saffron-amber dhoti, and spotted krishnajina grips his bamboo staff planted on the floor in his right hand and brass spouted kamandalu by its handle in his left. At center-left in front of the left steps, crowned silver-bearded King Dasharatha in maroon gold-brocade dhoti and ivory-and-gold angavastram bows gently toward the sages with both empty hands joined in anjali. At center-right beside the right steps, bare-headed snow-bearded Vasishtha in ivory gold-bordered dhoti smiles warmly, gripping his gold-capped staff planted on the floor in his right hand and holding his tied palm-leaf bundle neatly at his waist in his left. Well separated on far viewer-right beside the right bench, bare-headed silver-bearded Vamadeva in pale-saffron dhoti and white uttariya grips his bamboo staff planted on the floor in his right hand and holds his copper kamandalu with green kusha grass cleanly at his far-right side in his left.",
+          "slide_label": "Slide06 - Honoring the Wise Assembly",
+          "title": "Honoring the Wise Assembly",
+          "type": "scene",
+          "share": 0.5,
+          "en": {
+            "start_s": 113.061,
+            "end_s": 128.619,
+            "duration_s": 15.558
+          },
+          "hi": {
+            "start_s": 117.142,
+            "end_s": 133.744,
+            "duration_s": 16.602
+          }
+        }
+      ]
+    },
+    {
+      "chunk": 5,
+      "kind": "narration",
+      "script_index": 4,
+      "slides": [
+        7,
+        8
+      ],
+      "images": [
+        "studio_images/slide_07_final.jpg",
+        "studio_images/slide_08_final.jpg"
+      ],
+      "images_missing": [],
+      "audio": {
+        "en": {
+          "file": "audio_en/chunk_005.wav",
+          "duration_s": 29.983
+        },
+        "hi": {
+          "file": "audio_hi/chunk_005.wav",
+          "duration_s": 33.199
+        }
+      },
+      "panels": [
+        {
+          "slide": 7,
+          "image": "studio_images/slide_07_final.jpg",
+          "image_missing": false,
+          "muse_prompt": "In the same straight-on symmetrical eye-level view of Ayodhya Palace's assembly hall, sandstone colonnades with crimson curtains and brass lamps flank the central lotus medallion and crimson steps rising to the canopied golden throne. Exactly four figures occupy the sunlit hall in solemn stillness. Seated on the throne, crowned silver-bearded King Dasharatha in maroon gold-brocade dhoti and ivory-and-gold angavastram looks sorrowfully right, resting his empty right hand on the lion armrest and extending his empty left hand palm-open. Seated on the viewer-right cushioned council bench angled inward, slender beardless youth Rishyashringa in braided black topknot, pale-saffron dhoti, and shawl listens barefoot with both empty hands resting peacefully on his lap. Seated on the viewer-left cushioned council bench angled inward, bare-headed snow-bearded Vasishtha in ivory gold-bordered dhoti listens attentively with his empty right hand resting open on his knee and his left hand holding his tied palm-leaf bundle on his lap. Standing behind the left bench, bare-headed silver-bearded Vamadeva in pale-saffron dhoti grips his bamboo staff planted on the floor in his right hand and holds his copper kamandalu with green kusha grass in his left.",
+          "slide_label": "Slide07 - A King Shares His Sorrow",
+          "title": "A King Shares His Sorrow",
+          "type": "scene",
+          "share": 0.5,
+          "en": {
+            "start_s": 128.619,
+            "end_s": 143.611,
+            "duration_s": 14.992
+          },
+          "hi": {
+            "start_s": 133.744,
+            "end_s": 150.343,
+            "duration_s": 16.599
+          }
+        },
+        {
+          "slide": 8,
+          "image": "studio_images/slide_08_final.jpg",
+          "image_missing": false,
+          "muse_prompt": "In the same straight-on symmetrical eye-level view of Ayodhya's royal assembly hall, sandstone colonnades with crimson curtains and brass lamps flank the open central lotus medallion, with crimson-carpeted steps rising center-back to the golden throne under its crimson-and-gold canopy and jali screens. Exactly four figures fill the bright sunlit hall with warm accord. Seated center-back on the throne, elderly copper-tan King Dasharatha, in his domed gold sun crown, silver-white beard, maroon gold-brocade dhoti, and ivory-and-gold angavastram, beams toward viewer-left, resting his empty left hand on the viewer-right lion armrest and opening his empty right hand toward viewer-left. On viewer-left angled inward, bare-headed snow-bearded Vasishtha in a white topknot, ivory gold-bordered dhoti, and uttariya smiles warmly in endorsement, gripping his gold-capped staff touching the floor in his right hand and palm-leaf bundle in his left. On viewer-right angled inward, bare-headed bronze-skinned Jabali in a low charcoal-and-silver bun, ochre-russet dhoti, and sandalwood angavastram cradles his red-cord palm-leaf treatise in his left arm and raises his empty right hand in an open palm-outward gesture, with bare-headed iron-grey-bearded Suyajna smiling behind him in a kusha-tied grey topknot and ivory dhoti, holding his wooden sruk ladle in his right hand and copper achamani cup in his left.",
+          "slide_label": "Slide08 - Vasishtha Endorses the Plan",
+          "title": "Vasishtha Endorses the Plan",
+          "type": "scene",
+          "share": 0.5,
+          "en": {
+            "start_s": 143.611,
+            "end_s": 158.602,
+            "duration_s": 14.991
+          },
+          "hi": {
+            "start_s": 150.343,
+            "end_s": 166.943,
+            "duration_s": 16.6
+          }
+        }
+      ]
+    },
+    {
+      "chunk": 6,
+      "kind": "narration",
+      "script_index": 5,
+      "slides": [
+        9
+      ],
+      "images": [
+        "studio_images/slide_09_final.jpg"
+      ],
+      "images_missing": [],
+      "audio": {
+        "en": {
+          "file": "audio_en/chunk_006.wav",
+          "duration_s": 34.704
+        },
+        "hi": {
+          "file": "audio_hi/chunk_006.wav",
+          "duration_s": 36.477
+        }
+      },
+      "panels": [
+        {
+          "slide": 9,
+          "image": "studio_images/slide_09_final.jpg",
+          "image_missing": false,
+          "muse_prompt": "In the same straight-on symmetrical eye-level view of Ayodhya Palace's assembly hall, sandstone colonnades with crimson curtains and brass lamps flank the central lotus medallion and crimson steps rising to the empty canopied golden throne. Exactly four figures gather well separated around the medallion in radiant golden daylight. Below the steps at center, crowned silver-bearded King Dasharatha in maroon gold-brocade dhoti and ivory-and-gold angavastram kneels humbly facing forward with both empty hands joined in anjali. Standing tall on viewer-right angled inward, slender beardless youth Rishyashringa in braided black topknot, pale-saffron dhoti, and shawl raises his empty right hand in an open palm-outward downward blessing with his empty left hand at his side. Standing on far viewer-left angled inward, bare-headed snow-bearded Vasishtha in ivory gold-bordered dhoti smiles warmly, gripping only his gold-capped staff planted on the floor in his right hand while holding his tied palm-leaf bundle lowered neatly beside his left hip well clear of his staff. Standing apart deeper on center-left, bare-headed Kashyapa in snow-white jatabhara, saffron dhoti, and spotted krishnajina grips his bamboo staff planted on the floor in his right hand and holds his brass spouted kamandalu by its handle in his left.",
+          "slide_label": "Slide09 - Blessing of Four Sons",
+          "title": "Blessing of Four Sons",
+          "type": "scene",
+          "share": 1.0,
+          "en": {
+            "start_s": 158.602,
+            "end_s": 193.306,
+            "duration_s": 34.704
+          },
+          "hi": {
+            "start_s": 166.943,
+            "end_s": 203.42,
+            "duration_s": 36.477
+          }
+        }
+      ]
+    },
+    {
+      "chunk": 7,
+      "kind": "narration",
+      "script_index": 6,
+      "slides": [
+        10,
+        11
+      ],
+      "images": [
+        "studio_images/slide_10_final.jpg",
+        "studio_images/slide_11_final.jpg"
+      ],
+      "images_missing": [],
+      "audio": {
+        "en": {
+          "file": "audio_en/chunk_007.wav",
+          "duration_s": 39.785
+        },
+        "hi": {
+          "file": "audio_hi/chunk_007.wav",
+          "duration_s": 39.516
+        }
+      },
+      "panels": [
+        {
+          "slide": 10,
+          "image": "studio_images/slide_10_final.jpg",
+          "image_missing": false,
+          "muse_prompt": "In the same straight-on symmetrical eye-level view of Ayodhya's royal assembly hall, sandstone colonnades with crimson curtains and lit brass standing oil lamps flank the open central lotus marble medallion, with crimson-carpeted steps rising center-back to the golden simhasana throne beneath its crimson-and-gold canopy and jali screens. Exactly two figures occupy the bright sunlit hall in an atmosphere of brisk royal purpose. Seated center-back on the golden throne, elderly copper-tan King Dasharatha, wearing his domed gold Suryavamsha sun crown, trimmed silver-white moustache and short beard, deep maroon gold-brocade dhoti, ivory-and-gold angavastram, and pearl-and-gold necklaces, leans forward beaming with joy toward viewer-right, resting his empty right hand on the viewer-left lion armrest and extending his empty left hand palm-open toward viewer-right as he issues eager commands. Standing attentively on viewer-right beside the open medallion and angled inward left toward the throne, lean elderly counselor Sumantra, sandalwood-tan with a full white moustache and combed white beard, turmeric-gold royal-blue-trimmed silk turban with white temple wisps, cream diamond-bordered silk dhoti, royal-blue silk angavastram, gold-and-blue waist sash with a small brass signet-case suspended at his right hip, and gold sun medallion, bows slightly in ready obedience while gripping his gold-tasseled rolled palm-leaf ledger scroll in his left hand with his empty right hand at his side.",
+          "slide_label": "Slide10 - Joyful Royal Orders",
+          "title": "Joyful Royal Orders",
+          "type": "scene",
+          "share": 0.5,
+          "en": {
+            "start_s": 193.306,
+            "end_s": 213.198,
+            "duration_s": 19.892
+          },
+          "hi": {
+            "start_s": 203.42,
+            "end_s": 223.178,
+            "duration_s": 19.758
+          }
+        },
+        {
+          "slide": 11,
+          "image": "studio_images/slide_11_final.jpg",
+          "image_missing": false,
+          "muse_prompt": "From a straight-on symmetrical eye-level view of Ayodhya's royal assembly court, crimson-curtained cream-and-rose sandstone colonnades with council benches and lit brass standing lamps flank a pale marble floor with an inlaid lotus medallion rising up three crimson-carpeted steps to a canopied golden simhasana throne before golden jali screens. Exactly two figures occupy the hall. Seated center-back on the throne, elderly King Dasharatha, with copper-tan skin, trimmed silver-white beard, kumkum-and-sandalwood tilak, domed gold Suryavamsha crown, maroon gold-brocaded dhoti, ivory-and-gold angavastram, and pearl-and-gold necklaces, rests his empty right hand on the viewer-left lion armrest, turns his grave gaze right, and gestures firmly with his empty left hand palm-open toward viewer-right. Standing on viewer-right beside the open lotus medallion angled inward toward the throne, lean elder Sumantra, with sandalwood-tan skin, combed white beard, royal-blue-trimmed turmeric-gold turban with white temple wisps, cream-and-blue silk dhoti, royal-blue angavastram, white yajnopavita, gold sun medallion, and brass signet-case at his right hip, grips a gold-tasseled palm-leaf scroll in his left hand with his empty right hand at his side, listening gravely. Warm daylight through the arches and brass lamps fill the court with solemn vigilance.",
+          "slide_label": "Slide11 - Warning Against Hidden Flaws",
+          "title": "Warning Against Hidden Flaws",
+          "type": "scene",
+          "share": 0.5,
+          "en": {
+            "start_s": 213.198,
+            "end_s": 233.091,
+            "duration_s": 19.893
+          },
+          "hi": {
+            "start_s": 223.178,
+            "end_s": 242.936,
+            "duration_s": 19.758
+          }
+        }
+      ]
+    },
+    {
+      "chunk": 8,
+      "kind": "narration",
+      "script_index": 7,
+      "slides": [
+        12,
+        13
+      ],
+      "images": [
+        "studio_images/slide_12_final.jpg",
+        "studio_images/slide_13_final.jpg"
+      ],
+      "images_missing": [],
+      "audio": {
+        "en": {
+          "file": "audio_en/chunk_008.wav",
+          "duration_s": 27.894
+        },
+        "hi": {
+          "file": "audio_hi/chunk_008.wav",
+          "duration_s": 31.799
+        }
+      },
+      "panels": [
+        {
+          "slide": 12,
+          "image": "studio_images/slide_12_final.jpg",
+          "image_missing": false,
+          "muse_prompt": "Exactly four figures occupy Ayodhya's royal court in the same straight-on symmetrical eye-level view, crimson-curtained sandstone colonnades and brass lamps flanking the open inlaid lotus medallion, three crimson steps, and canopied golden throne before golden jali screens. Seated center-back on the throne, elderly King Dasharatha, in domed gold Suryavamsha crown, maroon gold-brocaded dhoti, ivory-and-gold angavastram, and pearl-and-gold necklaces with trimmed silver-white beard and kumkum tilak, bows humbly with empty palms joined in anjali. Left of the open medallion angled inward, bare-headed Sage Vasishtha, with coiled snow-white topknot, long white beard, and ivory gold-edged dhoti and shawl, smiles warmly holding his gold-capped staff planted on the floor in his right hand and a tied palm-leaf bundle in his left. Right of the medallion angled inward, barefoot youth Rishyashringa, bare-headed with jet-black topknot, pale-saffron dhoti and shawl, and rudraksha beads, raises his empty right palm in warm praise, while farther right bare-headed elder Vamadeva, with silver topknot and beard, pale-saffron dhoti, and white uttariya, smiles holding his bamboo staff planted on the floor in his right hand and copper kamandalu with kusha grass in his left. Warm daylight and lamplight fill the court with serene reverence.",
+          "slide_label": "Slide12 - Sages Praise and Depart",
+          "title": "Sages Praise and Depart",
+          "type": "scene",
+          "share": 0.5,
+          "en": {
+            "start_s": 233.091,
+            "end_s": 247.038,
+            "duration_s": 13.947
+          },
+          "hi": {
+            "start_s": 242.936,
+            "end_s": 258.835,
+            "duration_s": 15.899
+          }
+        },
+        {
+          "slide": 13,
+          "image": "studio_images/slide_13_final.jpg",
+          "image_missing": false,
+          "muse_prompt": "From a wide straight-on eye-level view of Ayodhya's quiet inner palace chamber beneath a coffered dark-teak ceiling hung with two side rows of lit brass lotus lamps, cream-and-ochre carved sandstone walls hold a wide dark-teak arched doorway with parted saffron-and-gold curtains and tall brass standing lamps on the left, a low two-step crimson-carpeted marble dais with bolsters under twin red-sandstone pillars at center rear, and three scalloped ivory-curtained arches on the right opening onto sunlit flowering ashoka trees and a stone-rimmed courtyard lotus pool. Alone in the serene apartment, elderly King Dasharatha steps calmly inward from the left doorway onto the polished rose-tinted marble floor inlaid with gold-stone borders, walking peacefully toward the central dais. Wearing his domed gold Suryavamsha crown, deep maroon gold-brocaded silk dhoti with a clean jeweled waist girdle and bare unarmed hips, ivory-and-gold embroidered angavastram, and pearl-and-gold necklaces, the copper-tan king with trimmed silver-white beard and kumkum-and-sandalwood tilak walks peacefully with both empty hands relaxed calmly at his sides and a gentle smile of relief. Golden morning sunlight slants from the right arches across the empty rose-marble floor, blending with soft amber lamplight in restful solitude.",
+          "slide_label": "Slide13 - Calm Retreat to the Inner Palace",
+          "title": "Calm Retreat to the Inner Palace",
+          "type": "scene",
+          "share": 0.5,
+          "en": {
+            "start_s": 247.038,
+            "end_s": 260.985,
+            "duration_s": 13.947
+          },
+          "hi": {
+            "start_s": 258.835,
+            "end_s": 274.735,
+            "duration_s": 15.9
+          }
+        }
+      ]
+    },
+    {
+      "chunk": 9,
+      "kind": "discussion",
+      "script_index": 8,
+      "slides": [
+        14
+      ],
+      "images": [
+        "studio_images/slide_14_final.jpg"
+      ],
+      "images_missing": [],
+      "audio": {
+        "en": {
+          "file": "audio_en/chunk_009.wav",
+          "duration_s": 62.036
+        },
+        "hi": {
+          "file": "audio_hi/chunk_009.wav",
+          "duration_s": 61.351
+        }
+      },
+      "panels": [
+        {
+          "slide": 14,
+          "image": "studio_images/slide_14_final.jpg",
+          "image_missing": false,
+          "muse_prompt": "Alone in a warm sunlit study room, Kavya sits in a single-seat wooden armchair at a compact teak table beside an open timber-framed window overlooking lush green leafy courtyard treetops and clear morning sky. The late-twenties Indian woman, with warm medium-brown skin, dark almond eyes, a small dark bindi, and bare-headed shoulder-length wavy jet-black hair, wears a cream cotton-linen kurta with indigo block-printed geometric borders, a pleated saffron-gold scarf draped over her left shoulder, slim indigo trousers, matching small silver jhumka earrings, and thin silver wrist bangles. On the compact tabletop rests her open bound linen notebook marked only with plain horizontal ink strokes beside a small terracotta pot holding a fresh green sprouting seedling and a warm ceramic teacup. Pausing calmly before deciding, Kavya rests her left hand gently on the edge of the open notebook while holding her slender brass pen lightly lifted in her right hand, gazing thoughtfully out toward the sunlit green treetops with a serene, unhurried smile. Crisp golden morning sunlight streams across the wood table and young sprout, evoking patient readiness and quiet clarity.",
+          "slide_label": "Slide14 - Wait for Ripe Timing",
+          "title": "Wait for Ripe Timing",
+          "type": "insight",
+          "share": 1.0,
+          "en": {
+            "start_s": 260.985,
+            "end_s": 323.021,
+            "duration_s": 62.036
+          },
+          "hi": {
+            "start_s": 274.735,
+            "end_s": 336.086,
+            "duration_s": 61.351
+          }
+        }
+      ]
+    },
+    {
+      "chunk": 10,
+      "kind": "discussion",
+      "script_index": 9,
+      "slides": [
+        15
+      ],
+      "images": [
+        "studio_images/slide_15_final.jpg"
+      ],
+      "images_missing": [],
+      "audio": {
+        "en": {
+          "file": "audio_en/chunk_010.wav",
+          "duration_s": 61.093
+        },
+        "hi": {
+          "file": "audio_hi/chunk_010.wav",
+          "duration_s": 74.415
+        }
+      },
+      "panels": [
+        {
+          "slide": 15,
+          "image": "studio_images/slide_15_final.jpg",
+          "image_missing": false,
+          "muse_prompt": "Alone in a warm sunlit study room, Kavya sits in a single-seat carved wooden armchair at a compact dark-wood table beside a timber-framed window overlooking leafy courtyard treetops under a clear golden afternoon sky. The late-twenties Indian woman, with warm medium-brown skin, dark almond eyes, a small dark bindi, and bare-headed shoulder-length wavy jet-black hair, wears a cream cotton-linen kurta with indigo block-printed geometric borders, a pleated saffron-gold scarf draped over her left shoulder, slim indigo trousers, matching small silver jhumka earrings, and thin silver wrist bangles. Across the compact tabletop in front of her, a small brass tray holds two steaming ceramic teacups beside an unlabelled folded cream paper sheet set neatly at the opposite table edge. Resting her left hand steadily on her open bound linen notebook, Kavya writes calm plain horizontal ink strokes with her slender brass pen held in her right hand, looking up with a warm, appreciative smile in quiet thought. Soft late-afternoon amber sunlight pours through the window across the warm wood grain and teacups, creating an atmosphere of grounded trust and warm hospitality.",
+          "slide_label": "Slide15 - Honor the Veterans First",
+          "title": "Honor the Veterans First",
+          "type": "insight",
+          "share": 1.0,
+          "en": {
+            "start_s": 323.021,
+            "end_s": 384.114,
+            "duration_s": 61.093
+          },
+          "hi": {
+            "start_s": 336.086,
+            "end_s": 410.501,
+            "duration_s": 74.415
+          }
+        }
+      ]
+    },
+    {
+      "chunk": 11,
+      "kind": "discussion",
+      "script_index": 10,
+      "slides": [
+        16
+      ],
+      "images": [
+        "studio_images/slide_16_final.jpg"
+      ],
+      "images_missing": [],
+      "audio": {
+        "en": {
+          "file": "audio_en/chunk_011.wav",
+          "duration_s": 63.535
+        },
+        "hi": {
+          "file": "audio_hi/chunk_011.wav",
+          "duration_s": 73.362
+        }
+      },
+      "panels": [
+        {
+          "slide": 16,
+          "image": "studio_images/slide_16_final.jpg",
+          "image_missing": false,
+          "muse_prompt": "In a quiet modern Indian study corner with warm lime-washed plaster walls and a single wooden window opening strictly onto leafy green courtyard treetops and clear morning sky, exactly one figure occupies the scene: Kavya seated alone in a single-seat teak armchair at a compact wooden desk. A late-twenties Indian woman with a warm medium-brown complexion, dark brown almond eyes, a small dark bindi, and bare-headed shoulder-length wavy jet-black hair, she wears a modern cream cotton-linen kurta with indigo block-printed geometric borders, slim indigo trousers, a pleated saffron-gold scarf draped over her left shoulder, matching small silver jhumka earrings both alike, and thin silver wrist bangles. Leaning gently forward with open, unguarded candor, she rests her left hand flat along the margin of her open bound linen notebook lying flat on the desk while her right hand holds her slender brass pen poised over a single plain horizontal ink stroke on the unlabelled cream page, beside a small ceramic mug sitting flat on the clear wood grain. Framed in a calm medium three-quarter eye-level shot, soft morning sunlight filters through the courtyard foliage, casting warm golden light across her sincere expression and quiet workspace.",
+          "slide_label": "Slide16 - Name Your True Need",
+          "title": "Name Your True Need",
+          "type": "insight",
+          "share": 1.0,
+          "en": {
+            "start_s": 384.114,
+            "end_s": 447.649,
+            "duration_s": 63.535
+          },
+          "hi": {
+            "start_s": 410.501,
+            "end_s": 483.863,
+            "duration_s": 73.362
+          }
+        }
+      ]
+    },
+    {
+      "chunk": 12,
+      "kind": "discussion",
+      "script_index": 11,
+      "slides": [
+        17
+      ],
+      "images": [
+        "studio_images/slide_17_final.jpg"
+      ],
+      "images_missing": [],
+      "audio": {
+        "en": {
+          "file": "audio_en/chunk_012.wav",
+          "duration_s": 75.306
+        },
+        "hi": {
+          "file": "audio_hi/chunk_012.wav",
+          "duration_s": 86.173
+        }
+      },
+      "panels": [
+        {
+          "slide": 17,
+          "image": "studio_images/slide_17_final.jpg",
+          "image_missing": false,
+          "muse_prompt": "In a bright afternoon Indian study nook with warm ochre-tinted plaster walls and a tall timber-framed window opening strictly onto swaying leafy green courtyard treetops and clear afternoon sky, exactly one figure occupies the room: Kavya seated alone in a single-seat carved wooden chair at a compact teak table. A late-twenties Indian woman with a warm medium-brown complexion, dark brown almond eyes, a small dark bindi, and bare-headed shoulder-length wavy jet-black hair, she wears a modern cream cotton-linen kurta with indigo block-printed geometric borders, slim indigo trousers, a pleated saffron-gold scarf draped over her left shoulder, matching small silver jhumka earrings both alike, and thin silver wrist bangles. Paused in cool, analytical focus with brows slightly knit and gaze fixed down, she anchors her open bound linen notebook lying flat on the table with her left hand while her right hand holds her slender brass pen to draw three short, plain horizontal ink strokes on the unlabelled cream page beside an unlabelled folded cream paper resting flat on the wood. Framed in a crisp medium three-quarter eye-level view, angled afternoon sunlight pours across the tabletop, illuminating her steady hand and watchful expression in a calm, deliberate mood.",
+          "slide_label": "Slide17 - Guard the Weakest Links",
+          "title": "Guard the Weakest Links",
+          "type": "insight",
+          "share": 1.0,
+          "en": {
+            "start_s": 447.649,
+            "end_s": 522.955,
+            "duration_s": 75.306
+          },
+          "hi": {
+            "start_s": 483.863,
+            "end_s": 570.036,
+            "duration_s": 86.173
+          }
+        }
+      ]
+    },
+    {
+      "chunk": 13,
+      "kind": "discussion",
+      "script_index": 12,
+      "slides": [
+        18
+      ],
+      "images": [
+        "studio_images/slide_18_final.jpg"
+      ],
+      "images_missing": [],
+      "audio": {
+        "en": {
+          "file": "audio_en/chunk_013.wav",
+          "duration_s": 71.042
+        },
+        "hi": {
+          "file": "audio_hi/chunk_013.wav",
+          "duration_s": 79.812
+        }
+      },
+      "panels": [
+        {
+          "slide": 18,
+          "image": "studio_images/slide_18_final.jpg",
+          "image_missing": false,
+          "muse_prompt": "In a serene late-afternoon room with warm sand-colored plaster walls and a single wooden window opening strictly onto tranquil leafy courtyard treetops and a clear golden-amber sky, exactly one figure occupies the quiet space: Kavya seated alone in a single-seat cane-backed wooden armchair beside a compact smooth rosewood table. A late-twenties Indian woman with a warm medium-brown complexion, dark brown almond eyes, a small dark bindi, and bare-headed shoulder-length wavy jet-black hair, she wears a modern cream cotton-linen kurta with indigo block-printed geometric borders, slim indigo trousers, a pleated saffron-gold scarf draped over her left shoulder, matching small silver jhumka earrings both alike, and thin silver wrist bangles. Sitting still and unhurried with a soft, trusting smile as she gazes peacefully toward the leafy window light, she rests both relaxed hands calmly on the smooth wooden armrests of her chair while her closed bound linen notebook, slender brass pen, and a small clay teacup rest flat together at the far edge of the wide, clear, uncluttered tabletop. Captured in a peaceful medium three-quarter eye-level frame, warm late-afternoon gold bathes her composed posture and the open bare wood surface in quiet stillness.",
+          "slide_label": "Slide18 - Trust After You Delegate",
+          "title": "Trust After You Delegate",
+          "type": "insight",
+          "share": 1.0,
+          "en": {
+            "start_s": 522.955,
+            "end_s": 593.997,
+            "duration_s": 71.042
+          },
+          "hi": {
+            "start_s": 570.036,
+            "end_s": 649.848,
+            "duration_s": 79.812
+          }
+        }
+      ]
+    }
+  ]
+}

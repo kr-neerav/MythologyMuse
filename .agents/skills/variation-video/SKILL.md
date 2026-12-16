@@ -43,11 +43,26 @@ Collect automatically:
   - `layout_missing_divider` (grid lacked vertical/horizontal center divider -> avoids chopping un-gridded renders)
   - `bad_aspect` (slice outside `1.60..1.95` ratio)
   - `dark_border` (surviving >=3px solid-black outer strip)
-  - `near_duplicate` (`struct_ncc >= 0.72` or `edge_ncc >= 0.45` against hero or earlier kept slice)
+  - `near_duplicate` (`struct_ncc >= 0.78` or shift-tolerant signed-gradient `edge_ncc >= 0.45` against hero or earlier kept slice)
 
-### 2. Low-Token Flash Visual QA (P0 Defect Filter, ~1-2k Tokens)
+### 2. Visual QA (P0 Defect Filter: Headless Decision QA Primary, Flash Tie-Break)
 
-Build compact `~1260px` contact sheets (`Hero` + sliced `var_01..08`, with already-flagged tiles dimmed and tagged `[SKIP:...]`) at `$0`:
+**Preferred (headless, sharper resolution, zero chat image tokens, ~\$0.01-\$0.02/chapter):** Run `gemini-decision-2` via `qa-variations` (dry-run first, then `--live --apply`). It evaluates each unflagged `(Hero, Variation)` pair at `medium` resolution (~530 tok/img) against all 5 P0 checks plus hero modesty, auto-flags high-confidence defects (`p >= 0.70`, modesty `>= 0.65`) directly into `variations_audit.json`, and prints only the small `review` band (`0.25..0.70`, modesty `0.15..0.65`) and any `hero_flags`:
+
+```bash
+python3 tools/gemini_image_batch.py qa-variations \
+  --mythology mythologies/ramayana_dutt_agy_bench \
+  --chapter <chapter_id>
+
+python3 tools/gemini_image_batch.py qa-variations \
+  --mythology mythologies/ramayana_dutt_agy_bench \
+  --chapter <chapter_id> --live --apply
+```
+
+- If `review` is empty and `hero_flags` is empty, skip straight to Step 3.
+- If `review` or `hero_flags` is non-empty, launch ONE `research` subagent with `Model: "flash"` reading ONLY those specific full-res image paths (never the whole chapter), then record confirmed bad variations with `flag-variations` (or pass `--apply-review` to auto-skip review tiles when running unattended).
+
+**\$0-API Fallback (Flash contact sheets only, if no Gemini Decision key is available):** Build compact `~1260px` contact sheets (`Hero` + sliced `var_01..08`, with already-flagged tiles dimmed and tagged `[SKIP:...]`) at `$0`:
 
 ```bash
 python3 tools/gemini_image_batch.py variation-sheets \
@@ -66,7 +81,7 @@ Launch ONE `research` subagent with `Model: "flash"` and Role `"Variation Visual
 >
 > Also check each row's HERO tile on the left for defect #5; if a HERO fails #5, prefix it as `HERO_FLAG: slide_NN (<short reason>)`. Ignore minor 1K detail differences or stylistic framing choices. Reply strictly with either `ALL PASS` or one compact line: `FLAG: slide_NN_var_XX.jpg (<short reason>); ...`
 
-If the subagent returns borderline `#5` flags where the `~1260px` contact sheet hides detail, open ONLY those flagged full-res files in a quick `flash` check to confirm before deciding. Record every confirmed bad variation in `variations_audit.json` so `build_video.py` skips them automatically (`$0`, no re-render needed unless a slide drops below 4 kept variations); for any confirmed `HERO_FLAG`, repair via 50%-off surgical batch edit (`--edit-from`) or re-roll before building video:
+If the subagent returns borderline `#5` flags where the `~1260px` contact sheet hides detail, open ONLY those flagged full-res files in a quick `flash` check to confirm before deciding. Record every confirmed bad variation in `variations_audit.json` so `build_video.py` skips them automatically (`$0`, no re-render needed unless a slide drops below 4 kept variations - if it does, rescue only the weak grid via `submit --chapter <chapter_id> --variations-under 5 --live --wait`); for any confirmed `HERO_FLAG`, repair via 50%-off surgical batch edit (`--edit-from`) or re-roll before building video:
 
 ```bash
 python3 tools/gemini_image_batch.py flag-variations \

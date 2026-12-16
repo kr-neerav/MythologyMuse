@@ -1,0 +1,33 @@
+{
+  "verdict": "PASS",
+  "gate": "structural",
+  "dry_run": false,
+  "model": "antigravity:inherit/pro/flash",
+  "structural_ok": true,
+  "corpus": "ramayana_dutt_agy_bench",
+  "counts": {
+    "slides": 18,
+    "extracted_characters": 88,
+    "extracted_scenes": 30
+  },
+  "storyboard_layer_a": {
+    "layer": "A",
+    "target": "storyboard",
+    "verdict": "PASS",
+    "issues": [],
+    "counts": {
+      "slides": 18
+    }
+  },
+  "judge": {
+    "strengths": [
+      "Clean group separation and sequence: Slides 1-13 cover all 10 story beats in exact chronological order, followed by Slides 14-18 covering all 5 reflection takeaways in order without interleaving.",
+      "High narrative fidelity: every plea, army detail (Akshauhini, over two hundred thousand, fourfold/Chaturanga), lineage and boon reference (Pulastya, Vishravas, Kubera, Brahma, Maricha, Subahu, Sunda and Upasunda), and Vishwamitra's ghee-fed wrath matches the English narration without invented events or dialogue claims.",
+      "Strict entity and metadata discipline: scene slides use only Dasharatha, Vishwamitra, and Ayodhya Palace, while insight slides use Kavya with null location; slide numbers, Slide01-Slide18 labels, titles, text_mode, and speaker fields are consistently well-formed.",
+      "Compliant child-clear scene text: all 13 scene slides have self-contained on_slide_text between 39 and 44 words (inside the 30-60 word requirement) in plain, direct language.",
+      "Three-layer Q&A insight design: Slides 14-18 pair a real question and 3-layer answer (story evidence, principle, and concrete action) with an on_slide_text that opens with a question, answers plainly, and lands on the reflection's takeaway lens without adding new philosophy."
+    ],
+    "verdict": "PASS",
+    "weaknesses": []
+  }
+}

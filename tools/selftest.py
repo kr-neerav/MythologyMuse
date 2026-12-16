@@ -3022,7 +3022,7 @@ def main() -> int:
               and "Copy Prompt" in _hp.read_text(encoding="utf-8")
               and _rc_ro == 0 and _rc_dr == 0)
 
-    # --- Nano Banana 2.1 + 2x2 2K variation grids (9 images/slide) + build_video cycling ---
+    # --- Nano Banana 3 + 2x2 2K variation grids (9 images/slide) + build_video cycling ---
     import base64 as _b64v
     import io as _iov
     from PIL import Image as _PILImg
@@ -3030,18 +3030,26 @@ def main() -> int:
     import gemini_image_batch as _gib_var
     import image_gen as _ig_var
 
-    # 1. Default model is gemini-nano-banana-2.1 and thinkingConfig attaches MINIMAL only for 2.1
+    # 1. Default model is gemini-nano-banana-3; thinkingConfig attaches MINIMAL for 3 and 2.1, not 3.1-flash-image
+    _req_3 = _ig_var.build_gemini_request(
+        text="test prompt", aspect="16:9", model="gemini-nano-banana-3", image_size="2K",
+    )
     _req_21 = _ig_var.build_gemini_request(
         text="test prompt", aspect="16:9", model="gemini-nano-banana-2.1", image_size="2K",
     )
     _req_31 = _ig_var.build_gemini_request(
         text="test prompt", aspect="16:9", model="gemini-3.1-flash-image", image_size="1K",
     )
-    check("image_gen defaults to gemini-nano-banana-2.1 with MINIMAL thinkingConfig and preserves 3.1-flash-image shape",
-          _ig_var.DEFAULT_GEMINI_IMAGE_MODEL == "gemini-nano-banana-2.1"
+    _req_8k = _ig_var.build_gemini_request(
+        text="test prompt", aspect="16:9", model="gemini-nano-banana-3", image_size="8K",
+    )
+    check("image_gen defaults to gemini-nano-banana-3 with MINIMAL thinkingConfig (3 + 2.1), supports 8K, and preserves 3.1-flash-image shape",
+          _ig_var.DEFAULT_GEMINI_IMAGE_MODEL == "gemini-nano-banana-3"
+          and _req_3["generationConfig"].get("thinkingConfig") == {"thinkingLevel": "MINIMAL"}
           and _req_21["generationConfig"].get("thinkingConfig") == {"thinkingLevel": "MINIMAL"}
+          and _req_8k["generationConfig"]["imageConfig"].get("imageSize") == "8K"
           and "thinkingConfig" not in _req_31["generationConfig"],
-          (_ig_var.DEFAULT_GEMINI_IMAGE_MODEL, _req_21["generationConfig"], _req_31["generationConfig"]))
+          (_ig_var.DEFAULT_GEMINI_IMAGE_MODEL, _req_3["generationConfig"], _req_21["generationConfig"], _req_31["generationConfig"]))
 
     # 2. Variation grid planning (2x 2K grids = 8 slices + 1 hero = 9 images/slide), auto-slicing, usageMetadata
     with tempfile.TemporaryDirectory() as _vt:
@@ -3087,12 +3095,12 @@ def main() -> int:
         # --variations-missing picks only finalized slide 1 -> 2 grids (Grid 1 + Grid 2)
         _vtgt = _gib_var.resolve_batch_targets(_vout, _vch, variations_missing=True)
         _vit, _vfat, _vrefs = _gib_var.build_batch_plan(
-            _vout, _vch, _vtgt, count=1, model="gemini-nano-banana-2.1", image_size="2K",
+            _vout, _vch, _vtgt, count=1, model="gemini-nano-banana-3", image_size="2K",
         )
         # Explicitly requesting unfinalized slide 2 fails closed at $0
         _vtgt_s2 = _gib_var.resolve_batch_targets(_vout, _vch, slides="2", variations=True)
         _vit_s2, _vfat_s2, _ = _gib_var.build_batch_plan(
-            _vout, _vch, _vtgt_s2, count=1, model="gemini-nano-banana-2.1", image_size="2K",
+            _vout, _vch, _vtgt_s2, count=1, model="gemini-nano-banana-3", image_size="2K",
         )
         # JSONL uses HERO SCENE MASTER REFERENCE label and deduplicates hero ref upload to 1 file
         _uploaded = {k: ("https://example.invalid/files/h1", "image/jpeg") for k in _vrefs}
@@ -3144,7 +3152,7 @@ def main() -> int:
             im.save(buf, format="JPEG", quality=95)
             return _b64v.b64encode(buf.getvalue()).decode("ascii")
 
-        _entry = {"batch_name": "batches/var1", "model": "gemini-nano-banana-2.1", "image_size": "2K", "items": _vit}
+        _entry = {"batch_name": "batches/var1", "model": "gemini-nano-banana-3", "image_size": "2K", "items": _vit}
         _fake_resps = [
             {
                 "key": it["key"],
@@ -3321,6 +3329,330 @@ def main() -> int:
               (_saud.get("structural_flagged_count"), _s1_by_f.get("slide_01_var_02.jpg"),
                _s1_by_f.get("slide_01_var_03.jpg"), _s1_by_f.get("slide_01_var_05.jpg"),
                _fl_res, _qa_sheets, _clr_res))
+
+        # 7. Signed-gradient edge_ncc avoids sky-top/ink-bottom false positives, catches shifted clones, and --variations-under targets only weak grids
+        _sg_dir = _vdir.parent / "sgrad_check"
+        _sg_dir.mkdir(parents=True, exist_ok=True)
+        # Image A: bright sky top, terraced buildings on left rising into sky + detailed foreground bars
+        _img_a = _PILImg.new("RGB", (640, 360), (195, 225, 245))
+        _da = _PILDraw.Draw(_img_a)
+        _da.rectangle([0, 90, 290, 359], fill=(135, 95, 60))
+        _da.rectangle([290, 220, 639, 359], fill=(80, 115, 145))
+        for _x in range(15, 280, 38):
+            _da.rectangle([_x, 110, _x + 16, 350], fill=(40, 28, 18))
+        for _y in range(235, 355, 22):
+            _da.line([(305, _y), (625, _y)], fill=(35, 55, 75), width=4)
+        _pa = _sg_dir / "scene_a.jpg"
+        _img_a.save(_pa, format="JPEG", quality=95)
+        # Image B: bright sky top, tall arch/spire on right + central close-up foreground figure/crest
+        _img_b = _PILImg.new("RGB", (640, 360), (195, 225, 245))
+        _db = _PILDraw.Draw(_img_b)
+        _db.rectangle([380, 75, 639, 359], fill=(140, 100, 62))
+        _db.polygon([(80, 359), (260, 120), (440, 359)], fill=(50, 35, 80))
+        _db.ellipse([185, 170, 335, 320], fill=(220, 180, 110))
+        _pb = _sg_dir / "scene_b.jpg"
+        _img_b.save(_pb, format="JPEG", quality=95)
+        # Image A shifted horizontally by 18px (~1px on 32x18 grid) -> true shifted clone
+        _img_as = _PILImg.new("RGB", (640, 360), (195, 225, 245))
+        _img_as.paste(_img_a, (18, 0))
+        _pas = _sg_dir / "scene_a_shifted.jpg"
+        _img_as.save(_pas, format="JPEG", quality=95)
+        _s_ab, _e_ab = _gib_var.image_similarity(_pa, _pb)
+        _s_as, _e_as = _gib_var.image_similarity(_pa, _pas)
+        # In _vimgs, slide 1 has Grid 1 (var_01..04) all kept (4/4) and Grid 2 (var_05..08) only 2/4 kept (var_06 & var_07 flagged)
+        _under_7 = _gib_var.resolve_batch_targets(_vout, _vch, variations_under=7)
+        _under_6 = _gib_var.resolve_batch_targets(_vout, _vch, variations_under=6)
+        _p_zero_g2 = _gib_var.build_variation_grid_prompt({"slide": 9, "title": "City", "subjects": []}, 2)
+        _p_two_g2 = _gib_var.build_variation_grid_prompt(
+            {"slide": 9, "title": "Court", "subjects": [{"name": "Rama", "kind": "character"}, {"name": "Sita", "kind": "character"}]}, 2
+        )
+        check("signed-gradient edge_ncc avoids sky/ground false positives while catching shifted clones, updated Grid 2 prompts drop foreground-occluded clones, and --variations-under targets only weak grids",
+              _e_ab < _gib_var.VARIATION_MAX_EDGE_NCC
+              and _e_as >= _gib_var.VARIATION_MAX_EDGE_NCC
+              and _under_7 == [{"kind": "variation_grid", "slide": 1, "grid_index": 2}]
+              and _under_6 == []
+              and "Foreground-Occluded" not in _p_two_g2
+              and "90-Degree Lateral Medium Two-Shot" in _p_two_g2
+              and "NEVER reuse the hero's wide composition" in _p_two_g2
+              and "NEVER repeat the hero's full wide panorama" in _p_zero_g2,
+              ((_s_ab, _e_ab), (_s_as, _e_as), _under_7, _under_6))
+
+        # 8. Gemini Decision API client, 3-band routing, variation QA & TTS audio QA (offline)
+        import gemini_decision as _gd
+        import generate_audio_gemini as _gag_dec
+        _dec_payload = _gd.build_decision_payload(
+            model="gemini-decision-2",
+            input_data=[
+                _gd.text_part("Inspect media"),
+                _gd.image_part(_vimgs / "slide_01_final.jpg", resolution="medium"),
+            ],
+            questions={
+                "q_bool": _gd.noul_question("Any text?"),
+                "q_choice": _gd.choice_question("Shot?", {"wide": "Wide", "cu": "Close-up"}),
+                "q_score": _gd.score_question("Grade?", ["0: Bad", "1: Mid", "2: Good"]),
+            },
+        )
+        _dec_parsed = _gd.parse_noul_answers({
+            "answers": {
+                "modesty_or_body_crop": {"type": "noul", "noul": 0.18, "confidence": 0.82},
+                "text_leak": {"type": "noul", "noul": 0.02, "confidence": 0.98},
+            },
+            "usage": {"total_input_tokens": 10000, "total_output_tokens": 0},
+        })
+        _dec_usage = _gd.extract_usage_tokens({"usage": {"total_input_tokens": 10000, "total_output_tokens": 0}})
+        _c_rev = _gd.classify_noul_probs(
+            {"modesty_or_body_crop": 0.18, "text_leak": 0.02},
+            rule_thresholds=_gd.VARIATION_RULE_THRESHOLDS,
+        )
+        _c_flg = _gd.classify_noul_probs(
+            {"modesty_or_body_crop": 0.68, "text_leak": 0.02},
+            rule_thresholds=_gd.VARIATION_RULE_THRESHOLDS,
+        )
+        _c_ok = _gd.classify_noul_probs(
+            {"modesty_or_body_crop": 0.08, "text_leak": 0.02},
+            rule_thresholds=_gd.VARIATION_RULE_THRESHOLDS,
+        )
+        # Variation QA dry-run + mocked live --apply on _vimgs (6 kept slices: var_01..05, var_08)
+        (_vdir / f"comic_muse_prompts_{_vch}.json").write_text(json.dumps([
+            {"slide": 1, "slide_label": "Slide01 - Test", "muse_prompt": "A serene courtyard with Rama standing calmly."}
+        ]), encoding="utf-8")
+        _vqa_dry = _gd.qa_chapter_variations(_vimgs, slides=[1], dry_run=True)
+        _orig_decide = _gd.decide
+        _orig_creds = _gd.resolve_credentials
+        _seen_prompt_in_var = {"ok": False}
+        try:
+            _gd.resolve_credentials = lambda **kw: ("test-key", _gd.DEFAULT_BASE_URL, "gemini-decision-2")
+
+            def _mock_var_decide(*, input_data, questions, **kw):
+                joined = " ".join(p.get("text", "") for p in input_data if p.get("type") == "text")
+                if "SCENE PROMPT" in joined and "serene courtyard" in joined and "physics_anomaly" in questions:
+                    _seen_prompt_in_var["ok"] = True
+                if "hero_modesty_violation" in questions:
+                    return {
+                        "answers": {
+                            "hero_modesty_violation": {"type": "noul", "noul": 0.01, "confidence": 0.99},
+                            "physics_anomaly": {"type": "noul", "noul": 0.02, "confidence": 0.98},
+                        },
+                        "usage": {"total_input_tokens": 600, "total_output_tokens": 0},
+                    }
+                if "slide_01_var_04.jpg" in joined:
+                    probs = {"text_leak": 0.01, "broken_grid": 0.02, "character_drift": 0.04, "anatomy_or_prop": 0.03, "physics_anomaly": 0.91, "modesty_or_body_crop": 0.02}
+                elif "slide_01_var_03.jpg" in joined:
+                    probs = {"text_leak": 0.01, "broken_grid": 0.35, "character_drift": 0.05, "anatomy_or_prop": 0.02, "physics_anomaly": 0.04, "modesty_or_body_crop": 0.01}
+                else:
+                    probs = {k: 0.02 for k in questions}
+                return {
+                    "answers": {k: {"type": "noul", "noul": v, "confidence": max(v, 1.0 - v)} for k, v in probs.items()},
+                    "usage": {"total_input_tokens": 1200, "total_output_tokens": 0},
+                }
+
+            _gd.decide = _mock_var_decide
+            _vqa_live = _gd.qa_chapter_variations(
+                _vimgs, slides=[1], dry_run=False, apply_flags=True, workers=2
+            )
+            _vqa_audit_after = json.loads((_vimgs / _gib_var.VARIATIONS_AUDIT_FILE).read_text(encoding="utf-8"))
+            _vqa_s1_by_f = {v["file"]: v for v in _vqa_audit_after["slides"]["1"]["variations"]}
+
+            # TTS audio QA dry-run + mocked live verification
+            _aud_root = _vdir.parent.parent
+            _aud_ch = _vch
+            _aud_dir = _vdir
+            (_aud_dir / f"script_{_aud_ch}.json").write_text(json.dumps([
+                {"text": "राम अयोध्या में रहते थे। <narrative>", "text_en": "Rama lived in Ayodhya. <narrative>"},
+                {"text": "विश्वामित्र वन से आए। <formal>", "text_en": "Vishwamitra arrived from the forest. <formal>"},
+            ]), encoding="utf-8")
+            for _lg in ("en", "hi"):
+                (_aud_dir / f"audio_{_lg}").mkdir(parents=True, exist_ok=True)
+                for _ci in (1, 2):
+                    (_aud_dir / f"audio_{_lg}" / f"chunk_{_ci:03d}.wav").write_bytes(_gag_dec.silent_wav(1.0))
+            _aqa_dry = _gd.verify_chapter_audio(_aud_root, _aud_ch, lang="both", dry_run=True)
+
+            def _mock_aud_decide(*, input_data, questions, **kw):
+                joined = " ".join(p.get("text", "") for p in input_data if p.get("type") == "text")
+                if "chunk 002" in joined and "Hindi" in joined:
+                    probs = {k: 0.02 for k in questions}
+                    probs["abrupt_cutoff"] = 0.92
+                else:
+                    probs = {k: 0.03 for k in questions}
+                return {
+                    "answers": {k: {"type": "noul", "noul": v, "confidence": max(v, 1.0 - v)} for k, v in probs.items()},
+                    "usage": {"total_input_tokens": 500, "total_output_tokens": 0},
+                }
+
+            _gd.decide = _mock_aud_decide
+            _aqa_live = _gd.verify_chapter_audio(_aud_root, _aud_ch, lang="both", dry_run=False, workers=2)
+        finally:
+            _gd.decide = _orig_decide
+            _gd.resolve_credentials = _orig_creds
+
+        check("gemini_decision builds verified v1beta/decisions payloads, routes 3 bands, applies auto-flags cleanly in qa_chapter_variations, and verifies EN/HI WAVs with redo commands",
+              _dec_payload["model"] == "gemini-decision-2"
+              and _dec_payload["input"][1]["resolution"] == "medium"
+              and isinstance(_dec_payload["questions"]["q_score"]["criteria"], list)
+              and isinstance(_dec_payload["questions"]["q_choice"]["criteria"], dict)
+              and _dec_parsed["modesty_or_body_crop"]["prob"] == 0.18
+              and _dec_usage["est_usd"] == 0.001
+              and _c_rev["band"] == "review" and _c_flg["band"] == "flag" and _c_ok["band"] == "pass"
+              and _vqa_dry["dry_run"] is True and _vqa_dry["variations_planned"] == 6
+              and _vqa_dry["scene_prompts_loaded"] == 1
+              and _seen_prompt_in_var["ok"] is True
+              and "physics_anomaly" in _gd.VARIATION_RULE_THRESHOLDS
+              and "physics_anomaly" in _gd.HERO_RULE_THRESHOLDS
+              and _vqa_live["summary"]["flagged"] == 1
+              and _vqa_live["summary"]["review"] == 1
+              and _vqa_live["summary"]["passed"] == 4
+              and _vqa_live["summary"]["applied_to_audit"] == 1
+              and _vqa_s1_by_f["slide_01_var_04.jpg"]["status"] == "visual_qa"
+              and _vqa_s1_by_f["slide_01_var_03.jpg"]["status"] == "pass"
+              and (_vimgs / "variations_decision_qa.json").is_file()
+              and _aqa_dry["dry_run"] is True and _aqa_dry["chunks_planned"] == 4
+              and _aqa_live["summary"]["passed"] == 3 and _aqa_live["summary"]["flagged"] == 1
+              and "hi" in _aqa_live["redo_commands"] and "--chunks 2 --redo" in _aqa_live["redo_commands"]["hi"]
+              and (_aud_dir / f"audio_qa_{_aud_ch}.json").is_file(),
+              (_c_rev, _c_flg, _c_ok, _vqa_dry, _vqa_live["summary"], _aqa_dry, _aqa_live["summary"], _aqa_live.get("redo_commands")))
+
+        # 9. Multi-chapter read-only audit-all (dry-run, cached resume, redo-variations, MD + HTML + JSON reports)
+        _all_dry = _gd.audit_all_chapters(_aud_root, resume=True, dry_run=True)
+        _all_redo_var_dry = _gd.audit_all_chapters(_aud_root, resume=True, redo_variations=True, dry_run=True)
+        _orig_decide_all = _gd.decide
+        _orig_creds_all = _gd.resolve_credentials
+        try:
+            _gd.resolve_credentials = lambda **kw: ("test-key", _gd.DEFAULT_BASE_URL, "gemini-decision-2")
+            _calls_all = {"n": 0}
+            def _fail_if_called(**kw):
+                _calls_all["n"] += 1
+                raise AssertionError("resume=True should reuse cached per-chapter QA JSONs without calling API")
+            _gd.decide = _fail_if_called
+            _all_live = _gd.audit_all_chapters(_aud_root, resume=True, dry_run=False)
+        finally:
+            _gd.decide = _orig_decide_all
+            _gd.resolve_credentials = _orig_creds_all
+        _rf = _all_live.get("report_files") or {}
+        _md_txt = Path(_rf["markdown"]).read_text(encoding="utf-8") if _rf.get("markdown") else ""
+        _html_txt = Path(_rf["html"]).read_text(encoding="utf-8") if _rf.get("html") else ""
+        check("audit_all_chapters plans dry-run, reuses cached chapter QA on resume, and writes consolidated MD + HTML + JSON action reports",
+              _all_dry["dry_run"] is True
+              and _all_dry["chapters_count"] == 1
+              and _all_dry["cached_variation_chapters"] == 1
+              and _all_dry["cached_audio_chapters"] == 1
+              and _all_redo_var_dry["cached_variation_chapters"] == 0
+              and _all_redo_var_dry["cached_audio_chapters"] == 1
+              and "Physics Anomalies" in _html_txt
+              and _calls_all["n"] == 0
+              and _all_live["read_only"] is True
+              and _all_live["totals"]["var_flagged"] == 1
+              and _all_live["totals"]["audio_flagged"] == 1
+              and Path(_rf["json"]).is_file()
+              and "flag-variations" in _md_txt
+              and "--chunks 2 --redo" in _md_txt
+              and "<audio controls" in _html_txt
+              and "slide_01_var_04.jpg" in _html_txt,
+              (_all_dry, _all_live["totals"], _rf))
+
+        # 10. Narration faithfulness decision gate (verify_chapter_narration, feedback, podcast_stage --verify-only, audit-all integration)
+        _narr_root = _aud_root.parent / "narr_myth"
+        (_narr_root / "sources").mkdir(parents=True, exist_ok=True)
+        (_narr_root / "outputs").mkdir(parents=True, exist_ok=True)
+        (_narr_root / "entities").mkdir(parents=True, exist_ok=True)
+        (_narr_root / "mythology.yaml").write_text("name: test\n", encoding="utf-8")
+        _narr_ch = "Book_1_Bala_Kanda_Chapter_1"
+        (_narr_root / "sources" / "Book_1_Bala_Kanda_narrative.json").write_text(
+            json.dumps([
+                {
+                    "index": 0,
+                    "title_clean": "Valmiki asks Narada",
+                    "narrative": "Sage Valmiki asked Narada who in the world was virtuous and heroic. Narada answered that Rama of Ikshvaku's line embodied dharma, truth, and compassion.",
+                }
+            ]),
+            encoding="utf-8",
+        )
+        _narr_dir = _narr_root / "outputs" / _narr_ch
+        _narr_dir.mkdir(parents=True, exist_ok=True)
+        _good_segs = [
+            {
+                "character": "Kavya",
+                "voice": "Hindi (Female)",
+                "text": "वाल्मीकि ने नारद से पूछा कि इस लोक में सबसे धर्मनिष्ठ और वीर कौन है। <narrative>",
+                "text_en": "Valmiki asked Narada who in the world is most righteous and heroic. <narrative>",
+            },
+            {
+                "character": "Kavya",
+                "voice": "Hindi (Female)",
+                "text": "नारद ने उत्तर दिया कि इक्ष्वाकु वंश के राम सत्य, धर्म और करुणा के प्रतीक हैं। <formal>",
+                "text_en": "Narada replied that Rama of Ikshvaku's line embodies truth, duty, and compassion. <formal>",
+            },
+        ]
+        (_narr_dir / f"narration_{_narr_ch}.json").write_text(json.dumps(_good_segs, ensure_ascii=False), encoding="utf-8")
+
+        _nq_both = _gd.build_narration_qa_questions("both")
+        _nq_en = _gd.build_narration_qa_questions("en")
+        _nfmt = _gd.format_narration_for_decision(_good_segs, lang="both")
+        _nqa_dry = _gd.verify_chapter_narration(_narr_root, _narr_ch, lang="both", dry_run=True)
+
+        _orig_decide_n = _gd.decide
+        _orig_creds_n = _gd.resolve_credentials
+        try:
+            _gd.resolve_credentials = lambda **kw: ("test-key", _gd.DEFAULT_BASE_URL, "gemini-decision-2")
+
+            def _mock_narr_pass(*, input_data, questions, **kw):
+                ans = {k: {"type": "noul", "noul": 0.03, "confidence": 0.97} for k in questions}
+                ans["core_meaning_preserved"] = {"type": "noul", "noul": 0.98, "confidence": 0.98}
+                return {"answers": ans, "usage": {"total_input_tokens": 1200, "total_output_tokens": 0}}
+
+            _gd.decide = _mock_narr_pass
+            _nqa_pass = _gd.verify_chapter_narration(_narr_root, _narr_ch, lang="both", dry_run=False)
+
+            def _mock_narr_flag(*, input_data, questions, **kw):
+                ans = {k: {"type": "noul", "noul": 0.05, "confidence": 0.95} for k in questions}
+                ans["core_meaning_preserved"] = {"type": "noul", "noul": 0.22, "confidence": 0.78}
+                ans["factual_or_plot_distortion"] = {"type": "noul", "noul": 0.89, "confidence": 0.89}
+                return {"answers": ans, "usage": {"total_input_tokens": 1200, "total_output_tokens": 0}}
+
+            _gd.decide = _mock_narr_flag
+            _nqa_flag = _gd.verify_chapter_narration(_narr_root, _narr_ch, lang="both", dry_run=False)
+            _nqa_fb = _gd.format_narration_decision_feedback(_nqa_flag)
+
+            # audit-all picks up cached narration_decision_qa_<ch>.json and renders MD + HTML
+            _n_all_dry = _gd.audit_all_chapters(_narr_root, resume=True, dry_run=True)
+            _n_all_redo_dry = _gd.audit_all_chapters(_narr_root, resume=True, redo_narration=True, dry_run=True)
+            _gd.decide = lambda **kw: (_ for _ in ()).throw(AssertionError("should reuse cached narration QA"))
+            _n_all_live = _gd.audit_all_chapters(_narr_root, resume=True, dry_run=False)
+        finally:
+            _gd.decide = _orig_decide_n
+            _gd.resolve_credentials = _orig_creds_n
+
+        import podcast_stage as _ps_dec
+        _ps_vo_rc = _ps_dec.main(["--mythology", str(_narr_root), "--chapter", _narr_ch, "--verify-only", "--dry-run"])
+        _nrf = _n_all_live.get("report_files") or {}
+        _nmd = Path(_nrf["markdown"]).read_text(encoding="utf-8") if _nrf.get("markdown") else ""
+        _nhtml = Path(_nrf["html"]).read_text(encoding="utf-8") if _nrf.get("html") else ""
+
+        check("narration faithfulness gate confirms core meaning on faithful drafts, flags distortion with feedback, hooks into podcast_stage --verify-only, and integrates with audit-all",
+              "bilingual_meaning_drift" in _nq_both
+              and "bilingual_meaning_drift" not in _nq_en
+              and "<narrative>" not in _nfmt and "<formal>" not in _nfmt
+              and _nqa_dry["dry_run"] is True and _nqa_dry["segments_planned"] == 2
+              and _nqa_pass["band"] == "pass"
+              and _nqa_pass["core_meaning_confirmed"] is True
+              and _nqa_pass["core_meaning_prob"] == 0.98
+              and _nqa_flag["band"] == "flag"
+              and _nqa_flag["core_meaning_confirmed"] is False
+              and "factual_or_plot_distortion" in _nqa_flag["flagged_rules"]
+              and "core_meaning_loss" in _nqa_flag["flagged_rules"]
+              and _nqa_flag["redo_command"] is not None
+              and "GEMINI DECISION FAITHFULNESS GATE [FLAG]" in _nqa_fb
+              and (_narr_dir / f"narration_decision_qa_{_narr_ch}.json").is_file()
+              and _ps_vo_rc == 0
+              and _n_all_dry["cached_narration_chapters"] == 1
+              and _n_all_redo_dry["cached_narration_chapters"] == 0
+              and _n_all_redo_dry["narration_planned"] == 1
+              and _n_all_live["totals"]["narration_checked"] == 1
+              and _n_all_live["totals"]["narration_flagged"] == 1
+              and _n_all_live["totals"]["narration_confirmed"] == 0
+              and "Narration Faithfulness Findings" in _nmd
+              and "NARRATION FLAG" in _nhtml
+              and "data-kind='narration'" in _nhtml,
+              (_nqa_dry, _nqa_pass, _nqa_flag, _ps_vo_rc, _n_all_dry, _n_all_live["totals"]))
 
     print(f"\n{len(FAILS)} failures" if FAILS else "\nSELFTEST PASS")
     return 1 if FAILS else 0

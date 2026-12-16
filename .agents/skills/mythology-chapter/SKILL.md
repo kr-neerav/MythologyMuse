@@ -40,6 +40,7 @@ This spends **\$0 on `MUSE_API_KEY`** and keeps the parent conversation clean.
    - `creator_model` (optional, default `"inherit"` - run chat UI at **High** thinking; used for narration, reflection, entity design, storyboard, panel prompts).
    - `judge_model` (optional, default `"pro"` - used for narration QA, reflection QA, and storyboard eval so judges stay strict).
    - `fast_model` (optional, default `"flash"` - used for entity extractor, Stage H Hindi storyboard, chapter metadata copy, semantic AV-map, Flow video director).
+   - `decision_narration_qa` (optional boolean, default `true` - after Judge approval of narration, runs `gemini-decision-2` via `tools/gemini_decision.py` to confirm core meaning matches the original chapter text without major alteration/fabrication/omission, writing `narration_decision_qa_<ch>.json` (~$0.0005-$0.001/ch) and auto-revising inside `max_qa_loops` on `flag`; skips cleanly if no Gemini key is set; pass `decision_strict_review: true` to also retry on `review`).
    - `output_root` (optional absolute path - enables shadow mode so real `mythologies/` files and `entity_repository.json` stay untouched during A/B tests; initializes a fresh empty `entity_repository.json` without copying legacy entities).
 
 2. Call `run_workflow`:
@@ -59,4 +60,4 @@ This spends **\$0 on `MUSE_API_KEY`** and keeps the parent conversation clean.
 4. On completion, report concisely from the workflow's printed JSON summary:
    - Completed / skipped stages and file count.
    - Creator, judge, and fast agent call counts, new entities added, and any inline prescan repairs.
-   - Next explicit commands (audio TTS via `tools/generate_audio_gemini.py`, all-batch 50%-off image art loop via `tools/pretrim.py` + `tools/gemini_image_batch.py` on `gemini-nano-banana-2.1` for hero rounds, post-finalization 2x `2K` `2x2` variation grids via `tools/gemini_image_batch.py submit --chapter <id> --variations-missing --live --wait` for 9 images/slide, and video assembly via `tools/build_video.py`).
+   - Next explicit commands (audio TTS via `tools/generate_audio_gemini.py`, all-batch 50%-off image art loop via `tools/pretrim.py` + `tools/gemini_image_batch.py` on `gemini-nano-banana-3` for hero rounds, post-finalization 2x `2K` `2x2` variation grids via `tools/gemini_image_batch.py submit --chapter <id> --variations-missing --live --wait` for 9 images/slide, and video assembly via `tools/build_video.py`).
