@@ -63,6 +63,11 @@ PLATE_W, PLATE_H = 3840, 2160
 # Upper-biased vertical crop anchor (0.22 instead of 0.50 center) so 3:2 art
 # cropped to 16:9 keeps character headroom instead of slicing off crowns/hair.
 HEADROOM_CROP_Y = 0.22
+# Music bed loudness reference (matches meditation_impromptu_01 at -23.3 LUFS
+# so --music-db -14 yields ~-37.5 LUFS under -15 LUFS speech across all beds).
+MUSIC_REF_LUFS = -23.5
+# Equal-power overlap when seamlessly looping short beds (e.g. ~30s Lyria clips).
+MUSIC_LOOP_FADE_S = 3.0
 # Only split a hold when it clears MAX_SHOT_S * SPLIT_HYSTERESIS (~10s), so an
 # 8.5s establishing beat does not fracture into two short 4s cuts.
 MAX_SHOT_S = 8.0
@@ -346,13 +351,122 @@ def build_video_chain(seg_durs: list[float], motions: list[str],
     return ";".join(parts), round(vdur, 3)
 
 
+def probe_music_bed(music_path: Path) -> tuple[float, float | None]:
+    """Return (duration_s, integrated_lufs) for a music bed, best-effort."""
+    dur = 0.0
+    if shutil.which("ffprobe") is not None:
+        try:
+            proc = subprocess.run(
+                ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                 "-of", "default=noprint_wrappers=1:nokey=1", str(music_path)],
+                capture_output=True, text=True, timeout=15,
+            )
+            if proc.returncode == 0 and proc.stdout.strip():
+                val = float(proc.stdout.strip())
+                if math.isfinite(val) and val > 0:
+                    dur = val
+        except (OSError, ValueError, subprocess.TimeoutExpired):
+            pass
+    lufs: float | None = None
+    if shutil.which("ffmpeg") is not None:
+        try:
+            proc = subprocess.run(
+                ["ffmpeg", "-v", "info", "-vn", "-i", str(music_path),
+                 "-af", "loudnorm=I=-24:TP=-2:LRA=11:print_format=summary",
+                 "-f", "null", "-"],
+                capture_output=True, text=True, timeout=30,
+            )
+            m = re.search(r"Input Integrated:\s*(-?\d+(?:\.\d+)?)\s*LUFS",
+                          proc.stderr or "")
+            if m:
+                val = float(m.group(1))
+                if math.isfinite(val) and -60.0 < val < 0.0:
+                    lufs = val
+        except (OSError, ValueError, subprocess.TimeoutExpired):
+            pass
+    return dur, lufs
+
+
+def _music_bed_params(music_path: Path, vdur: float, music_db: float,
+                      dry_run: bool) -> dict:
+    """Compute seamless-loop and loudness-match settings for a music bed."""
+    if dry_run:
+        return {
+            "clip_dur": 0.0,
+            "loop_fade_s": 0.0,
+            "gain_offset_db": 0.0,
+            "input_lufs": None,
+            "seamless": False,
+            "effective_db": music_db,
+        }
+    clip_dur, input_lufs = probe_music_bed(music_path)
+    gain_offset_db = (
+        round(MUSIC_REF_LUFS - input_lufs, 2)
+        if input_lufs is not None
+        else 0.0
+    )
+    seamless = (
+        clip_dur > 0.0
+        and vdur > clip_dur
+        and clip_dur >= 2.0 * MUSIC_LOOP_FADE_S + 2.0
+    )
+    return {
+        "clip_dur": round(clip_dur, 3),
+        "loop_fade_s": MUSIC_LOOP_FADE_S if seamless else 0.0,
+        "gain_offset_db": gain_offset_db,
+        "input_lufs": round(input_lufs, 2) if input_lufs is not None else None,
+        "seamless": seamless,
+        "effective_db": round(music_db + gain_offset_db, 2),
+    }
+
+
 def music_bed_chain(music_idx: int, vdur: float, db: float,
-                    label: str) -> str:
-    """Loop-ready 48 kHz stereo bed: trimmed to picture, quiet, faded at ends."""
-    vol = 10.0 ** (db / 20.0)
+                    label: str, *, clip_dur: float = 0.0,
+                    loop_fade_s: float = MUSIC_LOOP_FADE_S,
+                    gain_offset_db: float = 0.0) -> str:
+    """Loop-ready 48 kHz stereo bed: trimmed to picture, quiet, faded at ends.
+
+    When ``clip_dur`` is provided and shorter than ``vdur`` (e.g. ~30s Lyria
+    clips), builds a sample-exact equal-power crossfaded tile and loops it via
+    ``aloop`` so loop boundaries have zero clicks or volume dips.
+    """
+    eff_db = db + gain_offset_db
+    vol = 10.0 ** (eff_db / 20.0)
     fade_in = min(2.0, vdur / 2.0)
     fade_d = min(4.0, vdur / 2.0)
     fade_st = max(0.0, vdur - fade_d)
+    use_seamless = (
+        clip_dur > 0.0
+        and vdur > clip_dur
+        and loop_fade_s > 0.0
+        and clip_dur >= 2.0 * loop_fade_s + 2.0
+    )
+    if use_seamless:
+        usable = round(clip_dur - 0.05, 3)
+        xf = min(loop_fade_s, round(usable / 4.0, 3))
+        body_end = round(usable - xf, 3)
+        tile_samples = int(round((usable - xf) * 48000))
+        p = label
+        return (
+            f"[{music_idx}:a]aresample=48000,"
+            f"aformat=sample_rates=48000:channel_layouts=stereo,"
+            f"asplit=3[{p}_h][{p}_b][{p}_t];"
+            f"[{p}_h]atrim=start=0:end={xf:.3f},asetpts=PTS-STARTPTS,"
+            f"afade=t=in:st=0:d={xf:.3f}:curve=hsin[{p}_hf];"
+            f"[{p}_b]atrim=start={xf:.3f}:end={body_end:.3f},"
+            f"asetpts=PTS-STARTPTS[{p}_bf];"
+            f"[{p}_t]atrim=start={body_end:.3f}:end={usable:.3f},"
+            f"asetpts=PTS-STARTPTS,"
+            f"afade=t=out:st=0:d={xf:.3f}:curve=hsin[{p}_tf];"
+            f"[{p}_tf][{p}_hf]amix=inputs=2:duration=shortest:normalize=0[{p}_s];"
+            f"[{p}_bf][{p}_s]concat=n=2:v=0:a=1,"
+            f"aloop=loop=-1:size={tile_samples},"
+            f"atrim=0:{vdur:.3f},asetpts=PTS-STARTPTS,"
+            f"volume={vol:.4f},"
+            f"afade=t=in:st=0:d={fade_in:.3f},"
+            f"afade=t=out:st={fade_st:.3f}:d={fade_d:.3f}"
+            f"[{label}]"
+        )
     return (
         f"[{music_idx}:a]atrim=0:{vdur:.3f},"
         f"aresample=48000,aformat=sample_rates=48000:channel_layouts=stereo,"
@@ -1274,14 +1388,18 @@ def build_ffmpeg_cmd(image_paths: list[Path | tuple[Path, bool, float]],
                      audio_paths: list[Path],
                      filter_graph: str, out_path: Path, fps: int,
                      music_path: Path | None = None,
-                     audio_label: str = "aout") -> list[str]:
+                     audio_label: str = "aout",
+                     music_loop_input: bool = True) -> list[str]:
     cmd = ["ffmpeg", "-y"]
     for item in image_paths:
         _append_visual_input(cmd, item)
     for p in audio_paths:
         cmd += ["-i", str(p)]
     if music_path is not None:
-        cmd += ["-vn", "-stream_loop", "-1", "-i", str(music_path)]
+        if music_loop_input:
+            cmd += ["-vn", "-stream_loop", "-1", "-i", str(music_path)]
+        else:
+            cmd += ["-vn", "-i", str(music_path)]
     return cmd + [
         "-filter_complex", filter_graph,
         "-map", "[vout]", "-map", f"[{audio_label}]",
@@ -1441,9 +1559,14 @@ def build_one(myth_root: Path, chapter: str, lang: str, motion: str,
     audio_label = "aout"
     gparts = [vpart, build_audio_chain(len(shots), len(tracks), vdur, "aout",
                                        normalize=normalize_audio)]
+    mparams: dict | None = None
     if music_path is not None:
+        mparams = _music_bed_params(music_path, vdur, music_db, dry_run)
         gparts += [music_bed_chain(len(shots) + len(tracks), vdur, music_db,
-                                   "mbed"),
+                                   "mbed",
+                                   clip_dur=mparams["clip_dur"],
+                                   loop_fade_s=mparams["loop_fade_s"],
+                                   gain_offset_db=mparams["gain_offset_db"]),
                    mix_chain("aout", "mbed", "mix")]
         audio_label = "mix"
     graph = ";".join(gparts)
@@ -1469,6 +1592,12 @@ def build_one(myth_root: Path, chapter: str, lang: str, motion: str,
         m_info: dict = {"file": str(music_path), "db": music_db}
         if resolved_mood:
             m_info["mood"] = resolved_mood
+        if mparams is not None:
+            if mparams["input_lufs"] is not None:
+                m_info["input_lufs"] = mparams["input_lufs"]
+                m_info["effective_db"] = mparams["effective_db"]
+            if mparams["seamless"]:
+                m_info["seamless_loop_fade_s"] = mparams["loop_fade_s"]
         entry["music"] = m_info
     if dry_run:
         clip_note = f" ({video_clips_used} looping video clips)" if video_clips_used else ""
@@ -1490,7 +1619,8 @@ def build_one(myth_root: Path, chapter: str, lang: str, motion: str,
             shot_inputs,
             [chapter_dir / t["file"] for t in tracks],
             graph, tmp_out, fps, music_path=music_path,
-            audio_label=audio_label)
+            audio_label=audio_label,
+            music_loop_input=not (mparams and mparams["seamless"]))
         entry["ffmpeg_cmd"] = cmd[:-1] + [str(out_path)]
         clip_note = f", {video_clips_used} video clips/{clip_loop}" if video_clips_used else ""
         print(f"video [{lang}]: rendering {len(shots)} shots "
@@ -1650,9 +1780,14 @@ def build_dual(myth_root: Path, chapter: str, motion: str, transition: str,
     gparts = [vpart,
               build_audio_chain(n, me, vdur, "aen", normalize=normalize_audio),
               build_audio_chain(n + me, mh, vdur, "ahi", normalize=normalize_audio)]
+    mparams_dual: dict | None = None
     if music_path is not None:
         midx = n + me + mh
-        gparts += [music_bed_chain(midx, vdur, music_db, "mbed"),
+        mparams_dual = _music_bed_params(music_path, vdur, music_db, dry_run)
+        gparts += [music_bed_chain(midx, vdur, music_db, "mbed",
+                                   clip_dur=mparams_dual["clip_dur"],
+                                   loop_fade_s=mparams_dual["loop_fade_s"],
+                                   gain_offset_db=mparams_dual["gain_offset_db"]),
                    "[mbed]asplit[m1][m2]",
                    mix_chain("aen", "m1", "xen"),
                    mix_chain("ahi", "m2", "xhi")]
@@ -1688,6 +1823,12 @@ def build_dual(myth_root: Path, chapter: str, motion: str, transition: str,
         m_info: dict = {"file": str(music_path), "db": music_db}
         if resolved_mood:
             m_info["mood"] = resolved_mood
+        if mparams_dual is not None:
+            if mparams_dual["input_lufs"] is not None:
+                m_info["input_lufs"] = mparams_dual["input_lufs"]
+                m_info["effective_db"] = mparams_dual["effective_db"]
+            if mparams_dual["seamless"]:
+                m_info["seamless_loop_fade_s"] = mparams_dual["loop_fade_s"]
         entry["music"] = m_info
     if dry_run:
         print(f"video [dual]: base {base_lang} (en {tot_en:.1f}s / "
@@ -1712,7 +1853,10 @@ def build_dual(myth_root: Path, chapter: str, motion: str, transition: str,
         for t in tracks_en + tracks_hi:
             cmd += ["-i", str(chapter_dir / t["file"])]
         if music_path is not None:
-            cmd += ["-vn", "-stream_loop", "-1", "-i", str(music_path)]
+            if mparams_dual and mparams_dual["seamless"]:
+                cmd += ["-vn", "-i", str(music_path)]
+            else:
+                cmd += ["-vn", "-stream_loop", "-1", "-i", str(music_path)]
         cmd += ["-filter_complex", graph,
                 "-map", "[vout]", "-map", f"[{nen_m}]", "-map", f"[{nhi_m}]",
                 "-metadata:s:a:0", "language=eng",

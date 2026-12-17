@@ -186,7 +186,7 @@ python3 tools/gemini_image_batch.py variation-sheets --mythology mythologies/ram
 # Manual skip override only (default workflow redoes flagged items rather than dropping them):
 python3 tools/gemini_image_batch.py flag-variations --mythology mythologies/ramayana_dutt_agy_bench --chapter <id> --files slide_04_var_02.jpg --reason "visual_qa: manual skip"
 # Build EN + HI videos from hero + variations (pass --no-video-clips if studio_videos/ Flow loops exist):
-python3 tools/build_video.py --mythology mythologies/ramayana_dutt_agy_bench --chapter <id> --lang both --motion cinematic --transition xfade --fps 30 --no-video-clips --music assets/music/meditation_impromptu_01.mp3
+python3 tools/build_video.py --mythology mythologies/ramayana_dutt_agy_bench --chapter <id> --lang both --motion cinematic --transition xfade --fps 30 --no-video-clips --music-mood auto
 ```
 
 Omit `--wait` to submit asynchronously and collect later via `python3 tools/gemini_image_batch.py collect --chapter <id> --wait`. Both `tools/loop_batch.py` and `tools/studio_loop.py` also default to 50%-off Gemini Batch API; pass `--realtime` only as an explicit full-price synchronous escape hatch.
@@ -295,12 +295,15 @@ once to the longer track and muxes both as labeled tracks into
 `video_<ch>_dual.mp4` (kept for archival chapters; new uploads use separate
 videos).
 
-Background music: `--music assets/music/meditation_impromptu_01.mp3`
-(Kevin MacLeod, CC-BY 4.0 — credit required, see
-`assets/music/CREDITS.md` for the description text) loops a quiet bed
-(default `--music-db -14`) under the narration in every mode, faded in/out
-at the ends — it carries the tail where the shorter narration has already
-ended. Works with `--lang` singles and `--dual` alike.
+Background music: `--music-mood auto` (or a specific preset under
+`assets/music/beds/`, attribution-free Lyria beds) loops a quiet bed
+(default `--music-db -14`, auto-normalized to `-23.5 LUFS` reference and
+seamlessly crossfade-looped for short clips) under the narration in every
+mode, faded in/out at the ends — it carries the tail where the shorter
+narration has already ended. Works with `--lang` singles and `--dual` alike.
+Legacy `--music assets/music/meditation_impromptu_01.mp3` (Kevin MacLeod,
+CC-BY 4.0 — credit required, see `assets/music/CREDITS.md`) remains supported
+and `metadata_stage.py` adds the CC-BY credit only when that file is used.
 
 ## Chapter art loop (token-efficient, all-batch; comic-art-critique skill governs verdicts)
 

@@ -384,6 +384,9 @@ def find_existing_mood_file(mood: str, beds_dir: Path | None = None) -> Path | N
 
 def infer_chapter_mood(chapter_dir: Path, chapter: str) -> str:
     """Deterministically infer the best music mood preset from chapter text."""
+    ch_low = (chapter or "").lower()
+    if "introduction" in ch_low or ch_low.startswith("book_0_"):
+        return "reflection_calm"
     chunks_text: list[str] = []
     for fname in (f"narration_{chapter}.json", f"script_{chapter}.json"):
         p = chapter_dir / fname

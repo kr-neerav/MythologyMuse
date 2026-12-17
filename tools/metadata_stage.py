@@ -280,6 +280,29 @@ def _load_chapter_info(chapter_dir: Path, chapter: str) -> dict[str, str]:
     return _fallback_info(chapter)
 
 
+def _resolve_music_credit(chapter_dir: Path, chapter: str, lang: str) -> str:
+    """Return CC-BY music attribution only if the chapter video uses that track."""
+    vpath = chapter_dir / f"video_manifest_{chapter}.json"
+    if not vpath.is_file():
+        return ""
+    try:
+        vman = json.loads(vpath.read_text(encoding="utf-8"))
+        videos = vman.get("videos", {}) if isinstance(vman, dict) else {}
+    except (json.JSONDecodeError, OSError):
+        return ""
+    entry = videos.get(lang) or videos.get("dual")
+    if not isinstance(entry, dict):
+        for cand in videos.values():
+            if isinstance(cand, dict) and cand.get("music"):
+                entry = cand
+                break
+    music = entry.get("music") if isinstance(entry, dict) else None
+    mfile = str(music.get("file", "")) if isinstance(music, dict) else ""
+    if "meditation_impromptu_01" in mfile.lower():
+        return MUSIC_CREDIT
+    return ""
+
+
 def build_metadata(myth_root: Path, chapter: str) -> dict:
     chapter_dir = assert_inside(myth_root, Path("outputs") / chapter)
     script_path = chapter_dir / f"script_{chapter}.json"
@@ -340,6 +363,9 @@ def build_metadata(myth_root: Path, chapter: str) -> dict:
     chapter_lines_hi = "\n".join(f"{r['start']} {r['title_hi']}" for r in chapters_hi)
     hashtags = f"#{' #'.join(['रामायण', 'Ramayana', 'BalaKanda' if season == 1 else 'Introduction', 'Kavya'])}"
 
+    music_credit_en = _resolve_music_credit(chapter_dir, chapter, "en")
+    music_credit_hi = _resolve_music_credit(chapter_dir, chapter, "hi")
+
     yt_desc_parts = [
         f"{info['blurb_en']}",
         "",
@@ -348,9 +374,9 @@ def build_metadata(myth_root: Path, chapter: str) -> dict:
         "",
         "This video is the English telling; the Hindi telling is a "
         "separate upload on this channel.",
-        "",
-        MUSIC_CREDIT,
     ]
+    if music_credit_en:
+        yt_desc_parts += ["", music_credit_en]
     if chapter_lines:
         yt_desc_parts += ["", "Chapters:", chapter_lines]
     yt_desc_parts += ["", hashtags]
@@ -364,9 +390,9 @@ def build_metadata(myth_root: Path, chapter: str) -> dict:
         "",
         "यह वीडियो हिंदी कथा है; अंग्रेज़ी कथा इसी चैनल पर अलग "
         "अपलोड के रूप में उपलब्ध है।",
-        "",
-        MUSIC_CREDIT,
     ]
+    if music_credit_hi:
+        yt_desc_hi_parts += ["", music_credit_hi]
     if chapter_lines_hi:
         yt_desc_hi_parts += ["", "अध्याय:", chapter_lines_hi]
     yt_desc_hi_parts += ["", hashtags]

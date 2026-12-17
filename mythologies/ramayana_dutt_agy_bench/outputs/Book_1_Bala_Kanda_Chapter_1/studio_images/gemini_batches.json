@@ -4331,5 +4331,103 @@
       "image_output_tokens": 12320,
       "est_batch_usd": 0.1976
     }
+  },
+  {
+    "batch_name": "batches/g5dyuhs9rp8buk87lhm96sro8pxfoseco6wp",
+    "chapter": "Book_1_Bala_Kanda_Chapter_1",
+    "kind": "panel",
+    "round": 6,
+    "model": "gemini-nano-banana-3",
+    "image_size": "1K",
+    "input_file": "files/mk5f9c9m46qj",
+    "state": "BATCH_STATE_RUNNING",
+    "submitted_at": "2026-12-17T21:32:11Z",
+    "collected": false,
+    "items": [
+      {
+        "key": "slide_10_candidate_6",
+        "kind": "panel",
+        "label": "Slide10 - Ravana Abducts Sita",
+        "slide": 10,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-nano-banana-3",
+        "image_size": "1K",
+        "dest_file": "slide_10_candidate_6.jpg",
+        "candidate_index": 6,
+        "round": 6,
+        "prompt": "Surgical edit of the attached base candidate image: CRITICAL ANATOMY & POSE FIX ON JATAYU: In the current image, Jatayu head faces left toward Ravana while his lower body and yellow talons twist awkwardly to the right (opposite direction). Re-orient Jatayu entire body naturally so BOTH his head/neck AND his legs/talons face the SAME direction - UP-LEFT toward Ravana in the golden chariot. Show Jatayu surging upward and left toward Ravana: head and beak fierce and facing up-left at Ravana, chest angled up-left toward Ravana, BOTH yellow legs extending forward-left with talons curled toward Ravana (pointing LEFT/UP-LEFT, NOT right), and his dark brown tail feathers fanning naturally behind him toward the lower-right. Exactly TWO legs/talons total, both emerging cleanly from his lower body and facing left toward Ravana. Keep Ravana, Sita, the golden Pushpaka chariot, thatched hut, trees, flowers, and river identical. Preserve exact camera framing, stationary landmarks, faces, poses, garments, and all passing elements from the base image; change ONLY this requested detail., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, full-bleed edge-to-edge borderless illustration filling the entire frame BACKGROUND / SCENE REFERENCE LOCK (Janasthana): Treat the attached scene reference image as the FIXED BACKGROUND PLATE — preserve its exact camera angle, framing, horizon, and stationary landmark positions (buildings, trees, altars, paths, borders); ignore conflicting background layout or camera-angle wording from an older draft.\n CHARACTER REFERENCE OVERRIDES (Ravana, Sita, Jatayu): Match each attached character sheet's exact face, apparent age, hair, garments, and worn ornaments; ignore conflicting identity wording from an older draft. Pose and handheld props follow the panel prompt: omit any standing-sheet staff, weapon, or handheld object whenever the panel prompt shows empty hands or a seated/meditating pose.",
+        "file_override": " BACKGROUND / SCENE REFERENCE LOCK (Janasthana): Treat the attached scene reference image as the FIXED BACKGROUND PLATE — preserve its exact camera angle, framing, horizon, and stationary landmark positions (buildings, trees, altars, paths, borders); ignore conflicting background layout or camera-angle wording from an older draft.\n CHARACTER REFERENCE OVERRIDES (Ravana, Sita, Jatayu): Match each attached character sheet's exact face, apparent age, hair, garments, and worn ornaments; ignore conflicting identity wording from an older draft. Pose and handheld props follow the panel prompt: omit any standing-sheet staff, weapon, or handheld object whenever the panel prompt shows empty hands or a seated/meditating pose.",
+        "refs": [
+          [
+            "Janasthana",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Janasthana_final.jpg"
+          ],
+          [
+            "Ravana",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Ravana_final.jpg"
+          ],
+          [
+            "Sita",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Sita_final.jpg"
+          ],
+          [
+            "Jatayu",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Jatayu_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Janasthana": "scene",
+          "Ravana": "character",
+          "Sita": "character",
+          "Jatayu": "character"
+        },
+        "edit_from": "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/slide_10_final.jpg",
+        "edit_from_name": "slide_10_final.jpg",
+        "edit_note": "CRITICAL ANATOMY & POSE FIX ON JATAYU: In the current image, Jatayu head faces left toward Ravana while his lower body and yellow talons twist awkwardly to the right (opposite direction). Re-orient Jatayu entire body naturally so BOTH his head/neck AND his legs/talons face the SAME direction - UP-LEFT toward Ravana in the golden chariot. Show Jatayu surging upward and left toward Ravana: head and beak fierce and facing up-left at Ravana, chest angled up-left toward Ravana, BOTH yellow legs extending forward-left with talons curled toward Ravana (pointing LEFT/UP-LEFT, NOT right), and his dark brown tail feathers fanning naturally behind him toward the lower-right. Exactly TWO legs/talons total, both emerging cleanly from his lower body and facing left toward Ravana. Keep Ravana, Sita, the golden Pushpaka chariot, thatched hut, trees, flowers, and river identical."
+      },
+      {
+        "key": "slide_10_candidate_7",
+        "kind": "panel",
+        "label": "Slide10 - Ravana Abducts Sita",
+        "slide": 10,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-nano-banana-3",
+        "image_size": "1K",
+        "dest_file": "slide_10_candidate_7.jpg",
+        "candidate_index": 7,
+        "round": 6,
+        "prompt": "Surgical edit of the attached base candidate image: CRITICAL ANATOMY & POSE FIX ON JATAYU: In the current image, Jatayu head faces left toward Ravana while his lower body and yellow talons twist awkwardly to the right (opposite direction). Re-orient Jatayu entire body naturally so BOTH his head/neck AND his legs/talons face the SAME direction - UP-LEFT toward Ravana in the golden chariot. Show Jatayu surging upward and left toward Ravana: head and beak fierce and facing up-left at Ravana, chest angled up-left toward Ravana, BOTH yellow legs extending forward-left with talons curled toward Ravana (pointing LEFT/UP-LEFT, NOT right), and his dark brown tail feathers fanning naturally behind him toward the lower-right. Exactly TWO legs/talons total, both emerging cleanly from his lower body and facing left toward Ravana. Keep Ravana, Sita, the golden Pushpaka chariot, thatched hut, trees, flowers, and river identical. Preserve exact camera framing, stationary landmarks, faces, poses, garments, and all passing elements from the base image; change ONLY this requested detail., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, full-bleed edge-to-edge borderless illustration filling the entire frame BACKGROUND / SCENE REFERENCE LOCK (Janasthana): Treat the attached scene reference image as the FIXED BACKGROUND PLATE — preserve its exact camera angle, framing, horizon, and stationary landmark positions (buildings, trees, altars, paths, borders); ignore conflicting background layout or camera-angle wording from an older draft.\n CHARACTER REFERENCE OVERRIDES (Ravana, Sita, Jatayu): Match each attached character sheet's exact face, apparent age, hair, garments, and worn ornaments; ignore conflicting identity wording from an older draft. Pose and handheld props follow the panel prompt: omit any standing-sheet staff, weapon, or handheld object whenever the panel prompt shows empty hands or a seated/meditating pose.",
+        "file_override": " BACKGROUND / SCENE REFERENCE LOCK (Janasthana): Treat the attached scene reference image as the FIXED BACKGROUND PLATE — preserve its exact camera angle, framing, horizon, and stationary landmark positions (buildings, trees, altars, paths, borders); ignore conflicting background layout or camera-angle wording from an older draft.\n CHARACTER REFERENCE OVERRIDES (Ravana, Sita, Jatayu): Match each attached character sheet's exact face, apparent age, hair, garments, and worn ornaments; ignore conflicting identity wording from an older draft. Pose and handheld props follow the panel prompt: omit any standing-sheet staff, weapon, or handheld object whenever the panel prompt shows empty hands or a seated/meditating pose.",
+        "refs": [
+          [
+            "Janasthana",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Janasthana_final.jpg"
+          ],
+          [
+            "Ravana",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Ravana_final.jpg"
+          ],
+          [
+            "Sita",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Sita_final.jpg"
+          ],
+          [
+            "Jatayu",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Jatayu_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Janasthana": "scene",
+          "Ravana": "character",
+          "Sita": "character",
+          "Jatayu": "character"
+        },
+        "edit_from": "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/slide_10_final.jpg",
+        "edit_from_name": "slide_10_final.jpg",
+        "edit_note": "CRITICAL ANATOMY & POSE FIX ON JATAYU: In the current image, Jatayu head faces left toward Ravana while his lower body and yellow talons twist awkwardly to the right (opposite direction). Re-orient Jatayu entire body naturally so BOTH his head/neck AND his legs/talons face the SAME direction - UP-LEFT toward Ravana in the golden chariot. Show Jatayu surging upward and left toward Ravana: head and beak fierce and facing up-left at Ravana, chest angled up-left toward Ravana, BOTH yellow legs extending forward-left with talons curled toward Ravana (pointing LEFT/UP-LEFT, NOT right), and his dark brown tail feathers fanning naturally behind him toward the lower-right. Exactly TWO legs/talons total, both emerging cleanly from his lower body and facing left toward Ravana. Keep Ravana, Sita, the golden Pushpaka chariot, thatched hut, trees, flowers, and river identical."
+      }
+    ]
   }
 ]

@@ -20,7 +20,7 @@ Run the **hero verify -> variations -> 2-stage QA -> video** pipeline in 5 steps
 
 - **Mythology root**: `mythologies/ramayana_dutt_agy_bench` (Antigravity outputs; pass `--mythology mythologies/ramayana_dutt_agy_bench` explicitly because CLI defaults to legacy `mythologies/ramayana_dutt`).
 - **Chapter ID mapping**: "Chapter 0 / Introduction" -> `Book_0_Introduction`; "Chapter N" (Bala Kanda) -> `Book_1_Bala_Kanda_Chapter_<N>`. Check `ls mythologies/ramayana_dutt_agy_bench/outputs/` only if ambiguous.
-- **Music bed**: `assets/music/meditation_impromptu_01.mp3`.
+- **Music bed**: Lyria mood beds under `assets/music/beds/` via `--music-mood auto` (attribution-free; `Book_0_Introduction` resolves to `reflection_calm`, auto-normalized to `-23.5 LUFS` reference and seamlessly crossfade-looped).
 
 ## Procedure
 
@@ -161,7 +161,7 @@ python3 tools/build_video.py \
   --chapter <chapter_id> --lang both \
   --motion cinematic --transition xfade --fps 30 \
   --no-video-clips \
-  --music assets/music/meditation_impromptu_01.mp3
+  --music-mood auto
 ```
 
 - Use `--lang en` or `--lang hi` only if the user asks for one language.

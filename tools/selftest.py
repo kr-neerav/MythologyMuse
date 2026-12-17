@@ -1691,7 +1691,19 @@ def main() -> int:
         check("metadata writes paste-ready copy in chapter dir",
               _rc == 0 and "(Hindi)" in _copy
               and "YOUTUBE — ENGLISH" in _copy
-              and "SPOTIFY — HINDI" in _copy)
+              and "SPOTIFY — HINDI" in _copy
+              and "Meditation Impromptu 01" not in _copy)
+        (_mch / "video_manifest_Book_9_Test_Chapter_1.json").write_text(
+            json.dumps({"videos": {
+                "en": {"music": {"file": "/x/assets/music/beds/reflection_calm.mp3"}},
+                "hi": {"music": {"file": "/x/assets/music/meditation_impromptu_01.mp3"}},
+            }}),
+            encoding="utf-8",
+        )
+        _mcond = metadata.build_metadata(_mroot, "Book_9_Test_Chapter_1")
+        check("metadata includes Kevin MacLeod credit only when meditation_impromptu_01 is used",
+              "Meditation Impromptu 01" not in _mcond["youtube"]["uploads"]["en"]["description"]
+              and "Meditation Impromptu 01" in _mcond["youtube"]["uploads"]["hi"]["description"])
     check("metadata chapter numbers parse",
           metadata._chapter_numbers("Book_1_Bala_Kanda_Chapter_5") == (1, 5, "chapter")
           and metadata._chapter_numbers("Book_0_Introduction") == (0, 0, "intro"))
@@ -1822,6 +1834,14 @@ def main() -> int:
               and "afade=t=out" in _bv.music_bed_chain(9, 30.0, -14.0, "mbed")
               and "normalize=0" in _bv.mix_chain("aout", "mbed", "mix")
               and "alimiter=" in _bv.mix_chain("aout", "mbed", "mix"))
+        _sbed = _bv.music_bed_chain(
+            9, 120.0, -14.0, "mbed", clip_dur=30.72, loop_fade_s=3.0,
+            gain_offset_db=-12.0,
+        )
+        check("video short bed uses seamless crossfade tile + loudness offset",
+              "aloop=loop=-1:size=" in _sbed
+              and "curve=hsin" in _sbed
+              and "volume=0.0501" in _sbed)
         check("video rejects malformed --segments cleanly (rc=2)",
               _bv.main(["--mythology", str(_vroot),
                         "--chapter", "Book_1_X_Chapter_9",
@@ -3952,6 +3972,7 @@ def main() -> int:
             encoding="utf-8",
         )
         _inferred = _gml.infer_chapter_mood(_ch_mood_dir, "Book_1_Chapter_9")
+        _inferred_intro = _gml.infer_chapter_mood(_ch_mood_dir, "Book_0_Introduction")
         _res_ok, _res_mood, _res_err = _bv_mood.resolve_music(
             "", music_mood="auto", chapter_dir=_ch_mood_dir,
             chapter="Book_1_Chapter_9", beds_dir=_beds_dir,
@@ -3972,6 +3993,7 @@ def main() -> int:
           and _ly_dry_rc == 0
           and _ly_files_ok
           and _inferred == "battle_tension"
+          and _inferred_intro == "reflection_calm"
           and _res_ok == (_beds_dir / "battle_tension.wav") and _res_mood == "battle_tension" and not _res_err
           and _res_miss is None and "forest_exile" in _res_miss_err,
           (_ly_dry_rc, _ly_files_ok, _inferred, _res_ok, _res_mood, _res_err, _res_miss_err))
