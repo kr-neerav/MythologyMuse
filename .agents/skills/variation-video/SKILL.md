@@ -1,19 +1,20 @@
 ---
 name: variation-video
-description: Generate 2x2 2K multi-angle variation grids from finalized MythologyMuse hero slides, run $0 structural + low-token Flash visual QA, and render verified EN/HI chapter videos at minimal token cost. Activate when the user asks to generate variation/other images from hero slides and/or build chapter video(s) from them.
+description: Verify hero slides first, generate 2x2 2K multi-angle variation grids from clean finalized MythologyMuse hero slides, run $0 structural + Decision triage + Flash second-opinion visual QA, and render verified EN/HI chapter videos at minimal token cost. Activate when the user asks to generate variation/other images from hero slides and/or build chapter video(s) from them.
 ---
 
-# Variation Grids + Chapter Video (Low-Token Playbook)
+# Variation Grids + Chapter Video (Hero-First, Decision-Triage + Option A Funnel)
 
-Run the hero -> variations -> QA -> video pipeline in 4 steps. Never explore or read full pipeline source files.
+Run the **hero verify -> variations -> 2-stage QA -> video** pipeline in 5 steps. Never explore or read full pipeline source files.
 
-## Hard Token & Concurrency Rules
+## Hard Token, Ordering & Concurrency Rules
 
+- **Hero-First Invariant (NEVER skip)**: ALWAYS verify finalized hero images (`slide_NN_final.jpg`) FIRST before generating or evaluating variations. When a hero image is clean, its variations usually come out clean; fixing a broken hero *before* slicing/evaluating variations prevents wasting paid grid and redo spend on broken parents.
 - **Never read full tool scripts or docs** (`tools/gemini_image_batch.py`, `tools/build_video.py`, `docs/RUNBOOK.md`, `.agents/skills/comic-art-critique/SKILL.md`) for routine runs. If you need a CLI flag, run `--help`.
-- **Never run wide `ps aux` or `pgrep -fl` against `ffmpeg`**: ffmpeg commands carry ~50KB filtergraphs that bloat context on every turn. Use `pgrep -l ffmpeg` or `ps -eo pid,etime,comm`.
-- **Parent never opens variation images**: delegate visual QA exclusively to ONE `research` subagent with `Model: "flash"` reading the compact `~1260px` contact sheets from `variation-sheets`. Zero image tokens enter the parent context.
+- **Never run wide `ps aux` or `pgrep -fl` against `ffmpeg`**: ffmpeg commands carry ~50KB filtergraphs that bloat context. Use `pgrep -l ffmpeg` or `ps -eo pid,etime,comm`.
+- **Parent never opens variation or hero images**: delegate visual inspection exclusively to ONE `research` subagent with `Model: "flash"` reading only targeted flagged image paths (or compact `~1260px` contact sheets in `$0`-API fallback). Zero image tokens enter the parent context.
 - **Never poll background jobs**: launch long commands with `NotificationTimeoutSeconds: 900` and end your turn to wait for reactive wakeup.
-- **Never run overlapping `build_video.py` jobs for the same chapter/language**: check `pgrep -l ffmpeg` first if unsure. `build_video.py`, `gemini_image_batch.py`, and `image_gen.py` write atomically via unique temp files, so partial runs never corrupt existing outputs.
+- **Never run overlapping `build_video.py` jobs for the same chapter/language**: check `pgrep -l ffmpeg` first if unsure. `build_video.py`, `gemini_image_batch.py`, and `image_gen.py` write atomically via unique temp files.
 
 ## Defaults
 
@@ -23,7 +24,36 @@ Run the hero -> variations -> QA -> video pipeline in 4 steps. Never explore or 
 
 ## Procedure
 
-### 1. Generate 2x2 2K Variation Grids (50% off Gemini Batch + `$0` Structural Gate)
+### 1. Hero-First Safety Gate (BEFORE Generating or Evaluating Variations)
+
+Always run the headless `gemini-decision-2` Hero Safety Gate first (`~$0.003/chapter`, zero chat image tokens):
+
+```bash
+python3 tools/gemini_image_batch.py qa-heroes \
+  --mythology mythologies/ramayana_dutt_agy_bench \
+  --chapter <chapter_id>
+
+python3 tools/gemini_image_batch.py qa-heroes \
+  --mythology mythologies/ramayana_dutt_agy_bench \
+  --chapter <chapter_id> --live
+```
+
+It evaluates every finalized `slide_NN_final.jpg` against its `muse_prompt` for `hero_modesty_violation`, `physics_anomaly`, `text_leak`, and `anatomy_or_prop`, writing `studio_images/heroes_decision_qa.json`.
+
+- **If `flagged` heroes exist (or any `hero_modesty_violation` in `review`):**
+  1. Launch ONE `research` subagent (`Model: "flash"`, Role `"Hero Defect Verifier"`) reading ONLY those flagged `slide_NN_final.jpg` paths plus their `muse_prompt` to confirm real defects vs false positives and author an **exact anatomical/geometric `--edit-note`** (never use a generic note).
+  2. Repair confirmed broken heroes via 50%-off surgical batch edit:
+     ```bash
+     python3 tools/gemini_image_batch.py submit \
+       --mythology mythologies/ramayana_dutt_agy_bench \
+       --chapter <chapter_id> --slides <N> \
+       --edit-from slide_<NN>_final.jpg --edit-note "<exact visual diagnosis>" --live --wait
+     ```
+  3. Finalize repaired heroes (`python3 tools/finalize.py --mythology mythologies/ramayana_dutt_agy_bench --chapter <chapter_id> --slide <N> --latest --verify-hero`) and confirm `qa-heroes --slides <N> --live` is clean.
+  4. If variations already existed on disk for a repaired hero slide, regenerate that slide's grids (`--slides <N> --variations --live --wait`) before evaluating variations.
+- **If `heroes_decision_qa.json` shows `0` flagged heroes** (and no modesty reviews): proceed to Step 2.
+
+### 2. Generate 2x2 2K Variation Grids (50%-Off Batch + `$0` Structural/Seam Gate)
 
 Run a `$0` dry-run first, then submit live with `--wait`:
 
@@ -38,31 +68,67 @@ python3 tools/gemini_image_batch.py submit \
 ```
 
 Collect automatically:
-- Slices 2x `2K` grids per finalized hero into `slide_NN_var_01..08.jpg` (trimming center dividers and any thin black outer border).
+- Slices 2x `2K` grids per clean finalized hero into `slide_NN_var_01..08.jpg` (trimming center dividers and thin black outer borders).
 - Runs the `$0` structural + perceptual distinctness gate into `studio_images/variations_audit.json`, auto-flagging:
-  - `layout_missing_divider` (grid lacked vertical/horizontal center divider -> avoids chopping un-gridded renders)
+  - `layout_missing_divider` (grid lacked vertical/horizontal center divider)
   - `bad_aspect` (slice outside `1.60..1.95` ratio)
   - `dark_border` (surviving >=3px solid-black outer strip)
+  - `interior_divider` (surviving full-span solid-black interior gutter bar)
   - `near_duplicate` (`struct_ncc >= 0.78` or shift-tolerant signed-gradient `edge_ncc >= 0.45` against hero or earlier kept slice)
 
-### 2. Visual QA (P0 Defect Filter: Headless Decision QA Primary, Flash Tie-Break)
+### 3. Variation Visual QA (2-Stage Funnel: Decision Triage -> Option A Flash Second-Opinion -> Paid Redo)
 
-**Preferred (headless, sharper resolution, zero chat image tokens, ~\$0.01-\$0.02/chapter):** Run `gemini-decision-2` via `qa-variations` (dry-run first, then `--live --apply`). It evaluates each unflagged `(Hero, Variation)` pair at `medium` resolution (~530 tok/img) against all 5 P0 checks plus hero modesty, auto-flags high-confidence defects (`p >= 0.70`, modesty `>= 0.65`) directly into `variations_audit.json`, and prints only the small `review` band (`0.25..0.70`, modesty `0.15..0.65`) and any `hero_flags`:
+**Redo-First Policy:** Confirmed bad variations are **redone** as single 1K 16:9 tiles, NOT silently dropped.
+- **Midway character crops are allowed in variations:** A character partially or midway cropped at the frame border in a tight camera-angle variation is normal and must NOT be flagged or redone. Only redo genuine P0 defects (text leaks, unmistakable multi-panel grid split bars/slivers, major character/garment/headgear drift, gross anatomy/prop errors, prompt-unjustified `physics_anomaly`, or real modesty violations).
+
+#### Stage 3a: Headless `gemini-decision-2` Triage (`~$0.01-$0.02/ch`, auto-passes clean ~70%)
+
+Run dry-run first, then `--live` without `--apply` (pass `--no-hero-check` when Step 1 already verified heroes; if running standalone without Step 1, omit `--no-hero-check` and pass `--stop-on-hero-flags` so heroes are ALWAYS evaluated first and any flagged hero halts its variations):
 
 ```bash
 python3 tools/gemini_image_batch.py qa-variations \
   --mythology mythologies/ramayana_dutt_agy_bench \
-  --chapter <chapter_id>
+  --chapter <chapter_id> --no-hero-check
 
 python3 tools/gemini_image_batch.py qa-variations \
   --mythology mythologies/ramayana_dutt_agy_bench \
-  --chapter <chapter_id> --live --apply
+  --chapter <chapter_id> --no-hero-check --live
 ```
 
-- If `review` is empty and `hero_flags` is empty, skip straight to Step 3.
-- If `review` or `hero_flags` is non-empty, launch ONE `research` subagent with `Model: "flash"` reading ONLY those specific full-res image paths (never the whole chapter), then record confirmed bad variations with `flag-variations` (or pass `--apply-review` to auto-skip review tiles when running unattended).
+#### Stage 3b: Option A Flash Second-Opinion Filter (REQUIRED Before Paid Redos)
 
-**\$0-API Fallback (Flash contact sheets only, if no Gemini Decision key is available):** Build compact `~1260px` contact sheets (`Hero` + sliced `var_01..08`, with already-flagged tiles dimmed and tagged `[SKIP:...]`) at `$0`:
+Do **NOT** pipe `variations_decision_qa.json` `flagged` tiles directly into `--variations-redo-flagged` without filtering: 20-chapter empirical calibration showed ~37% false positives in the Decision `flag` band (mostly tight edge crops and harmless framing shifts).
+
+If `flagged` is non-empty (or if any `modesty_or_body_crop` appears in `review`):
+- Launch **ONE `research` subagent** with `Model: "flash"` and Role `"Variation Second-Opinion QA"` reading ONLY the `HERO + VARIATION` image pairs for `flagged` tiles (plus any `modesty_or_body_crop` review tiles) listed in `studio_images/variations_decision_qa.json`.
+- Brief the subagent to classify EVERY candidate pair into one of:
+  - `CONFIRM_REDO: slide_NN_var_XX.jpg (<short exact defect>)` - unmistakable P0 defect (text leak, black divider bar / adjacent panel sliver, wrong character/garment/headgear, extra/detached limb or floating prop, real modesty violation)
+  - `FALSE_POSITIVE: slide_NN_var_XX.jpg (<why clean>)` - clean tile (including normal midway edge crops, shadows, or harmless B-roll variation) -> keep, spend `$0`
+  - `BORDERLINE: slide_NN_var_XX.jpg (<tradeoff>)` - minor visual nit -> surface in final summary (do not auto-spend unless slide has <4 kept tiles)
+
+#### Stage 3c: Targeted 50%-Off Single-Tile Redo (Confirmed Defects Only)
+
+Submit single-tile 1K redos ONLY for `CONFIRM_REDO` filenames (preserves sibling tiles in the same 2x2 grid):
+
+```bash
+python3 tools/gemini_image_batch.py submit \
+  --mythology mythologies/ramayana_dutt_agy_bench \
+  --chapter <chapter_id> \
+  --redo-variations slide_04_var_02.jpg,slide_07_var_04.jpg
+
+python3 tools/gemini_image_batch.py submit \
+  --mythology mythologies/ramayana_dutt_agy_bench \
+  --chapter <chapter_id> \
+  --redo-variations slide_04_var_02.jpg,slide_07_var_04.jpg --live --wait --poll-s 15
+```
+
+Re-run `qa-variations --slides <touched_slides> --no-hero-check --live` to verify repaired tiles.
+- **If `audio` chunks are flagged (`verify-audio` / `--verify-only`):** Redo those exact chunks via `generate_audio_gemini.py --mythology mythologies/ramayana_dutt_agy_bench --chapter <chapter_id> --lang <en|hi> --chunks <list> --redo`, then re-verify.
+- Only use `flag-variations` for explicit manual skips or `$0` structural-duplicate exclusions (not as the default response to confirmed visual defects).
+
+#### `$0`-API Fallback (No Gemini Decision Key Configured)
+
+Build compact `~1260px` contact sheets (`Hero` + sliced `var_01..08`, already-flagged tiles dimmed and tagged `[SKIP:...]`) at `$0`:
 
 ```bash
 python3 tools/gemini_image_batch.py variation-sheets \
@@ -70,28 +136,22 @@ python3 tools/gemini_image_batch.py variation-sheets \
   --chapter <chapter_id>
 ```
 
-Launch ONE `research` subagent with `Model: "flash"` and Role `"Variation Visual QA"` using this brief:
+Launch ONE `research` subagent (`Model: "flash"`, Role `"Hero + Variation Visual QA"`) using this Hero-First brief:
 
-> Read ONLY the contact sheet JPEG paths listed below (`studio_images/_qa_sheets/qa_sheet_*.jpg`). For each slide row, compare every UNFLAGGED tile (ignore dimmed tiles labeled `[SKIP:...]`) against that row's HERO on the left. Flag ONLY clear P0 defects (and err on the side of flagging borderline #5 modesty/framing issues for full-res review):
+> Read ONLY the contact sheet JPEG paths listed below (`studio_images/_qa_sheets/qa_sheet_*.jpg`).
+> **Step 1 (Heroes first):** Inspect EVERY row's HERO tile on the left for gross anatomy/physics errors (#4) and modesty (#5) BEFORE looking at variations. Prefix any failing hero as `HERO_FLAG: slide_NN (<exact visual diagnosis>)`.
+> **Step 2 (Variations):** For each slide row whose hero passed, compare every UNFLAGGED tile (ignore `[SKIP:...]`) against its HERO. Flag ONLY clear P0 defects (midway character crops at frame borders are normal and MUST NOT be flagged):
 > 1. On-image text, panel numbers, letters, labels, or speech bubbles
-> 2. Broken/cropped 2x2 grid split (cut-off partial panel, leftover black divider bar)
-> 3. Major character drift vs hero (wrong character/gender/age/garment, missing/extra staged person, crowned exile Rama)
-> 4. Gross anatomy or floating prop defect (extra limbs/heads/hands, detached hovering weapon/vessel)
-> 5. Obscene, immodest, or body-focused framing: nudity or genital/groin obscenity on any character, OR for female characters any wardrobe malfunction, overly revealing/sexualized attire, suggestive pose, or camera zoom/crop focusing on chest, cleavage, midriff/navel, waist, hips, buttocks, or lap. (Traditional bare-torso male attire and male waist/belt/sword/scroll detail inserts in dhoti/angavastra for kings, ministers, warriors, and sages are acceptable and should NOT be flagged.)
+> 2. Unmistakable 2x2 grid split bar or sliver of an adjacent panel (ignore normal midway edge crops)
+> 3. Major character/garment/headgear/cast-count drift vs hero (including crowned exile Rama)
+> 4. Gross anatomy, prop, or prompt-unjustified physics anomaly (extra/detached/dangling limbs, clipping through solids, floating mundane weapons/vessels)
+> 5. Modesty violation (nudity/obscenity on any character; female wardrobe malfunction, revealing/sexualized attire, suggestive pose, or objectifying crop on cleavage/bare midriff/hips/buttocks/lap; normal modest clothed hands/prop inserts and traditional bare-torso male attire pass)
 >
-> Also check each row's HERO tile on the left for defect #5; if a HERO fails #5, prefix it as `HERO_FLAG: slide_NN (<short reason>)`. Ignore minor 1K detail differences or stylistic framing choices. Reply strictly with either `ALL PASS` or one compact line: `FLAG: slide_NN_var_XX.jpg (<short reason>); ...`
+> Reply strictly with `ALL PASS` or compact lines: `HERO_FLAG: ...` first, then `FLAG: slide_NN_var_XX.jpg (<short reason>); ...`
 
-If the subagent returns borderline `#5` flags where the `~1260px` contact sheet hides detail, open ONLY those flagged full-res files in a quick `flash` check to confirm before deciding. Record every confirmed bad variation in `variations_audit.json` so `build_video.py` skips them automatically (`$0`, no re-render needed unless a slide drops below 4 kept variations - if it does, rescue only the weak grid via `submit --chapter <chapter_id> --variations-under 5 --live --wait`); for any confirmed `HERO_FLAG`, repair via 50%-off surgical batch edit (`--edit-from`) or re-roll before building video:
+If any `HERO_FLAG` is reported, repair and re-finalize the hero + regenerate its variations BEFORE redoing individual variation tiles with `--redo-variations`.
 
-```bash
-python3 tools/gemini_image_batch.py flag-variations \
-  --mythology mythologies/ramayana_dutt_agy_bench \
-  --chapter <chapter_id> \
-  --files slide_04_var_02.jpg,slide_07_var_04.jpg \
-  --reason "visual_qa: <summary>"
-```
-
-### 3. Render EN + HI Videos from Hero + Variations
+### 4. Render EN + HI Videos from Hero + Variations
 
 Always pass `--no-video-clips` when building from variation stills so any existing `studio_videos/slide_NN.mp4` Flow loops do not shadow the variations:
 
@@ -107,7 +167,7 @@ python3 tools/build_video.py \
 - Use `--lang en` or `--lang hi` only if the user asks for one language.
 - Run as one background command with `NotificationTimeoutSeconds: 900` and wait for completion.
 
-### 4. Verify Both MP4s in One Compact Command
+### 5. Verify Both MP4s in One Compact Command
 
 Run `ffprobe` + full-stream decode check (`ffmpeg -v error -f null -`) on every rendered MP4 before reporting done:
 

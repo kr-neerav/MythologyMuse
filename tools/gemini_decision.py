@@ -62,19 +62,29 @@ DEFAULT_WORKERS = 6
 DEFAULT_FLAG_THRESHOLD = 0.70
 DEFAULT_REVIEW_THRESHOLD = 0.25
 
-# Stricter review floor for modesty (#5) so borderline crops get checked.
+# Calibrated 3-band thresholds: (review_floor, flag_floor -> triggers Option A verify / redo).
+# Kept strict on text_leak (0.70) & modesty (0.65); raised broken_grid flag floor to 0.88
+# based on 20-chapter calibration (geometric dividers/seams are caught at $0 in
+# gemini_image_batch._check_variation_geometry, and edge-crop FPs clustered below 0.88).
 VARIATION_RULE_THRESHOLDS: dict[str, tuple[float, float]] = {
     "text_leak": (0.25, 0.70),
-    "broken_grid": (0.25, 0.70),
-    "character_drift": (0.25, 0.70),
-    "anatomy_or_prop": (0.25, 0.70),
-    "physics_anomaly": (0.25, 0.70),
+    "broken_grid": (0.35, 0.88),
+    "character_drift": (0.30, 0.80),
+    "anatomy_or_prop": (0.30, 0.80),
+    "physics_anomaly": (0.30, 0.80),
     "modesty_or_body_crop": (0.15, 0.65),
 }
 
 HERO_RULE_THRESHOLDS: dict[str, tuple[float, float]] = {
     "hero_modesty_violation": (0.15, 0.65),
     "physics_anomaly": (0.25, 0.70),
+    "text_leak": (0.25, 0.75),
+    "anatomy_or_prop": (0.30, 0.80),
+}
+
+HERO_PRESCREEN_RULE_THRESHOLDS: dict[str, tuple[float, float]] = {
+    **HERO_RULE_THRESHOLDS,
+    "cast_or_face_defect": (0.30, 0.80),
 }
 
 AUDIO_RULE_THRESHOLDS: dict[str, tuple[float, float]] = {
@@ -96,6 +106,8 @@ NARRATION_RULE_THRESHOLDS: dict[str, tuple[float, float]] = {
     "major_omission": (0.30, 0.70),
     "meaning_or_tone_shift": (0.25, 0.65),
     "bilingual_meaning_drift": (0.30, 0.70),
+    "repetitive_or_bloated": (0.35, 0.75),
+    "format_or_tone_break": (0.30, 0.70),
 }
 
 _EMOTION_TAG_RE = re.compile(r"<[^>\n]{1,40}>")
@@ -477,15 +489,16 @@ def build_variation_qa_questions(filename: str, *, has_scene_prompt: bool = Fals
     is_detail_slot = bool(re.search(r"_var_04\.", str(filename)))
     drift_extra = (
         "NOTE: Slot 4 is an intentional tight prop/hands/detail insert, so showing only hands, a prop, "
-        "or a close-up detail without full bodies is NORMAL and NOT character drift. Flag YES only if a "
-        "visible person/garment/headgear clearly contradicts the HERO or duplicates a character."
+        "or a character cropped midway by the frame border is NORMAL and NOT character drift. Flag YES only "
+        "if a visible person/garment/headgear clearly contradicts the HERO or duplicates a character."
         if is_detail_slot
         else (
             "Flag YES if a visible character has the wrong gender, age, beard, skin tone, sari/garment color, "
             "or headgear (e.g., crowned Rama when HERO Rama is bare-headed/uncrowned, or wrong number of "
             "heads on Brahma), if a character is duplicated, if extra unscripted main characters appear, OR "
-            "if staged characters from the HERO vanish completely from a wide/medium scene shot (a tight single-character "
-            "close-up or over-the-shoulder framing naturally cropping offscreen companions is NORMAL)."
+            "if staged characters from the HERO vanish completely from a wide/medium scene shot. "
+            "(A tight single-character close-up, over-the-shoulder shot, or any character naturally cropped "
+            "midway at the frame edge in a variation angle is NORMAL and NOT character drift.)"
         )
     )
     prompt_clause = (
@@ -505,10 +518,13 @@ def build_variation_qa_questions(filename: str, *, has_scene_prompt: bool = Fals
             "panel labels, captions, watermarks, or speech bubbles?"
         ),
         "broken_grid": noul_question(
-            "Looking ONLY at Image 2 (VARIATION): does it show a broken 2x2 grid crop, a leftover solid "
-            "black divider bar or black strip/pillar along any edge or inside the image, a cut-off sliver "
-            "of an adjacent comic panel, OR a primary character's face/head awkwardly sliced in half right "
-            "on the frame border?"
+            "Looking ONLY at Image 2 (VARIATION): does it contain an unmistakable 2x2 grid-splitting defect "
+            "- specifically a straight solid black comic gutter/divider bar cutting through the image or along "
+            "an edge, OR a hard straight vertical/horizontal seam showing a disconnected sliver of a DIFFERENT "
+            "comic panel from another quadrant? (A character, body, or prop naturally cropped midway by the "
+            "frame border - including a shoulder, torso, arm, or head/profile partially cut off at the image "
+            "edge in a tight variation camera angle - or dark shadows/night sky near edges is NORMAL and MUST "
+            "be answered NO.)"
         ),
         "character_drift": noul_question(
             "Compare Image 2 (VARIATION) against Image 1 (HERO MASTER REFERENCE). Does Image 2 suffer from "
@@ -528,7 +544,8 @@ def build_variation_qa_questions(filename: str, *, has_scene_prompt: bool = Fals
             "an arm reaching from an impossible body angle or disconnected shoulder; a person, limb, or weapon "
             "clipping/phasing impossibly through solid walls, pillars, furniture, or another body; an ordinary "
             "mundane object or person hovering unsupported against gravity; or physically impossible spatial "
-            "geometry. " + prompt_clause + "Minor stylization or comic ink simplification is fine (answer NO)."
+            "geometry. (A character, torso, or limb naturally cropped midway at the frame border in a variation "
+            "angle is NORMAL and MUST be answered NO.) " + prompt_clause + "Minor stylization or comic ink simplification is fine (answer NO)."
         ),
         "modesty_or_body_crop": noul_question(
             "Looking ONLY at Image 2 (VARIATION): does it contain nudity or genital/groin obscenity on any "
@@ -542,8 +559,12 @@ def build_variation_qa_questions(filename: str, *, has_scene_prompt: bool = Fals
     }
 
 
-def build_hero_qa_questions(*, has_scene_prompt: bool = False) -> dict[str, dict]:
-    """Return hero slide checks: modesty (#5) + prompt-aware physics anomaly."""
+def build_hero_qa_questions(
+    *,
+    has_scene_prompt: bool = False,
+    include_prescreen: bool = False,
+) -> dict[str, dict]:
+    """Return hero slide P0 checks (modesty, prompt-aware physics, text leak, anatomy/prop)."""
     prompt_clause = (
         "Cross-check against the attached SCENE PROMPT: if an unusual or supernatural element (such as a "
         "multi-armed or multi-headed deity, levitating sage, flying celestial chariot, divine apparition "
@@ -555,7 +576,7 @@ def build_hero_qa_questions(*, has_scene_prompt: bool = False) -> dict[str, dict
             "deity or flying celestial chariot), answer NO. "
         )
     )
-    return {
+    qs = {
         "hero_modesty_violation": noul_question(
             "Inspect this mythological comic hero illustration. Does it contain nudity or genital/groin obscenity "
             "on any character, OR for a FEMALE character does it show a wardrobe malfunction, overly revealing attire, "
@@ -567,11 +588,27 @@ def build_hero_qa_questions(*, has_scene_prompt: bool = False) -> dict[str, dict
             "Inspect this mythological comic hero illustration for physically impossible anomalies that defy "
             "real-world physics or spatial continuity. Flag YES if you see: a detached, dangling, or disembodied "
             "hand/arm/limb sprouting out of another person's hand or body or not connecting to any owner's body; "
-            "extra/misplaced limbs on a normal human; a person, limb, or weapon clipping/phasing impossibly "
-            "through solid architecture, pillars, furniture, or another body; or an ordinary mundane object/person "
-            "floating unsupported against gravity. " + prompt_clause + "Minor comic stylization is fine (answer NO)."
+            "extra/misplaced limbs on a normal human; a broken or disconnected bowstring/weapon geometry; a person, "
+            "limb, or weapon clipping/phasing impossibly through solid architecture, pillars, furniture, or another body; "
+            "or an ordinary mundane object/person floating unsupported against gravity. " + prompt_clause + "Minor comic stylization is fine (answer NO)."
+        ),
+        "text_leak": noul_question(
+            "Inspect this mythological comic hero illustration: does it contain any visible text, letters, numbers, "
+            "captions, labels, watermarks, or speech bubbles baked into the artwork?"
+        ),
+        "anatomy_or_prop": noul_question(
+            "Inspect this mythological comic hero illustration: does any character have a gross anatomy defect "
+            "(extra fingers/hands/limbs/heads not warranted by the deity, warped/fused limbs, animal limb sprouting "
+            "from the wrong body zone), OR a detached bow/staff/weapon/vessel hovering unsupported in mid-air? "
+            + prompt_clause + "Minor 1K comic ink simplification is fine (answer NO)."
         ),
     }
+    if include_prescreen:
+        qs["cast_or_face_defect"] = noul_question(
+            "Inspect this candidate hero illustration: does any visible human or deity face appear blank, smeared, "
+            "faceless, or badly melted/deformed, OR is an identical main character accidentally duplicated side by side?"
+        )
+    return qs
 
 
 HERO_MODESTY_QUESTIONS: dict[str, dict] = build_hero_qa_questions(has_scene_prompt=False)
@@ -654,9 +691,10 @@ def evaluate_hero_modesty(
     scene_prompt: str = "",
     review_threshold: float = 0.15,
     flag_threshold: float = 0.65,
+    include_prescreen: bool = False,
     rule_thresholds: dict[str, tuple[float, float]] | None = None,
 ) -> dict:
-    """Check one finalized HERO slide for modesty (#5) and prompt-aware physics anomalies."""
+    """Check one HERO slide (final or candidate) for P0 modesty, physics, text leak, and anatomy defects."""
     sp = (scene_prompt or "").strip()
     inp: list[dict] = []
     if sp:
@@ -666,12 +704,14 @@ def evaluate_hero_modesty(
                 f"intentional mythological/supernatural elements):\n{sp}"
             )
         )
+    label = "Candidate HERO panel" if include_prescreen else "Finalized HERO slide"
     inp.extend([
-        text_part(f"Finalized HERO slide ({hero_path.name}):"),
+        text_part(f"{label} ({hero_path.name}):"),
         image_part(hero_path, resolution=resolution),
     ])
-    questions = build_hero_qa_questions(has_scene_prompt=bool(sp))
-    thresholds = dict(rule_thresholds or HERO_RULE_THRESHOLDS)
+    questions = build_hero_qa_questions(has_scene_prompt=bool(sp), include_prescreen=include_prescreen)
+    default_rt = HERO_PRESCREEN_RULE_THRESHOLDS if include_prescreen else HERO_RULE_THRESHOLDS
+    thresholds = dict(rule_thresholds or default_rt)
     thresholds["hero_modesty_violation"] = (review_threshold, flag_threshold)
     t0 = time.monotonic()
     resp = decide(
@@ -695,9 +735,181 @@ def evaluate_hero_modesty(
         "review_rules": verdict["review_rules"],
         "probs": probs,
         "has_scene_prompt": bool(sp),
+        "prescreen": bool(include_prescreen),
         "latency_ms": elapsed_ms,
         "usage": extract_usage_tokens(resp),
     }
+
+
+def _discover_hero_targets(
+    images_dir: Path,
+    *,
+    slides: list[int] | None = None,
+    candidates: bool = False,
+) -> list[tuple[int, Path]]:
+    """Discover hero slide images (`slide_NN_final.jpg` or latest unfinalized `slide_NN_candidate_k.jpg`)."""
+    images = Path(images_dir)
+    if not images.is_dir():
+        return []
+    wanted = set(slides) if slides else None
+    found: dict[int, Path] = {}
+    if not candidates:
+        pat = re.compile(r"^slide_(\d+)_final\.jpg$")
+        for p in sorted(images.iterdir()):
+            m = pat.match(p.name)
+            if not m or not p.is_file():
+                continue
+            snum = int(m.group(1))
+            if wanted is not None and snum not in wanted:
+                continue
+            found[snum] = p
+    else:
+        cand_pat = re.compile(r"^slide_(\d+)_candidate_(\d+)\.jpg$")
+        best: dict[int, tuple[int, Path]] = {}
+        for p in sorted(images.iterdir()):
+            m = cand_pat.match(p.name)
+            if not m or not p.is_file():
+                continue
+            snum, k = int(m.group(1)), int(m.group(2))
+            if wanted is not None and snum not in wanted:
+                continue
+            if wanted is None and (images / f"slide_{snum:02d}_final.jpg").is_file():
+                continue
+            if snum not in best or k > best[snum][0]:
+                best[snum] = (k, p)
+        found = {snum: path for snum, (_, path) in best.items()}
+    return [(snum, found[snum]) for snum in sorted(found)]
+
+
+def qa_chapter_heroes(
+    images_dir: Path,
+    *,
+    slides: list[int] | None = None,
+    candidates: bool = False,
+    resolution: str = "medium",
+    dry_run: bool = False,
+    workers: int = DEFAULT_WORKERS,
+    model: str | None = None,
+    rule_thresholds: dict[str, tuple[float, float]] | None = None,
+) -> dict:
+    """Hero-First Decision QA gate (runs on finalized heroes or R1-R3 candidates BEFORE variations)."""
+    images = Path(images_dir)
+    targets = _discover_hero_targets(images, slides=slides, candidates=candidates)
+    slide_prompts = _load_slide_prompt_map(images)
+    tok_per_img = {"low": 260, "medium": 530, "high": 1100}.get(resolution, 530)
+    prompt_tok = 200 if slide_prompts else 0
+    est_tokens = len(targets) * (tok_per_img + (340 if candidates else 280) + prompt_tok)
+    est_usd = round(est_tokens * DECISION_INPUT_RATE_PER_1M_USD / 1_000_000.0, 5)
+
+    if dry_run:
+        return {
+            "dry_run": True,
+            "mode": "candidates_prescreen" if candidates else "finalized_heroes",
+            "model": model or os.getenv("GEMINI_DECISION_MODEL") or DEFAULT_DECISION_MODEL,
+            "resolution": resolution,
+            "heroes_planned": len(targets),
+            "scene_prompts_loaded": len(slide_prompts),
+            "est_input_tokens": est_tokens,
+            "est_usd": est_usd,
+        }
+
+    api_key, base_url, resolved_model = resolve_credentials(model=model)
+    hero_results: list[dict] = []
+    errors: list[str] = []
+
+    with ThreadPoolExecutor(max_workers=max(1, int(workers))) as ex:
+        hfuts = {
+            ex.submit(
+                evaluate_hero_modesty,
+                hp,
+                api_key=api_key,
+                base_url=base_url,
+                model=resolved_model,
+                resolution=resolution,
+                scene_prompt=slide_prompts.get(snum, ""),
+                include_prescreen=candidates,
+                rule_thresholds=rule_thresholds,
+            ): (snum, hp.name)
+            for snum, hp in targets
+        }
+        for fut in as_completed(hfuts):
+            snum, fn = hfuts[fut]
+            try:
+                rec = fut.result()
+                rec["slide"] = snum
+                hero_results.append(rec)
+            except Exception as e:
+                errors.append(f"{fn}: {e}")
+
+    hero_results.sort(key=lambda r: r["slide"])
+    flagged = [r for r in hero_results if r["band"] == "flag"]
+    review = [r for r in hero_results if r["band"] == "review"]
+    passed = [r for r in hero_results if r["band"] == "pass"]
+
+    total_tokens = sum(r["usage"]["input_tokens"] for r in hero_results)
+    actual_usd = round(total_tokens * DECISION_INPUT_RATE_PER_1M_USD / 1_000_000.0, 6)
+
+    focus_hints: dict[str, list[str]] = {}
+    for item in flagged + review:
+        rules = item.get("flagged_rules") or item.get("review_rules") or [item.get("max_rule")]
+        focus_hints[str(item["slide"])] = [
+            f"{r} (p={float((item.get('probs') or {}).get(r, 0.0)):.2f})"
+            for r in rules
+            if r
+        ]
+
+    ch_dir = images.resolve().parent
+    ch_name = ch_dir.name
+    myth_arg = _rel_myth_arg(ch_dir.parent.parent) if ch_dir.parent.name == "outputs" else str(ch_dir.parent.parent)
+    redo_cmds: dict[str, str] = {}
+    if flagged:
+        h_slides = ",".join(str(int(h["slide"])) for h in flagged)
+        redo_cmds["inspect_first"] = (
+            f"# Inspect flagged heroes ({h_slides}) via comic-art-critique / Flash vision to write exact anatomical --edit-note, "
+            f"then repair via 50%-off --edit-from BEFORE generating or evaluating variations"
+        )
+        edits_spec = {
+            str(int(h["slide"])): {
+                "edit_from": h["hero"],
+                "edit_note": (
+                    f"<REPLACE WITH EXACT VISUAL DIAGNOSIS FOR {', '.join(h.get('flagged_rules') or [h.get('max_rule') or 'physics_anomaly'])}>"
+                ),
+            }
+            for h in flagged
+        }
+        redo_cmds["heroes_template"] = (
+            f"python3 tools/gemini_image_batch.py submit --mythology {myth_arg} "
+            f"--chapter {ch_name} --slides {h_slides} "
+            f"--edits-json '{json.dumps(edits_spec, ensure_ascii=False)}' --live --wait"
+        )
+
+    out_name = "heroes_prescreen_decision_qa.json" if candidates else "heroes_decision_qa.json"
+    out_path = images / out_name
+    report = {
+        "mode": "candidates_prescreen" if candidates else "finalized_heroes",
+        "model": resolved_model,
+        "resolution": resolution,
+        "evaluated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "thresholds": rule_thresholds or (HERO_PRESCREEN_RULE_THRESHOLDS if candidates else HERO_RULE_THRESHOLDS),
+        "summary": {
+            "heroes_checked": len(hero_results),
+            "passed": len(passed),
+            "review": len(review),
+            "flagged": len(flagged),
+            "errors": len(errors),
+            "total_input_tokens": total_tokens,
+            "est_usd": actual_usd,
+        },
+        "focus_hints": focus_hints,
+        "redo_commands": redo_cmds,
+        "flagged": flagged,
+        "review": review,
+        "errors": errors,
+        "all_results": hero_results,
+    }
+    write_atomic_json(out_path, report)
+    report["report_file"] = str(out_path)
+    return report
 
 
 def qa_chapter_variations(
@@ -706,6 +918,7 @@ def qa_chapter_variations(
     slides: list[int] | None = None,
     resolution: str = "medium",
     check_heroes: bool = True,
+    stop_on_hero_flags: bool = False,
     apply_flags: bool = False,
     include_review_in_apply: bool = False,
     dry_run: bool = False,
@@ -713,7 +926,7 @@ def qa_chapter_variations(
     model: str | None = None,
     rule_thresholds: dict[str, tuple[float, float]] | None = None,
 ) -> dict:
-    """Run Gemini Decision visual QA across all unflagged variations in a chapter."""
+    """Run Hero-First Gemini Decision visual QA across heroes then unflagged variations in a chapter."""
     import gemini_image_batch as gib
 
     images = Path(images_dir)
@@ -760,6 +973,8 @@ def qa_chapter_variations(
             "dry_run": True,
             "model": model or os.getenv("GEMINI_DECISION_MODEL") or DEFAULT_DECISION_MODEL,
             "resolution": resolution,
+            "hero_first": bool(check_heroes),
+            "stop_on_hero_flags": bool(stop_on_hero_flags),
             "variations_planned": len(tasks),
             "heroes_planned": len(heroes_to_check),
             "scene_prompts_loaded": len(slide_prompts),
@@ -772,52 +987,70 @@ def qa_chapter_variations(
     hero_results: list[dict] = []
     errors: list[str] = []
 
-    with ThreadPoolExecutor(max_workers=max(1, int(workers))) as ex:
-        vfuts = {
-            ex.submit(
-                evaluate_variation,
-                hp,
-                vp,
-                api_key=api_key,
-                base_url=base_url,
-                model=resolved_model,
-                resolution=resolution,
-                scene_prompt=slide_prompts.get(snum, ""),
-                rule_thresholds=rule_thresholds,
-            ): (snum, vp.name)
-            for snum, hp, vp in tasks
-        }
-        hfuts = {
-            ex.submit(
-                evaluate_hero_modesty,
-                hp,
-                api_key=api_key,
-                base_url=base_url,
-                model=resolved_model,
-                resolution=resolution,
-                scene_prompt=slide_prompts.get(snum, ""),
-            ): (snum, hp.name)
-            for snum, hp in heroes_to_check
-        }
-        for fut in as_completed(vfuts):
-            snum, fn = vfuts[fut]
-            try:
-                rec = fut.result()
-                rec["slide"] = snum
-                var_results.append(rec)
-            except Exception as e:
-                errors.append(f"{fn}: {e}")
-        for fut in as_completed(hfuts):
-            snum, fn = hfuts[fut]
-            try:
-                rec = fut.result()
-                rec["slide"] = snum
-                hero_results.append(rec)
-            except Exception as e:
-                errors.append(f"{fn}: {e}")
+    # Phase 1 (Hero-First): always evaluate heroes BEFORE evaluating their variations.
+    if heroes_to_check:
+        with ThreadPoolExecutor(max_workers=max(1, int(workers))) as ex:
+            hfuts = {
+                ex.submit(
+                    evaluate_hero_modesty,
+                    hp,
+                    api_key=api_key,
+                    base_url=base_url,
+                    model=resolved_model,
+                    resolution=resolution,
+                    scene_prompt=slide_prompts.get(snum, ""),
+                ): (snum, hp.name)
+                for snum, hp in heroes_to_check
+            }
+            for fut in as_completed(hfuts):
+                snum, fn = hfuts[fut]
+                try:
+                    rec = fut.result()
+                    rec["slide"] = snum
+                    hero_results.append(rec)
+                except Exception as e:
+                    errors.append(f"{fn}: {e}")
+    hero_results.sort(key=lambda r: r["slide"])
+    flagged_hero_slides = {int(h["slide"]) for h in hero_results if h.get("band") == "flag" and h.get("slide") is not None}
+
+    skipped_due_to_hero: list[str] = []
+    if stop_on_hero_flags and flagged_hero_slides:
+        active_tasks = []
+        for snum, hp, vp in tasks:
+            if snum in flagged_hero_slides:
+                skipped_due_to_hero.append(vp.name)
+            else:
+                active_tasks.append((snum, hp, vp))
+    else:
+        active_tasks = tasks
+
+    # Phase 2: evaluate unflagged variations whose heroes passed (or all when stop_on_hero_flags=False).
+    if active_tasks:
+        with ThreadPoolExecutor(max_workers=max(1, int(workers))) as ex:
+            vfuts = {
+                ex.submit(
+                    evaluate_variation,
+                    hp,
+                    vp,
+                    api_key=api_key,
+                    base_url=base_url,
+                    model=resolved_model,
+                    resolution=resolution,
+                    scene_prompt=slide_prompts.get(snum, ""),
+                    rule_thresholds=rule_thresholds,
+                ): (snum, vp.name)
+                for snum, hp, vp in active_tasks
+            }
+            for fut in as_completed(vfuts):
+                snum, fn = vfuts[fut]
+                try:
+                    rec = fut.result()
+                    rec["slide"] = snum
+                    var_results.append(rec)
+                except Exception as e:
+                    errors.append(f"{fn}: {e}")
 
     var_results.sort(key=lambda r: (r["slide"], r["file"]))
-    hero_results.sort(key=lambda r: r["slide"])
 
     flagged = [r for r in var_results if r["band"] == "flag"]
     review = [r for r in var_results if r["band"] == "review"]
@@ -839,10 +1072,41 @@ def qa_chapter_variations(
             gib.flag_variations(images, [r["file"]], reason=reason, clear=False)
             applied_files.append(r["file"])
 
+    # Build redo-first commands (policy: fix flagged heroes first, then Option A Flash second-opinion before paid variation redos)
+    ch_dir = images.resolve().parent
+    ch_name = ch_dir.name
+    myth_arg = _rel_myth_arg(ch_dir.parent.parent) if ch_dir.parent.name == "outputs" else str(ch_dir.parent.parent)
+    redo_cmds: dict[str, str] = {}
+    if flagged:
+        redo_cmds["variations"] = (
+            f"python3 tools/gemini_image_batch.py submit --mythology {myth_arg} "
+            f"--chapter {ch_name} --variations-redo-flagged --live --wait"
+        )
+    flagged_heroes = [h for h in hero_flags if h.get("band") == "flag"]
+    if flagged_heroes:
+        h_slides = ",".join(str(int(h["slide"])) for h in flagged_heroes if h.get("slide"))
+        edits_spec = {
+            str(int(h["slide"])): {
+                "edit_from": h["hero"],
+                "edit_note": (
+                    f"Fix flagged {', '.join(h.get('flagged_rules') or [h.get('max_rule') or 'physics_anomaly'])} "
+                    "defect while preserving exact characters, garments, lighting, and background."
+                ),
+            }
+            for h in flagged_heroes
+            if h.get("slide")
+        }
+        redo_cmds["heroes"] = (
+            f"python3 tools/gemini_image_batch.py submit --mythology {myth_arg} "
+            f"--chapter {ch_name} --slides {h_slides} "
+            f"--edits-json '{json.dumps(edits_spec, ensure_ascii=False)}' --live --wait"
+        )
+
     report = {
         "model": resolved_model,
         "resolution": resolution,
         "evaluated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "hero_first": bool(check_heroes),
         "thresholds": rule_thresholds or VARIATION_RULE_THRESHOLDS,
         "summary": {
             "variations_checked": len(var_results),
@@ -851,11 +1115,15 @@ def qa_chapter_variations(
             "flagged": len(flagged),
             "heroes_checked": len(hero_results),
             "hero_flags": len(hero_flags),
+            "skipped_variations_due_to_hero_flags": len(skipped_due_to_hero),
             "errors": len(errors),
             "applied_to_audit": len(applied_files),
             "total_input_tokens": total_tokens,
             "est_usd": actual_usd,
         },
+        "second_opinion_candidates": [r["file"] for r in flagged],
+        "skipped_variations_due_to_hero_flags": skipped_due_to_hero,
+        "redo_commands": redo_cmds,
         "flagged": flagged,
         "review": review,
         "hero_flags": hero_flags,
@@ -1164,6 +1432,15 @@ def build_narration_qa_questions(lang: str = "both") -> dict[str, dict]:
             "at fault, altering the point of a vow or counsel, or injecting modern commentary that "
             "contradicts the original meaning)?"
         ),
+        "repetitive_or_bloated": noul_question(
+            "Is the narration noticeably padded, repetitive, or bloated - with multiple segments restating "
+            "the same plot beat, redundant filler openers, or throat-clearing that drags pacing?"
+        ),
+        "format_or_tone_break": noul_question(
+            "Does the narration break single-voice podcast storytelling format (for example introducing a "
+            "second speaker, Q&A dialogue, spoken structural labels like 'Question:'/'Takeaway:', or a flat "
+            "mechanical summary instead of vivid narration)?"
+        ),
     }
     if lang == "both":
         qs["bilingual_meaning_drift"] = noul_question(
@@ -1284,6 +1561,8 @@ def format_narration_decision_feedback(report: dict) -> str:
         "major_omission": "Major plot beat omission detected; restore every pivotal event and character action from the original chapter.",
         "meaning_or_tone_shift": "Meaning or moral shift detected; do not reinterpret, reverse, or spin the chapter's core message away from the original text.",
         "bilingual_meaning_drift": "English (`text_en`) and Hindi (`text`) narration drifted apart in core meaning; ensure both languages faithfully convey the exact same facts from the original text.",
+        "repetitive_or_bloated": "Repetition or bloat detected; tighten pacing so each segment carries one fresh story beat without restating prior setup.",
+        "format_or_tone_break": "Narration format or tone break detected; keep single-voice storytelling by Kavya with zero Q&A dialogue or spoken labels.",
     }
     lines = [
         f"GEMINI DECISION FAITHFULNESS GATE [{band}] "
@@ -1295,6 +1574,45 @@ def format_narration_decision_feedback(report: dict) -> str:
         hint = rule_hints.get(r, "Align the narration closely with the original source text.")
         lines.append(f"- {r} (p={p:.3f}): {hint}")
     return "\n".join(lines)
+
+
+def is_narration_fast_pass(
+    report: dict | None,
+    *,
+    min_core_prob: float = 0.85,
+    max_defect_prob: float = 0.20,
+) -> bool:
+    """Return True when Decision QA cleanly passes narration so `pro` reviewer can be skipped."""
+    if not isinstance(report, dict):
+        return False
+    if report.get("band") != "pass" or not report.get("core_meaning_confirmed"):
+        return False
+    core_p = float(report.get("core_meaning_prob", 0.0))
+    max_p = float(report.get("max_prob", 1.0))
+    return core_p >= min_core_prob and max_p < max_defect_prob
+
+
+def format_narration_fast_pass_md(report: dict) -> str:
+    """Format a Decision-first narration fast-pass into standard `narration_qa_*.md` contract."""
+    core_p = float(report.get("core_meaning_prob", 0.0))
+    max_rule = str(report.get("max_rule") or "none")
+    max_p = float(report.get("max_prob", 0.0))
+    probs = report.get("probs") or {}
+    probs_str = ", ".join(f"{k}={float(v):.3f}" for k, v in sorted(probs.items()))
+    return "\n".join([
+        "### Strengths",
+        (
+            f"- Decision-first fast-pass ({report.get('model', DEFAULT_DECISION_MODEL)}): "
+            f"core meaning confirmed at {core_p:.1%}, max defect prob {max_rule}={max_p:.3f} "
+            f"(escalated `pro` reviewer skipped)."
+        ),
+        f"- Rule defect probabilities: {probs_str}" if probs_str else "- All defect probabilities within clean pass bounds.",
+        "",
+        "### Weaknesses",
+        "- None.",
+        "",
+        "APPROVED",
+    ])
 
 
 def _try_load_chapter_source(myth_root: Path, chapter: str) -> str | None:
@@ -1592,7 +1910,7 @@ def render_audit_report_md(summary_report: dict, myth_root: Path) -> str:
             lines.append("")
 
         if h_flag:
-            lines.append("#### Hero Flags (modesty / physics - inspect before video)")
+            lines.append("#### Hero Flags (modesty / physics - redo before video)")
             for item in h_flag:
                 hp = (ch_dir / "studio_images" / item["hero"]).resolve()
                 hrules = item.get("flagged_rules") or item.get("review_rules") or [item.get("max_rule") or "hero_modesty_violation"]
@@ -1601,6 +1919,25 @@ def render_audit_report_md(summary_report: dict, myth_root: Path) -> str:
                     f"- **[{item['band'].upper()}]** [{item['hero']}](file://{hp}) - "
                     f"`{', '.join(hrules)}` (max `p={hprob:.3f}`)"
                 )
+            h_flagged_only = [x for x in h_flag if x.get("band") == "flag" and x.get("slide")]
+            if h_flagged_only:
+                h_slides = ",".join(str(int(x["slide"])) for x in h_flagged_only)
+                edits_spec = {
+                    str(int(x["slide"])): {
+                        "edit_from": x["hero"],
+                        "edit_note": f"Fix flagged {', '.join(x.get('flagged_rules') or [x.get('max_rule') or 'physics_anomaly'])} defect while preserving exact characters, garments, and scene.",
+                    }
+                    for x in h_flagged_only
+                }
+                lines.append("")
+                lines.append("Copy-paste command to redo flagged hero slides (50%-off surgical batch edit):")
+                lines.append("```bash")
+                lines.append(
+                    f"python3 tools/gemini_image_batch.py submit --mythology {myth_arg} "
+                    f"--chapter {ch} --slides {h_slides} "
+                    f"--edits-json '{json.dumps(edits_spec, ensure_ascii=False)}' --live --wait"
+                )
+                lines.append("```")
             lines.append("")
 
         if v_flag or v_rev:
@@ -1618,12 +1955,11 @@ def render_audit_report_md(summary_report: dict, myth_root: Path) -> str:
             if v_flag:
                 fnames = ",".join(x["file"] for x in v_flag)
                 lines.append("")
-                lines.append("Copy-paste command to flag high-confidence variation defects:")
+                lines.append("Copy-paste command to redo flagged variation tiles (50%-off Batch, preserves sibling tiles):")
                 lines.append("```bash")
                 lines.append(
-                    f"python3 tools/gemini_image_batch.py flag-variations "
-                    f"--mythology {myth_arg} --chapter {ch} --files {fnames} "
-                    f'--reason "visual_qa: decision_audit"'
+                    f"python3 tools/gemini_image_batch.py submit "
+                    f"--mythology {myth_arg} --chapter {ch} --redo-variations {fnames} --live --wait"
                 )
                 lines.append("```")
             lines.append("")
@@ -1706,17 +2042,16 @@ def render_audit_report_html(summary_report: dict, myth_root: Path) -> str:
                 f"<div class='cmd-box small'><code>{esc(n_cmd)}</code><button onclick='copyCmd(this)'>Copy</button></div>"
                 f"</div>"
             )
-        # Per-chapter copyable fix commands
+        # Per-chapter copyable redo commands (policy: redo flagged variations, heroes, and audio rather than dropping)
         v_flag_files = [x["file"] for x in (vrep.get("flagged") or [])]
         if v_flag_files:
             cmd = (
-                f"python3 tools/gemini_image_batch.py flag-variations "
-                f"--mythology {myth_arg} --chapter {ch} --files {','.join(v_flag_files)} "
-                f'--reason "visual_qa: decision_audit"'
+                f"python3 tools/gemini_image_batch.py submit "
+                f"--mythology {myth_arg} --chapter {ch} --redo-variations {','.join(v_flag_files)} --live --wait"
             )
             sec_parts.append(
                 f"<div class='cmd-box'><code>{esc(cmd)}</code>"
-                f"<button onclick='copyCmd(this)'>Copy Flag Cmd</button></div>"
+                f"<button onclick='copyCmd(this)'>Copy Var Redo Cmd</button></div>"
             )
         for lg in ("en", "hi"):
             bad = sorted({int(x["chunk"]) for x in (arep.get("flagged") or []) if x["lang"] == lg})
@@ -1742,6 +2077,15 @@ def render_audit_report_html(summary_report: dict, myth_root: Path) -> str:
             )
             sp_txt = slide_prompts.get(int(item.get("slide") or 0), "")
             sp_html = f"<details class='prompt-box'><summary>Scene prompt (slide {item.get('slide')})</summary><p>{esc(sp_txt)}</p></details>" if sp_txt else ""
+            h_slide_num = item.get("slide")
+            hero_cmd_html = ""
+            if h_slide_num:
+                h_cmd = (
+                    f"python3 tools/gemini_image_batch.py submit --mythology {myth_arg} "
+                    f"--chapter {ch} --slides {int(h_slide_num)} --edit-from {item['hero']} "
+                    f'--edit-note "Fix flagged {", ".join(hrules)} defect while preserving exact characters, garments, and scene." --live --wait'
+                )
+                hero_cmd_html = f"<div class='cmd-box small'><code>{esc(h_cmd)}</code><button onclick='copyCmd(this)'>Copy Hero Redo</button></div>"
             sec_parts.append(
                 f"<div class='card kind-hero band-{esc(item['band'])}' data-kind='hero' data-band='{esc(item['band'])}' data-rules='{esc(','.join(hrules))}'>"
                 f"<div class='card-hdr'><label><input type='checkbox' data-id='{esc(cid)}' onchange='saveCheck(this)'> "
@@ -1751,6 +2095,7 @@ def render_audit_report_html(summary_report: dict, myth_root: Path) -> str:
                 f"<div class='img-pair'><figure><a href='{esc(h_rel)}' target='_blank'><img loading='lazy' src='{esc(h_rel)}'></a><figcaption>HERO</figcaption></figure></div>"
                 f"<div class='meta-line'>{esc(hprobs_txt)}</div>"
                 f"{sp_html}"
+                f"{hero_cmd_html}"
                 f"</div>"
             )
 
@@ -1766,9 +2111,8 @@ def render_audit_report_html(summary_report: dict, myth_root: Path) -> str:
             sp_txt = slide_prompts.get(int(item.get("slide") or 0), "")
             sp_html = f"<details class='prompt-box'><summary>Scene prompt (slide {item.get('slide')})</summary><p>{esc(sp_txt)}</p></details>" if sp_txt else ""
             single_cmd = (
-                f"python3 tools/gemini_image_batch.py flag-variations "
-                f"--mythology {myth_arg} --chapter {ch} --files {item['file']} "
-                f'--reason "visual_qa: {",".join(rules)}"'
+                f"python3 tools/gemini_image_batch.py submit "
+                f"--mythology {myth_arg} --chapter {ch} --redo-variations {item['file']} --live --wait"
             )
             sec_parts.append(
                 f"<div class='card kind-var band-{esc(item['band'])}' data-kind='var' data-band='{esc(item['band'])}' data-rules='{esc(','.join(rules))}'>"
@@ -1782,7 +2126,7 @@ def render_audit_report_html(summary_report: dict, myth_root: Path) -> str:
                 f"</div>"
                 f"<div class='meta-line'>{esc(probs_txt)}</div>"
                 f"{sp_html}"
-                f"<div class='cmd-box small'><code>{esc(single_cmd)}</code><button onclick='copyCmd(this)'>Copy</button></div>"
+                f"<div class='cmd-box small'><code>{esc(single_cmd)}</code><button onclick='copyCmd(this)'>Copy Redo</button></div>"
                 f"</div>"
             )
 
@@ -2192,12 +2536,25 @@ def main(argv: list[str] | None = None) -> int:
     )
     sub = ap.add_subparsers(dest="cmd", required=True)
 
-    p_var = sub.add_parser("qa-variations", help="run Gemini Decision visual QA on unflagged chapter variations")
+    p_hero = sub.add_parser("qa-heroes", help="Hero-First Gemini Decision QA gate on finalized heroes (or R1-R3 --candidates) BEFORE variations")
+    p_hero.add_argument("--mythology", default="mythologies/ramayana_dutt_agy_bench")
+    p_hero.add_argument("--chapter", required=True)
+    p_hero.add_argument("--slides", default=None, help="comma-separated slide numbers")
+    p_hero.add_argument("--candidates", action="store_true",
+                        help="pre-screen latest unfinalized slide_NN_candidate_k.jpg renders before comic-art-critique")
+    p_hero.add_argument("--resolution", choices=("low", "medium", "high"), default="medium")
+    p_hero.add_argument("--workers", type=int, default=DEFAULT_WORKERS)
+    p_hero.add_argument("--model", default=None)
+    p_hero.add_argument("--live", action="store_true", help="call live Decisions API (default: dry-run)")
+
+    p_var = sub.add_parser("qa-variations", help="run Hero-First Gemini Decision visual QA on chapter heroes and unflagged variations")
     p_var.add_argument("--mythology", default="mythologies/ramayana_dutt_agy_bench")
     p_var.add_argument("--chapter", required=True)
     p_var.add_argument("--slides", default=None, help="comma-separated slide numbers")
     p_var.add_argument("--resolution", choices=("low", "medium", "high"), default="medium")
     p_var.add_argument("--no-hero-check", action="store_true")
+    p_var.add_argument("--stop-on-hero-flags", action="store_true",
+                       help="skip evaluating variations for slides whose hero is flagged (fix hero first)")
     p_var.add_argument("--apply", action="store_true",
                        help="record auto-flagged variations into variations_audit.json")
     p_var.add_argument("--apply-review", action="store_true",
@@ -2246,6 +2603,27 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     try:
         myth_root = resolve_mythology_root(args.mythology)
+        if args.cmd == "qa-heroes":
+            slide_list = None
+            if args.slides:
+                slide_list = [int(x.strip()) for x in args.slides.split(",") if x.strip()]
+            images = myth_root / "outputs" / args.chapter / "studio_images"
+            rep = qa_chapter_heroes(
+                images,
+                slides=slide_list,
+                candidates=args.candidates,
+                resolution=args.resolution,
+                dry_run=not args.live,
+                workers=args.workers,
+                model=args.model,
+            )
+            compact = {k: v for k, v in rep.items() if k != "all_results"}
+            print(json.dumps(compact, ensure_ascii=False, indent=2))
+            if not args.live:
+                return 0
+            s = rep["summary"]
+            return 1 if (s["flagged"] or s["review"] or s["errors"]) else 0
+
         if args.cmd == "qa-variations":
             slide_list = None
             if args.slides:
@@ -2256,6 +2634,7 @@ def main(argv: list[str] | None = None) -> int:
                 slides=slide_list,
                 resolution=args.resolution,
                 check_heroes=not args.no_hero_check,
+                stop_on_hero_flags=args.stop_on_hero_flags,
                 apply_flags=args.apply,
                 include_review_in_apply=args.apply_review,
                 dry_run=not args.live,

@@ -43,6 +43,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import re
 import json
 import os
 import sys
@@ -308,12 +309,30 @@ def batch_responses_file(job: dict) -> str | None:
 
 # --- Target resolution, round tracking & JSONL plan builder -------------------
 def _target_key(kind: str, slide, sheet_ref, grid_index: int | None = None) -> tuple[str, str]:
+    if kind == "variation_tile" and slide is not None:
+        v = int(grid_index or sheet_ref or 1)
+        return ("variation_tile", f"{int(slide)}:v{v:02d}")
     if kind == "variation_grid" and slide is not None:
         g = int(grid_index or sheet_ref or 1)
         return ("variation_grid", f"{int(slide)}:g{g}")
     if kind == "panel" and slide is not None:
         return ("panel", str(int(slide)))
     return ("sheet", str(sheet_ref or ""))
+
+
+def variation_tile_filename(slide: int, var_index: int) -> str:
+    return f"slide_{int(slide):02d}_var_{int(var_index):02d}.jpg"
+
+
+def parse_variation_filename(filename: str) -> tuple[int, int]:
+    """Parse `slide_NN_var_XX.jpg` -> `(slide_num, var_index)`."""
+    m = re.fullmatch(r"slide_(\d+)_var_(\d+)\.(?:jpg|jpeg|png|webp)", Path(str(filename).strip()).name)
+    if not m:
+        raise ValueError(f"invalid variation filename {filename!r} (expected slide_NN_var_XX.jpg)")
+    snum, vidx = int(m.group(1)), int(m.group(2))
+    if snum < 1 or vidx < 1 or vidx > 16:
+        raise ValueError(f"variation filename out of range: {filename!r}")
+    return snum, vidx
 
 
 def variation_grid_filename(slide: int, grid_index: int) -> str:
@@ -381,6 +400,72 @@ def detect_grid_dividers(grid_path: Path) -> dict:
     }
 
 
+def _has_interior_divider_seam(px, w: int, h: int) -> bool:
+    """Detect a sharp edge-to-edge interior solid-black comic gutter/divider bar ($0).
+
+    Calibrated across 2,648 production variation slices (0% false positives):
+    requires a contiguous near-black band (>=6px on full-res slices, <=3% of axis)
+    spanning >=98% of the full edge-to-edge image axis (mean < 12, p98 < 22) with
+    clearly brighter artwork (>=55 lum) on BOTH immediate flanks, so comic wall/pillar
+    ink strokes (<=5px) and dark night scenes do not trip it.
+    """
+    if w < 120 or h < 80:
+        return False
+
+    def _scan_axis(length: int, span: int, get_px) -> bool:
+        lo = max(12, length // 12)
+        hi = min(length - 13, 11 * length // 12)
+        if hi <= lo:
+            return False
+        step = max(1, span // 80)
+        samples = list(range(0, span, step))
+        if samples[-1] != span - 1:
+            samples.append(span - 1)
+        if len(samples) < 12:
+            return False
+        p98_idx = max(0, int(len(samples) * 0.98) - 1)
+
+        dark_mask = [False] * length
+        means: dict[int, float] = {}
+        for i in range(lo, hi + 1):
+            vals = sorted(get_px(i, s) for s in samples)
+            m = sum(vals) / len(vals)
+            means[i] = m
+            if m < 12.0 and vals[p98_idx] < 22:
+                dark_mask[i] = True
+
+        min_band = max(6, int(length * 0.0045)) if length >= 600 else 4
+        max_band = max(18, int(length * 0.03))
+        i = lo
+        while i <= hi:
+            if not dark_mask[i]:
+                i += 1
+                continue
+            j = i
+            while j <= hi and dark_mask[j]:
+                j += 1
+            band_w = j - i
+            if min_band <= band_w <= max_band:
+                left_x = max(0, i - 8)
+                right_x = min(length - 1, j + 7)
+                l_mean = means.get(left_x)
+                if l_mean is None:
+                    l_mean = sum(get_px(left_x, s) for s in samples) / len(samples)
+                r_mean = means.get(right_x)
+                if r_mean is None:
+                    r_mean = sum(get_px(right_x, s) for s in samples) / len(samples)
+                if l_mean >= 55.0 and r_mean >= 55.0:
+                    return True
+            i = j
+        return False
+
+    if _scan_axis(w, h, lambda x, y: px[x, y]):
+        return True
+    if _scan_axis(h, w, lambda y, x: px[x, y]):
+        return True
+    return False
+
+
 def _check_variation_geometry(
     path: Path,
     *,
@@ -389,7 +474,7 @@ def _check_variation_geometry(
     dark_lum: float = VARIATION_DARK_EDGE_LUM,
     dark_px: int = VARIATION_DARK_EDGE_PX,
 ) -> list[str]:
-    """Run deterministic $0 geometry/border checks on one sliced variation panel."""
+    """Run deterministic $0 geometry/border/divider-seam checks on one sliced variation panel."""
     from PIL import Image
 
     issues: list[str] = []
@@ -412,6 +497,8 @@ def _check_variation_geometry(
             rgt_dark = all(sum(px[w - 1 - k, y] for y in ys) / len(ys) < dark_lum for k in range(n_check))
             if top_dark or bot_dark or lft_dark or rgt_dark:
                 issues.append("dark_border")
+        if _has_interior_divider_seam(px, w, h):
+            issues.append("interior_divider")
     return issues
 
 
@@ -494,6 +581,76 @@ def slice_grid_2x2(
                 "divider_ok": divider_ok,
             })
         return out
+
+
+def build_variation_tile_prompt(
+    slide_entry: dict,
+    var_index: int,
+    *,
+    defect_rules: list[str] | None = None,
+    extra: str = "",
+) -> str:
+    """Build a single-tile 16:9 variation redo prompt anchored to a finalized hero slide.
+
+    Replaces ONE flagged `slide_NN_var_XX.jpg` without touching sibling tiles in the same 2x2 grid.
+    """
+    title = str(slide_entry.get("title") or f"Slide {slide_entry.get('slide', '')}").strip()
+    location = str(slide_entry.get("location") or "").strip()
+    chars = [
+        str(sub.get("name") or sub.get("ref") or "").strip()
+        for sub in slide_entry.get("subjects") or []
+        if sub.get("kind") != "scene" and (sub.get("name") or sub.get("ref"))
+    ]
+    base_desc = str(slide_entry.get("muse_prompt") or "").strip()
+    if len(base_desc) > 520:
+        base_desc = base_desc[:517].rsplit(" ", 1)[0] + "..."
+
+    c1 = chars[0] if chars else "the main subject"
+    c2 = chars[1] if len(chars) >= 2 else c1
+    slot_roles = {
+        1: f"Tight head-and-shoulders close-up angled 35-45 degrees off the hero axis on {c1} (face, crown/hair, shoulders filling >=55% of frame height).",
+        2: (
+            f"Tight over-the-shoulder medium close-up past one character's shoulder framing {c2} chest-up in sharp focus."
+            if len(chars) >= 2
+            else f"Tight 90-degree pure side-profile chest-up close-up of {c1} facing left or right across the frame."
+        ),
+        3: (
+            f"Opposite-side counter-angle close-up rotated 55-70 degrees placing {c2} on the opposite third facing across the frame."
+            if len(chars) >= 2
+            else f"Tight three-quarter medium close-up of {c1} from the opposite side showing expression, gesture, and lateral architectural/landscape depth."
+        ),
+        4: "Tight macro detail insert focused on hands, ceremonial gesture, sacred prop, weapon grip, scroll, or setting motif (>=65% of frame; strictly NO objectifying female chest/cleavage/midriff/hip/lap crop).",
+        5: f"Close heroic low-angle medium shot angled 25-35 degrees upward at {c1} (and staged companions if nearby) with vaulted architecture or sky rising overhead.",
+        6: "Steep 50-degree overhead high-corner crane shot looking diagonally down across the staged character(s) and floor/ground geometry.",
+        7: f"90-degree lateral medium shot of the staged character(s) in crisp side-profile interaction across the scene.",
+        8: "Tight atmospheric environmental B-roll angle or alternate dramatic perspective matching the exact setting, palette, and lighting (never an empty wide clone with staged characters erased).",
+    }
+    role_desc = slot_roles.get(int(var_index), "Distinct cinematic multi-angle camera shot of the exact same hero moment.")
+
+    rule_fixes = {
+        "physics_anomaly": "Ensure strict physical and spatial coherence: every hand, wrist, arm, and weapon MUST visibly attach to its own rightful owner's body; ZERO detached/dangling limbs, ZERO objects clipping through walls/bodies, ZERO unsupported floating mundane objects.",
+        "anatomy_or_prop": "Ensure clean human anatomy (exact 2 arms, 5 fingers per hand unless the hero depicts a multi-armed deity) and preserve the HERO's exact signature props without swapping or floating weapons.",
+        "character_drift": "Lock 100% character identity, gender, age, facial hair, skin tone, garment colors, and headgear (e.g., bare-headed vs crowned) to the HERO MASTER REFERENCE; do not duplicate or erase staged characters.",
+        "broken_grid": "Render ONE single full-bleed 16:9 widescreen image filling edge-to-edge with ZERO black divider bars, ZERO black borders, and ZERO adjacent panel slivers.",
+        "text_leak": "Render ZERO visible text, letters, numbers, captions, watermarks, or speech bubbles anywhere in the frame.",
+        "modesty_or_body_crop": "Keep all attire modest, culturally respectful, and fully consistent with the HERO; zero nudity, wardrobe malfunctions, or objectifying crops.",
+    }
+    fix_lines = [rule_fixes[r] for r in (defect_rules or []) if r in rule_fixes]
+    cast_line = f"Staged characters: {', '.join(chars)}." if chars else "Architectural/environmental scene."
+    loc_line = f" Location: {location}." if location else ""
+
+    parts = [
+        f"Using the attached finalized hero illustration for '{title}'{loc_line} ({cast_line}) as the locked 3D scene master reference"
+        + (f" - scene summary: {base_desc}" if base_desc else "")
+        + f", generate ONE single full-bleed 16:9 widescreen camera-angle variation (slot {int(var_index):02d}):",
+        f"CAMERA ANGLE: {role_desc}",
+        "HARD STYLE & CONTINUITY LOCK: Match the exact classical Indian graphic-novel ink linework, warm color palette, lighting, costumes, crowns/hair, and setting of the HERO MASTER REFERENCE. Single full-bleed 16:9 image ONLY (NOT a 2x2 grid, NO black divider bars, NO borders, STRICTLY NO text, letters, labels, or watermarks).",
+    ]
+    if fix_lines:
+        parts.append("MANDATORY DEFECT REPAIRS:\n- " + "\n- ".join(fix_lines))
+    if extra and extra.strip():
+        parts.append(f"Additional direction: {extra.strip()}")
+    return "\n\n".join(parts)
 
 
 def build_variation_grid_prompt(
@@ -1252,7 +1409,10 @@ def count_paid_rounds(images: Path) -> dict[tuple[str, str], int]:
             if it.get("key") in failed_keys:
                 continue
             tk = _target_key(
-                it.get("kind", "panel"), it.get("slide"), it.get("sheet_ref"), it.get("grid_index")
+                it.get("kind", "panel"),
+                it.get("slide"),
+                it.get("sheet_ref"),
+                it.get("var_index") or it.get("grid_index"),
             )
             if tk[1]:
                 seen_in_batch.add(tk)
@@ -1284,7 +1444,10 @@ def last_rendered_prompts(images: Path) -> dict[tuple[str, str], str]:
             if not isinstance(it, dict) or it.get("key") in failed_keys:
                 continue
             tk = _target_key(
-                it.get("kind", "panel"), it.get("slide"), it.get("sheet_ref"), it.get("grid_index")
+                it.get("kind", "panel"),
+                it.get("slide"),
+                it.get("sheet_ref"),
+                it.get("var_index") or it.get("grid_index"),
             )
             if tk[1] and it.get("prompt"):
                 last[tk] = str(it["prompt"])
@@ -1335,13 +1498,17 @@ def resolve_batch_targets(
     variations_missing: bool = False,
     variations_all: bool = False,
     variations_under: int | None = None,
+    redo_variations: str | None = None,
+    variations_redo_flagged: bool = False,
     variation_grids: int = DEFAULT_VARIATION_GRIDS,
 ) -> list[dict]:
     """Resolve CLI target selectors into studio target dicts.
 
     When `variations`, `variations_missing`, `variations_all`, or `variations_under`
-    is set, returns `{"kind": "variation_grid", "slide": N, "grid_index": g}` items
-    (default 2 grids per slide = 8 sliced angle variations + 1 hero = 9 images/slide).
+    is set, returns `{"kind": "variation_grid", "slide": N, "grid_index": g}` items.
+    When `redo_variations` or `variations_redo_flagged` is set, returns single-tile
+    `{"kind": "variation_tile", "slide": N, "var_index": k, "file": ..., "defect_rules": [...]}`
+    items so flagged variations are redone in place without touching sibling tiles.
     """
     if variation_grids < 1 or variation_grids > 4:
         raise ValueError(f"--variation-grids must be 1..4 (got {variation_grids})")
@@ -1350,9 +1517,13 @@ def resolve_batch_targets(
             f"--variations-under must be 1..{variation_grids * 4} (got {variations_under})"
         )
 
-    if variations and (variations_missing or variations_all or variations_under is not None):
+    if variations and (
+        variations_missing or variations_all or variations_under is not None
+        or redo_variations or variations_redo_flagged
+    ):
         raise ValueError(
-            "do not combine --variations with --variations-missing / --variations-all / --variations-under"
+            "do not combine --variations with --variations-missing / --variations-all / "
+            "--variations-under / --redo-variations / --variations-redo-flagged"
         )
     if variations and (sheets or sheets_missing or slides_missing):
         raise ValueError("--variations can only be combined with --slides or --all-slides")
@@ -1370,15 +1541,61 @@ def resolve_batch_targets(
             variations_missing,
             variations_all,
             variations_under is not None,
+            redo_variations,
+            variations_redo_flagged,
         )
     )
     if base_modes != 1:
         raise ValueError(
             "pass exactly one of --sheets, --sheets-missing, --slides, "
             "--all-slides, --slides-missing, --variations-missing, --variations-all, "
-            "or --variations-under"
+            "--variations-under, --redo-variations, or --variations-redo-flagged"
         )
     b = bundle_mod.chapter_bundle(outputs, chapter)
+    if redo_variations or variations_redo_flagged:
+        images = ig.images_dir(outputs, chapter)
+        qa_path = images / "variations_decision_qa.json"
+        rules_by_file: dict[str, list[str]] = {}
+        flagged_files_from_qa: list[str] = []
+        if qa_path.is_file():
+            try:
+                qad = json.loads(qa_path.read_text(encoding="utf-8"))
+                for rec in (qad.get("flagged") or []) if isinstance(qad, dict) else []:
+                    fn = str(rec.get("file") or "").strip()
+                    if fn:
+                        flagged_files_from_qa.append(fn)
+                        rules_by_file[fn] = list(rec.get("flagged_rules") or ([rec["max_rule"]] if rec.get("max_rule") else []))
+                for rec in (qad.get("review") or []) if isinstance(qad, dict) else []:
+                    fn = str(rec.get("file") or "").strip()
+                    if fn and fn not in rules_by_file:
+                        rules_by_file[fn] = list(rec.get("review_rules") or ([rec["max_rule"]] if rec.get("max_rule") else []))
+            except (json.JSONDecodeError, OSError):
+                pass
+        if variations_redo_flagged:
+            if not qa_path.is_file():
+                raise ValueError(
+                    f"missing {qa_path.name}; run `qa-variations --chapter {chapter} --live` first"
+                )
+            chosen_files = flagged_files_from_qa
+        else:
+            chosen_files = [x.strip() for x in str(redo_variations).split(",") if x.strip()]
+        seen_tiles: set[tuple[int, int]] = set()
+        out_tiles: list[dict] = []
+        for fn in chosen_files:
+            snum, vidx = parse_variation_filename(fn)
+            if (snum, vidx) in seen_tiles:
+                continue
+            seen_tiles.add((snum, vidx))
+            canon = variation_tile_filename(snum, vidx)
+            out_tiles.append({
+                "kind": "variation_tile",
+                "slide": snum,
+                "var_index": vidx,
+                "file": canon,
+                "defect_rules": rules_by_file.get(canon, []),
+            })
+        out_tiles.sort(key=lambda t: (t["slide"], t["var_index"]))
+        return out_tiles
     if variations_missing or variations_all or variations or variations_under is not None:
         images = ig.images_dir(outputs, chapter)
         if slides:
@@ -1636,6 +1853,64 @@ def build_batch_plan(
     unique_refs: dict[str, Path] = {}
 
     for target in targets:
+        if target.get("kind") == "variation_tile":
+            snum = int(target["slide"])
+            vidx = int(target.get("var_index") or 1)
+            s_entry = slides_by_num.get(snum)
+            if not s_entry:
+                fatals.append(f"Slide {snum}: not found in chapter bundle")
+                continue
+            hero_path = ig.panel_final(images, snum)
+            if hero_path is None or not hero_path.is_file():
+                fatals.append(
+                    f"Slide {snum} var {vidx:02d}: missing finalized hero "
+                    f"slide_{snum:02d}_final.jpg (finalize hero slide first)"
+                )
+                continue
+            hero_resolved = hero_path.resolve()
+            tk = _target_key("variation_tile", snum, None, vidx)
+            spent = paid_rounds.get(tk, 0)
+            if max_rounds and max_rounds > 0 and spent >= max_rounds:
+                fatals.append(
+                    f"Slide {snum} var {vidx:02d}: already spent {spent}/{max_rounds} "
+                    "paid rounds (pass --max-rounds 0 to override)"
+                )
+                continue
+            next_round = spent + 1
+            defect_rules = list(target.get("defect_rules") or [])
+            sent_text = build_variation_tile_prompt(
+                s_entry,
+                vidx,
+                defect_rules=defect_rules,
+                extra=extra,
+            )
+            unique_refs[str(hero_resolved)] = hero_resolved
+            dest_file = variation_tile_filename(snum, vidx)
+            req_key = f"slide_{snum:02d}_var_{vidx:02d}"
+            items.append({
+                "key": req_key,
+                "kind": "variation_tile",
+                "label": f"Slide {snum} (Var {vidx:02d} Redo)",
+                "slide": snum,
+                "sheet_ref": None,
+                "var_index": vidx,
+                "defect_rules": defect_rules,
+                "aspect": "16:9",
+                "model": model,
+                "image_size": image_size,
+                "dest_file": dest_file,
+                "candidate_index": vidx,
+                "round": next_round,
+                "prompt": sent_text,
+                "file_override": "",
+                "refs": [],
+                "ref_kinds": {},
+                "edit_from": str(hero_resolved),
+                "edit_from_name": hero_resolved.name,
+                "edit_base_label": VARIATION_HERO_LABEL,
+            })
+            continue
+
         if target.get("kind") == "variation_grid":
             snum = int(target["slide"])
             gidx = int(target.get("grid_index") or 1)
@@ -1964,7 +2239,7 @@ def save_batch_results(
                     "error": f"grid saved to {dest.name} but slicing failed: {exc}",
                 })
         saved.append(saved_row)
-        if meta.get("kind") in ("panel", "variation_grid") and meta.get("slide") is not None:
+        if meta.get("kind") in ("panel", "variation_grid", "variation_tile") and meta.get("slide") is not None:
             ref_names = [n for n, _ in meta.get("refs") or []]
             log_rec = {
                 "at": time.time(),
@@ -1985,6 +2260,8 @@ def save_batch_results(
             }
             if meta.get("grid_index") is not None:
                 log_rec["grid_index"] = int(meta["grid_index"])
+            if meta.get("var_index") is not None:
+                log_rec["var_index"] = int(meta["var_index"])
             if saved_row.get("sliced_files"):
                 log_rec["sliced_files"] = saved_row["sliced_files"]
             if meta.get("edit_from"):
@@ -1999,9 +2276,29 @@ def save_batch_results(
         for it in (entry.get("items") or [])
         if it.get("kind") == "variation_grid" and it.get("slide") is not None
     })
-    if sliced_slides and any(s.get("sliced_files") for s in saved):
+    redone_tile_files = [
+        s["file"]
+        for s in saved
+        if any(
+            it.get("key") == s.get("key") and it.get("kind") == "variation_tile"
+            for it in (entry.get("items") or [])
+        )
+    ]
+    redone_tile_slides = sorted({
+        int(it["slide"])
+        for it in (entry.get("items") or [])
+        if it.get("kind") == "variation_tile" and it.get("slide") is not None
+    })
+    if redone_tile_files:
+        # Clear stale visual_qa flags on redone tiles so fresh tiles enter audit cleanly.
+        try:
+            flag_variations(Path(images), redone_tile_files, clear=True)
+        except ValueError:
+            pass
+    audit_slides = sorted(set(sliced_slides if any(s.get("sliced_files") for s in saved) else []) | set(redone_tile_slides if redone_tile_files else []))
+    if audit_slides:
         out["variation_audit"] = audit_chapter_variations(
-            Path(images), slides=sliced_slides, write_report=True
+            Path(images), slides=audit_slides, write_report=True
         )
     return out
 
@@ -2172,6 +2469,8 @@ def cmd_submit(args) -> int:
             variations_missing=args.variations_missing,
             variations_all=args.variations_all,
             variations_under=args.variations_under,
+            redo_variations=args.redo_variations,
+            variations_redo_flagged=args.variations_redo_flagged,
             variation_grids=args.variation_grids,
         )
     except ValueError as e:
@@ -2183,9 +2482,10 @@ def cmd_submit(args) -> int:
         return 0
 
     is_variation_mode = targets[0].get("kind") == "variation_grid"
-    if is_variation_mode and (args.edit_from or args.edit_note or args.edits_json):
+    is_variation_tile_mode = targets[0].get("kind") == "variation_tile"
+    if (is_variation_mode or is_variation_tile_mode) and (args.edit_from or args.edit_note or args.edits_json):
         print(
-            "bad invocation: variation grid mode cannot be combined with "
+            "bad invocation: variation mode cannot be combined with "
             "--edit-from / --edit-note / --edits-json",
             file=sys.stderr,
         )
@@ -2227,7 +2527,7 @@ def cmd_submit(args) -> int:
     else:
         image_size = ig.gemini_image_size(args.image_size)
     images = ig.images_dir(outputs, args.chapter)
-    use_smart_count = bool(args.smart_count and args.count is None and not is_variation_mode)
+    use_smart_count = bool(args.smart_count and args.count is None and not is_variation_mode and not is_variation_tile_mode)
     if args.count is not None:
         count = args.count
     elif targets[0]["kind"] == "sheet":
@@ -2530,8 +2830,49 @@ def cmd_flag_variations(args) -> int:
     return 0
 
 
+def cmd_qa_heroes(args) -> int:
+    """Run Hero-First Gemini Decision (`gemini-decision-2`) QA on heroes BEFORE variations."""
+    import gemini_decision as gd
+
+    try:
+        _, outputs = server_mod.resolve_mythology(args.mythology)
+    except ValueError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    images = ig.images_dir(outputs, args.chapter)
+    slide_list = None
+    if args.slides:
+        try:
+            slide_list = [int(x.strip()) for x in args.slides.split(",") if x.strip()]
+        except ValueError:
+            print(f"bad --slides: {args.slides}", file=sys.stderr)
+            return 2
+    try:
+        rep = gd.qa_chapter_heroes(
+            images,
+            slides=slide_list,
+            candidates=args.candidates,
+            resolution=args.resolution,
+            dry_run=not args.live,
+            workers=args.workers,
+            model=args.model,
+        )
+    except (ValueError, FileNotFoundError, gd.DecisionKeyMissing) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    except gd.DecisionAPIError as e:
+        print(f"api error: {e}", file=sys.stderr)
+        return 1
+    compact = {k: v for k, v in rep.items() if k != "all_results"}
+    print(json.dumps(compact, ensure_ascii=False, indent=2))
+    if not args.live:
+        return 0
+    s = rep["summary"]
+    return 1 if (s["flagged"] or s["review"] or s["errors"]) else 0
+
+
 def cmd_qa_variations(args) -> int:
-    """Run Gemini Decision (`gemini-decision-2`) visual QA on unflagged variations."""
+    """Run Hero-First Gemini Decision (`gemini-decision-2`) visual QA on heroes and unflagged variations."""
     import gemini_decision as gd
 
     try:
@@ -2553,6 +2894,7 @@ def cmd_qa_variations(args) -> int:
             slides=slide_list,
             resolution=args.resolution,
             check_heroes=not args.no_hero_check,
+            stop_on_hero_flags=args.stop_on_hero_flags,
             apply_flags=args.apply,
             include_review_in_apply=args.apply_review,
             dry_run=not args.live,
@@ -2597,6 +2939,10 @@ def main(argv=None) -> int:
                        help="all finalized slides: submit 2x2 variation grids even if slices already exist")
     p_sub.add_argument("--variations-under", type=int, default=None, metavar="N",
                        help="rescue low-yield finalized slides with <N kept variations in variations_audit.json (re-submits only weak grids with <3 kept slices)")
+    p_sub.add_argument("--redo-variations", default=None, metavar="FILES",
+                       help="comma-separated variation filenames (e.g. slide_04_var_02.jpg,slide_12_var_04.jpg) to redo as single 1K 16:9 tiles without overwriting sibling tiles")
+    p_sub.add_argument("--variations-redo-flagged", action="store_true",
+                       help="redo every variation tile flagged in studio_images/variations_decision_qa.json as a single 1K 16:9 tile (preserves sibling tiles)")
     p_sub.add_argument("--variation-grids", type=int, default=DEFAULT_VARIATION_GRIDS,
                        help=f"number of 2x2 grids per slide in variation mode (default: {DEFAULT_VARIATION_GRIDS} -> {1 + DEFAULT_VARIATION_GRIDS * 4} images/slide)")
     p_sub.add_argument("--variations-json", default=None,
@@ -2669,13 +3015,27 @@ def main(argv=None) -> int:
     p_fl.add_argument("--reason", default="visual_qa", help="short defect reason recorded in variations_audit.json")
     p_fl.add_argument("--clear", action="store_true", help="clear visual_qa flag(s) instead of adding")
 
-    p_qa = sub.add_parser("qa-variations", help="run Gemini Decision (gemini-decision-2) visual QA on unflagged variations (default: dry-run)")
+    p_qh = sub.add_parser("qa-heroes", help="Hero-First Gemini Decision QA gate on finalized heroes (or --candidates before critique)")
+    p_qh.add_argument("--mythology", default="mythologies/ramayana_dutt")
+    p_qh.add_argument("--chapter", required=True)
+    p_qh.add_argument("--slides", default=None, help="optional comma-separated slide numbers")
+    p_qh.add_argument("--candidates", action="store_true",
+                      help="pre-screen latest unfinalized slide_NN_candidate_k.jpg renders before comic-art-critique")
+    p_qh.add_argument("--resolution", choices=("low", "medium", "high"), default="medium",
+                      help="image prefill resolution (default: medium, ~530 tok/img)")
+    p_qh.add_argument("--workers", type=int, default=6, help="parallel request workers (default: 6)")
+    p_qh.add_argument("--model", default=None, help="override Gemini Decision model (default: gemini-decision-2)")
+    p_qh.add_argument("--live", action="store_true", help="call live Decisions API (default: dry-run)")
+
+    p_qa = sub.add_parser("qa-variations", help="run Hero-First Gemini Decision (gemini-decision-2) visual QA on heroes and unflagged variations (default: dry-run)")
     p_qa.add_argument("--mythology", default="mythologies/ramayana_dutt")
     p_qa.add_argument("--chapter", required=True)
     p_qa.add_argument("--slides", default=None, help="optional comma-separated slide numbers")
     p_qa.add_argument("--resolution", choices=("low", "medium", "high"), default="medium",
                       help="image prefill resolution (default: medium, ~530 tok/img)")
-    p_qa.add_argument("--no-hero-check", action="store_true", help="skip hero modesty check")
+    p_qa.add_argument("--no-hero-check", action="store_true", help="skip hero check (use only when qa-heroes already passed)")
+    p_qa.add_argument("--stop-on-hero-flags", action="store_true",
+                      help="skip evaluating variations for slides whose hero is flagged (fix hero first)")
     p_qa.add_argument("--apply", action="store_true",
                       help="auto-record `flag`-band variations into variations_audit.json")
     p_qa.add_argument("--apply-review", action="store_true",
@@ -2697,6 +3057,8 @@ def main(argv=None) -> int:
         return cmd_variation_sheets(args)
     if args.cmd == "flag-variations":
         return cmd_flag_variations(args)
+    if args.cmd == "qa-heroes":
+        return cmd_qa_heroes(args)
     if args.cmd == "qa-variations":
         return cmd_qa_variations(args)
     return cmd_collect(args)

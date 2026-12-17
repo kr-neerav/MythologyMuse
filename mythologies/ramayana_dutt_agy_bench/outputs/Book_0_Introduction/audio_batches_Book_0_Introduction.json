@@ -1,0 +1,43 @@
+[
+  {
+    "batch_name": "batches/1m2172t80y1ag2ow64habag25ozn2ac854x2",
+    "chapter": "Book_0_Introduction",
+    "model": "gemini-3.8-flash-tts",
+    "input_file": "files/664eyx69btmr",
+    "state": "BATCH_STATE_SUCCEEDED",
+    "submitted_at": "2026-12-17T00:49:58Z",
+    "collected": true,
+    "items": [
+      {
+        "key": "chunk_005_hi",
+        "index": 5,
+        "lang": "hi",
+        "file": "audio_hi/chunk_005.wav",
+        "chars": 349,
+        "emotion": "happy",
+        "style": "calm, steady mythological storytelling narration, warm and gently joyful",
+        "digest": "aaf63d14f12580a2",
+        "mode": "single-speaker",
+        "model": "gemini-3.8-flash-tts",
+        "voices": null
+      }
+    ],
+    "voice": "Leda",
+    "style": "calm, steady mythological storytelling narration",
+    "emotion_styles": true,
+    "langs": [
+      "hi"
+    ],
+    "min_trail_silence": 0.35,
+    "discussion_voice": "",
+    "discussion_model": "gemini-3.8-flash-tts",
+    "collected_at": "2026-12-17T00:53:05Z",
+    "failed_keys": [],
+    "usage_summary": {
+      "responses_with_usage": 1,
+      "prompt_tokens": 93,
+      "audio_output_tokens": 792,
+      "est_usd": 0.003587
+    }
+  }
+]

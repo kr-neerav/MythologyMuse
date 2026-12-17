@@ -383,6 +383,12 @@ def main(argv=None) -> int:
                     help="reconcile entity_repository.json with all standing PASS entries in sheet_verdicts.json")
     ap.add_argument("--audit-facts", action="store_true",
                     help="audit sheet_verdicts.json facts against entity_repository.json for palette mismatches and missing fact cards ($0)")
+    ap.add_argument("--verify-hero", action="store_true",
+                    help="for --slide, run Gemini Decision hero safety gate (modesty/physics/text/anatomy) BEFORE finalizing")
+    ap.add_argument("--decision-model", default=None,
+                    help="override Gemini Decision model for --verify-hero")
+    ap.add_argument("--force-verify", action="store_true",
+                    help="with --verify-hero, finalize even if Decision flags a defect (records verdict in JSON output)")
     args = ap.parse_args(argv)
 
     try:
@@ -430,8 +436,39 @@ def main(argv=None) -> int:
     if not src.is_file():
         print(f"missing candidate: {src}")
         return 2
+
+    hero_qa_res = None
+    if kind == "panel" and args.verify_hero:
+        import gemini_decision as gd  # lazy import keeps default path zero-overhead
+        try:
+            api_key, base_url, resolved_model = gd.resolve_credentials(model=args.decision_model)
+            prompts_map = gd._load_slide_prompt_map(imgdir)
+            hero_qa_res = gd.evaluate_hero_modesty(
+                src,
+                api_key=api_key,
+                base_url=base_url,
+                model=resolved_model,
+                scene_prompt=prompts_map.get(int(args.slide), ""),
+            )
+            hero_qa_res["slide"] = int(args.slide)
+        except gd.DecisionKeyMissing as e:
+            hero_qa_res = {"skipped": "missing_api_key", "detail": str(e)}
+        except gd.DecisionAPIError as e:
+            hero_qa_res = {"error": str(e)}
+        if isinstance(hero_qa_res, dict) and hero_qa_res.get("band") == "flag" and not args.force_verify:
+            print(json.dumps({
+                "finalized": False,
+                "blocked_by": "hero_decision_qa",
+                "target": {kind: ref},
+                "candidate": src.name,
+                "hero_decision_qa": hero_qa_res,
+            }, ensure_ascii=False))
+            return 1
+
     shutil.copy(src, dst)
     rep = {"target": {kind: ref}, "candidate": src.name, "final": str(dst), "ledger": None}
+    if hero_qa_res is not None:
+        rep["hero_decision_qa"] = hero_qa_res
 
     if kind == "sheet":
         rp_path = Path(outputs) / args.chapter / \

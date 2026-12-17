@@ -82,6 +82,7 @@ PANEL_BATCH = max(1, int(cfg.get("panel_batch", 5)))
 HINDI_BATCH = max(1, int(cfg.get("hindi_batch", 5)))
 FLOW_BATCH = max(1, int(cfg.get("flow_batch", 3)))
 DECISION_NARRATION_QA = bool(cfg.get("decision_narration_qa", True))
+DECISION_NARRATION_FIRST = bool(cfg.get("decision_narration_first", True))
 DECISION_MODEL = str(cfg.get("decision_model") or "").strip() or None
 DECISION_STRICT_REVIEW = bool(cfg.get("decision_strict_review", False))
 STAGES = H.parse_stages(cfg.get("stages", "all"), with_flow_video=WITH_FLOW_VIDEO)
@@ -115,6 +116,7 @@ STATS = {
     "new_entities_designed": 0,
     "prescan_repairs": 0,
     "narration_decision": None,
+    "narration_decision_fast_pass": False,
     "started_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
 }
 
@@ -152,7 +154,7 @@ async def run_agent(prompt_text: str, schema: dict, role: str, tier: str):
 
 
 # ==============================================================================
-# STAGE 1: PODCAST (Narration -> QA A -> Decision Faithfulness -> Reflection -> QA B)
+# STAGE 1: PODCAST (Narration -> Decision Fast-Pass / QA A Escalation -> Reflection -> QA B)
 # ==============================================================================
 def _compact_narration_decision(rep: dict) -> dict:
     return {
@@ -273,6 +275,37 @@ async def run_podcast_phase(
             attempt += 1
             continue
 
+        # Narration Decision-first fast-pass gate: skip `pro` reviewer when clean;
+        # escalate to `pro` (`reviewer.md`) on review/flag/borderline so creator gets
+        # exact segment-level weaknesses instead of generic Decision hints.
+        dec_first = None
+        dec_focus_note = ""
+        if (
+            kind == "narration"
+            and DECISION_NARRATION_QA
+            and DECISION_NARRATION_FIRST
+            and source_content
+        ):
+            dec_first = run_narration_decision_gate(source_content, segs, recap_text)
+            if dec_first is not None:
+                log(
+                    f"[podcast:narration] decision-first gate try {attempt + 1}: "
+                    f"band={dec_first['band']} core_meaning={dec_first['core_meaning_prob']:.3f} "
+                    f"confirmed={dec_first['core_meaning_confirmed']} "
+                    f"max={dec_first['max_rule']}({dec_first['max_prob']:.3f}) "
+                    f"(${dec_first['usage']['est_usd']:.5f})"
+                )
+                if decision_qa.is_narration_fast_pass(dec_first):
+                    STATS["narration_decision_fast_pass"] = True
+                    qa_md = decision_qa.format_narration_fast_pass_md(dec_first)
+                    log(f"[podcast:narration] try {attempt + 1}: {len(segs)} segs -> FAST-PASS APPROVED (pro judge skipped)")
+                    return segs, qa_md, True
+                dec_focus_note = (
+                    "\n\nDECISION PRE-SCREEN FOCUS HINTS (verify carefully against the source text; "
+                    "approve if these are false positives, or cite exact segment weaknesses if real):\n"
+                    + decision_qa.format_narration_decision_feedback(dec_first)
+                )
+
         # Fresh cold-read QA agent on judge tier (`pro` by default)
         role_qa = f"Podcast {kind} QA reviewer (try {attempt + 1})"
         prompt_qa = H.wrap_prompt(
@@ -280,7 +313,8 @@ async def run_podcast_phase(
             phase_hdr
             + user_context
             + "\n\nCANDIDATE:\n"
-            + json.dumps(segs, ensure_ascii=False),
+            + json.dumps(segs, ensure_ascii=False)
+            + dec_focus_note,
             extra_notes=(
                 "Return `{strengths, weaknesses, verdict}` via `finish`. "
                 "`verdict` MUST be 'APPROVED' or 'REJECTED'. On APPROVED, set `weaknesses` to []."
@@ -292,15 +326,18 @@ async def run_podcast_phase(
         log(f"[podcast:{kind}] try {attempt + 1}: {len(segs)} segs -> QA={verdict}")
         if verdict == "APPROVED":
             if kind == "narration" and DECISION_NARRATION_QA and source_content:
-                dec = run_narration_decision_gate(source_content, segs, recap_text)
+                dec = dec_first if dec_first is not None else run_narration_decision_gate(
+                    source_content, segs, recap_text
+                )
                 if dec is not None:
-                    log(
-                        f"[podcast:narration] decision faithfulness try {attempt + 1}: "
-                        f"band={dec['band']} core_meaning={dec['core_meaning_prob']:.3f} "
-                        f"confirmed={dec['core_meaning_confirmed']} "
-                        f"max={dec['max_rule']}({dec['max_prob']:.3f}) "
-                        f"(${dec['usage']['est_usd']:.5f})"
-                    )
+                    if dec_first is None:
+                        log(
+                            f"[podcast:narration] decision faithfulness try {attempt + 1}: "
+                            f"band={dec['band']} core_meaning={dec['core_meaning_prob']:.3f} "
+                            f"confirmed={dec['core_meaning_confirmed']} "
+                            f"max={dec['max_rule']}({dec['max_prob']:.3f}) "
+                            f"(${dec['usage']['est_usd']:.5f})"
+                        )
                     must_retry = dec["band"] == "flag" or (
                         DECISION_STRICT_REVIEW and dec["band"] == "review"
                     )

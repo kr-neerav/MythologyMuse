@@ -1478,7 +1478,7 @@ def main() -> int:
             check("audio budget gate refuses over-budget live runs with no writes",
                   audio.generate(["--mythology", str(_aroot),
                                   "--chapter", "Book_1_X_Chapter_1",
-                                  "--daily-budget", "1"]) == 2
+                                  "--realtime", "--daily-budget", "1"]) == 2
                   and not (_ach / "audio_en").exists())
             _pch = _aroot / "outputs" / "Book_1_X_Chapter_2"
             _pch.mkdir(parents=True, exist_ok=True)
@@ -1494,7 +1494,7 @@ def main() -> int:
             check("audio live run wall-clock paces and maps emotion to style",
                   audio.generate(["--mythology", str(_aroot),
                                   "--chapter", "Book_1_X_Chapter_2",
-                                  "--lang", "en", "--delay-s", "2.5",
+                                  "--lang", "en", "--realtime", "--delay-s", "2.5",
                                   "--daily-budget", "100"]) == 0
                   and _sleeps == [1.5]
                   and len(_seen_styles) == 2
@@ -1506,7 +1506,7 @@ def main() -> int:
             check("audio --lang hi preserves prior --lang en in manifest",
                   audio.generate(["--mythology", str(_aroot),
                                   "--chapter", "Book_1_X_Chapter_2",
-                                  "--lang", "hi", "--delay-s", "0"]) == 0
+                                  "--lang", "hi", "--realtime", "--delay-s", "0"]) == 0
                   and len(_seen_styles) == 2)
             _merged_m = json.loads(
                 (_pch / "audio_manifest_Book_1_X_Chapter_2.json")
@@ -1527,7 +1527,7 @@ def main() -> int:
             check("audio live rerun after dry-run makes 0 calls",
                   audio.generate(["--mythology", str(_aroot),
                                   "--chapter", "Book_1_X_Chapter_2",
-                                  "--lang", "both", "--delay-s", "0"]) == 0
+                                  "--lang", "both", "--realtime", "--delay-s", "0"]) == 0
                   and _seen_styles == [])
             # Surgical --chunks 2 --redo re-synthesizes only chunk 2
             _seen_styles.clear()
@@ -1535,7 +1535,7 @@ def main() -> int:
                   audio.generate(["--mythology", str(_aroot),
                                   "--chapter", "Book_1_X_Chapter_2",
                                   "--lang", "en", "--chunks", "2",
-                                  "--redo", "--delay-s", "0"]) == 0
+                                  "--redo", "--realtime", "--delay-s", "0"]) == 0
                   and len(_seen_styles) == 1)
             # Editing chunk 1 transcript invalidates ONLY chunk 1 via hash
             _seen_styles.clear()
@@ -1546,7 +1546,7 @@ def main() -> int:
             check("audio script edit invalidates only edited chunk",
                   audio.generate(["--mythology", str(_aroot),
                                   "--chapter", "Book_1_X_Chapter_2",
-                                  "--lang", "en", "--delay-s", "0"]) == 0
+                                  "--lang", "en", "--realtime", "--delay-s", "0"]) == 0
                   and len(_seen_styles) == 1)
             # Legacy manifest (no live/hash keys) resumes with 0 calls
             _seen_styles.clear()
@@ -1575,7 +1575,7 @@ def main() -> int:
             check("audio legacy manifest resumes with 0 calls",
                   audio.generate(["--mythology", str(_aroot),
                                   "--chapter", "Book_1_X_Chapter_2",
-                                  "--lang", "both", "--delay-s", "0"]) == 0
+                                  "--lang", "both", "--realtime", "--delay-s", "0"]) == 0
                   and _seen_styles == [])
             # --ignore-budget proceeds over budget
             _sleeps.clear()
@@ -1583,7 +1583,7 @@ def main() -> int:
             check("audio --ignore-budget proceeds over budget",
                   audio.generate(["--mythology", str(_aroot),
                                   "--chapter", "Book_1_X_Chapter_2",
-                                  "--lang", "both", "--delay-s", "0",
+                                  "--lang", "both", "--realtime", "--delay-s", "0",
                                   "--daily-budget", "1", "--redo",
                                   "--ignore-budget"]) == 0
                   and len(_seen_styles) == 4 and _sleeps == [])
@@ -1603,7 +1603,7 @@ def main() -> int:
                 json.dumps(_two_segs), encoding="utf-8")
             _qrc = audio.generate(["--mythology", str(_aroot),
                                    "--chapter", "Book_1_X_Chapter_3",
-                                   "--lang", "both", "--delay-s", "0"])
+                                   "--lang", "both", "--realtime", "--delay-s", "0"])
             _qm = json.loads(
                 (_qch / "audio_manifest_Book_1_X_Chapter_3.json")
                 .read_text(encoding="utf-8"))
@@ -3543,11 +3543,65 @@ def main() -> int:
               and _all_live["totals"]["var_flagged"] == 1
               and _all_live["totals"]["audio_flagged"] == 1
               and Path(_rf["json"]).is_file()
-              and "flag-variations" in _md_txt
+              and "--redo-variations" in _md_txt
               and "--chunks 2 --redo" in _md_txt
               and "<audio controls" in _html_txt
-              and "slide_01_var_04.jpg" in _html_txt,
+              and "slide_01_var_04.jpg" in _html_txt
+              and "cropped midway" in _gd.build_variation_qa_questions("slide_01_var_02.jpg")["broken_grid"]["instructions"]
+              and "sliced in half" not in _gd.build_variation_qa_questions("slide_01_var_02.jpg")["broken_grid"]["instructions"]
+              and "variations" in (_vqa_live.get("redo_commands") or {}),
               (_all_dry, _all_live["totals"], _rf))
+
+        # 10. Redo-first single-variation tile workflow (--redo-variations & --variations-redo-flagged)
+        _t_redo_explicit = _gib_var.resolve_batch_targets(
+            _vout, _vch, redo_variations="slide_01_var_04.jpg"
+        )
+        _t_redo_flagged = _gib_var.resolve_batch_targets(
+            _vout, _vch, variations_redo_flagged=True
+        )
+        _rt_items, _rt_fatals, _rt_refs = _gib_var.build_batch_plan(
+            _vout, _vch, _t_redo_flagged, count=1, model="gemini-nano-banana-3", image_size="1K"
+        )
+        # Verify save_batch_results replaces ONLY var_04, leaves sibling var_01 untouched, and clears stale visual_qa flag
+        import io as _io_redo
+        _sib_before = (_vimgs / "slide_01_var_01.jpg").read_bytes()
+        _new_tile_buf = _io_redo.BytesIO()
+        Image.new("RGB", (640, 360), (20, 120, 190)).save(_new_tile_buf, format="JPEG", quality=92)
+        _rt_entry = {
+            "batch_name": "batches/test-redo-tile",
+            "model": "gemini-nano-banana-3",
+            "image_size": "1K",
+            "items": _rt_items,
+        }
+        _rt_rows = [{
+            "key": _rt_items[0]["key"],
+            "response": {
+                "candidates": [{
+                    "content": {
+                        "parts": [{
+                            "inlineData": {
+                                "mimeType": "image/jpeg",
+                                "data": base64.b64encode(_new_tile_buf.getvalue()).decode("ascii"),
+                            }
+                        }]
+                    }
+                }]
+            },
+        }]
+        _rt_saved = _gib_var.save_batch_results(_vimgs, _rt_entry, jsonl_text=json.dumps(_rt_rows[0]))
+        _audit_after_redo = json.loads((_vimgs / _gib_var.VARIATIONS_AUDIT_FILE).read_text(encoding="utf-8"))
+        _v04_after_redo = next(v for v in _audit_after_redo["slides"]["1"]["variations"] if v["file"] == "slide_01_var_04.jpg")
+        check("redo-variations and variations-redo-flagged build single-tile 1K redo plans, replace only the flagged tile while preserving siblings, and clear stale visual_qa flags",
+              len(_t_redo_explicit) == 1 and _t_redo_explicit[0]["kind"] == "variation_tile"
+              and len(_t_redo_flagged) == 1 and _t_redo_flagged[0]["file"] == "slide_01_var_04.jpg"
+              and _t_redo_flagged[0]["defect_rules"] == ["physics_anomaly"]
+              and not _rt_fatals and len(_rt_items) == 1
+              and _rt_items[0]["dest_file"] == "slide_01_var_04.jpg"
+              and "MANDATORY DEFECT REPAIRS" in _rt_items[0]["prompt"]
+              and len(_rt_saved["saved"]) == 1 and not _rt_saved["errors"]
+              and (_vimgs / "slide_01_var_01.jpg").read_bytes() == _sib_before
+              and _v04_after_redo["status"] != "visual_qa",
+              (_t_redo_explicit, _t_redo_flagged, _rt_fatals, _rt_saved, _v04_after_redo))
 
         # 10. Narration faithfulness decision gate (verify_chapter_narration, feedback, podcast_stage --verify-only, audit-all integration)
         _narr_root = _aud_root.parent / "narr_myth"
@@ -3653,6 +3707,589 @@ def main() -> int:
               and "NARRATION FLAG" in _nhtml
               and "data-kind='narration'" in _nhtml,
               (_nqa_dry, _nqa_pass, _nqa_flag, _ps_vo_rc, _n_all_dry, _n_all_live["totals"]))
+
+        # 11. Hero-First Decision QA (`qa-heroes`, hero-before-variation ordering, `--stop-on-hero-flags`,
+        #     `finalize --verify-hero`, `$0` interior divider seam, Narration Decision-first fast-pass)
+        import finalize as _fin_hf
+        import podcast_stage as _ps_hf
+        _hf_root = _aud_root.parent / "hf_myth"
+        _hf_ch = "Book_1_Bala_Kanda_Chapter_2"
+        _hf_dir = _hf_root / "outputs" / _hf_ch
+        _hf_imgs = _hf_dir / "studio_images"
+        _hf_imgs.mkdir(parents=True, exist_ok=True)
+        (_hf_root / "sources").mkdir(exist_ok=True)
+        (_hf_root / "entities").mkdir(exist_ok=True)
+        (_hf_root / "mythology.yaml").write_text("name: test\n", encoding="utf-8")
+        (_hf_dir / f"comic_muse_prompts_{_hf_ch}.json").write_text(json.dumps([
+            {"slide": 1, "slide_label": "Slide01", "muse_prompt": "Rama standing calmly in the courtyard."},
+        ]), encoding="utf-8")
+        # Candidate + finalized hero + 2 variations + synthetic split-panel vs thin-ink images
+        Image.new("RGB", (640, 360), (200, 170, 130)).save(_hf_imgs / "slide_01_candidate_1.jpg", quality=92)
+        Image.new("RGB", (640, 360), (200, 170, 130)).save(_hf_imgs / "slide_01_final.jpg", quality=92)
+        Image.new("RGB", (640, 360), (140, 190, 150)).save(_hf_imgs / "slide_01_var_01.jpg", quality=92)
+        # Split-panel with 10px pure-black vertical gutter bar vs clean thin 3px outline
+        _im_split = Image.new("RGB", (800, 450), (210, 185, 145))
+        for _x in range(395, 405):
+            for _y in range(450):
+                _im_split.putpixel((_x, _y), (2, 2, 2))
+        _im_split.save(_hf_imgs / "test_split.jpg", quality=95)
+        _im_ink = Image.new("RGB", (800, 450), (210, 185, 145))
+        for _x in range(398, 401):
+            for _y in range(450):
+                _im_ink.putpixel((_x, _y), (5, 5, 5))
+        _im_ink.save(_hf_imgs / "test_ink.jpg", quality=95)
+        _split_issues = _gib_var._check_variation_geometry(_hf_imgs / "test_split.jpg")
+        _ink_issues = _gib_var._check_variation_geometry(_hf_imgs / "test_ink.jpg")
+        # Write a clean variations_audit.json so qa_chapter_variations inspects slide 1 hero + var_01
+        (_hf_imgs / _gib_var.VARIATIONS_AUDIT_FILE).write_text(json.dumps({
+            "slides": {
+                "1": {
+                    "hero": "slide_01_final.jpg",
+                    "variations": [{"file": "slide_01_var_01.jpg", "status": "pass"}],
+                }
+            }
+        }), encoding="utf-8")
+
+        _hf_order: list[str] = []
+        _orig_dec_hf = _gd.decide
+        _orig_cr_hf = _gd.resolve_credentials
+        _orig_fin_rm = _fin_hf.resolve_mythology
+        _orig_gib_rm = _gib_var.server_mod.resolve_mythology
+        try:
+            _gd.resolve_credentials = lambda **kw: ("test-key", _gd.DEFAULT_BASE_URL, "gemini-decision-2")
+            _fin_hf.resolve_mythology = lambda _m: (_hf_root, _hf_root / "outputs")
+            _gib_var.server_mod.resolve_mythology = lambda _m: (_hf_root, _hf_root / "outputs")
+
+            def _mock_hf_order(*, input_data, questions, **kw):
+                if "hero_modesty_violation" in questions:
+                    _hf_order.append("hero")
+                    ans = {k: {"type": "noul", "noul": 0.02, "confidence": 0.98} for k in questions}
+                else:
+                    _hf_order.append("variation")
+                    ans = {k: {"type": "noul", "noul": 0.02, "confidence": 0.98} for k in questions}
+                return {"answers": ans, "usage": {"total_input_tokens": 500, "total_output_tokens": 0}}
+
+            _gd.decide = _mock_hf_order
+            _hf_heroes_live = _gd.qa_chapter_heroes(_hf_imgs, dry_run=False, workers=1)
+            _hf_cand_live = _gd.qa_chapter_heroes(_hf_imgs, slides=[1], candidates=True, dry_run=False, workers=1)
+            _hf_order.clear()
+            _hf_var_clean = _gd.qa_chapter_variations(_hf_imgs, slides=[1], stop_on_hero_flags=True, dry_run=False, workers=1)
+            _hf_var_order = list(_hf_order)
+
+            # Now flag the hero and verify stop_on_hero_flags skips variation QA AND finalize --verify-hero blocks!
+            def _mock_hf_flag(*, input_data, questions, **kw):
+                ans = {k: {"type": "noul", "noul": 0.02, "confidence": 0.98} for k in questions}
+                if "physics_anomaly" in questions:
+                    ans["physics_anomaly"] = {"type": "noul", "noul": 0.88, "confidence": 0.88}
+                return {"answers": ans, "usage": {"total_input_tokens": 500, "total_output_tokens": 0}}
+
+            _gd.decide = _mock_hf_flag
+            _hf_var_halted = _gd.qa_chapter_variations(_hf_imgs, slides=[1], stop_on_hero_flags=True, dry_run=False, workers=1)
+            (_hf_imgs / "slide_01_final.jpg").unlink()
+            _fin_blocked_rc = _fin_hf.main([
+                "--mythology", str(_hf_root), "--chapter", _hf_ch,
+                "--slide", "1", "--candidate", "1", "--verify-hero",
+            ])
+            _fin_blocked_exists = (_hf_imgs / "slide_01_final.jpg").is_file()
+            _gd.decide = _mock_hf_order
+            _fin_ok_rc = _fin_hf.main([
+                "--mythology", str(_hf_root), "--chapter", _hf_ch,
+                "--slide", "1", "--candidate", "1", "--verify-hero",
+            ])
+            _fin_ok_exists = (_hf_imgs / "slide_01_final.jpg").is_file()
+            _gib_qh_dry_rc = _gib_var.main([
+                "qa-heroes", "--mythology", str(_hf_root), "--chapter", _hf_ch,
+            ])
+        finally:
+            _gd.decide = _orig_dec_hf
+            _gd.resolve_credentials = _orig_cr_hf
+            _fin_hf.resolve_mythology = _orig_fin_rm
+            _gib_var.server_mod.resolve_mythology = _orig_gib_rm
+
+        _fp_ok = _gd.is_narration_fast_pass(_nqa_pass)
+        _fp_md = _gd.format_narration_fast_pass_md(_nqa_pass)
+        _fp_border = _gd.is_narration_fast_pass({
+            **_nqa_pass,
+            "core_meaning_prob": 0.80,
+            "max_prob": 0.22,
+        })
+        check("Hero-First qa-heroes, stop_on_hero_flags, finalize --verify-hero, $0 interior_divider seam, and narration fast-pass gate all work",
+              "interior_divider" in _split_issues
+              and "interior_divider" not in _ink_issues
+              and _hf_heroes_live["summary"]["passed"] == 1
+              and (_hf_imgs / "heroes_decision_qa.json").is_file()
+              and _hf_cand_live["mode"] == "candidates_prescreen"
+              and (_hf_imgs / "heroes_prescreen_decision_qa.json").is_file()
+              and _hf_var_order == ["hero", "variation"]
+              and _hf_var_clean["hero_first"] is True
+              and _hf_var_clean["summary"]["variations_checked"] == 1
+              and _hf_var_halted["summary"]["hero_flags"] == 1
+              and _hf_var_halted["summary"]["variations_checked"] == 0
+              and _hf_var_halted["summary"]["skipped_variations_due_to_hero_flags"] == 1
+              and _fin_blocked_rc == 1 and not _fin_blocked_exists
+              and _fin_ok_rc == 0 and _fin_ok_exists
+              and _gib_qh_dry_rc == 0
+              and "repetitive_or_bloated" in _nq_both
+              and "format_or_tone_break" in _nq_both
+              and _fp_ok is True
+              and _fp_border is False
+              and _ps_hf.parse_verdict(_fp_md) == "APPROVED",
+              (_split_issues, _ink_issues, _hf_order, _hf_var_halted["summary"], _fin_blocked_rc, _fin_ok_rc, _fp_ok, _fp_border))
+
+    # --- 16. Multi-speaker discussion TTS (generate_audio_gemini.py) ---------
+    import generate_audio_gemini as _gag
+    _qa_split = _gag.split_discussion_qa(
+        "Why did Sage Vasishtha invite artisans to the sacrifice? Because a kingdom thrives only when every craft is honored."
+    )
+    _qa_no_split = _gag.split_discussion_qa("Single statement without a question mark.")
+    _ms_body = _gag.synth_multispeaker_request_body(
+        "gemini-3.8-flash-tts",
+        [("Questioner", "curious", "Why?"), ("Kavya", "warm", "Because dharma unites all.")],
+        [("Questioner", "Puck"), ("Kavya", "Leda")],
+    )
+    with tempfile.TemporaryDirectory() as _ms_td:
+        _ms_root = Path(_ms_td) / "myth_ms"
+        _ms_ch = "Book_1_Bala_Kanda_Chapter_1"
+        _ms_dir = _ms_root / "outputs" / _ms_ch
+        _ms_dir.mkdir(parents=True)
+        (_ms_root / "sources").mkdir(exist_ok=True)
+        (_ms_root / "entities").mkdir(exist_ok=True)
+        (_ms_root / "mythology.yaml").write_text("name: test\n", encoding="utf-8")
+        (_ms_dir / f"narration_{_ms_ch}.json").write_text(
+            json.dumps([{"text": "कथा एक।", "text_en": "Story segment one."}]),
+            encoding="utf-8",
+        )
+        (_ms_dir / f"discussion_{_ms_ch}.json").write_text(
+            json.dumps([{
+                "text": "यह क्यों हुआ? क्योंकि धर्म का अर्थ केवल नियम नहीं, बल्कि करुणा और दायित्व है।",
+                "text_en": "Why did this happen? Because dharma means compassion and duty, not mere rules.",
+            }]),
+            encoding="utf-8",
+        )
+        (_ms_dir / f"script_{_ms_ch}.json").write_text(
+            json.dumps([
+                {"text": "कथा एक।", "text_en": "Story segment one."},
+                {
+                    "text": "यह क्यों हुआ? क्योंकि धर्म का अर्थ केवल नियम नहीं, बल्कि करुणा और दायित्व है।",
+                    "text_en": "Why did this happen? Because dharma means compassion and duty, not mere rules.",
+                },
+            ]),
+            encoding="utf-8",
+        )
+        _ms_dry_rc = _gag.generate([
+            "--mythology", str(_ms_root), "--chapter", _ms_ch,
+            "--lang", "en", "--discussion-voice", "Puck", "--dry-run",
+        ])
+        _ms_manifest = json.loads((_ms_dir / f"audio_manifest_{_ms_ch}.json").read_text(encoding="utf-8"))
+        _ms_c1 = _ms_manifest["chunks"][0]["en"]
+        _ms_c2 = _ms_manifest["chunks"][1]["en"]
+
+        # Verify mocked live run routes chunk 1 to single-speaker and chunk 2 to multi-speaker
+        _seen_single: list[str] = []
+        _seen_multi: list[list[tuple[str, str, str]]] = []
+        _orig_synth = _gag.synthesize
+        _orig_msynth = _gag.synthesize_multispeaker
+        _orig_key = os.environ.get("GEMINI_TTS_API_KEY")
+        try:
+            os.environ["GEMINI_TTS_API_KEY"] = "fake-tts-key-selftest"
+            _gag.synthesize = lambda api_key, model, voice, style, transcript, **kw: (
+                _seen_single.append(transcript) or _gag.silent_wav(0.5)
+            )
+            _gag.synthesize_multispeaker = lambda api_key, model, turns, speakers, **kw: (
+                _seen_multi.append(list(turns)) or _gag.silent_wav(0.8)
+            )
+            _ms_live_rc = _gag.generate([
+                "--mythology", str(_ms_root), "--chapter", _ms_ch,
+                "--lang", "en", "--discussion-voice", "Puck",
+                "--realtime", "--delay-s", "0", "--redo",
+            ])
+        finally:
+            _gag.synthesize = _orig_synth
+            _gag.synthesize_multispeaker = _orig_msynth
+            if _orig_key is None:
+                os.environ.pop("GEMINI_TTS_API_KEY", None)
+            else:
+                os.environ["GEMINI_TTS_API_KEY"] = _orig_key
+
+    check("multi-speaker TTS splits discussion Q&A without label leaks and routes narration/discussion separately",
+          _qa_split is not None and _qa_split[0].endswith("?") and _qa_no_split is None
+          and len(_ms_body["input"][0]["content"]) == 2
+          and _ms_body["input"][0]["content"][0]["annotations"][0]["speaker"] == "Questioner"
+          and _ms_dry_rc == 0
+          and _ms_manifest.get("discussion_voice") == "Puck"
+          and _ms_c1.get("mode") is None
+          and _ms_c2.get("mode") == "multi-speaker"
+          and _ms_c2.get("voices") == {"Questioner": "Puck", "Kavya": "Leda"}
+          and _ms_live_rc == 0
+          and len(_seen_single) == 1 and len(_seen_multi) == 1
+          and _seen_multi[0][0][0] == "Questioner" and _seen_multi[0][1][0] == "Kavya",
+          (_qa_split, _ms_dry_rc, _ms_c1, _ms_c2, _ms_live_rc, _seen_single, _seen_multi))
+
+    # --- 17. Lyria music mood beds + build_video --music-mood ----------------
+    import generate_music_lyria as _gml
+    import build_video as _bv_mood
+    with tempfile.TemporaryDirectory() as _ly_td:
+        _ly_root = Path(_ly_td)
+        _beds_dir = _ly_root / "beds"
+        _fake_img = _ly_root / "hero.jpg"
+        _fake_img.write_bytes(b"\xff\xd8\xff\xd9")
+        _ly_req = _gml.build_lyria_request("calm tanpura", image_path=_fake_img)
+        _fake_mp3 = base64.b64encode(b"ID3fakeaudio").decode("ascii")
+        _ly_bytes, _ly_mime, _ly_notes = _gml.extract_lyria_audio({
+            "candidates": [{"content": {"parts": [
+                {"text": "D minor tanpura"},
+                {"inlineData": {"mimeType": "audio/mpeg", "data": _fake_mp3}},
+            ]}}]
+        })
+        _ly_dry_rc = _gml.main([
+            "--mood", "reflection_calm,battle_tension",
+            "--out-dir", str(_beds_dir), "--dry-run",
+        ])
+        _ch_mood_dir = _ly_root / "outputs" / "Book_1_Chapter_9"
+        _ch_mood_dir.mkdir(parents=True)
+        (_ch_mood_dir / "narration_Book_1_Chapter_9.json").write_text(
+            json.dumps([{"text": "राक्षस और युद्ध का धनुष बाण।", "text_en": "The rakshasa demon faced the bow and arrow in fierce battle."}]),
+            encoding="utf-8",
+        )
+        _inferred = _gml.infer_chapter_mood(_ch_mood_dir, "Book_1_Chapter_9")
+        _res_ok, _res_mood, _res_err = _bv_mood.resolve_music(
+            "", music_mood="auto", chapter_dir=_ch_mood_dir,
+            chapter="Book_1_Chapter_9", beds_dir=_beds_dir,
+        )
+        _res_miss, _, _res_miss_err = _bv_mood.resolve_music(
+            "", music_mood="forest_exile", beds_dir=_beds_dir,
+        )
+        _ly_files_ok = (
+            (_beds_dir / "reflection_calm.wav").is_file()
+            and (_beds_dir / "battle_tension.wav").is_file()
+            and (_beds_dir / "manifest.json").is_file()
+        )
+
+    check("Lyria generator builds multimodal requests, writes dry-run mood beds, and wires build_video --music-mood",
+          len(_ly_req["contents"][0]["parts"]) == 2
+          and _ly_req["contents"][0]["parts"][0]["inlineData"]["mimeType"] == "image/jpeg"
+          and _ly_bytes == b"ID3fakeaudio" and _ly_mime == "audio/mpeg" and _ly_notes == "D minor tanpura"
+          and _ly_dry_rc == 0
+          and _ly_files_ok
+          and _inferred == "battle_tension"
+          and _res_ok == (_beds_dir / "battle_tension.wav") and _res_mood == "battle_tension" and not _res_err
+          and _res_miss is None and "forest_exile" in _res_miss_err,
+          (_ly_dry_rc, _ly_files_ok, _inferred, _res_ok, _res_mood, _res_err, _res_miss_err))
+
+    # --- 18. Gemini Embedding 2 (insights, variations, monotonic AV-map) -----
+    import gemini_embeddings as _ge
+    import av_map_stage as _ams_emb
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "quizzes"))
+    import quiz_cli as _qcli
+
+    _emb_req = _ge.build_embed_request([{"text": "dharma"}], model="gemini-embedding-2", output_dimensionality=768)
+    _mono_more_slides = _ge.monotonic_assign(
+        [[0.9, 0.85, 0.1, 0.0], [0.0, 0.1, 0.9, 0.95]],
+        [1, 2, 3, 4],
+    )
+    _mono_more_segs = _ge.monotonic_assign(
+        [[0.9, 0.1], [0.85, 0.2], [0.1, 0.95]],
+        [10, 20],
+    )
+
+    with tempfile.TemporaryDirectory() as _em_td:
+        _em_root = Path(_em_td)
+        _myths_dir = _em_root / "mythologies"
+        _agy_root = _myths_dir / "ramayana_agy_test"
+        _ch1_dir = _agy_root / "outputs" / "Book_1_Chapter_1"
+        _ch2_dir = _agy_root / "outputs" / "Book_1_Chapter_2"
+        (_ch1_dir / "studio_images").mkdir(parents=True)
+        _ch2_dir.mkdir(parents=True)
+        (_agy_root / "sources").mkdir(exist_ok=True)
+        (_agy_root / "entities").mkdir(exist_ok=True)
+        (_agy_root / "mythology.yaml").write_text("name: test\n", encoding="utf-8")
+        (_ch1_dir / "discussion_Book_1_Chapter_1.json").write_text(
+            json.dumps([{"text": "क्यों?", "text_en": "Why does restraint require testing? Tested restraint endures."}]),
+            encoding="utf-8",
+        )
+        (_ch2_dir / "discussion_Book_1_Chapter_2.json").write_text(
+            json.dumps([{"text": "क्यों?", "text_en": "Why does inner discipline outlast fear? Discipline endures trials."}]),
+            encoding="utf-8",
+        )
+        # Variation images for check-variations
+        (_ch1_dir / "studio_images" / "slide_01_final.jpg").write_bytes(b"HERO_BYTES")
+        (_ch1_dir / "studio_images" / "slide_01_var_1.jpg").write_bytes(b"DUP_BYTES")
+        (_ch1_dir / "studio_images" / "slide_01_var_2.jpg").write_bytes(b"GOOD_BYTES")
+        (_ch1_dir / "studio_images" / "slide_01_var_3.jpg").write_bytes(b"DRIFT_BYTES")
+        # AV-map inputs
+        (_ch1_dir / "narration_Book_1_Chapter_1.json").write_text(
+            json.dumps([
+                {"text": "वन", "text_en": "Rama walks in the forest."},
+                {"text": "यज्ञ", "text_en": "The sacred fire rises in the yajna."},
+            ]),
+            encoding="utf-8",
+        )
+        (_ch1_dir / "script_Book_1_Chapter_1.json").write_text(
+            json.dumps([
+                {"text": "वन", "text_en": "Rama walks in the forest."},
+                {"text": "यज्ञ", "text_en": "The sacred fire rises in the yajna."},
+                {"text": "क्यों?", "text_en": "Why does restraint require testing? Tested restraint endures."},
+            ]),
+            encoding="utf-8",
+        )
+        (_ch1_dir / "comic_storyboard_Book_1_Chapter_1.json").write_text(
+            json.dumps([
+                {"slide": 1, "type": "scene", "title": "Forest path", "visual": "Rama in forest"},
+                {"slide": 2, "type": "scene", "title": "Sacred fire", "visual": "Yajna altar flames"},
+                {"slide": 3, "type": "insight", "title": "Restraint", "question": "Why test restraint?"},
+            ]),
+            encoding="utf-8",
+        )
+
+        _idx_path = _em_root / "quizzes" / "insight_embeddings.json"
+        _idx_dry = _ge.index_insights(_myths_dir, _idx_path, dry_run=True)
+        _var_dry = _ge.check_chapter_variations(_agy_root, "Book_1_Chapter_1", dry_run=True)
+
+        _orig_embed = _ge.embed_content
+        _orig_ecreds = _ge.resolve_credentials
+        try:
+            _ge.resolve_credentials = lambda: ("fake-emb-key", "https://example.test/v1beta")
+
+            def _mock_embed(parts, **kw):
+                txt = " ".join(str(p.get("text", "")) for p in parts).lower()
+                raw_b64 = ""
+                for p in parts:
+                    if "inlineData" in p:
+                        raw_b64 = base64.b64decode(p["inlineData"]["data"]).decode("latin1")
+                if raw_b64 == "HERO_BYTES":
+                    return _ge.l2_normalize([1.0, 0.0, 0.0])
+                if raw_b64 == "DUP_BYTES":
+                    return _ge.l2_normalize([0.99, 0.05, 0.0])
+                if raw_b64 == "GOOD_BYTES":
+                    return _ge.l2_normalize([0.82, 0.57, 0.0])
+                if raw_b64 == "DRIFT_BYTES":
+                    return _ge.l2_normalize([0.1, 0.99, 0.0])
+                if "forest" in txt:
+                    return _ge.l2_normalize([1.0, 0.0, 0.0])
+                if "yajna" in txt or "fire" in txt:
+                    return _ge.l2_normalize([0.0, 1.0, 0.0])
+                if "restraint" in txt or "discipline" in txt:
+                    return _ge.l2_normalize([0.85, 0.50, 0.15]) if "restraint" in txt else _ge.l2_normalize([0.50, 0.85, 0.15])
+                return _ge.l2_normalize([0.5, 0.5, 0.5])
+
+            _ge.embed_content = _mock_embed
+            _idx_live = _ge.index_insights(_myths_dir, _idx_path, dry_run=False)
+            _pairs = _ge.find_synthesis_pairs(_idx_path, top_k=3, min_sim=0.5)
+            _var_live = _ge.check_chapter_variations(_agy_root, "Book_1_Chapter_1", dry_run=False)
+            _av_rc = _ams_emb.av_map(_agy_root, "Book_1_Chapter_1", embed=True, dry_run=False)
+            _av_out = json.loads((_ch1_dir / "av_mapping_Book_1_Chapter_1.json").read_text(encoding="utf-8"))
+            _qsyn_rc = _qcli.main([
+                "--mythologies-dir", str(_myths_dir),
+                "--quizzes-dir", str(_em_root / "quizzes"),
+                "synthesis", "--top", "2",
+            ])
+        finally:
+            _ge.embed_content = _orig_embed
+            _ge.resolve_credentials = _orig_ecreds
+
+    check("Gemini Embedding 2 omits taskType, indexes cross-chapter quiz pairs, flags variation dup/drift, and aligns AV-map",
+          "taskType" not in _emb_req and _emb_req.get("outputDimensionality") == 768
+          and _mono_more_slides == [[1, 2], [3, 4]]
+          and _mono_more_segs == [[10], [10], [20]]
+          and _idx_dry["dry_run"] is True and _idx_dry["to_embed"] == 2
+          and _var_dry["dry_run"] is True and _var_dry["images_planned"] == 4
+          and _idx_live["embedded_now"] == 2
+          and len(_pairs) == 1 and 0.8 < _pairs[0]["similarity"] < 0.95
+          and _var_live["summary"]["flagged_dup"] == 1
+          and _var_live["summary"]["flagged_drift"] == 1
+          and _av_rc == 0 and "gemini-embedding-2-v1" in _av_out["strategy"]
+          and [c["slides"] for c in _av_out["chunks"]] == [[1], [2], [3]]
+          and _qsyn_rc == 0,
+          (_emb_req, _mono_more_slides, _mono_more_segs, _idx_live, _pairs, _var_live["summary"], _av_rc, _qsyn_rc))
+
+    # --- 19. Gemini TTS default Flash model + default 50%-off Batch API ------
+    import generate_audio_gemini as _bgag
+    check("audio default model is gemini-3.8-flash-tts (not lite)",
+          _bgag.DEFAULT_MODEL == "gemini-3.8-flash-tts"
+          and _bgag.DEFAULT_DISCUSSION_MODEL == "gemini-3.8-flash-tts",
+          (_bgag.DEFAULT_MODEL, _bgag.DEFAULT_DISCUSSION_MODEL))
+    _bsingle = _bgag.batch_single_request_body("Leda", "calm narration", "Namaste.")
+    _bmulti = _bgag.batch_multispeaker_request_body(
+        [("Questioner", "curious", "Why?"), ("Kavya", "warm", "Because of dharma.")],
+        [("Questioner", "Puck"), ("Kavya", "Leda")],
+    )
+    _fake_wav_bytes = _bgag.silent_wav(0.5)
+    _fake_wav_b64 = base64.b64encode(_fake_wav_bytes).decode("ascii")
+    _bresp_ok = {
+        "candidates": [{"content": {"parts": [
+            {"inlineData": {"mimeType": "audio/wav", "data": _fake_wav_b64}},
+        ]}}],
+        "usageMetadata": {
+            "promptTokenCount": 12,
+            "candidatesTokenCount": 50,
+            "candidatesTokensDetails": [{"modality": "AUDIO", "tokenCount": 50}],
+        },
+    }
+    check("audio batch request/response builders target v1beta generateContent TTS schema",
+          _bsingle["contents"][0]["parts"][0]["speechMetadata"] == {"style": "calm narration"}
+          and _bsingle["generationConfig"]["responseModalities"] == ["AUDIO"]
+          and _bsingle["generationConfig"]["speechConfig"]["voiceConfig"]["prebuiltVoiceConfig"]["voiceName"] == "Leda"
+          and len(_bmulti["contents"][0]["parts"]) == 2
+          and _bmulti["contents"][0]["parts"][0]["speechMetadata"]["speaker"] == "Questioner"
+          and len(_bmulti["generationConfig"]["speechConfig"]["multiSpeakerVoiceConfig"]["speakerVoiceConfigs"]) == 2
+          and _bgag.extract_generate_content_audio(_bresp_ok) == _fake_wav_bytes)
+
+    with tempfile.TemporaryDirectory() as _bt_td:
+        _bt_root = Path(_bt_td) / "myth_bt"
+        _bt_ch = "Book_1_Bala_Kanda_Chapter_9"
+        _bt_dir = _bt_root / "outputs" / _bt_ch
+        _bt_dir.mkdir(parents=True)
+        (_bt_root / "sources").mkdir(exist_ok=True)
+        (_bt_root / "entities").mkdir(exist_ok=True)
+        (_bt_root / "mythology.yaml").write_text("name: test\n", encoding="utf-8")
+        (_bt_dir / f"narration_{_bt_ch}.json").write_text(
+            json.dumps([{"text": "कथा एक। <sad>", "text_en": "Story one. <sad>"}]),
+            encoding="utf-8",
+        )
+        (_bt_dir / f"discussion_{_bt_ch}.json").write_text(
+            json.dumps([{
+                "text": "यह क्यों हुआ? क्योंकि धर्म का अर्थ करुणा और सत्य का पालन है।",
+                "text_en": "Why did this happen? Because dharma means compassion and truth.",
+            }]),
+            encoding="utf-8",
+        )
+        (_bt_dir / f"script_{_bt_ch}.json").write_text(
+            json.dumps([
+                {"text": "कथा एक। <sad>", "text_en": "Story one. <sad>"},
+                {
+                    "text": "यह क्यों हुआ? क्योंकि धर्म का अर्थ करुणा और सत्य का पालन है।",
+                    "text_en": "Why did this happen? Because dharma means compassion and truth.",
+                },
+            ]),
+            encoding="utf-8",
+        )
+
+        _bt_uploads: list[tuple[str, list[dict]]] = []
+        _bt_jobs: list[tuple[str, str]] = []
+        _bt_poll_counts: dict[str, int] = {}
+        _bt_job_jsonl: dict[str, str] = {}
+        _bt_job_fail_key: dict[str, str | None] = {}
+        _bt_seq = {"n": 0}
+        _orig_up = _bgag.upload_batch_jsonl
+        _orig_cr = _bgag.create_batch_job
+        _orig_get = _bgag.get_batch_job
+        _orig_dl = _bgag.download_batch_results
+        _orig_pace = _bgag.pace
+        _orig_bkey = os.environ.get("GEMINI_TTS_API_KEY")
+        try:
+            os.environ["GEMINI_TTS_API_KEY"] = "fake-batch-tts-key"
+
+            def _mock_up(jsonl_bytes, display_name, api_key, **kw):
+                rows = [json.loads(ln) for ln in jsonl_bytes.decode("utf-8").splitlines() if ln.strip()]
+                _bt_seq["n"] += 1
+                fname = f"files/in_{_bt_seq['n']}"
+                _bt_uploads.append((fname, rows))
+                return {"name": fname, "uri": f"https://example/{fname}"}
+
+            def _mock_cr(*, model, input_file_name, display_name, api_key, **kw):
+                bname = f"batches/tts_{len(_bt_jobs) + 1}"
+                _bt_jobs.append((model, bname))
+                _bt_poll_counts[bname] = 0
+                in_rows = dict(_bt_uploads)[input_file_name]
+                out_lines = []
+                fail_k = _bt_job_fail_key.get(bname)
+                for r in in_rows:
+                    if fail_k and r["key"] == fail_k:
+                        out_lines.append(json.dumps({"key": r["key"], "error": {"message": "synthetic fail"}}))
+                    else:
+                        out_lines.append(json.dumps({"key": r["key"], "response": _bresp_ok}))
+                _bt_job_jsonl[f"files/out_{bname.split('/')[-1]}"] = "\n".join(out_lines) + "\n"
+                return {"name": bname, "metadata": {"state": "JOB_STATE_PENDING"}}
+
+            def _mock_get(batch_name, api_key, **kw):
+                _bt_poll_counts[batch_name] = _bt_poll_counts.get(batch_name, 0) + 1
+                if _bt_poll_counts[batch_name] == 1:
+                    return {"name": batch_name, "metadata": {"state": "JOB_STATE_RUNNING"}}
+                return {
+                    "name": batch_name,
+                    "metadata": {"state": "JOB_STATE_SUCCEEDED"},
+                    "response": {"responsesFile": f"files/out_{batch_name.split('/')[-1]}"},
+                }
+
+            def _mock_dl(file_name, api_key, **kw):
+                return _bt_job_jsonl[file_name]
+
+            _bgag.upload_batch_jsonl = _mock_up
+            _bgag.create_batch_job = _mock_cr
+            _bgag.get_batch_job = _mock_get
+            _bgag.download_batch_results = _mock_dl
+            _bgag.pace = lambda s: None
+
+            # 1) Default run (no --realtime) submits 1 batch on gemini-3.8-flash-tts (narration + 2-host discussion)
+            _brc1 = _bgag.generate([
+                "--mythology", str(_bt_root), "--chapter", _bt_ch,
+                "--lang", "en", "--discussion-voice", "Puck",
+            ])
+            _bman1 = json.loads((_bt_dir / f"audio_manifest_{_bt_ch}.json").read_text(encoding="utf-8"))
+            _bledger1 = json.loads((_bt_dir / f"audio_batches_{_bt_ch}.json").read_text(encoding="utf-8"))
+            _bupload1 = _bt_uploads[0][1]
+
+            # 2) Rerun with same flags makes 0 new batch calls (hash reuse)
+            _jobs_before_rerun = len(_bt_jobs)
+            _brc_rerun = _bgag.generate([
+                "--mythology", str(_bt_root), "--chapter", _bt_ch,
+                "--lang", "en", "--discussion-voice", "Puck",
+            ])
+
+            # 3) --no-wait submits async job for Hindi, --collect --no-wait sees running (rc=1), --collect finishes (rc=0)
+            _brc_nw = _bgag.generate([
+                "--mythology", str(_bt_root), "--chapter", _bt_ch,
+                "--lang", "hi", "--no-wait",
+            ])
+            _brc_col_pending = _bgag.generate([
+                "--mythology", str(_bt_root), "--chapter", _bt_ch,
+                "--collect", "--no-wait",
+            ])
+            _brc_col_done = _bgag.generate([
+                "--mythology", str(_bt_root), "--chapter", _bt_ch,
+                "--collect",
+            ])
+            _bman2 = json.loads((_bt_dir / f"audio_manifest_{_bt_ch}.json").read_text(encoding="utf-8"))
+
+            # 4) Partial batch error marks failed slot live=False & returns rc=1
+            _bt_job_fail_key[f"batches/tts_{len(_bt_jobs) + 1}"] = "chunk_002_en"
+            _brc_partial = _bgag.generate([
+                "--mythology", str(_bt_root), "--chapter", _bt_ch,
+                "--lang", "en", "--redo",
+            ])
+            _bman3 = json.loads((_bt_dir / f"audio_manifest_{_bt_ch}.json").read_text(encoding="utf-8"))
+        finally:
+            _bgag.upload_batch_jsonl = _orig_up
+            _bgag.create_batch_job = _orig_cr
+            _bgag.get_batch_job = _orig_get
+            _bgag.download_batch_results = _orig_dl
+            _bgag.pace = _orig_pace
+            if _orig_bkey is None:
+                os.environ.pop("GEMINI_TTS_API_KEY", None)
+            else:
+                os.environ["GEMINI_TTS_API_KEY"] = _orig_bkey
+
+    check("audio default batch mode runs single+multi-speaker on Flash TTS, reuses cache, supports --no-wait/--collect, and flags partial errors",
+          _brc1 == 0
+          and len(_bupload1) == 2
+          and _bt_jobs[0][0] == "gemini-3.8-flash-tts"
+          and "somber" in _bupload1[0]["request"]["contents"][0]["parts"][0]["speechMetadata"]["style"]
+          and "multiSpeakerVoiceConfig" in _bupload1[1]["request"]["generationConfig"]["speechConfig"]
+          and _bman1["transport"] == "batchGenerateContent"
+          and _bman1["model"] == "gemini-3.8-flash-tts"
+          and _bman1["chunks"][0]["en"]["source"] == "batch"
+          and _bman1["chunks"][1]["en"]["mode"] == "multi-speaker"
+          and _bledger1[0]["collected"] is True
+          and _bledger1[0]["usage_summary"]["audio_output_tokens"] == 100
+          and _brc_rerun == 0 and len(_bt_jobs) >= 2 and _jobs_before_rerun == 1
+          and _brc_nw == 0 and _brc_col_pending == 1 and _brc_col_done == 0
+          and _bman2["langs"] == ["en", "hi"]
+          and _bman2["chunks"][0]["hi"]["source"] == "batch"
+          and _brc_partial == 1
+          and _bman3["chunks"][0]["en"]["status"] == "ok"
+          and _bman3["chunks"][1]["en"]["live"] is False
+          and "error:" in _bman3["chunks"][1]["en"]["status"],
+          (_brc1, _bt_jobs, _brc_rerun, _brc_nw, _brc_col_pending, _brc_col_done, _brc_partial))
 
     print(f"\n{len(FAILS)} failures" if FAILS else "\nSELFTEST PASS")
     return 1 if FAILS else 0

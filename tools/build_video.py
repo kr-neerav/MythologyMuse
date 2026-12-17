@@ -1295,17 +1295,37 @@ def build_ffmpeg_cmd(image_paths: list[Path | tuple[Path, bool, float]],
     ]
 
 
-def resolve_music(music: str) -> tuple[Path | None, str]:
-    """Locate the bed track. Returns (path, err); "" means no music."""
-    if not music:
-        return None, ""
-    p = Path(music)
-    if not p.is_absolute():
-        from muse_client import PROJECT_ROOT  # noqa: E402
-        p = PROJECT_ROOT / p
-    if not p.is_file():
-        return None, f"music file not found: {music}"
-    return p, ""
+def resolve_music(
+    music: str,
+    *,
+    music_mood: str = "",
+    chapter_dir: Path | None = None,
+    chapter: str = "",
+    beds_dir: Path | None = None,
+) -> tuple[Path | None, str, str]:
+    """Locate the bed track. Returns (path, resolved_mood, err).
+
+    Explicit `--music` takes precedence over `--music-mood`. When `--music` is
+    empty and `--music-mood` is given ('auto' or a Lyria mood preset), resolves
+    via `generate_music_lyria.resolve_mood_track`.
+    """
+    if music:
+        p = Path(music)
+        if not p.is_absolute():
+            from muse_client import PROJECT_ROOT  # noqa: E402
+            p = PROJECT_ROOT / p
+        if not p.is_file():
+            return None, "", f"music file not found: {music}"
+        return p, "", ""
+    if music_mood:
+        import generate_music_lyria as gml  # noqa: E402
+        return gml.resolve_mood_track(
+            music_mood,
+            chapter_dir=chapter_dir,
+            chapter=chapter,
+            beds_dir=beds_dir,
+        )
+    return None, "", ""
 
 
 def filter_chunks_and_tracks(
@@ -1348,6 +1368,7 @@ def build_one(myth_root: Path, chapter: str, lang: str, motion: str,
               transition: str, fade_s: float, width: int, height: int,
               fps: int, dry_run: bool, skip_missing: bool,
               music: str = "", music_db: float = -14.0,
+              music_mood: str = "", music_beds_dir: Path | None = None,
               segments_spec: str = "", grain: int = GRAIN_DEFAULT,
               normalize_audio: bool = True,
               use_video_clips: bool = True,
@@ -1360,7 +1381,13 @@ def build_one(myth_root: Path, chapter: str, lang: str, motion: str,
     if not chapter_dir.is_dir():
         print(f"! video: no chapter dir {chapter_dir}", file=sys.stderr)
         return 2
-    music_path, music_err = resolve_music(music)
+    music_path, resolved_mood, music_err = resolve_music(
+        music,
+        music_mood=music_mood,
+        chapter_dir=chapter_dir,
+        chapter=chapter,
+        beds_dir=music_beds_dir,
+    )
     if music_err:
         print(f"! video [{lang}]: {music_err}", file=sys.stderr)
         return 2
@@ -1439,7 +1466,10 @@ def build_one(myth_root: Path, chapter: str, lang: str, motion: str,
         entry["clip_loop"] = clip_loop
         entry["clip_loop_fade_s"] = clip_loop_fade if clip_loop == "xfade" else 0.0
     if music_path is not None:
-        entry["music"] = {"file": str(music_path), "db": music_db}
+        m_info: dict = {"file": str(music_path), "db": music_db}
+        if resolved_mood:
+            m_info["mood"] = resolved_mood
+        entry["music"] = m_info
     if dry_run:
         clip_note = f" ({video_clips_used} looping video clips)" if video_clips_used else ""
         print(f"video [{lang}]: dry-run plan {len(shots)} shots{clip_note} "
@@ -1515,6 +1545,7 @@ def build_dual(myth_root: Path, chapter: str, motion: str, transition: str,
                fade_s: float, width: int, height: int, fps: int,
                dry_run: bool, skip_missing: bool,
                music: str = "", music_db: float = -14.0,
+               music_mood: str = "", music_beds_dir: Path | None = None,
                segments_spec: str = "", grain: int = GRAIN_DEFAULT,
                normalize_audio: bool = True,
                use_video_clips: bool = True,
@@ -1535,7 +1566,13 @@ def build_dual(myth_root: Path, chapter: str, motion: str, transition: str,
     if not chapter_dir.is_dir():
         print(f"! video: no chapter dir {chapter_dir}", file=sys.stderr)
         return 2
-    music_path, music_err = resolve_music(music)
+    music_path, resolved_mood, music_err = resolve_music(
+        music,
+        music_mood=music_mood,
+        chapter_dir=chapter_dir,
+        chapter=chapter,
+        beds_dir=music_beds_dir,
+    )
     if music_err:
         print(f"! video [dual]: {music_err}", file=sys.stderr)
         return 2
@@ -1648,7 +1685,10 @@ def build_dual(myth_root: Path, chapter: str, motion: str, transition: str,
         entry["clip_loop"] = clip_loop
         entry["clip_loop_fade_s"] = clip_loop_fade if clip_loop == "xfade" else 0.0
     if music_path is not None:
-        entry["music"] = {"file": str(music_path), "db": music_db}
+        m_info: dict = {"file": str(music_path), "db": music_db}
+        if resolved_mood:
+            m_info["mood"] = resolved_mood
+        entry["music"] = m_info
     if dry_run:
         print(f"video [dual]: base {base_lang} (en {tot_en:.1f}s / "
               f"hi {tot_hi:.1f}s), {n} shots, {vdur:.1f}s, no ffmpeg call")
@@ -1777,6 +1817,14 @@ def main(argv: list[str] | None = None) -> int:
                     help="background bed (e.g. assets/music/meditation_"
                          "impromptu_01.mp3): looped, mixed quietly under "
                          "the narration, faded at both ends")
+    ap.add_argument("--music-mood", default="",
+                    help="Lyria mood preset under assets/music/beds/ "
+                         "(devotional_yajna, court_solemn, forest_exile, "
+                         "battle_tension, reflection_calm, or 'auto'); "
+                         "ignored if --music is explicitly set")
+    ap.add_argument("--music-beds-dir", default="",
+                    help="optional directory containing generated mood beds "
+                         "(default assets/music/beds)")
     ap.add_argument("--music-db", type=float, default=-14.0,
                     help="bed level in dB below full scale (default -14: "
                          "audible in silence, well under speech)")
@@ -1813,6 +1861,7 @@ def main(argv: list[str] | None = None) -> int:
     use_clips = not args.no_video_clips
     use_vars = not args.no_variations
     skip_flagged = not args.include_flagged_variations
+    beds_dir = Path(args.music_beds_dir) if args.music_beds_dir else None
     if args.dual:
         return build_dual(myth_root, args.chapter, motion=args.motion,
                           transition=args.transition, fade_s=args.xfade_s,
@@ -1820,6 +1869,8 @@ def main(argv: list[str] | None = None) -> int:
                           dry_run=args.dry_run,
                           skip_missing=args.skip_missing,
                           music=args.music, music_db=args.music_db,
+                          music_mood=args.music_mood,
+                          music_beds_dir=beds_dir,
                           segments_spec=args.segments, grain=args.grain,
                           normalize_audio=norm,
                           use_video_clips=use_clips,
@@ -1834,6 +1885,8 @@ def main(argv: list[str] | None = None) -> int:
                  width=width, height=height, fps=args.fps,
                  dry_run=args.dry_run, skip_missing=args.skip_missing,
                  music=args.music, music_db=args.music_db,
+                 music_mood=args.music_mood,
+                 music_beds_dir=beds_dir,
                  segments_spec=args.segments, grain=args.grain,
                  normalize_audio=norm,
                  use_video_clips=use_clips,

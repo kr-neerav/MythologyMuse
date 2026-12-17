@@ -1,9 +1,10 @@
 {
  "chapter": "Book_0_Introduction",
- "model": "gemini-3.8-flash-lite-tts",
+ "model": "gemini-3.8-flash-tts",
  "voice": "Leda",
  "style": "calm, steady mythological storytelling narration",
  "emotion_styles": true,
+ "transport": "batchGenerateContent",
  "langs": [
   "en",
   "hi"
@@ -137,12 +138,16 @@
     "file": "audio_hi/chunk_005.wav",
     "emotion": "happy",
     "status": "ok",
-    "source": "synthesized",
+    "source": "batch",
     "live": true,
-    "hash": "a595e3f72a455d9a",
-    "bytes": 1497678,
-    "duration_s": 31.2,
-    "style": "calm, steady mythological storytelling narration, warm and gently joyful"
+    "hash": "aaf63d14f12580a2",
+    "bytes": 1535678,
+    "duration_s": 31.99,
+    "batch_name": "batches/1m2172t80y1ag2ow64habag25ozn2ac854x2",
+    "style": "calm, steady mythological storytelling narration, warm and gently joyful",
+    "warnings": [
+     "short_trail_silence:0.008s"
+    ]
    }
   },
   {

@@ -1,9 +1,10 @@
 {
  "chapter": "Book_1_Bala_Kanda_Chapter_1",
- "model": "gemini-3.8-flash-lite-tts",
+ "model": "gemini-3.8-flash-tts",
  "voice": "Leda",
  "style": "calm, steady mythological storytelling narration",
  "emotion_styles": true,
+ "transport": "batchGenerateContent",
  "langs": [
   "en",
   "hi"
@@ -426,12 +427,16 @@
     "file": "audio_hi/chunk_016.wav",
     "emotion": "enthusiastic",
     "status": "ok",
-    "source": "synthesized",
+    "source": "batch",
     "live": true,
-    "hash": "fd04382f4dc2636d",
-    "bytes": 1223956,
-    "duration_s": 25.5,
-    "style": "calm, steady mythological storytelling narration, warm, animated, with quiet wonder"
+    "hash": "cf12cdae2a378e0a",
+    "bytes": 1014368,
+    "duration_s": 21.13,
+    "batch_name": "batches/i7qge1p26y50md76dzyx8n36wml9ecebewes",
+    "style": "calm, steady mythological storytelling narration, warm, animated, with quiet wonder",
+    "warnings": [
+     "short_trail_silence:0.008s"
+    ]
    }
   },
   {
@@ -634,12 +639,16 @@
     "file": "audio_en/chunk_024.wav",
     "emotion": "formal",
     "status": "ok",
-    "source": "synthesized",
+    "source": "batch",
     "live": true,
-    "hash": "acca243c3f049459",
-    "bytes": 1631642,
-    "duration_s": 33.99,
-    "style": "calm, steady mythological storytelling narration, measured, contemplative, and reflective"
+    "hash": "6a65b43e561547df",
+    "bytes": 1707948,
+    "duration_s": 35.58,
+    "batch_name": "batches/wd53h72y1n4nuuihjxoh4f3lpvwd3u0n8v7s",
+    "style": "calm, steady mythological storytelling narration, measured, contemplative, and reflective",
+    "warnings": [
+     "short_trail_silence:0.009s"
+    ]
    },
    "hi": {
     "chars": 342,
@@ -740,12 +749,16 @@
     "file": "audio_en/chunk_028.wav",
     "emotion": "formal",
     "status": "ok",
-    "source": "synthesized",
+    "source": "batch",
     "live": true,
-    "hash": "6986857a77cfb567",
-    "bytes": 3413788,
-    "duration_s": 70.96,
-    "style": "calm, steady mythological storytelling narration, measured, contemplative, and reflective"
+    "hash": "c35157df925fc0a5",
+    "bytes": 3537984,
+    "duration_s": 73.71,
+    "batch_name": "batches/ps9n0w89p4ove81gpnj3xm63lswp33gprob0",
+    "style": "calm, steady mythological storytelling narration, measured, contemplative, and reflective",
+    "warnings": [
+     "short_trail_silence:0.003s"
+    ]
    },
    "hi": {
     "chars": 847,

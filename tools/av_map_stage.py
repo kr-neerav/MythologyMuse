@@ -73,6 +73,8 @@ STRATEGY = ("narration->scene, discussion->insight; "
             "even contiguous distribution v1")
 STRATEGY_SEMANTIC = ("llm-semantic-v1 (Muse judge pairs by meaning; "
                       "deterministic repair fills gaps)")
+STRATEGY_EMBED = ("gemini-embedding-2-v1 (multimodal text+image cosine DP; "
+                  "order-preserving full coverage)")
 MAP_TOKENS = 16384
 MAP_ATTEMPTS = 3
 _SLIDE_IMG_RE = re.compile(r"slide_(\d+)_final\.jpg$")
@@ -521,9 +523,33 @@ def semantic_map(script: list, board: list, narr_count: int | None,
     return chunks, f"{STRATEGY_SEMANTIC} ({note})", ""
 
 
+def embed_map(chapter_dir: Path, script: list, board: list,
+              narr_count: int | None) -> tuple[list[dict] | None, str, str]:
+    """Cross-modal Gemini Embedding 2 alignment with positional fallback."""
+    import gemini_embeddings as ge  # noqa: E402
+    narr_idx, disc_idx = split_script(script, narr_count)
+    try:
+        chunks, meta = ge.align_av_embeddings(
+            chapter_dir, script, board, narr_idx, disc_idx, dry_run=False)
+    except Exception as e:
+        print(f"!! av-map: embedding alignment failed ({e}), positional fallback",
+              file=sys.stderr)
+        chunks, err = build_mapping(script, board, narr_count)
+        if chunks is None:
+            return None, "", err
+        return chunks, STRATEGY + "; embedding alignment failed, positional fallback", ""
+    if not chunks:
+        chunks, err = build_mapping(script, board, narr_count)
+        if chunks is None:
+            return None, "", err
+        return chunks, STRATEGY + "; embedding empty, positional fallback", ""
+    n_img = meta.get("slide_images_used", 0)
+    return chunks, f"{STRATEGY_EMBED} ({n_img}/{len(board)} slide imgs)", ""
+
+
 def av_map(myth_root: Path, chapter: str, semantic: bool = False,
            prompts_dir: Path | None = None, dry_run: bool = False,
-           enrich_only: bool = False) -> int:
+           enrich_only: bool = False, embed: bool = False) -> int:
     chapter_dir = assert_inside(myth_root, Path("outputs") / chapter)
     if not chapter_dir.is_dir():
         print(f"! av-map: no chapter dir {chapter_dir}", file=sys.stderr)
@@ -588,13 +614,16 @@ def av_map(myth_root: Path, chapter: str, semantic: bool = False,
         print(f"! av-map: no comic_storyboard_{chapter}.json in {chapter_dir} "
               f"(run the comic stage first)", file=sys.stderr)
         return 2
-    if semantic and not dry_run:
+    if embed and not dry_run:
+        chunks, strategy, err = embed_map(chapter_dir, script, board, narr_count)
+    elif semantic and not dry_run:
         chunks, strategy, err = semantic_map(
             script, board, narr_count, prompts_dir)
     else:
-        if semantic and dry_run:
-            print("-- av-map: dry-run, positional rule "
-                  "(semantic needs a key)", file=sys.stderr)
+        if (semantic or embed) and dry_run:
+            mode_lbl = "embed" if embed else "semantic"
+            print(f"-- av-map: dry-run, positional rule "
+                  f"({mode_lbl} needs a key)", file=sys.stderr)
         chunks, err = build_mapping(script, board, narr_count)
         strategy = STRATEGY
     if chunks is None:
@@ -629,6 +658,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--semantic", action="store_true",
                     help="Muse judge pairs by meaning (needs key); "
                          "default is the positional rule")
+    ap.add_argument("--embed", action="store_true",
+                    help="Gemini Embedding 2 cross-modal text+image alignment "
+                         "(cheaper than --semantic; needs Gemini key)")
     ap.add_argument("--dry-run", action="store_true",
                     help="no network; forces the positional rule")
     ap.add_argument("--enrich-only", action="store_true",
@@ -646,7 +678,8 @@ def main(argv: list[str] | None = None) -> int:
         print(e.code, file=sys.stderr)
         return 2
     return av_map(myth_root, args.chapter, semantic=args.semantic,
-                    dry_run=args.dry_run, enrich_only=args.enrich_only)
+                    dry_run=args.dry_run, enrich_only=args.enrich_only,
+                    embed=args.embed)
 
 
 if __name__ == "__main__":

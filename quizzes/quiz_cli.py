@@ -992,6 +992,37 @@ def cmd_sync(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_synthesis(args: argparse.Namespace) -> int:
+    """Find top cross-chapter insight pairs via Gemini Embedding 2 index."""
+    tools_dir = str(REPO_ROOT / "tools")
+    if tools_dir not in sys.path:
+        sys.path.insert(0, tools_dir)
+    import gemini_embeddings as ge  # noqa: E402
+
+    index_path = args.quizzes_dir / "insight_embeddings.json"
+    out: dict[str, Any] = {"index_path": str(index_path)}
+    if args.build or args.dry_run:
+        out["index"] = ge.index_insights(
+            args.mythologies_dir,
+            index_path,
+            mythology_filter=args.mythology,
+            dry_run=args.dry_run,
+            redo=args.redo,
+        )
+        if args.dry_run:
+            print(json.dumps(out, indent=2, ensure_ascii=False))
+            return 0
+    pairs = ge.find_synthesis_pairs(
+        index_path,
+        top_k=args.top,
+        min_sim=args.min_sim,
+        chapter_filter=args.chapter,
+    )
+    out["pairs"] = pairs
+    print(json.dumps(out, indent=2, ensure_ascii=False))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Construct CLI parser accepting path flags before or after subcommand."""
     common = argparse.ArgumentParser(add_help=False)
@@ -1067,6 +1098,20 @@ def build_parser() -> argparse.ArgumentParser:
         "sync", parents=[common], help="Regenerate quizzes/README.md dashboard."
     )
     p_sync.set_defaults(func=cmd_sync)
+
+    p_syn = sub.add_parser(
+        "synthesis",
+        parents=[common],
+        help="Find cross-chapter insight pairs using Gemini Embedding 2 vectors.",
+    )
+    p_syn.add_argument("--top", type=int, default=5, help="Max cross-chapter pairs to return.")
+    p_syn.add_argument("--min-sim", type=float, default=0.55, help="Minimum cosine similarity.")
+    p_syn.add_argument("--chapter", default=None, help="Require at least one insight matching chapter.")
+    p_syn.add_argument("--mythology", default=None, help="Filter AGY mythology when indexing.")
+    p_syn.add_argument("--build", action="store_true", help="Build/update insight_embeddings.json first.")
+    p_syn.add_argument("--redo", action="store_true", help="Force re-embedding all insights with --build.")
+    p_syn.add_argument("--dry-run", action="store_true", help="Estimate embedding cost without API calls.")
+    p_syn.set_defaults(func=cmd_synthesis)
 
     return parser
 
