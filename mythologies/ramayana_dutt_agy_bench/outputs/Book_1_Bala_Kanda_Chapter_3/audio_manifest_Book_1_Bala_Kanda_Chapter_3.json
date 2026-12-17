@@ -1,9 +1,10 @@
 {
  "chapter": "Book_1_Bala_Kanda_Chapter_3",
- "model": "gemini-3.8-flash-lite-tts",
+ "model": "gemini-3.8-flash-tts",
  "voice": "Leda",
  "style": "calm, steady mythological storytelling narration",
  "emotion_styles": true,
+ "transport": "batchGenerateContent",
  "langs": [
   "en",
   "hi"
@@ -461,12 +462,16 @@
     "file": "audio_en/chunk_018.wav",
     "emotion": "happy",
     "status": "ok",
-    "source": "synthesized",
+    "source": "batch",
     "live": true,
-    "hash": "a88dcc0730918a11",
-    "bytes": 892128,
-    "duration_s": 18.59,
-    "style": "calm, steady mythological storytelling narration, warm and gently joyful"
+    "hash": "1fb6e14d4de2cd7c",
+    "bytes": 972320,
+    "duration_s": 20.26,
+    "batch_name": "batches/sltkcjf47hofskt3p8zi4t5zpbw6sc8ypdwx",
+    "style": "calm, steady mythological storytelling narration, warm and gently joyful",
+    "warnings": [
+     "short_trail_silence:0.004s"
+    ]
    },
    "hi": {
     "chars": 213,
@@ -556,11 +561,15 @@
     "file": "audio_hi/chunk_021.wav",
     "emotion": "narrative",
     "status": "ok",
-    "source": "synthesized",
+    "source": "batch",
     "live": true,
-    "hash": "d7237c19e7323f00",
-    "bytes": 2925766,
-    "duration_s": 60.95
+    "hash": "9852f081b2095bf8",
+    "bytes": 3313660,
+    "duration_s": 69.03,
+    "batch_name": "batches/xphpfr96lj1dutxcj8b3h2ffb106hzwf17zl",
+    "warnings": [
+     "short_trail_silence:0.006s"
+    ]
    }
   },
   {

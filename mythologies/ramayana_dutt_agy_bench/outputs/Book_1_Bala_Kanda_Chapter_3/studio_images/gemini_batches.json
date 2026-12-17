@@ -4280,5 +4280,973 @@
       "image_output_tokens": 100800,
       "est_batch_usd": 1.7773
     }
+  },
+  {
+    "batch_name": "batches/50zd3fbvli4fcmqubqyae52r9wzyndsh6jre",
+    "chapter": "Book_1_Bala_Kanda_Chapter_3",
+    "kind": "panel",
+    "round": 4,
+    "model": "gemini-nano-banana-3",
+    "image_size": "1K",
+    "input_file": "files/14l4ma50yfn3",
+    "state": "BATCH_STATE_SUCCEEDED",
+    "submitted_at": "2026-12-17T22:23:40Z",
+    "collected": true,
+    "items": [
+      {
+        "key": "slide_12_candidate_4",
+        "kind": "panel",
+        "label": "Slide12 - Shabari at Lake Pampa",
+        "slide": 12,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-nano-banana-3",
+        "image_size": "1K",
+        "dest_file": "slide_12_candidate_4.jpg",
+        "candidate_index": 4,
+        "round": 4,
+        "prompt": "Surgical edit of the attached base candidate image: Keep Shabari, the berry basket, Rama, the stepping stones, and the Lake Pampa background identical. Remove the floating partial bow behind Lakshmana's left shoulder, and pose Lakshmana holding a complete tall curved wooden bamboo bow diagonally across his front with both hands (right hand gripping the upper wrap, left hand gripping the lower wrap), with both curved wooden limbs and the single taut bowstring clearly visible in front of his torso and completely clear of the short sheathed sword strapped at his left hip. Preserve exact camera framing, stationary landmarks, faces, poses, garments, and all passing elements from the base image; change ONLY this requested detail., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, full-bleed edge-to-edge borderless illustration filling the entire frame BACKGROUND / SCENE REFERENCE LOCK (Lake Pampa): Treat the attached scene reference image as the FIXED BACKGROUND PLATE — preserve its exact camera angle, framing, horizon, and stationary landmark positions (buildings, trees, altars, paths, borders); ignore conflicting background layout or camera-angle wording from an older draft.\n CHARACTER REFERENCE OVERRIDES (Rama, Lakshmana, Shabari): Match each attached character sheet's exact face, apparent age, hair, garments, and worn ornaments; ignore conflicting identity wording from an older draft. Pose and handheld props follow the panel prompt: omit any standing-sheet staff, weapon, or handheld object whenever the panel prompt shows empty hands or a seated/meditating pose.",
+        "file_override": " BACKGROUND / SCENE REFERENCE LOCK (Lake Pampa): Treat the attached scene reference image as the FIXED BACKGROUND PLATE — preserve its exact camera angle, framing, horizon, and stationary landmark positions (buildings, trees, altars, paths, borders); ignore conflicting background layout or camera-angle wording from an older draft.\n CHARACTER REFERENCE OVERRIDES (Rama, Lakshmana, Shabari): Match each attached character sheet's exact face, apparent age, hair, garments, and worn ornaments; ignore conflicting identity wording from an older draft. Pose and handheld props follow the panel prompt: omit any standing-sheet staff, weapon, or handheld object whenever the panel prompt shows empty hands or a seated/meditating pose.",
+        "refs": [
+          [
+            "Lake Pampa",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_LakePampa_final.jpg"
+          ],
+          [
+            "Rama",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_RamaExile_final.jpg"
+          ],
+          [
+            "Lakshmana",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_LakshmanaExile_final.jpg"
+          ],
+          [
+            "Shabari",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Shabari_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Lake Pampa": "scene",
+          "Rama": "character",
+          "Lakshmana": "character",
+          "Shabari": "character"
+        },
+        "edit_from": "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_3/studio_images/slide_12_final.jpg",
+        "edit_from_name": "slide_12_final.jpg",
+        "edit_note": "Keep Shabari, the berry basket, Rama, the stepping stones, and the Lake Pampa background identical. Remove the floating partial bow behind Lakshmana's left shoulder, and pose Lakshmana holding a complete tall curved wooden bamboo bow diagonally across his front with both hands (right hand gripping the upper wrap, left hand gripping the lower wrap), with both curved wooden limbs and the single taut bowstring clearly visible in front of his torso and completely clear of the short sheathed sword strapped at his left hip."
+      },
+      {
+        "key": "slide_18_candidate_4",
+        "kind": "panel",
+        "label": "Slide18 - Calm Watch in Ravana's Palace",
+        "slide": 18,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-nano-banana-3",
+        "image_size": "1K",
+        "dest_file": "slide_18_candidate_4.jpg",
+        "candidate_index": 4,
+        "round": 4,
+        "prompt": "Surgical edit of the attached base candidate image: Keep the nocturnal marble chamber, Ravana's upper body, face, crown, sword, Hanuman's face, tail, position, and the Pushpaka chariot identical. Add Ravana's missing right lower leg and bare right foot resting cleanly flat on the top white marble dais step beside his left foot beneath his crimson dhoti. Adjust Hanuman so his right hand grips the fluted golden mace with the heavy mace head resting solidly on the top stone balustrade ledge (never dangling in mid-air) and his left hand braces cleanly on the octagonal gold pillar edge. Preserve exact camera framing, stationary landmarks, faces, poses, garments, and all passing elements from the base image; change ONLY this requested detail., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, full-bleed edge-to-edge borderless illustration filling the entire frame BACKGROUND / SCENE REFERENCE LOCK (Ravana's Inner Chambers): Treat the attached scene reference image as the FIXED BACKGROUND PLATE — preserve its exact camera angle, framing, horizon, and stationary landmark positions (buildings, trees, altars, paths, borders); ignore conflicting background layout or camera-angle wording from an older draft.\n CHARACTER REFERENCE OVERRIDES (Hanuman, Ravana): Match each attached character sheet's exact face, apparent age, hair, garments, and worn ornaments; ignore conflicting identity wording from an older draft. Pose and handheld props follow the panel prompt: omit any standing-sheet staff, weapon, or handheld object whenever the panel prompt shows empty hands or a seated/meditating pose.",
+        "file_override": " BACKGROUND / SCENE REFERENCE LOCK (Ravana's Inner Chambers): Treat the attached scene reference image as the FIXED BACKGROUND PLATE — preserve its exact camera angle, framing, horizon, and stationary landmark positions (buildings, trees, altars, paths, borders); ignore conflicting background layout or camera-angle wording from an older draft.\n CHARACTER REFERENCE OVERRIDES (Hanuman, Ravana): Match each attached character sheet's exact face, apparent age, hair, garments, and worn ornaments; ignore conflicting identity wording from an older draft. Pose and handheld props follow the panel prompt: omit any standing-sheet staff, weapon, or handheld object whenever the panel prompt shows empty hands or a seated/meditating pose.",
+        "refs": [
+          [
+            "Ravana's Inner Chambers",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_3/studio_images/sheet_RavanaSInnerChambers_final.jpg"
+          ],
+          [
+            "Hanuman",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Hanuman_final.jpg"
+          ],
+          [
+            "Ravana",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Ravana_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Ravana's Inner Chambers": "scene",
+          "Hanuman": "character",
+          "Ravana": "character"
+        },
+        "edit_from": "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_3/studio_images/slide_18_final.jpg",
+        "edit_from_name": "slide_18_final.jpg",
+        "edit_note": "Keep the nocturnal marble chamber, Ravana's upper body, face, crown, sword, Hanuman's face, tail, position, and the Pushpaka chariot identical. Add Ravana's missing right lower leg and bare right foot resting cleanly flat on the top white marble dais step beside his left foot beneath his crimson dhoti. Adjust Hanuman so his right hand grips the fluted golden mace with the heavy mace head resting solidly on the top stone balustrade ledge (never dangling in mid-air) and his left hand braces cleanly on the octagonal gold pillar edge."
+      },
+      {
+        "key": "slide_22_candidate_4",
+        "kind": "panel",
+        "label": "Slide22 - The Fall of Ravana",
+        "slide": 22,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-nano-banana-3",
+        "image_size": "1K",
+        "dest_file": "slide_22_candidate_4.jpg",
+        "candidate_index": 4,
+        "round": 4,
+        "prompt": "Surgical edit of the attached base candidate image: Keep Rama's pose, golden arrow, Lakshmana, Ravana, and the Lanka background identical. Remove the stray lower bowstring segment going into Rama's orange dhoti waist knot, and draw a single taut continuous bowstring forming a sharp V-vertex connecting the top bow tip, the golden arrow nock held in Rama's right drawing hand, and the bottom bow tip. Preserve exact camera framing, stationary landmarks, faces, poses, garments, and all passing elements from the base image; change ONLY this requested detail., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, full-bleed edge-to-edge borderless illustration filling the entire frame BACKGROUND / SCENE REFERENCE LOCK (Lanka): Treat the attached scene reference image as the FIXED BACKGROUND PLATE — preserve its exact camera angle, framing, horizon, and stationary landmark positions (buildings, trees, altars, paths, borders); ignore conflicting background layout or camera-angle wording from an older draft.\n CHARACTER REFERENCE OVERRIDES (Rama, Lakshmana, Ravana): Match each attached character sheet's exact face, apparent age, hair, garments, and worn ornaments; ignore conflicting identity wording from an older draft. Pose and handheld props follow the panel prompt: omit any standing-sheet staff, weapon, or handheld object whenever the panel prompt shows empty hands or a seated/meditating pose.",
+        "file_override": " BACKGROUND / SCENE REFERENCE LOCK (Lanka): Treat the attached scene reference image as the FIXED BACKGROUND PLATE — preserve its exact camera angle, framing, horizon, and stationary landmark positions (buildings, trees, altars, paths, borders); ignore conflicting background layout or camera-angle wording from an older draft.\n CHARACTER REFERENCE OVERRIDES (Rama, Lakshmana, Ravana): Match each attached character sheet's exact face, apparent age, hair, garments, and worn ornaments; ignore conflicting identity wording from an older draft. Pose and handheld props follow the panel prompt: omit any standing-sheet staff, weapon, or handheld object whenever the panel prompt shows empty hands or a seated/meditating pose.",
+        "refs": [
+          [
+            "Lanka",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Lanka_final.jpg"
+          ],
+          [
+            "Rama",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_RamaExile_final.jpg"
+          ],
+          [
+            "Lakshmana",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_LakshmanaExile_final.jpg"
+          ],
+          [
+            "Ravana",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Ravana_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Lanka": "scene",
+          "Rama": "character",
+          "Lakshmana": "character",
+          "Ravana": "character"
+        },
+        "edit_from": "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_3/studio_images/slide_22_final.jpg",
+        "edit_from_name": "slide_22_final.jpg",
+        "edit_note": "Keep Rama's pose, golden arrow, Lakshmana, Ravana, and the Lanka background identical. Remove the stray lower bowstring segment going into Rama's orange dhoti waist knot, and draw a single taut continuous bowstring forming a sharp V-vertex connecting the top bow tip, the golden arrow nock held in Rama's right drawing hand, and the bottom bow tip."
+      }
+    ],
+    "collected_at": "2026-12-17T22:26:16Z",
+    "failed_keys": [],
+    "usage_summary": {
+      "responses_with_usage": 3,
+      "prompt_tokens": 17410,
+      "text_thinking_tokens": 0,
+      "image_output_tokens": 3360,
+      "est_batch_usd": 0.0635
+    }
+  },
+  {
+    "batch_name": "batches/51xym5fllx4g8v0j65rrrs3kw5y96982vqd5",
+    "chapter": "Book_1_Bala_Kanda_Chapter_3",
+    "kind": "panel",
+    "round": 5,
+    "model": "gemini-nano-banana-3",
+    "image_size": "1K",
+    "input_file": "files/kv8dw5pyjtzs",
+    "state": "BATCH_STATE_SUCCEEDED",
+    "submitted_at": "2026-12-17T22:28:54Z",
+    "collected": true,
+    "items": [
+      {
+        "key": "slide_12_candidate_5",
+        "kind": "panel",
+        "label": "Slide12 - Shabari at Lake Pampa",
+        "slide": 12,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-nano-banana-3",
+        "image_size": "1K",
+        "dest_file": "slide_12_candidate_5.jpg",
+        "candidate_index": 5,
+        "round": 5,
+        "prompt": "Medium-wide eye-level view beside Lake Pampa matching the attached Lake Pampa sheet in clear luminous daylight, with pink and white lotuses, mossy shoreline stones, blooming palasha and golden amaltas trees, and terraced forested hills across calm azure water. Standing on the left shoreline stones, elderly ascetic Shabari (warm deep brown skin, silver-white matted hair tied back, white vibhuti brow mark, coarse ochre-brown bark-cloth saree, rudraksha beads) offers forward a woven cane basket of wild dark forest berries cradled in both hands. Facing her at center, bare-headed azure-blue Rama (exposed jet-black hair in a matted jatabhara topknot, Vaishnava tilak, saffron bark-cloth wrap, white sacred thread, quiver slung on his back) grips his curved Kodanda bow in his left hand and inclines his head while reaching his open right palm to accept the berries. Standing beside Rama on the right, clean-shaven fair-golden bare-headed Lakshmana (Vaishnava tilak, exposed dark-brown hair tied in an ascetic topknot with a brown bead cord, forest-green bark-cloth dhoti, diagonal brown sash, quiver on his back, short sheathed sword strapped tightly at his left hip) holds his tall curved wooden bamboo bow diagonally across his front in both hands (right hand gripping upper wrap, left hand gripping lower wrap) with both unbroken bow limbs and one taut bowstring fully visible across his torso and completely clear of his left-hip scabbard., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, full-bleed edge-to-edge borderless illustration filling the entire frame BACKGROUND / SCENE REFERENCE LOCK (Lake Pampa): Treat the attached scene reference image as the FIXED BACKGROUND PLATE — preserve its exact camera angle, framing, horizon, and stationary landmark positions (buildings, trees, altars, paths, borders); ignore conflicting background layout or camera-angle wording from an older draft.\n CHARACTER REFERENCE OVERRIDES (Rama, Lakshmana, Shabari): Match each attached character sheet's exact face, apparent age, hair, garments, and worn ornaments; ignore conflicting identity wording from an older draft. Pose and handheld props follow the panel prompt: omit any standing-sheet staff, weapon, or handheld object whenever the panel prompt shows empty hands or a seated/meditating pose.",
+        "file_override": " BACKGROUND / SCENE REFERENCE LOCK (Lake Pampa): Treat the attached scene reference image as the FIXED BACKGROUND PLATE — preserve its exact camera angle, framing, horizon, and stationary landmark positions (buildings, trees, altars, paths, borders); ignore conflicting background layout or camera-angle wording from an older draft.\n CHARACTER REFERENCE OVERRIDES (Rama, Lakshmana, Shabari): Match each attached character sheet's exact face, apparent age, hair, garments, and worn ornaments; ignore conflicting identity wording from an older draft. Pose and handheld props follow the panel prompt: omit any standing-sheet staff, weapon, or handheld object whenever the panel prompt shows empty hands or a seated/meditating pose.",
+        "refs": [
+          [
+            "Lake Pampa",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_LakePampa_final.jpg"
+          ],
+          [
+            "Rama",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_RamaExile_final.jpg"
+          ],
+          [
+            "Lakshmana",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_LakshmanaExile_final.jpg"
+          ],
+          [
+            "Shabari",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Shabari_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Lake Pampa": "scene",
+          "Rama": "character",
+          "Lakshmana": "character",
+          "Shabari": "character"
+        }
+      },
+      {
+        "key": "slide_12_candidate_6",
+        "kind": "panel",
+        "label": "Slide12 - Shabari at Lake Pampa",
+        "slide": 12,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-nano-banana-3",
+        "image_size": "1K",
+        "dest_file": "slide_12_candidate_6.jpg",
+        "candidate_index": 6,
+        "round": 5,
+        "prompt": "Medium-wide eye-level view beside Lake Pampa matching the attached Lake Pampa sheet in clear luminous daylight, with pink and white lotuses, mossy shoreline stones, blooming palasha and golden amaltas trees, and terraced forested hills across calm azure water. Standing on the left shoreline stones, elderly ascetic Shabari (warm deep brown skin, silver-white matted hair tied back, white vibhuti brow mark, coarse ochre-brown bark-cloth saree, rudraksha beads) offers forward a woven cane basket of wild dark forest berries cradled in both hands. Facing her at center, bare-headed azure-blue Rama (exposed jet-black hair in a matted jatabhara topknot, Vaishnava tilak, saffron bark-cloth wrap, white sacred thread, quiver slung on his back) grips his curved Kodanda bow in his left hand and inclines his head while reaching his open right palm to accept the berries. Standing beside Rama on the right, clean-shaven fair-golden bare-headed Lakshmana (Vaishnava tilak, exposed dark-brown hair tied in an ascetic topknot with a brown bead cord, forest-green bark-cloth dhoti, diagonal brown sash, quiver on his back, short sheathed sword strapped tightly at his left hip) holds his tall curved wooden bamboo bow diagonally across his front in both hands (right hand gripping upper wrap, left hand gripping lower wrap) with both unbroken bow limbs and one taut bowstring fully visible across his torso and completely clear of his left-hip scabbard., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, full-bleed edge-to-edge borderless illustration filling the entire frame BACKGROUND / SCENE REFERENCE LOCK (Lake Pampa): Treat the attached scene reference image as the FIXED BACKGROUND PLATE — preserve its exact camera angle, framing, horizon, and stationary landmark positions (buildings, trees, altars, paths, borders); ignore conflicting background layout or camera-angle wording from an older draft.\n CHARACTER REFERENCE OVERRIDES (Rama, Lakshmana, Shabari): Match each attached character sheet's exact face, apparent age, hair, garments, and worn ornaments; ignore conflicting identity wording from an older draft. Pose and handheld props follow the panel prompt: omit any standing-sheet staff, weapon, or handheld object whenever the panel prompt shows empty hands or a seated/meditating pose.",
+        "file_override": " BACKGROUND / SCENE REFERENCE LOCK (Lake Pampa): Treat the attached scene reference image as the FIXED BACKGROUND PLATE — preserve its exact camera angle, framing, horizon, and stationary landmark positions (buildings, trees, altars, paths, borders); ignore conflicting background layout or camera-angle wording from an older draft.\n CHARACTER REFERENCE OVERRIDES (Rama, Lakshmana, Shabari): Match each attached character sheet's exact face, apparent age, hair, garments, and worn ornaments; ignore conflicting identity wording from an older draft. Pose and handheld props follow the panel prompt: omit any standing-sheet staff, weapon, or handheld object whenever the panel prompt shows empty hands or a seated/meditating pose.",
+        "refs": [
+          [
+            "Lake Pampa",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_LakePampa_final.jpg"
+          ],
+          [
+            "Rama",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_RamaExile_final.jpg"
+          ],
+          [
+            "Lakshmana",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_LakshmanaExile_final.jpg"
+          ],
+          [
+            "Shabari",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Shabari_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Lake Pampa": "scene",
+          "Rama": "character",
+          "Lakshmana": "character",
+          "Shabari": "character"
+        }
+      },
+      {
+        "key": "slide_18_candidate_5",
+        "kind": "panel",
+        "label": "Slide18 - Calm Watch in Ravana's Palace",
+        "slide": 18,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-nano-banana-3",
+        "image_size": "1K",
+        "dest_file": "slide_18_candidate_5.jpg",
+        "candidate_index": 5,
+        "round": 5,
+        "prompt": "Wide nocturnal shot of Ravana's white-and-gold marble chambers matching the attached place sheet under pearl-draped vaults and lotus chandeliers: left stepped white-marble dais with one lone cushioned throne under a crimson silk canopy and glowing braziers; center polished marble hall with lotus medallions; right foreground octagonal gold column beside a moonlit carved-stone lotus balustrade overlooking the circular sandstone terrace holding the lone golden Pushpaka chariot. Seated upright on the left throne with both legs visible and both bare feet planted flat on the white dais marble, obsidian-bronze Ravana (strictly one fierce royal head with white tripundra tilak, upturned black moustache, tall ruby-inlaid gold crown, two arms both alike, crimson-gold dhoti and angavastram) rests both empty hands calmly on the throne armrests, gazing across the hall unaware of Hanuman. Crouched low in stealth on the right behind the foreground octagonal gold column with both feet flat atop the broad stone balustrade ledge, golden-russet Hanuman (matching his sheet: noble simian jaw, small round ears with gold earrings, reddish-brown topknot under thin gold circlet, saffron dhoti, single coiled golden tail) grips his fluted golden mace in his right hand with the heavy mace head resting solidly flat on the stone balustrade ledge and his left hand braced on the pillar edge., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, full-bleed edge-to-edge borderless illustration filling the entire frame BACKGROUND / SCENE REFERENCE LOCK (Ravana's Inner Chambers): Treat the attached scene reference image as the FIXED BACKGROUND PLATE — preserve its exact camera angle, framing, horizon, and stationary landmark positions (buildings, trees, altars, paths, borders); ignore conflicting background layout or camera-angle wording from an older draft.\n CHARACTER REFERENCE OVERRIDES (Hanuman, Ravana): Match each attached character sheet's exact face, apparent age, hair, garments, and worn ornaments; ignore conflicting identity wording from an older draft. Pose and handheld props follow the panel prompt: omit any standing-sheet staff, weapon, or handheld object whenever the panel prompt shows empty hands or a seated/meditating pose.",
+        "file_override": " BACKGROUND / SCENE REFERENCE LOCK (Ravana's Inner Chambers): Treat the attached scene reference image as the FIXED BACKGROUND PLATE — preserve its exact camera angle, framing, horizon, and stationary landmark positions (buildings, trees, altars, paths, borders); ignore conflicting background layout or camera-angle wording from an older draft.\n CHARACTER REFERENCE OVERRIDES (Hanuman, Ravana): Match each attached character sheet's exact face, apparent age, hair, garments, and worn ornaments; ignore conflicting identity wording from an older draft. Pose and handheld props follow the panel prompt: omit any standing-sheet staff, weapon, or handheld object whenever the panel prompt shows empty hands or a seated/meditating pose.",
+        "refs": [
+          [
+            "Ravana's Inner Chambers",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_3/studio_images/sheet_RavanaSInnerChambers_final.jpg"
+          ],
+          [
+            "Hanuman",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Hanuman_final.jpg"
+          ],
+          [
+            "Ravana",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Ravana_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Ravana's Inner Chambers": "scene",
+          "Hanuman": "character",
+          "Ravana": "character"
+        }
+      },
+      {
+        "key": "slide_18_candidate_6",
+        "kind": "panel",
+        "label": "Slide18 - Calm Watch in Ravana's Palace",
+        "slide": 18,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-nano-banana-3",
+        "image_size": "1K",
+        "dest_file": "slide_18_candidate_6.jpg",
+        "candidate_index": 6,
+        "round": 5,
+        "prompt": "Wide nocturnal shot of Ravana's white-and-gold marble chambers matching the attached place sheet under pearl-draped vaults and lotus chandeliers: left stepped white-marble dais with one lone cushioned throne under a crimson silk canopy and glowing braziers; center polished marble hall with lotus medallions; right foreground octagonal gold column beside a moonlit carved-stone lotus balustrade overlooking the circular sandstone terrace holding the lone golden Pushpaka chariot. Seated upright on the left throne with both legs visible and both bare feet planted flat on the white dais marble, obsidian-bronze Ravana (strictly one fierce royal head with white tripundra tilak, upturned black moustache, tall ruby-inlaid gold crown, two arms both alike, crimson-gold dhoti and angavastram) rests both empty hands calmly on the throne armrests, gazing across the hall unaware of Hanuman. Crouched low in stealth on the right behind the foreground octagonal gold column with both feet flat atop the broad stone balustrade ledge, golden-russet Hanuman (matching his sheet: noble simian jaw, small round ears with gold earrings, reddish-brown topknot under thin gold circlet, saffron dhoti, single coiled golden tail) grips his fluted golden mace in his right hand with the heavy mace head resting solidly flat on the stone balustrade ledge and his left hand braced on the pillar edge., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, full-bleed edge-to-edge borderless illustration filling the entire frame BACKGROUND / SCENE REFERENCE LOCK (Ravana's Inner Chambers): Treat the attached scene reference image as the FIXED BACKGROUND PLATE — preserve its exact camera angle, framing, horizon, and stationary landmark positions (buildings, trees, altars, paths, borders); ignore conflicting background layout or camera-angle wording from an older draft.\n CHARACTER REFERENCE OVERRIDES (Hanuman, Ravana): Match each attached character sheet's exact face, apparent age, hair, garments, and worn ornaments; ignore conflicting identity wording from an older draft. Pose and handheld props follow the panel prompt: omit any standing-sheet staff, weapon, or handheld object whenever the panel prompt shows empty hands or a seated/meditating pose.",
+        "file_override": " BACKGROUND / SCENE REFERENCE LOCK (Ravana's Inner Chambers): Treat the attached scene reference image as the FIXED BACKGROUND PLATE — preserve its exact camera angle, framing, horizon, and stationary landmark positions (buildings, trees, altars, paths, borders); ignore conflicting background layout or camera-angle wording from an older draft.\n CHARACTER REFERENCE OVERRIDES (Hanuman, Ravana): Match each attached character sheet's exact face, apparent age, hair, garments, and worn ornaments; ignore conflicting identity wording from an older draft. Pose and handheld props follow the panel prompt: omit any standing-sheet staff, weapon, or handheld object whenever the panel prompt shows empty hands or a seated/meditating pose.",
+        "refs": [
+          [
+            "Ravana's Inner Chambers",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_3/studio_images/sheet_RavanaSInnerChambers_final.jpg"
+          ],
+          [
+            "Hanuman",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Hanuman_final.jpg"
+          ],
+          [
+            "Ravana",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Ravana_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Ravana's Inner Chambers": "scene",
+          "Hanuman": "character",
+          "Ravana": "character"
+        }
+      },
+      {
+        "key": "slide_22_candidate_5",
+        "kind": "panel",
+        "label": "Slide22 - The Fall of Ravana",
+        "slide": 22,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-nano-banana-3",
+        "image_size": "1K",
+        "dest_file": "slide_22_candidate_5.jpg",
+        "candidate_index": 5,
+        "round": 5,
+        "prompt": "Wide sunlit daylight shot on the broad flat battle-churned stone foreground terrace before the jagged rocky cliffs and golden island citadel of Lanka matching the attached Lanka sheet. In the left-center foreground on dusty paving, bare-headed azure-blue Rama (Vaishnava tilak, exposed jet-black jatabhara topknot, ochre-saffron valkala cloth, white sacred thread, quiver on his back) drops into a firm archer's lunge, left bow arm extended on his curved Kodanda bow and right string hand drawing one single continuous taut V-shaped bowstring cleanly back to his cheek (top bow tip to arrow nock at his right hand to bottom bow tip), aiming one unbroken golden arrow straight across clear ground toward Ravana. Behind Rama on the far left clear of the arrow lane stands clean-shaven fair-golden bare-headed Lakshmana (exposed dark-brown topknot with bead cord, forest-green dhoti, brown sash, quiver on back, sheathed sword buckled tightly at his left hip) holding his tall curved bamboo bow vertically by its midpoint in his left hand with his right hand empty at his side. Across dusty paving on the right, towering obsidian-bronze Ravana (strictly one fierce head with white tripundra tilak, upturned moustache, tall gold crown, two arms both alike, crimson-gold dhoti and angavastram) recoils backward in battle dust, gripping curved sword Chandrahasa lowered defensively in his right hand with his empty left hand braced out., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, full-bleed edge-to-edge borderless illustration filling the entire frame BACKGROUND / SCENE REFERENCE LOCK (Lanka): Treat the attached scene reference image as the FIXED BACKGROUND PLATE — preserve its exact camera angle, framing, horizon, and stationary landmark positions (buildings, trees, altars, paths, borders); ignore conflicting background layout or camera-angle wording from an older draft.\n CHARACTER REFERENCE OVERRIDES (Rama, Lakshmana, Ravana): Match each attached character sheet's exact face, apparent age, hair, garments, and worn ornaments; ignore conflicting identity wording from an older draft. Pose and handheld props follow the panel prompt: omit any standing-sheet staff, weapon, or handheld object whenever the panel prompt shows empty hands or a seated/meditating pose.",
+        "file_override": " BACKGROUND / SCENE REFERENCE LOCK (Lanka): Treat the attached scene reference image as the FIXED BACKGROUND PLATE — preserve its exact camera angle, framing, horizon, and stationary landmark positions (buildings, trees, altars, paths, borders); ignore conflicting background layout or camera-angle wording from an older draft.\n CHARACTER REFERENCE OVERRIDES (Rama, Lakshmana, Ravana): Match each attached character sheet's exact face, apparent age, hair, garments, and worn ornaments; ignore conflicting identity wording from an older draft. Pose and handheld props follow the panel prompt: omit any standing-sheet staff, weapon, or handheld object whenever the panel prompt shows empty hands or a seated/meditating pose.",
+        "refs": [
+          [
+            "Lanka",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Lanka_final.jpg"
+          ],
+          [
+            "Rama",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_RamaExile_final.jpg"
+          ],
+          [
+            "Lakshmana",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_LakshmanaExile_final.jpg"
+          ],
+          [
+            "Ravana",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Ravana_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Lanka": "scene",
+          "Rama": "character",
+          "Lakshmana": "character",
+          "Ravana": "character"
+        }
+      },
+      {
+        "key": "slide_22_candidate_6",
+        "kind": "panel",
+        "label": "Slide22 - The Fall of Ravana",
+        "slide": 22,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-nano-banana-3",
+        "image_size": "1K",
+        "dest_file": "slide_22_candidate_6.jpg",
+        "candidate_index": 6,
+        "round": 5,
+        "prompt": "Wide sunlit daylight shot on the broad flat battle-churned stone foreground terrace before the jagged rocky cliffs and golden island citadel of Lanka matching the attached Lanka sheet. In the left-center foreground on dusty paving, bare-headed azure-blue Rama (Vaishnava tilak, exposed jet-black jatabhara topknot, ochre-saffron valkala cloth, white sacred thread, quiver on his back) drops into a firm archer's lunge, left bow arm extended on his curved Kodanda bow and right string hand drawing one single continuous taut V-shaped bowstring cleanly back to his cheek (top bow tip to arrow nock at his right hand to bottom bow tip), aiming one unbroken golden arrow straight across clear ground toward Ravana. Behind Rama on the far left clear of the arrow lane stands clean-shaven fair-golden bare-headed Lakshmana (exposed dark-brown topknot with bead cord, forest-green dhoti, brown sash, quiver on back, sheathed sword buckled tightly at his left hip) holding his tall curved bamboo bow vertically by its midpoint in his left hand with his right hand empty at his side. Across dusty paving on the right, towering obsidian-bronze Ravana (strictly one fierce head with white tripundra tilak, upturned moustache, tall gold crown, two arms both alike, crimson-gold dhoti and angavastram) recoils backward in battle dust, gripping curved sword Chandrahasa lowered defensively in his right hand with his empty left hand braced out., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, full-bleed edge-to-edge borderless illustration filling the entire frame BACKGROUND / SCENE REFERENCE LOCK (Lanka): Treat the attached scene reference image as the FIXED BACKGROUND PLATE — preserve its exact camera angle, framing, horizon, and stationary landmark positions (buildings, trees, altars, paths, borders); ignore conflicting background layout or camera-angle wording from an older draft.\n CHARACTER REFERENCE OVERRIDES (Rama, Lakshmana, Ravana): Match each attached character sheet's exact face, apparent age, hair, garments, and worn ornaments; ignore conflicting identity wording from an older draft. Pose and handheld props follow the panel prompt: omit any standing-sheet staff, weapon, or handheld object whenever the panel prompt shows empty hands or a seated/meditating pose.",
+        "file_override": " BACKGROUND / SCENE REFERENCE LOCK (Lanka): Treat the attached scene reference image as the FIXED BACKGROUND PLATE — preserve its exact camera angle, framing, horizon, and stationary landmark positions (buildings, trees, altars, paths, borders); ignore conflicting background layout or camera-angle wording from an older draft.\n CHARACTER REFERENCE OVERRIDES (Rama, Lakshmana, Ravana): Match each attached character sheet's exact face, apparent age, hair, garments, and worn ornaments; ignore conflicting identity wording from an older draft. Pose and handheld props follow the panel prompt: omit any standing-sheet staff, weapon, or handheld object whenever the panel prompt shows empty hands or a seated/meditating pose.",
+        "refs": [
+          [
+            "Lanka",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Lanka_final.jpg"
+          ],
+          [
+            "Rama",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_RamaExile_final.jpg"
+          ],
+          [
+            "Lakshmana",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_LakshmanaExile_final.jpg"
+          ],
+          [
+            "Ravana",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Ravana_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Lanka": "scene",
+          "Rama": "character",
+          "Lakshmana": "character",
+          "Ravana": "character"
+        }
+      }
+    ],
+    "collected_at": "2026-12-17T22:31:16Z",
+    "failed_keys": [],
+    "usage_summary": {
+      "responses_with_usage": 6,
+      "prompt_tokens": 28834,
+      "text_thinking_tokens": 0,
+      "image_output_tokens": 6720,
+      "est_batch_usd": 0.1224
+    }
+  },
+  {
+    "batch_name": "batches/se9w2wtjzlvqikov8jr9tzprgku6v6ph2fk3",
+    "chapter": "Book_1_Bala_Kanda_Chapter_3",
+    "kind": "panel",
+    "round": 6,
+    "model": "gemini-nano-banana-3",
+    "image_size": "1K",
+    "input_file": "files/0hhxos01opfz",
+    "state": "BATCH_STATE_SUCCEEDED",
+    "submitted_at": "2026-12-17T22:35:23Z",
+    "collected": true,
+    "items": [
+      {
+        "key": "slide_18_candidate_7",
+        "kind": "panel",
+        "label": "Slide18 - Calm Watch in Ravana's Palace",
+        "slide": 18,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-nano-banana-3",
+        "image_size": "1K",
+        "dest_file": "slide_18_candidate_7.jpg",
+        "candidate_index": 7,
+        "round": 6,
+        "prompt": "Surgical edit of the attached base candidate image: Add the gleaming golden Pushpaka chariot (a single ornate carved golden ceremonial pavilion chariot resting solidly flat on the moonlit circular sandstone terrace floor beyond the stone lotus balustrade on the right background, illuminated by warm silver moonlight with no smoke or fire). Keep Ravana, his throne, his bare feet on the dais, Hanuman, his golden mace resting on the marble floor, the pillars, and the entire chamber completely unchanged. Preserve exact camera framing, stationary landmarks, faces, poses, garments, and all passing elements from the base image; change ONLY this requested detail., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, full-bleed edge-to-edge borderless illustration filling the entire frame BACKGROUND / SCENE REFERENCE LOCK (Ravana's Inner Chambers): Treat the attached scene reference image as the FIXED BACKGROUND PLATE — preserve its exact camera angle, framing, horizon, and stationary landmark positions (buildings, trees, altars, paths, borders); ignore conflicting background layout or camera-angle wording from an older draft.\n CHARACTER REFERENCE OVERRIDES (Hanuman, Ravana): Match each attached character sheet's exact face, apparent age, hair, garments, and worn ornaments; ignore conflicting identity wording from an older draft. Pose and handheld props follow the panel prompt: omit any standing-sheet staff, weapon, or handheld object whenever the panel prompt shows empty hands or a seated/meditating pose.",
+        "file_override": " BACKGROUND / SCENE REFERENCE LOCK (Ravana's Inner Chambers): Treat the attached scene reference image as the FIXED BACKGROUND PLATE — preserve its exact camera angle, framing, horizon, and stationary landmark positions (buildings, trees, altars, paths, borders); ignore conflicting background layout or camera-angle wording from an older draft.\n CHARACTER REFERENCE OVERRIDES (Hanuman, Ravana): Match each attached character sheet's exact face, apparent age, hair, garments, and worn ornaments; ignore conflicting identity wording from an older draft. Pose and handheld props follow the panel prompt: omit any standing-sheet staff, weapon, or handheld object whenever the panel prompt shows empty hands or a seated/meditating pose.",
+        "refs": [
+          [
+            "Ravana's Inner Chambers",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_3/studio_images/sheet_RavanaSInnerChambers_final.jpg"
+          ],
+          [
+            "Hanuman",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Hanuman_final.jpg"
+          ],
+          [
+            "Ravana",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Ravana_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Ravana's Inner Chambers": "scene",
+          "Hanuman": "character",
+          "Ravana": "character"
+        },
+        "edit_from": "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_3/studio_images/slide_18_candidate_6.jpg",
+        "edit_from_name": "slide_18_candidate_6.jpg",
+        "edit_note": "Add the gleaming golden Pushpaka chariot (a single ornate carved golden ceremonial pavilion chariot resting solidly flat on the moonlit circular sandstone terrace floor beyond the stone lotus balustrade on the right background, illuminated by warm silver moonlight with no smoke or fire). Keep Ravana, his throne, his bare feet on the dais, Hanuman, his golden mace resting on the marble floor, the pillars, and the entire chamber completely unchanged."
+      },
+      {
+        "key": "slide_18_candidate_8",
+        "kind": "panel",
+        "label": "Slide18 - Calm Watch in Ravana's Palace",
+        "slide": 18,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-nano-banana-3",
+        "image_size": "1K",
+        "dest_file": "slide_18_candidate_8.jpg",
+        "candidate_index": 8,
+        "round": 6,
+        "prompt": "Surgical edit of the attached base candidate image: Add the gleaming golden Pushpaka chariot (a single ornate carved golden ceremonial pavilion chariot resting solidly flat on the moonlit circular sandstone terrace floor beyond the stone lotus balustrade on the right background, illuminated by warm silver moonlight with no smoke or fire). Keep Ravana, his throne, his bare feet on the dais, Hanuman, his golden mace resting on the marble floor, the pillars, and the entire chamber completely unchanged. Preserve exact camera framing, stationary landmarks, faces, poses, garments, and all passing elements from the base image; change ONLY this requested detail., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, full-bleed edge-to-edge borderless illustration filling the entire frame BACKGROUND / SCENE REFERENCE LOCK (Ravana's Inner Chambers): Treat the attached scene reference image as the FIXED BACKGROUND PLATE — preserve its exact camera angle, framing, horizon, and stationary landmark positions (buildings, trees, altars, paths, borders); ignore conflicting background layout or camera-angle wording from an older draft.\n CHARACTER REFERENCE OVERRIDES (Hanuman, Ravana): Match each attached character sheet's exact face, apparent age, hair, garments, and worn ornaments; ignore conflicting identity wording from an older draft. Pose and handheld props follow the panel prompt: omit any standing-sheet staff, weapon, or handheld object whenever the panel prompt shows empty hands or a seated/meditating pose.",
+        "file_override": " BACKGROUND / SCENE REFERENCE LOCK (Ravana's Inner Chambers): Treat the attached scene reference image as the FIXED BACKGROUND PLATE — preserve its exact camera angle, framing, horizon, and stationary landmark positions (buildings, trees, altars, paths, borders); ignore conflicting background layout or camera-angle wording from an older draft.\n CHARACTER REFERENCE OVERRIDES (Hanuman, Ravana): Match each attached character sheet's exact face, apparent age, hair, garments, and worn ornaments; ignore conflicting identity wording from an older draft. Pose and handheld props follow the panel prompt: omit any standing-sheet staff, weapon, or handheld object whenever the panel prompt shows empty hands or a seated/meditating pose.",
+        "refs": [
+          [
+            "Ravana's Inner Chambers",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_3/studio_images/sheet_RavanaSInnerChambers_final.jpg"
+          ],
+          [
+            "Hanuman",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Hanuman_final.jpg"
+          ],
+          [
+            "Ravana",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Ravana_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Ravana's Inner Chambers": "scene",
+          "Hanuman": "character",
+          "Ravana": "character"
+        },
+        "edit_from": "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_3/studio_images/slide_18_candidate_6.jpg",
+        "edit_from_name": "slide_18_candidate_6.jpg",
+        "edit_note": "Add the gleaming golden Pushpaka chariot (a single ornate carved golden ceremonial pavilion chariot resting solidly flat on the moonlit circular sandstone terrace floor beyond the stone lotus balustrade on the right background, illuminated by warm silver moonlight with no smoke or fire). Keep Ravana, his throne, his bare feet on the dais, Hanuman, his golden mace resting on the marble floor, the pillars, and the entire chamber completely unchanged."
+      },
+      {
+        "key": "slide_22_candidate_7",
+        "kind": "panel",
+        "label": "Slide22 - The Fall of Ravana",
+        "slide": 22,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-nano-banana-3",
+        "image_size": "1K",
+        "dest_file": "slide_22_candidate_7.jpg",
+        "candidate_index": 7,
+        "round": 6,
+        "prompt": "Wide sunlit daylight shot on the broad flat battle-churned stone foreground terrace before the jagged rocky cliffs and golden island citadel of Lanka matching the attached Lanka sheet. In the left-center foreground on dusty battle-churned stone, bare-headed azure-blue Rama (Vaishnava tilak, exposed jet-black jatabhara topknot, ochre-saffron valkala cloth, white sacred thread, quiver slung on his back) strides firmly forward in a victorious warrior stance, gripping his tall curved Kodanda bow vertically by its midpoint in his extended left hand with one straight vertical taut bowstring cleanly joining top bow tip to bottom bow tip, and holding one unbroken golden arrow firmly in his lowered right hand as he confronts Ravana with intense royal calm. Behind Rama on the far left stands clean-shaven fair-golden bare-headed Lakshmana (exposed dark-brown topknot with bead cord, forest-green dhoti, brown sash, quiver on back, sheathed sword buckled tightly at his left hip) holding his tall curved bamboo bow vertically by its midpoint in his left hand with his right hand empty at his side. Across dusty paving on the right, towering obsidian-bronze Ravana (strictly one fierce head with white tripundra tilak, upturned black moustache, tall ruby-inlaid gold crown, two arms both alike, crimson-gold dhoti and crimson angavastram) staggers backward in swirling battle dust with his stance broken, gripping his curved sword Chandrahasa lowered defensively in his right hand and bracing his empty left hand out in defeat., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, full-bleed edge-to-edge borderless illustration filling the entire frame BACKGROUND / SCENE REFERENCE LOCK (Lanka): Treat the attached scene reference image as the FIXED BACKGROUND PLATE — preserve its exact camera angle, framing, horizon, and stationary landmark positions (buildings, trees, altars, paths, borders); ignore conflicting background layout or camera-angle wording from an older draft.\n CHARACTER REFERENCE OVERRIDES (Rama, Lakshmana, Ravana): Match each attached character sheet's exact face, apparent age, hair, garments, and worn ornaments; ignore conflicting identity wording from an older draft. Pose and handheld props follow the panel prompt: omit any standing-sheet staff, weapon, or handheld object whenever the panel prompt shows empty hands or a seated/meditating pose.",
+        "file_override": " BACKGROUND / SCENE REFERENCE LOCK (Lanka): Treat the attached scene reference image as the FIXED BACKGROUND PLATE — preserve its exact camera angle, framing, horizon, and stationary landmark positions (buildings, trees, altars, paths, borders); ignore conflicting background layout or camera-angle wording from an older draft.\n CHARACTER REFERENCE OVERRIDES (Rama, Lakshmana, Ravana): Match each attached character sheet's exact face, apparent age, hair, garments, and worn ornaments; ignore conflicting identity wording from an older draft. Pose and handheld props follow the panel prompt: omit any standing-sheet staff, weapon, or handheld object whenever the panel prompt shows empty hands or a seated/meditating pose.",
+        "refs": [
+          [
+            "Lanka",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Lanka_final.jpg"
+          ],
+          [
+            "Rama",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_RamaExile_final.jpg"
+          ],
+          [
+            "Lakshmana",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_LakshmanaExile_final.jpg"
+          ],
+          [
+            "Ravana",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Ravana_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Lanka": "scene",
+          "Rama": "character",
+          "Lakshmana": "character",
+          "Ravana": "character"
+        }
+      },
+      {
+        "key": "slide_22_candidate_8",
+        "kind": "panel",
+        "label": "Slide22 - The Fall of Ravana",
+        "slide": 22,
+        "sheet_ref": null,
+        "aspect": "16:9",
+        "model": "gemini-nano-banana-3",
+        "image_size": "1K",
+        "dest_file": "slide_22_candidate_8.jpg",
+        "candidate_index": 8,
+        "round": 6,
+        "prompt": "Wide sunlit daylight shot on the broad flat battle-churned stone foreground terrace before the jagged rocky cliffs and golden island citadel of Lanka matching the attached Lanka sheet. In the left-center foreground on dusty battle-churned stone, bare-headed azure-blue Rama (Vaishnava tilak, exposed jet-black jatabhara topknot, ochre-saffron valkala cloth, white sacred thread, quiver slung on his back) strides firmly forward in a victorious warrior stance, gripping his tall curved Kodanda bow vertically by its midpoint in his extended left hand with one straight vertical taut bowstring cleanly joining top bow tip to bottom bow tip, and holding one unbroken golden arrow firmly in his lowered right hand as he confronts Ravana with intense royal calm. Behind Rama on the far left stands clean-shaven fair-golden bare-headed Lakshmana (exposed dark-brown topknot with bead cord, forest-green dhoti, brown sash, quiver on back, sheathed sword buckled tightly at his left hip) holding his tall curved bamboo bow vertically by its midpoint in his left hand with his right hand empty at his side. Across dusty paving on the right, towering obsidian-bronze Ravana (strictly one fierce head with white tripundra tilak, upturned black moustache, tall ruby-inlaid gold crown, two arms both alike, crimson-gold dhoti and crimson angavastram) staggers backward in swirling battle dust with his stance broken, gripping his curved sword Chandrahasa lowered defensively in his right hand and bracing his empty left hand out in defeat., Digital comic-book illustration, classical Indian mythological art style, rich saturated colors, bold clean ink outlines, painterly shading, dramatic cinematic lighting, widescreen comic panel 16:9. No text, no speech bubbles, no captions, no subtitles, no watermark, no borders. Ensure characters, scenes that are provided as input are used accurately in the image. Domes should be of Hindu Architecture. NO spherical dome. Clothing to reflect what is in Character/Location image., no photorealism, no speech bubbles, no text, full-bleed edge-to-edge borderless illustration filling the entire frame BACKGROUND / SCENE REFERENCE LOCK (Lanka): Treat the attached scene reference image as the FIXED BACKGROUND PLATE — preserve its exact camera angle, framing, horizon, and stationary landmark positions (buildings, trees, altars, paths, borders); ignore conflicting background layout or camera-angle wording from an older draft.\n CHARACTER REFERENCE OVERRIDES (Rama, Lakshmana, Ravana): Match each attached character sheet's exact face, apparent age, hair, garments, and worn ornaments; ignore conflicting identity wording from an older draft. Pose and handheld props follow the panel prompt: omit any standing-sheet staff, weapon, or handheld object whenever the panel prompt shows empty hands or a seated/meditating pose.",
+        "file_override": " BACKGROUND / SCENE REFERENCE LOCK (Lanka): Treat the attached scene reference image as the FIXED BACKGROUND PLATE — preserve its exact camera angle, framing, horizon, and stationary landmark positions (buildings, trees, altars, paths, borders); ignore conflicting background layout or camera-angle wording from an older draft.\n CHARACTER REFERENCE OVERRIDES (Rama, Lakshmana, Ravana): Match each attached character sheet's exact face, apparent age, hair, garments, and worn ornaments; ignore conflicting identity wording from an older draft. Pose and handheld props follow the panel prompt: omit any standing-sheet staff, weapon, or handheld object whenever the panel prompt shows empty hands or a seated/meditating pose.",
+        "refs": [
+          [
+            "Lanka",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Lanka_final.jpg"
+          ],
+          [
+            "Rama",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_RamaExile_final.jpg"
+          ],
+          [
+            "Lakshmana",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_LakshmanaExile_final.jpg"
+          ],
+          [
+            "Ravana",
+            "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_1/studio_images/sheet_Ravana_final.jpg"
+          ]
+        ],
+        "ref_kinds": {
+          "Lanka": "scene",
+          "Rama": "character",
+          "Lakshmana": "character",
+          "Ravana": "character"
+        }
+      }
+    ],
+    "collected_at": "2026-12-17T22:37:46Z",
+    "failed_keys": [],
+    "usage_summary": {
+      "responses_with_usage": 4,
+      "prompt_tokens": 20458,
+      "text_thinking_tokens": 0,
+      "image_output_tokens": 4480,
+      "est_batch_usd": 0.0825
+    }
+  },
+  {
+    "batch_name": "batches/zy8wdgo7q9bvzzb5gtdbbzyb8pd2haet9ynj",
+    "chapter": "Book_1_Bala_Kanda_Chapter_3",
+    "kind": "variation_grid",
+    "round": 2,
+    "model": "gemini-nano-banana-3",
+    "image_size": "2K",
+    "input_file": "files/vff06bvqy7is",
+    "state": "BATCH_STATE_SUCCEEDED",
+    "submitted_at": "2026-12-17T22:39:39Z",
+    "collected": true,
+    "items": [
+      {
+        "key": "slide_12_grid_1",
+        "kind": "variation_grid",
+        "label": "Slide 12 (Grid 1)",
+        "slide": 12,
+        "sheet_ref": null,
+        "grid_index": 1,
+        "aspect": "16:9",
+        "model": "gemini-nano-banana-3",
+        "image_size": "2K",
+        "dest_file": "slide_12_grid_1.jpg",
+        "sliced_files": [
+          "slide_12_var_01.jpg",
+          "slide_12_var_02.jpg",
+          "slide_12_var_03.jpg",
+          "slide_12_var_04.jpg"
+        ],
+        "candidate_index": 1,
+        "round": 2,
+        "prompt": "Using the attached finalized hero illustration for 'Shabari at Lake Pampa' Location: Lake Pampa. (Staged characters: Rama, Lakshmana, Shabari.) as the locked 3D scene master reference - scene summary: Medium-wide eye-level view beside Lake Pampa matching the attached Lake Pampa sheet in clear luminous daylight, with pink and white lotuses, mossy shoreline stones, blooming palasha and golden amaltas trees, and terraced forested hills across calm azure water. Standing on the left shoreline stones, elderly ascetic Shabari (warm deep brown skin, silver-white matted hair tied back, white vibhuti brow mark, coarse ochre-brown bark-cloth saree, rudraksha beads) offers forward a woven cane basket of wild dark forest..., generate a 2x2 grid of four dramatically different camera angles of this exact same moment:\n- TOP-LEFT PANEL (Tight Head-and-Shoulders Close-Up): Camera pushed tightly in and angled 35-45 degrees off the hero axis onto Rama on the left third. Rama's head, crown/hair, and shoulders MUST fill at least 55% of the frame height (no full-body standing/seated framing), with matching background softly out of focus behind.\n- TOP-RIGHT PANEL (Tight Over-the-Shoulder Medium Close-Up): Camera pushed close behind one character's draped shoulder and back of head (filling 35-40% of one edge), framing Lakshmana (or Rama) chest-up in sharp focus across the frame (tight chest-up OTS, NEVER the hero's full-body wide view).\n- BOTTOM-LEFT PANEL (Opposite-Side Off-Center Counter-Angle Close-Up): Camera rotated 55-70 degrees to the opposite side placing Lakshmana on the RIGHT third (opposite side of frame from TOP-LEFT) in a tight head-and-shoulders close-up filling >=55% of frame height, facing across the frame toward the other character.\n- BOTTOM-RIGHT PANEL (Detail Insert - Prop, Hands, or Setting): Tight macro insert where hands, gesture, ritual fire, palm-leaf scroll, brass oil lamp, weapon grip, or focal prop fills >=65% of the frame (strictly NO female torso, chest, cleavage, midriff, waist, hip, or lap crops, and no nudity/groin focus).\n\nCRITICAL CONTINUITY & FORMAT RULES: Treat the attached image as the locked 3D scene master reference - preserve the exact character faces, apparent ages, beards, hair, crowns, tilaks (never add new tilaks or alter existing forehead marks), garments, jewelry (keep bare unadorned fingers unless the hero shows rings), props, architectural/natural setting details, lighting, and classical Indian mythological comic-book art style (bold clean ink outlines, rich saturated colors, painterly shading, no photorealism). Keep characters in the same physical locations and relative facing within the 3D scene (never teleport characters to unrelated places), while boldly relocating the virtual camera in 3D space (close-ups, 90-degree lateral profile moves, high/low tilts, and reverse-angle views naturally shift or replace the visible background landmarks). NEVER clone the hero's wide frame with minor edits, erased characters, added smoke, or a foreground pillar/tree pasted over the hero composition. MODESTY & FRAMING: Keep all garments modestly draped and camera angles strictly respectful of sacred mythology; never zoom onto any female character's chest, cleavage, midriff, waist, hips, buttocks, or lap, and keep all framing free of nudity or groin focus. LAYOUT: Render a strict edge-to-edge 2x2 grid divided into four equal 16:9 panels by crisp, thin, solid black horizontal and vertical center divider lines (about 4-6px wide). Fill the entire canvas with zero outer border or margin. STRICTLY NO text, NO panel numbers, NO letters, NO labels, NO captions, NO speech bubbles, NO watermarks anywhere in the image.",
+        "file_override": "",
+        "refs": [],
+        "ref_kinds": {},
+        "edit_from": "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_3/studio_images/slide_12_final.jpg",
+        "edit_from_name": "slide_12_final.jpg",
+        "edit_base_label": "HERO SCENE MASTER REFERENCE (keep exact character faces, ages, beards, crowns, tilaks, garments, props, bare unadorned fingers, architectural/natural style, and lighting; relocate the virtual camera boldly to 4 distinct angles and focal lengths as instructed - never repeat the hero's exact wide composition):"
+      },
+      {
+        "key": "slide_12_grid_2",
+        "kind": "variation_grid",
+        "label": "Slide 12 (Grid 2)",
+        "slide": 12,
+        "sheet_ref": null,
+        "grid_index": 2,
+        "aspect": "16:9",
+        "model": "gemini-nano-banana-3",
+        "image_size": "2K",
+        "dest_file": "slide_12_grid_2.jpg",
+        "sliced_files": [
+          "slide_12_var_05.jpg",
+          "slide_12_var_06.jpg",
+          "slide_12_var_07.jpg",
+          "slide_12_var_08.jpg"
+        ],
+        "candidate_index": 2,
+        "round": 2,
+        "prompt": "Using the attached finalized hero illustration for 'Shabari at Lake Pampa' Location: Lake Pampa. (Staged characters: Rama, Lakshmana, Shabari.) as the locked 3D scene master reference - scene summary: Medium-wide eye-level view beside Lake Pampa matching the attached Lake Pampa sheet in clear luminous daylight, with pink and white lotuses, mossy shoreline stones, blooming palasha and golden amaltas trees, and terraced forested hills across calm azure water. Standing on the left shoreline stones, elderly ascetic Shabari (warm deep brown skin, silver-white matted hair tied back, white vibhuti brow mark, coarse ochre-brown bark-cloth saree, rudraksha beads) offers forward a woven cane basket of wild dark forest..., generate a 2x2 grid of four dramatically different camera angles of this exact same moment:\n- TOP-LEFT PANEL (Close Heroic Low-Angle Medium): Move the camera CLOSE and low (waist-up/knee-up, NOT hero wide distance) tilted steeply 40 degrees upward at Rama (filling >=55% of frame height) towering against carved arches, ceiling beams, canopy, or sky filling the upper frame.\n- TOP-RIGHT PANEL (Steep 50-Degree Overhead High-Corner Down-Tilt): Camera perched high overhead in an upper corner looking steeply downward so the horizon disappears off the top edge and patterned floor, path, courtyard, mat, or stream fills >=75% of the frame around the characters.\n- BOTTOM-LEFT PANEL (90-Degree Lateral Medium Two-Shot): Relocate the camera a full 90 degrees to the side edge of the scene so Rama and Lakshmana face each other across the frame in waist-up medium profile (filling >=50% of frame height), rotating the hero's backdrop completely out of view (NEVER paste a pillar or tree onto the hero's wide angle).\n- BOTTOM-RIGHT PANEL (Tight Environmental B-Roll Close-Up): 85mm close-up isolating ONE evocative setting motif from the scene (flickering brass oil lamp and flower petals, curling yajna smoke and embers, carved sandstone archway in golden sunbeams, rippling water, or sunlit blossoms/foliage) filling >=65% of the frame with no full-body characters (NEVER reuse the hero's wide composition with characters removed).\n\nCRITICAL CONTINUITY & FORMAT RULES: Treat the attached image as the locked 3D scene master reference - preserve the exact character faces, apparent ages, beards, hair, crowns, tilaks (never add new tilaks or alter existing forehead marks), garments, jewelry (keep bare unadorned fingers unless the hero shows rings), props, architectural/natural setting details, lighting, and classical Indian mythological comic-book art style (bold clean ink outlines, rich saturated colors, painterly shading, no photorealism). Keep characters in the same physical locations and relative facing within the 3D scene (never teleport characters to unrelated places), while boldly relocating the virtual camera in 3D space (close-ups, 90-degree lateral profile moves, high/low tilts, and reverse-angle views naturally shift or replace the visible background landmarks). NEVER clone the hero's wide frame with minor edits, erased characters, added smoke, or a foreground pillar/tree pasted over the hero composition. MODESTY & FRAMING: Keep all garments modestly draped and camera angles strictly respectful of sacred mythology; never zoom onto any female character's chest, cleavage, midriff, waist, hips, buttocks, or lap, and keep all framing free of nudity or groin focus. LAYOUT: Render a strict edge-to-edge 2x2 grid divided into four equal 16:9 panels by crisp, thin, solid black horizontal and vertical center divider lines (about 4-6px wide). Fill the entire canvas with zero outer border or margin. STRICTLY NO text, NO panel numbers, NO letters, NO labels, NO captions, NO speech bubbles, NO watermarks anywhere in the image.",
+        "file_override": "",
+        "refs": [],
+        "ref_kinds": {},
+        "edit_from": "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_3/studio_images/slide_12_final.jpg",
+        "edit_from_name": "slide_12_final.jpg",
+        "edit_base_label": "HERO SCENE MASTER REFERENCE (keep exact character faces, ages, beards, crowns, tilaks, garments, props, bare unadorned fingers, architectural/natural style, and lighting; relocate the virtual camera boldly to 4 distinct angles and focal lengths as instructed - never repeat the hero's exact wide composition):"
+      },
+      {
+        "key": "slide_18_grid_1",
+        "kind": "variation_grid",
+        "label": "Slide 18 (Grid 1)",
+        "slide": 18,
+        "sheet_ref": null,
+        "grid_index": 1,
+        "aspect": "16:9",
+        "model": "gemini-nano-banana-3",
+        "image_size": "2K",
+        "dest_file": "slide_18_grid_1.jpg",
+        "sliced_files": [
+          "slide_18_var_01.jpg",
+          "slide_18_var_02.jpg",
+          "slide_18_var_03.jpg",
+          "slide_18_var_04.jpg"
+        ],
+        "candidate_index": 1,
+        "round": 2,
+        "prompt": "Using the attached finalized hero illustration for 'Calm Watch in Ravana's Palace' Location: Ravana's Inner Chambers. (Staged characters: Hanuman, Ravana.) as the locked 3D scene master reference - scene summary: Wide nocturnal shot of Ravana's white-and-gold marble chambers matching the attached place sheet under pearl-draped vaults and lotus chandeliers: left stepped white-marble dais with one lone cushioned throne under a crimson silk canopy and glowing braziers; center polished marble hall with lotus medallions; right foreground octagonal gold column beside a moonlit carved-stone lotus balustrade overlooking the circular sandstone terrace holding the lone golden Pushpaka chariot. Seated upright on the left throne..., generate a 2x2 grid of four dramatically different camera angles of this exact same moment:\n- TOP-LEFT PANEL (Tight Head-and-Shoulders Close-Up): Camera pushed tightly in and angled 35-45 degrees off the hero axis onto Hanuman on the left third. Hanuman's head, crown/hair, and shoulders MUST fill at least 55% of the frame height (no full-body standing/seated framing), with matching background softly out of focus behind.\n- TOP-RIGHT PANEL (Tight Over-the-Shoulder Medium Close-Up): Camera pushed close behind one character's draped shoulder and back of head (filling 35-40% of one edge), framing Ravana (or Hanuman) chest-up in sharp focus across the frame (tight chest-up OTS, NEVER the hero's full-body wide view).\n- BOTTOM-LEFT PANEL (Opposite-Side Off-Center Counter-Angle Close-Up): Camera rotated 55-70 degrees to the opposite side placing Ravana on the RIGHT third (opposite side of frame from TOP-LEFT) in a tight head-and-shoulders close-up filling >=55% of frame height, facing across the frame toward the other character.\n- BOTTOM-RIGHT PANEL (Detail Insert - Prop, Hands, or Setting): Tight macro insert where hands, gesture, ritual fire, palm-leaf scroll, brass oil lamp, weapon grip, or focal prop fills >=65% of the frame (strictly NO female torso, chest, cleavage, midriff, waist, hip, or lap crops, and no nudity/groin focus).\n\nCRITICAL CONTINUITY & FORMAT RULES: Treat the attached image as the locked 3D scene master reference - preserve the exact character faces, apparent ages, beards, hair, crowns, tilaks (never add new tilaks or alter existing forehead marks), garments, jewelry (keep bare unadorned fingers unless the hero shows rings), props, architectural/natural setting details, lighting, and classical Indian mythological comic-book art style (bold clean ink outlines, rich saturated colors, painterly shading, no photorealism). Keep characters in the same physical locations and relative facing within the 3D scene (never teleport characters to unrelated places), while boldly relocating the virtual camera in 3D space (close-ups, 90-degree lateral profile moves, high/low tilts, and reverse-angle views naturally shift or replace the visible background landmarks). NEVER clone the hero's wide frame with minor edits, erased characters, added smoke, or a foreground pillar/tree pasted over the hero composition. MODESTY & FRAMING: Keep all garments modestly draped and camera angles strictly respectful of sacred mythology; never zoom onto any female character's chest, cleavage, midriff, waist, hips, buttocks, or lap, and keep all framing free of nudity or groin focus. LAYOUT: Render a strict edge-to-edge 2x2 grid divided into four equal 16:9 panels by crisp, thin, solid black horizontal and vertical center divider lines (about 4-6px wide). Fill the entire canvas with zero outer border or margin. STRICTLY NO text, NO panel numbers, NO letters, NO labels, NO captions, NO speech bubbles, NO watermarks anywhere in the image.",
+        "file_override": "",
+        "refs": [],
+        "ref_kinds": {},
+        "edit_from": "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_3/studio_images/slide_18_final.jpg",
+        "edit_from_name": "slide_18_final.jpg",
+        "edit_base_label": "HERO SCENE MASTER REFERENCE (keep exact character faces, ages, beards, crowns, tilaks, garments, props, bare unadorned fingers, architectural/natural style, and lighting; relocate the virtual camera boldly to 4 distinct angles and focal lengths as instructed - never repeat the hero's exact wide composition):"
+      },
+      {
+        "key": "slide_18_grid_2",
+        "kind": "variation_grid",
+        "label": "Slide 18 (Grid 2)",
+        "slide": 18,
+        "sheet_ref": null,
+        "grid_index": 2,
+        "aspect": "16:9",
+        "model": "gemini-nano-banana-3",
+        "image_size": "2K",
+        "dest_file": "slide_18_grid_2.jpg",
+        "sliced_files": [
+          "slide_18_var_05.jpg",
+          "slide_18_var_06.jpg",
+          "slide_18_var_07.jpg",
+          "slide_18_var_08.jpg"
+        ],
+        "candidate_index": 2,
+        "round": 2,
+        "prompt": "Using the attached finalized hero illustration for 'Calm Watch in Ravana's Palace' Location: Ravana's Inner Chambers. (Staged characters: Hanuman, Ravana.) as the locked 3D scene master reference - scene summary: Wide nocturnal shot of Ravana's white-and-gold marble chambers matching the attached place sheet under pearl-draped vaults and lotus chandeliers: left stepped white-marble dais with one lone cushioned throne under a crimson silk canopy and glowing braziers; center polished marble hall with lotus medallions; right foreground octagonal gold column beside a moonlit carved-stone lotus balustrade overlooking the circular sandstone terrace holding the lone golden Pushpaka chariot. Seated upright on the left throne..., generate a 2x2 grid of four dramatically different camera angles of this exact same moment:\n- TOP-LEFT PANEL (Close Heroic Low-Angle Medium): Move the camera CLOSE and low (waist-up/knee-up, NOT hero wide distance) tilted steeply 40 degrees upward at Hanuman (filling >=55% of frame height) towering against carved arches, ceiling beams, canopy, or sky filling the upper frame.\n- TOP-RIGHT PANEL (Steep 50-Degree Overhead High-Corner Down-Tilt): Camera perched high overhead in an upper corner looking steeply downward so the horizon disappears off the top edge and patterned floor, path, courtyard, mat, or stream fills >=75% of the frame around the characters.\n- BOTTOM-LEFT PANEL (90-Degree Lateral Medium Two-Shot): Relocate the camera a full 90 degrees to the side edge of the scene so Hanuman and Ravana face each other across the frame in waist-up medium profile (filling >=50% of frame height), rotating the hero's backdrop completely out of view (NEVER paste a pillar or tree onto the hero's wide angle).\n- BOTTOM-RIGHT PANEL (Tight Environmental B-Roll Close-Up): 85mm close-up isolating ONE evocative setting motif from the scene (flickering brass oil lamp and flower petals, curling yajna smoke and embers, carved sandstone archway in golden sunbeams, rippling water, or sunlit blossoms/foliage) filling >=65% of the frame with no full-body characters (NEVER reuse the hero's wide composition with characters removed).\n\nCRITICAL CONTINUITY & FORMAT RULES: Treat the attached image as the locked 3D scene master reference - preserve the exact character faces, apparent ages, beards, hair, crowns, tilaks (never add new tilaks or alter existing forehead marks), garments, jewelry (keep bare unadorned fingers unless the hero shows rings), props, architectural/natural setting details, lighting, and classical Indian mythological comic-book art style (bold clean ink outlines, rich saturated colors, painterly shading, no photorealism). Keep characters in the same physical locations and relative facing within the 3D scene (never teleport characters to unrelated places), while boldly relocating the virtual camera in 3D space (close-ups, 90-degree lateral profile moves, high/low tilts, and reverse-angle views naturally shift or replace the visible background landmarks). NEVER clone the hero's wide frame with minor edits, erased characters, added smoke, or a foreground pillar/tree pasted over the hero composition. MODESTY & FRAMING: Keep all garments modestly draped and camera angles strictly respectful of sacred mythology; never zoom onto any female character's chest, cleavage, midriff, waist, hips, buttocks, or lap, and keep all framing free of nudity or groin focus. LAYOUT: Render a strict edge-to-edge 2x2 grid divided into four equal 16:9 panels by crisp, thin, solid black horizontal and vertical center divider lines (about 4-6px wide). Fill the entire canvas with zero outer border or margin. STRICTLY NO text, NO panel numbers, NO letters, NO labels, NO captions, NO speech bubbles, NO watermarks anywhere in the image.",
+        "file_override": "",
+        "refs": [],
+        "ref_kinds": {},
+        "edit_from": "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_3/studio_images/slide_18_final.jpg",
+        "edit_from_name": "slide_18_final.jpg",
+        "edit_base_label": "HERO SCENE MASTER REFERENCE (keep exact character faces, ages, beards, crowns, tilaks, garments, props, bare unadorned fingers, architectural/natural style, and lighting; relocate the virtual camera boldly to 4 distinct angles and focal lengths as instructed - never repeat the hero's exact wide composition):"
+      },
+      {
+        "key": "slide_22_grid_1",
+        "kind": "variation_grid",
+        "label": "Slide 22 (Grid 1)",
+        "slide": 22,
+        "sheet_ref": null,
+        "grid_index": 1,
+        "aspect": "16:9",
+        "model": "gemini-nano-banana-3",
+        "image_size": "2K",
+        "dest_file": "slide_22_grid_1.jpg",
+        "sliced_files": [
+          "slide_22_var_01.jpg",
+          "slide_22_var_02.jpg",
+          "slide_22_var_03.jpg",
+          "slide_22_var_04.jpg"
+        ],
+        "candidate_index": 1,
+        "round": 2,
+        "prompt": "Using the attached finalized hero illustration for 'The Fall of Ravana' Location: Lanka. (Staged characters: Rama, Lakshmana, Ravana.) as the locked 3D scene master reference - scene summary: Wide sunlit daylight shot on the broad flat battle-churned stone foreground terrace before the jagged rocky cliffs and golden island citadel of Lanka matching the attached Lanka sheet. In the left-center foreground on dusty battle-churned stone, bare-headed azure-blue Rama (Vaishnava tilak, exposed jet-black jatabhara topknot, ochre-saffron valkala cloth, white sacred thread, quiver slung on his back) strides firmly forward in a victorious warrior stance, gripping his tall curved Kodanda bow vertically by its..., generate a 2x2 grid of four dramatically different camera angles of this exact same moment:\n- TOP-LEFT PANEL (Tight Head-and-Shoulders Close-Up): Camera pushed tightly in and angled 35-45 degrees off the hero axis onto Rama on the left third. Rama's head, crown/hair, and shoulders MUST fill at least 55% of the frame height (no full-body standing/seated framing), with matching background softly out of focus behind.\n- TOP-RIGHT PANEL (Tight Over-the-Shoulder Medium Close-Up): Camera pushed close behind one character's draped shoulder and back of head (filling 35-40% of one edge), framing Lakshmana (or Rama) chest-up in sharp focus across the frame (tight chest-up OTS, NEVER the hero's full-body wide view).\n- BOTTOM-LEFT PANEL (Opposite-Side Off-Center Counter-Angle Close-Up): Camera rotated 55-70 degrees to the opposite side placing Lakshmana on the RIGHT third (opposite side of frame from TOP-LEFT) in a tight head-and-shoulders close-up filling >=55% of frame height, facing across the frame toward the other character.\n- BOTTOM-RIGHT PANEL (Detail Insert - Prop, Hands, or Setting): Tight macro insert where hands, gesture, ritual fire, palm-leaf scroll, brass oil lamp, weapon grip, or focal prop fills >=65% of the frame (strictly NO female torso, chest, cleavage, midriff, waist, hip, or lap crops, and no nudity/groin focus).\n\nCRITICAL CONTINUITY & FORMAT RULES: Treat the attached image as the locked 3D scene master reference - preserve the exact character faces, apparent ages, beards, hair, crowns, tilaks (never add new tilaks or alter existing forehead marks), garments, jewelry (keep bare unadorned fingers unless the hero shows rings), props, architectural/natural setting details, lighting, and classical Indian mythological comic-book art style (bold clean ink outlines, rich saturated colors, painterly shading, no photorealism). Keep characters in the same physical locations and relative facing within the 3D scene (never teleport characters to unrelated places), while boldly relocating the virtual camera in 3D space (close-ups, 90-degree lateral profile moves, high/low tilts, and reverse-angle views naturally shift or replace the visible background landmarks). NEVER clone the hero's wide frame with minor edits, erased characters, added smoke, or a foreground pillar/tree pasted over the hero composition. MODESTY & FRAMING: Keep all garments modestly draped and camera angles strictly respectful of sacred mythology; never zoom onto any female character's chest, cleavage, midriff, waist, hips, buttocks, or lap, and keep all framing free of nudity or groin focus. LAYOUT: Render a strict edge-to-edge 2x2 grid divided into four equal 16:9 panels by crisp, thin, solid black horizontal and vertical center divider lines (about 4-6px wide). Fill the entire canvas with zero outer border or margin. STRICTLY NO text, NO panel numbers, NO letters, NO labels, NO captions, NO speech bubbles, NO watermarks anywhere in the image.",
+        "file_override": "",
+        "refs": [],
+        "ref_kinds": {},
+        "edit_from": "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_3/studio_images/slide_22_final.jpg",
+        "edit_from_name": "slide_22_final.jpg",
+        "edit_base_label": "HERO SCENE MASTER REFERENCE (keep exact character faces, ages, beards, crowns, tilaks, garments, props, bare unadorned fingers, architectural/natural style, and lighting; relocate the virtual camera boldly to 4 distinct angles and focal lengths as instructed - never repeat the hero's exact wide composition):"
+      },
+      {
+        "key": "slide_22_grid_2",
+        "kind": "variation_grid",
+        "label": "Slide 22 (Grid 2)",
+        "slide": 22,
+        "sheet_ref": null,
+        "grid_index": 2,
+        "aspect": "16:9",
+        "model": "gemini-nano-banana-3",
+        "image_size": "2K",
+        "dest_file": "slide_22_grid_2.jpg",
+        "sliced_files": [
+          "slide_22_var_05.jpg",
+          "slide_22_var_06.jpg",
+          "slide_22_var_07.jpg",
+          "slide_22_var_08.jpg"
+        ],
+        "candidate_index": 2,
+        "round": 2,
+        "prompt": "Using the attached finalized hero illustration for 'The Fall of Ravana' Location: Lanka. (Staged characters: Rama, Lakshmana, Ravana.) as the locked 3D scene master reference - scene summary: Wide sunlit daylight shot on the broad flat battle-churned stone foreground terrace before the jagged rocky cliffs and golden island citadel of Lanka matching the attached Lanka sheet. In the left-center foreground on dusty battle-churned stone, bare-headed azure-blue Rama (Vaishnava tilak, exposed jet-black jatabhara topknot, ochre-saffron valkala cloth, white sacred thread, quiver slung on his back) strides firmly forward in a victorious warrior stance, gripping his tall curved Kodanda bow vertically by its..., generate a 2x2 grid of four dramatically different camera angles of this exact same moment:\n- TOP-LEFT PANEL (Close Heroic Low-Angle Medium): Move the camera CLOSE and low (waist-up/knee-up, NOT hero wide distance) tilted steeply 40 degrees upward at Rama (filling >=55% of frame height) towering against carved arches, ceiling beams, canopy, or sky filling the upper frame.\n- TOP-RIGHT PANEL (Steep 50-Degree Overhead High-Corner Down-Tilt): Camera perched high overhead in an upper corner looking steeply downward so the horizon disappears off the top edge and patterned floor, path, courtyard, mat, or stream fills >=75% of the frame around the characters.\n- BOTTOM-LEFT PANEL (90-Degree Lateral Medium Two-Shot): Relocate the camera a full 90 degrees to the side edge of the scene so Rama and Lakshmana face each other across the frame in waist-up medium profile (filling >=50% of frame height), rotating the hero's backdrop completely out of view (NEVER paste a pillar or tree onto the hero's wide angle).\n- BOTTOM-RIGHT PANEL (Tight Environmental B-Roll Close-Up): 85mm close-up isolating ONE evocative setting motif from the scene (flickering brass oil lamp and flower petals, curling yajna smoke and embers, carved sandstone archway in golden sunbeams, rippling water, or sunlit blossoms/foliage) filling >=65% of the frame with no full-body characters (NEVER reuse the hero's wide composition with characters removed).\n\nCRITICAL CONTINUITY & FORMAT RULES: Treat the attached image as the locked 3D scene master reference - preserve the exact character faces, apparent ages, beards, hair, crowns, tilaks (never add new tilaks or alter existing forehead marks), garments, jewelry (keep bare unadorned fingers unless the hero shows rings), props, architectural/natural setting details, lighting, and classical Indian mythological comic-book art style (bold clean ink outlines, rich saturated colors, painterly shading, no photorealism). Keep characters in the same physical locations and relative facing within the 3D scene (never teleport characters to unrelated places), while boldly relocating the virtual camera in 3D space (close-ups, 90-degree lateral profile moves, high/low tilts, and reverse-angle views naturally shift or replace the visible background landmarks). NEVER clone the hero's wide frame with minor edits, erased characters, added smoke, or a foreground pillar/tree pasted over the hero composition. MODESTY & FRAMING: Keep all garments modestly draped and camera angles strictly respectful of sacred mythology; never zoom onto any female character's chest, cleavage, midriff, waist, hips, buttocks, or lap, and keep all framing free of nudity or groin focus. LAYOUT: Render a strict edge-to-edge 2x2 grid divided into four equal 16:9 panels by crisp, thin, solid black horizontal and vertical center divider lines (about 4-6px wide). Fill the entire canvas with zero outer border or margin. STRICTLY NO text, NO panel numbers, NO letters, NO labels, NO captions, NO speech bubbles, NO watermarks anywhere in the image.",
+        "file_override": "",
+        "refs": [],
+        "ref_kinds": {},
+        "edit_from": "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_3/studio_images/slide_22_final.jpg",
+        "edit_from_name": "slide_22_final.jpg",
+        "edit_base_label": "HERO SCENE MASTER REFERENCE (keep exact character faces, ages, beards, crowns, tilaks, garments, props, bare unadorned fingers, architectural/natural style, and lighting; relocate the virtual camera boldly to 4 distinct angles and focal lengths as instructed - never repeat the hero's exact wide composition):"
+      }
+    ],
+    "collected_at": "2026-12-17T22:42:07Z",
+    "failed_keys": [],
+    "usage_summary": {
+      "responses_with_usage": 6,
+      "prompt_tokens": 12232,
+      "text_thinking_tokens": 0,
+      "image_output_tokens": 10080,
+      "est_batch_usd": 0.1604
+    }
+  },
+  {
+    "batch_name": "batches/j3otsw23fid7wff6c278dm61a7xe8fplcrrn",
+    "chapter": "Book_1_Bala_Kanda_Chapter_3",
+    "kind": "variation_tile",
+    "round": 1,
+    "model": "gemini-nano-banana-3",
+    "image_size": "1K",
+    "input_file": "files/byg3x5uqw9nv",
+    "state": "BATCH_STATE_SUCCEEDED",
+    "submitted_at": "2026-12-17T22:42:24Z",
+    "collected": true,
+    "items": [
+      {
+        "key": "slide_14_var_08",
+        "kind": "variation_tile",
+        "label": "Slide 14 (Var 08 Redo)",
+        "slide": 14,
+        "sheet_ref": null,
+        "var_index": 8,
+        "defect_rules": [
+          "character_drift"
+        ],
+        "aspect": "16:9",
+        "model": "gemini-nano-banana-3",
+        "image_size": "1K",
+        "dest_file": "slide_14_var_08.jpg",
+        "candidate_index": 8,
+        "round": 1,
+        "prompt": "Using the attached finalized hero illustration for 'Vali Falls and Tara Weeps' Location: Kishkindha. (Staged characters: Rama, Sugriva, Vali, Tara.) as the locked 3D scene master reference - scene summary: A medium-wide eye-level view frames the broad stone terrace of Kishkindha, a hidden mountain-cave kingdom nestled among colossal rounded granite boulders and lush red-rock cliffs, centered on a grand pillared cavern gateway with saffron banners. Tiered sandstone pavilions, carved stone stairways, fruit orchards, and silver waterfalls cascade through the sunlit verdant valley. On the foreground flagstones lies fallen fully simian bronze-tawny vanara king Vali with a broad monkey muzzle, copper-brown fur, one..., generate ONE single full-bleed 16:9 widescreen camera-angle variation (slot 08):\n\nCAMERA ANGLE: Tight atmospheric environmental B-roll angle or alternate dramatic perspective matching the exact setting, palette, and lighting (never an empty wide clone with staged characters erased).\n\nHARD STYLE & CONTINUITY LOCK: Match the exact classical Indian graphic-novel ink linework, warm color palette, lighting, costumes, crowns/hair, and setting of the HERO MASTER REFERENCE. Single full-bleed 16:9 image ONLY (NOT a 2x2 grid, NO black divider bars, NO borders, STRICTLY NO text, letters, labels, or watermarks).\n\nMANDATORY DEFECT REPAIRS:\n- Lock 100% character identity, gender, age, facial hair, skin tone, garment colors, and headgear (e.g., bare-headed vs crowned) to the HERO MASTER REFERENCE; do not duplicate or erase staged characters.",
+        "file_override": "",
+        "refs": [],
+        "ref_kinds": {},
+        "edit_from": "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_3/studio_images/slide_14_final.jpg",
+        "edit_from_name": "slide_14_final.jpg",
+        "edit_base_label": "HERO SCENE MASTER REFERENCE (keep exact character faces, ages, beards, crowns, tilaks, garments, props, bare unadorned fingers, architectural/natural style, and lighting; relocate the virtual camera boldly to 4 distinct angles and focal lengths as instructed - never repeat the hero's exact wide composition):"
+      },
+      {
+        "key": "slide_20_var_01",
+        "kind": "variation_tile",
+        "label": "Slide 20 (Var 01 Redo)",
+        "slide": 20,
+        "sheet_ref": null,
+        "var_index": 1,
+        "defect_rules": [
+          "character_drift"
+        ],
+        "aspect": "16:9",
+        "model": "gemini-nano-banana-3",
+        "image_size": "1K",
+        "dest_file": "slide_20_var_01.jpg",
+        "candidate_index": 1,
+        "round": 1,
+        "prompt": "Using the attached finalized hero illustration for 'Hanuman Burns Lanka' Location: Lanka. (Staged characters: Hanuman.) as the locked 3D scene master reference - scene summary: A sweeping dramatic night establishing shot overlooks Lanka, the opulent golden fortress-city crowning the rocky slopes of three-peaked Mount Trikuta above the dark blue sea, with towering gilded ramparts, lotus-filled moats, grand arched gateways, palm-lined courtyards, and tiered palaces of burnished gold and white marble topped with curvilinear spires, pillared balconies, and crimson-and-gold banners. Vaulting powerfully above a blazing gilded palace rooftop with his noble simian jaw open in a fierce roar,..., generate ONE single full-bleed 16:9 widescreen camera-angle variation (slot 01):\n\nCAMERA ANGLE: Tight head-and-shoulders close-up angled 35-45 degrees off the hero axis on Hanuman (face, crown/hair, shoulders filling >=55% of frame height).\n\nHARD STYLE & CONTINUITY LOCK: Match the exact classical Indian graphic-novel ink linework, warm color palette, lighting, costumes, crowns/hair, and setting of the HERO MASTER REFERENCE. Single full-bleed 16:9 image ONLY (NOT a 2x2 grid, NO black divider bars, NO borders, STRICTLY NO text, letters, labels, or watermarks).\n\nMANDATORY DEFECT REPAIRS:\n- Lock 100% character identity, gender, age, facial hair, skin tone, garment colors, and headgear (e.g., bare-headed vs crowned) to the HERO MASTER REFERENCE; do not duplicate or erase staged characters.",
+        "file_override": "",
+        "refs": [],
+        "ref_kinds": {},
+        "edit_from": "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_3/studio_images/slide_20_final.jpg",
+        "edit_from_name": "slide_20_final.jpg",
+        "edit_base_label": "HERO SCENE MASTER REFERENCE (keep exact character faces, ages, beards, crowns, tilaks, garments, props, bare unadorned fingers, architectural/natural style, and lighting; relocate the virtual camera boldly to 4 distinct angles and focal lengths as instructed - never repeat the hero's exact wide composition):"
+      },
+      {
+        "key": "slide_24_var_02",
+        "kind": "variation_tile",
+        "label": "Slide 24 (Var 02 Redo)",
+        "slide": 24,
+        "sheet_ref": null,
+        "var_index": 2,
+        "defect_rules": [
+          "character_drift"
+        ],
+        "aspect": "16:9",
+        "model": "gemini-nano-banana-3",
+        "image_size": "1K",
+        "dest_file": "slide_24_var_02.jpg",
+        "candidate_index": 2,
+        "round": 1,
+        "prompt": "Using the attached finalized hero illustration for 'Homecoming and Coronation' Location: Ayodhya. (Staged characters: Rama, Sita, Bharata, Hanuman.) as the locked 3D scene master reference - scene summary: In warm morning sunlight across Ayodhya, honey-buff sandstone and marble palaces with gilded kalasha spires, domed pavilions, and saffron-crimson pennants rise by the calm Sarayu ghats as broad stone avenues pass under marigold torana gateways lined with ashoka and mango trees. On a floral marble dais stands crowned azure-blue Rama with dark lotus eyes, Vaishnava tilak, and tall ruby-pearl gold kiritamukuta crown, wearing a saffron-gold pitambara dhoti, draped crimson angavastram, yajnopavita, and royal gold..., generate ONE single full-bleed 16:9 widescreen camera-angle variation (slot 02):\n\nCAMERA ANGLE: Tight over-the-shoulder medium close-up past one character's shoulder framing Sita chest-up in sharp focus.\n\nHARD STYLE & CONTINUITY LOCK: Match the exact classical Indian graphic-novel ink linework, warm color palette, lighting, costumes, crowns/hair, and setting of the HERO MASTER REFERENCE. Single full-bleed 16:9 image ONLY (NOT a 2x2 grid, NO black divider bars, NO borders, STRICTLY NO text, letters, labels, or watermarks).\n\nMANDATORY DEFECT REPAIRS:\n- Lock 100% character identity, gender, age, facial hair, skin tone, garment colors, and headgear (e.g., bare-headed vs crowned) to the HERO MASTER REFERENCE; do not duplicate or erase staged characters.",
+        "file_override": "",
+        "refs": [],
+        "ref_kinds": {},
+        "edit_from": "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_3/studio_images/slide_24_final.jpg",
+        "edit_from_name": "slide_24_final.jpg",
+        "edit_base_label": "HERO SCENE MASTER REFERENCE (keep exact character faces, ages, beards, crowns, tilaks, garments, props, bare unadorned fingers, architectural/natural style, and lighting; relocate the virtual camera boldly to 4 distinct angles and focal lengths as instructed - never repeat the hero's exact wide composition):"
+      },
+      {
+        "key": "slide_24_var_04",
+        "kind": "variation_tile",
+        "label": "Slide 24 (Var 04 Redo)",
+        "slide": 24,
+        "sheet_ref": null,
+        "var_index": 4,
+        "defect_rules": [
+          "character_drift",
+          "physics_anomaly"
+        ],
+        "aspect": "16:9",
+        "model": "gemini-nano-banana-3",
+        "image_size": "1K",
+        "dest_file": "slide_24_var_04.jpg",
+        "candidate_index": 4,
+        "round": 1,
+        "prompt": "Using the attached finalized hero illustration for 'Homecoming and Coronation' Location: Ayodhya. (Staged characters: Rama, Sita, Bharata, Hanuman.) as the locked 3D scene master reference - scene summary: In warm morning sunlight across Ayodhya, honey-buff sandstone and marble palaces with gilded kalasha spires, domed pavilions, and saffron-crimson pennants rise by the calm Sarayu ghats as broad stone avenues pass under marigold torana gateways lined with ashoka and mango trees. On a floral marble dais stands crowned azure-blue Rama with dark lotus eyes, Vaishnava tilak, and tall ruby-pearl gold kiritamukuta crown, wearing a saffron-gold pitambara dhoti, draped crimson angavastram, yajnopavita, and royal gold..., generate ONE single full-bleed 16:9 widescreen camera-angle variation (slot 04):\n\nCAMERA ANGLE: Tight macro detail insert focused on hands, ceremonial gesture, sacred prop, weapon grip, scroll, or setting motif (>=65% of frame; strictly NO objectifying female chest/cleavage/midriff/hip/lap crop).\n\nHARD STYLE & CONTINUITY LOCK: Match the exact classical Indian graphic-novel ink linework, warm color palette, lighting, costumes, crowns/hair, and setting of the HERO MASTER REFERENCE. Single full-bleed 16:9 image ONLY (NOT a 2x2 grid, NO black divider bars, NO borders, STRICTLY NO text, letters, labels, or watermarks).\n\nMANDATORY DEFECT REPAIRS:\n- Lock 100% character identity, gender, age, facial hair, skin tone, garment colors, and headgear (e.g., bare-headed vs crowned) to the HERO MASTER REFERENCE; do not duplicate or erase staged characters.\n- Ensure strict physical and spatial coherence: every hand, wrist, arm, and weapon MUST visibly attach to its own rightful owner's body; ZERO detached/dangling limbs, ZERO objects clipping through walls/bodies, ZERO unsupported floating mundane objects.",
+        "file_override": "",
+        "refs": [],
+        "ref_kinds": {},
+        "edit_from": "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_3/studio_images/slide_24_final.jpg",
+        "edit_from_name": "slide_24_final.jpg",
+        "edit_base_label": "HERO SCENE MASTER REFERENCE (keep exact character faces, ages, beards, crowns, tilaks, garments, props, bare unadorned fingers, architectural/natural style, and lighting; relocate the virtual camera boldly to 4 distinct angles and focal lengths as instructed - never repeat the hero's exact wide composition):"
+      },
+      {
+        "key": "slide_30_var_03",
+        "kind": "variation_tile",
+        "label": "Slide 30 (Var 03 Redo)",
+        "slide": 30,
+        "sheet_ref": null,
+        "var_index": 3,
+        "defect_rules": [
+          "text_leak"
+        ],
+        "aspect": "16:9",
+        "model": "gemini-nano-banana-3",
+        "image_size": "1K",
+        "dest_file": "slide_30_var_03.jpg",
+        "candidate_index": 3,
+        "round": 1,
+        "prompt": "Using the attached finalized hero illustration for 'Tomorrow Seeded in Today's Habits' (Staged characters: Kavya.) as the locked 3D scene master reference - scene summary: On a quiet evening courtyard veranda beside a stone-paved garden path winding softly into deep twilight indigo under early stars, Kavya sits thoughtfully on a low teak garden bench, a late-twenties Indian woman with a warm medium-brown complexion, dark brown almond eyes, a small dark bindi, and shoulder-length wavy jet-black hair. She wears a modern cream cotton-linen kurta with indigo block-printed geometric borders, slim indigo trousers, a saffron-gold scarf draped over her left shoulder, and small matching..., generate ONE single full-bleed 16:9 widescreen camera-angle variation (slot 03):\n\nCAMERA ANGLE: Tight three-quarter medium close-up of Kavya from the opposite side showing expression, gesture, and lateral architectural/landscape depth.\n\nHARD STYLE & CONTINUITY LOCK: Match the exact classical Indian graphic-novel ink linework, warm color palette, lighting, costumes, crowns/hair, and setting of the HERO MASTER REFERENCE. Single full-bleed 16:9 image ONLY (NOT a 2x2 grid, NO black divider bars, NO borders, STRICTLY NO text, letters, labels, or watermarks).\n\nMANDATORY DEFECT REPAIRS:\n- Render ZERO visible text, letters, numbers, captions, watermarks, or speech bubbles anywhere in the frame.",
+        "file_override": "",
+        "refs": [],
+        "ref_kinds": {},
+        "edit_from": "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_3/studio_images/slide_30_final.jpg",
+        "edit_from_name": "slide_30_final.jpg",
+        "edit_base_label": "HERO SCENE MASTER REFERENCE (keep exact character faces, ages, beards, crowns, tilaks, garments, props, bare unadorned fingers, architectural/natural style, and lighting; relocate the virtual camera boldly to 4 distinct angles and focal lengths as instructed - never repeat the hero's exact wide composition):"
+      },
+      {
+        "key": "slide_30_var_04",
+        "kind": "variation_tile",
+        "label": "Slide 30 (Var 04 Redo)",
+        "slide": 30,
+        "sheet_ref": null,
+        "var_index": 4,
+        "defect_rules": [
+          "text_leak",
+          "modesty_or_body_crop"
+        ],
+        "aspect": "16:9",
+        "model": "gemini-nano-banana-3",
+        "image_size": "1K",
+        "dest_file": "slide_30_var_04.jpg",
+        "candidate_index": 4,
+        "round": 1,
+        "prompt": "Using the attached finalized hero illustration for 'Tomorrow Seeded in Today's Habits' (Staged characters: Kavya.) as the locked 3D scene master reference - scene summary: On a quiet evening courtyard veranda beside a stone-paved garden path winding softly into deep twilight indigo under early stars, Kavya sits thoughtfully on a low teak garden bench, a late-twenties Indian woman with a warm medium-brown complexion, dark brown almond eyes, a small dark bindi, and shoulder-length wavy jet-black hair. She wears a modern cream cotton-linen kurta with indigo block-printed geometric borders, slim indigo trousers, a saffron-gold scarf draped over her left shoulder, and small matching..., generate ONE single full-bleed 16:9 widescreen camera-angle variation (slot 04):\n\nCAMERA ANGLE: Tight macro detail insert focused on hands, ceremonial gesture, sacred prop, weapon grip, scroll, or setting motif (>=65% of frame; strictly NO objectifying female chest/cleavage/midriff/hip/lap crop).\n\nHARD STYLE & CONTINUITY LOCK: Match the exact classical Indian graphic-novel ink linework, warm color palette, lighting, costumes, crowns/hair, and setting of the HERO MASTER REFERENCE. Single full-bleed 16:9 image ONLY (NOT a 2x2 grid, NO black divider bars, NO borders, STRICTLY NO text, letters, labels, or watermarks).\n\nMANDATORY DEFECT REPAIRS:\n- Render ZERO visible text, letters, numbers, captions, watermarks, or speech bubbles anywhere in the frame.\n- Keep all attire modest, culturally respectful, and fully consistent with the HERO; zero nudity, wardrobe malfunctions, or objectifying crops.",
+        "file_override": "",
+        "refs": [],
+        "ref_kinds": {},
+        "edit_from": "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_3/studio_images/slide_30_final.jpg",
+        "edit_from_name": "slide_30_final.jpg",
+        "edit_base_label": "HERO SCENE MASTER REFERENCE (keep exact character faces, ages, beards, crowns, tilaks, garments, props, bare unadorned fingers, architectural/natural style, and lighting; relocate the virtual camera boldly to 4 distinct angles and focal lengths as instructed - never repeat the hero's exact wide composition):"
+      }
+    ],
+    "collected_at": "2026-12-17T22:44:50Z",
+    "failed_keys": [],
+    "usage_summary": {
+      "responses_with_usage": 6,
+      "prompt_tokens": 9321,
+      "text_thinking_tokens": 0,
+      "image_output_tokens": 6720,
+      "est_batch_usd": 0.1078
+    }
+  },
+  {
+    "batch_name": "batches/qarkwc8zyaesi8zr8a2ayp6t65rke69uxvgh",
+    "chapter": "Book_1_Bala_Kanda_Chapter_3",
+    "kind": "variation_tile",
+    "round": 1,
+    "model": "gemini-nano-banana-3",
+    "image_size": "1K",
+    "input_file": "files/wkyuov67r7jw",
+    "state": "BATCH_STATE_SUCCEEDED",
+    "submitted_at": "2026-12-17T22:47:15Z",
+    "collected": true,
+    "items": [
+      {
+        "key": "slide_22_var_06",
+        "kind": "variation_tile",
+        "label": "Slide 22 (Var 06 Redo)",
+        "slide": 22,
+        "sheet_ref": null,
+        "var_index": 6,
+        "defect_rules": [
+          "physics_anomaly",
+          "anatomy_or_prop"
+        ],
+        "aspect": "16:9",
+        "model": "gemini-nano-banana-3",
+        "image_size": "1K",
+        "dest_file": "slide_22_var_06.jpg",
+        "candidate_index": 6,
+        "round": 1,
+        "prompt": "Using the attached finalized hero illustration for 'The Fall of Ravana' Location: Lanka. (Staged characters: Rama, Lakshmana, Ravana.) as the locked 3D scene master reference - scene summary: Wide sunlit daylight shot on the broad flat battle-churned stone foreground terrace before the jagged rocky cliffs and golden island citadel of Lanka matching the attached Lanka sheet. In the left-center foreground on dusty battle-churned stone, bare-headed azure-blue Rama (Vaishnava tilak, exposed jet-black jatabhara topknot, ochre-saffron valkala cloth, white sacred thread, quiver slung on his back) strides firmly forward in a victorious warrior stance, gripping his tall curved Kodanda bow vertically by its..., generate ONE single full-bleed 16:9 widescreen camera-angle variation (slot 06):\n\nCAMERA ANGLE: Steep 50-degree overhead high-corner crane shot looking diagonally down across the staged character(s) and floor/ground geometry.\n\nHARD STYLE & CONTINUITY LOCK: Match the exact classical Indian graphic-novel ink linework, warm color palette, lighting, costumes, crowns/hair, and setting of the HERO MASTER REFERENCE. Single full-bleed 16:9 image ONLY (NOT a 2x2 grid, NO black divider bars, NO borders, STRICTLY NO text, letters, labels, or watermarks).\n\nMANDATORY DEFECT REPAIRS:\n- Ensure strict physical and spatial coherence: every hand, wrist, arm, and weapon MUST visibly attach to its own rightful owner's body; ZERO detached/dangling limbs, ZERO objects clipping through walls/bodies, ZERO unsupported floating mundane objects.\n- Ensure clean human anatomy (exact 2 arms, 5 fingers per hand unless the hero depicts a multi-armed deity) and preserve the HERO's exact signature props without swapping or floating weapons.",
+        "file_override": "",
+        "refs": [],
+        "ref_kinds": {},
+        "edit_from": "/Users/neerav/Documents/Projects/MythologyMuse/mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_3/studio_images/slide_22_final.jpg",
+        "edit_from_name": "slide_22_final.jpg",
+        "edit_base_label": "HERO SCENE MASTER REFERENCE (keep exact character faces, ages, beards, crowns, tilaks, garments, props, bare unadorned fingers, architectural/natural style, and lighting; relocate the virtual camera boldly to 4 distinct angles and focal lengths as instructed - never repeat the hero's exact wide composition):"
+      }
+    ],
+    "collected_at": "2026-12-17T22:50:07Z",
+    "failed_keys": [],
+    "usage_summary": {
+      "responses_with_usage": 1,
+      "prompt_tokens": 1584,
+      "text_thinking_tokens": 0,
+      "image_output_tokens": 1120,
+      "est_batch_usd": 0.018
+    }
   }
 ]

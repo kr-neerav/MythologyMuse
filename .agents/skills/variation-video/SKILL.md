@@ -42,14 +42,14 @@ It evaluates every finalized `slide_NN_final.jpg` against its `muse_prompt` for 
 
 - **If `flagged` heroes exist (or any `hero_modesty_violation` in `review`):**
   1. Launch ONE `research` subagent (`Model: "flash"`, Role `"Hero Defect Verifier"`) reading ONLY those flagged `slide_NN_final.jpg` paths plus their `muse_prompt` to confirm real defects vs false positives and author an **exact anatomical/geometric `--edit-note`** (never use a generic note).
-  2. Repair confirmed broken heroes via 50%-off surgical batch edit:
+  2. Repair confirmed broken heroes via 50%-off surgical batch edit (prefix with `GEMINI_IMAGE_THINKING_LEVEL=HIGH` for anatomical limb removal or body re-orientation so the model does not echo source pixels unchanged; if an attacker/creature crowds the same side as its target, explicitly mirror/reposition it to the open side facing the target):
      ```bash
-     python3 tools/gemini_image_batch.py submit \
+     GEMINI_IMAGE_THINKING_LEVEL=HIGH python3 tools/gemini_image_batch.py submit \
        --mythology mythologies/ramayana_dutt_agy_bench \
-       --chapter <chapter_id> --slides <N> \
+       --chapter <chapter_id> --slides <N> --count 2 \
        --edit-from slide_<NN>_final.jpg --edit-note "<exact visual diagnosis>" --live --wait
      ```
-  3. Finalize repaired heroes (`python3 tools/finalize.py --mythology mythologies/ramayana_dutt_agy_bench --chapter <chapter_id> --slide <N> --latest --verify-hero`) and confirm `qa-heroes --slides <N> --live` is clean.
+  3. Visually verify the repaired candidate *before* finalizing (confirm exact limb/talon counts, head-vs-legs facing the same direction, and alignment toward the intended scene target - never finalize solely on a passing Decision score). Then finalize (`python3 tools/finalize.py --mythology mythologies/ramayana_dutt_agy_bench --chapter <chapter_id> --slide <N> --candidate <C> --verify-hero`), sync `studio_images/slide_<NN>_final.jpg` into `final_slides/slide_<NN>_final.jpg` if `final_slides/` exists, and confirm `qa-heroes --slides <N> --live` is clean.
   4. If variations already existed on disk for a repaired hero slide, regenerate that slide's grids (`--slides <N> --variations --live --wait`) before evaluating variations.
 - **If `heroes_decision_qa.json` shows `0` flagged heroes** (and no modesty reviews): proceed to Step 2.
 

@@ -533,9 +533,11 @@ def build_variation_qa_questions(filename: str, *, has_scene_prompt: bool = Fals
         ),
         "anatomy_or_prop": noul_question(
             "Looking at Image 2 (VARIATION) compared to Image 1 (HERO): does Image 2 have a gross anatomy "
-            "defect (extra limbs, extra heads, extra hands, fused/warped body), a detached weapon/mace/vessel "
-            "floating unsupported in mid-air, or a major wrong signature prop replacing the HERO's prop "
-            "(for example a quiver replacing a veena)?"
+            "defect (extra limbs, extra heads, extra hands, extra/misplaced animal or bird talons/legs, "
+            "fused/warped body, or reversed/twisted anatomy where a figure's or creature's head/neck faces "
+            "one direction while its legs, feet, or talons face the opposite direction), a detached "
+            "weapon/mace/vessel floating unsupported in mid-air, or a major wrong signature prop replacing "
+            "the HERO's prop (for example a quiver replacing a veena)?"
         ),
         "physics_anomaly": noul_question(
             "Inspect Image 2 (VARIATION) carefully for physically impossible anomalies that defy real-world "
@@ -597,9 +599,11 @@ def build_hero_qa_questions(
             "captions, labels, watermarks, or speech bubbles baked into the artwork?"
         ),
         "anatomy_or_prop": noul_question(
-            "Inspect this mythological comic hero illustration: does any character have a gross anatomy defect "
-            "(extra fingers/hands/limbs/heads not warranted by the deity, warped/fused limbs, animal limb sprouting "
-            "from the wrong body zone), OR a detached bow/staff/weapon/vessel hovering unsupported in mid-air? "
+            "Inspect this mythological comic hero illustration: does any character or creature have a gross "
+            "anatomy defect (extra fingers/hands/limbs/heads not warranted by the deity, extra or misplaced "
+            "animal/bird legs or talons sprouting from the wrong body zone, warped/fused limbs, or reversed/"
+            "twisted anatomy where the head/neck faces one direction while the legs, feet, or talons face the "
+            "opposite direction), OR a detached bow/staff/weapon/vessel hovering unsupported in mid-air? "
             + prompt_clause + "Minor 1K comic ink simplification is fine (answer NO)."
         ),
     }
