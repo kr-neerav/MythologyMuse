@@ -1,9 +1,10 @@
 {
  "chapter": "Book_1_Bala_Kanda_Chapter_5",
- "model": "gemini-3.8-flash-lite-tts",
+ "model": "gemini-3.8-flash-tts",
  "voice": "Leda",
  "style": "calm, steady mythological storytelling narration",
  "emotion_styles": true,
+ "transport": "interactions",
  "langs": [
   "en",
   "hi"
@@ -110,10 +111,13 @@
     "status": "ok",
     "source": "synthesized",
     "live": true,
-    "hash": "ca88a0f988d9e5c3",
-    "bytes": 2126568,
-    "duration_s": 44.3,
-    "style": "calm, steady mythological storytelling narration, measured, contemplative, and reflective"
+    "hash": "051f8b8defd402f8",
+    "bytes": 2199438,
+    "duration_s": 45.82,
+    "style": "calm, steady mythological storytelling narration, measured, contemplative, and reflective",
+    "warnings": [
+     "short_trail_silence:0.029s"
+    ]
    }
   },
   {
