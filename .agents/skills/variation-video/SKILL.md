@@ -10,6 +10,7 @@ Run the **hero verify -> variations -> 2-stage QA -> video** pipeline in 5 steps
 ## Hard Token, Ordering & Concurrency Rules
 
 - **Hero-First Invariant (NEVER skip)**: ALWAYS verify finalized hero images (`slide_NN_final.jpg`) FIRST before generating or evaluating variations. When a hero image is clean, its variations usually come out clean; fixing a broken hero *before* slicing/evaluating variations prevents wasting paid grid and redo spend on broken parents.
+- **90% Audit Pass-Rate Invariant (NEVER skip)**: At least **90%** of generated variations (`kept_count / total_variations >= 0.90` in `studio_images/variations_audit.json`) MUST pass the audit before moving on to video rendering. `submit --variations-missing --live --wait` (and `collect --wait`) enforce this automatically (`--min-audit-pass-rate 0.90`, `--max-audit-regen-rounds 2`), regenerating failing variations until `pass_rate >= 0.90` or failing closed with exit code `1`.
 - **Never read full tool scripts or docs** (`tools/gemini_image_batch.py`, `tools/build_video.py`, `docs/RUNBOOK.md`, `.agents/skills/comic-art-critique/SKILL.md`) for routine runs. If you need a CLI flag, run `--help`.
 - **Never run wide `ps aux` or `pgrep -fl` against `ffmpeg`**: ffmpeg commands carry ~50KB filtergraphs that bloat context. Use `pgrep -l ffmpeg` or `ps -eo pid,etime,comm`.
 - **Parent never opens variation or hero images**: delegate visual inspection exclusively to ONE `research` subagent with `Model: "flash"` reading only targeted flagged image paths (or compact `~1260px` contact sheets in `$0`-API fallback). Zero image tokens enter the parent context.
@@ -53,7 +54,7 @@ It evaluates every finalized `slide_NN_final.jpg` against its `muse_prompt` for 
   4. If variations already existed on disk for a repaired hero slide, regenerate that slide's grids (`--slides <N> --variations --live --wait`) before evaluating variations.
 - **If `heroes_decision_qa.json` shows `0` flagged heroes** (and no modesty reviews): proceed to Step 2.
 
-### 2. Generate 2x2 2K Variation Grids (50%-Off Batch + `$0` Structural/Seam Gate)
+### 2. Generate 2x2 2K Variation Grids (50%-Off Batch + `$0` Structural/Seam Gate + >=90% Auto-Regen)
 
 Run a `$0` dry-run first, then submit live with `--wait`:
 
@@ -75,6 +76,20 @@ Collect automatically:
   - `dark_border` (surviving >=3px solid-black outer strip)
   - `interior_divider` (surviving full-span solid-black interior gutter bar)
   - `near_duplicate` (`struct_ncc >= 0.78` or shift-tolerant signed-gradient `edge_ncc >= 0.45` against hero or earlier kept slice)
+- **Automatic >=90% Audit Pass-Rate Gate (`--min-audit-pass-rate 0.90`, `--max-audit-regen-rounds 2`):**
+  - If `kept_count / total_variations < 0.90`, `submit --live --wait` (and `collect --wait`) automatically regenerates failing variations in up to 2 batch rounds:
+    - `layout_missing_divider` grids are re-rolled as `2K` `variation_grid`s (fixing the grid + all 4 slices in 1 request; falls back to 1K tiles if the grid hits `--max-rounds`).
+    - Individual audit failures (`near_duplicate`, `dark_border`, `interior_divider`, `bad_aspect`, `visual_qa`) are regenerated as targeted `1K` 16:9 `variation_tile`s with explicit distinctness/geometry repair prompts (rotating camera angle on attempt 2+) while preserving passing sibling tiles.
+  - Exits `1` (fail closed) if `pass_rate < 0.90` after automatic regeneration rounds. To trigger audit-failure regeneration standalone (e.g. after manual edits or async collection):
+    ```bash
+    python3 tools/gemini_image_batch.py audit-variations \
+      --mythology mythologies/ramayana_dutt_agy_bench \
+      --chapter <chapter_id> --enforce-pass-rate
+
+    python3 tools/gemini_image_batch.py submit \
+      --mythology mythologies/ramayana_dutt_agy_bench \
+      --chapter <chapter_id> --variations-redo-audit-failed --live --wait --poll-s 15
+    ```
 
 ### 3. Variation Visual QA (2-Stage Funnel: Decision Triage -> Option A Flash Second-Opinion -> Paid Redo)
 
@@ -152,6 +167,8 @@ Launch ONE `research` subagent (`Model: "flash"`, Role `"Hero + Variation Visual
 If any `HERO_FLAG` is reported, repair and re-finalize the hero + regenerate its variations BEFORE redoing individual variation tiles with `--redo-variations`.
 
 ### 4. Render EN + HI Videos from Hero + Variations
+
+First confirm the chapter meets the >=90% audit gate (`audit-variations --enforce-pass-rate` exits `0`). Never render a new chapter video while `variations_audit.json` `pass_rate < 0.90`: run `--variations-redo-audit-failed --live --wait` first.
 
 Always pass `--no-video-clips` when building from variation stills so any existing `studio_videos/slide_NN.mp4` Flow loops do not shadow the variations:
 

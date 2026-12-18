@@ -163,15 +163,17 @@ python3 tools/gemini_image_batch.py qa-heroes --mythology mythologies/ramayana_d
 
 # 6. Once all hero slides (`slide_NN_final.jpg`) pass critique + `qa-heroes`, generate 2x `2K` `2x2`
 #    multi-angle variation grids per slide at 50% off -> 8 sliced angles (`slide_NN_var_01..08.jpg`)
-#    + 1 hero = 9 total images per slide (auto-sliced + outer-border trimmed + $0 seam/distinctness audited).
+#    + 1 hero = 9 total images per slide (auto-sliced + outer-border trimmed + $0 seam/distinctness audited
+#    + automatic >=90% audit pass-rate regeneration via `--min-audit-pass-rate 0.90 --max-audit-regen-rounds 2`).
 #    In Antigravity chat, use workspace skill `.agents/skills/variation-video/SKILL.md`.
 python3 tools/gemini_image_batch.py submit --mythology mythologies/ramayana_dutt_agy_bench --chapter <id> --variations-missing
 python3 tools/gemini_image_batch.py submit --mythology mythologies/ramayana_dutt_agy_bench --chapter <id> --variations-missing --live --wait
-# Re-slice, re-audit $0 structural/seam/distinctness, then run 2-stage Variation QA:
+# Re-slice, verify >=90% $0 structural/seam/distinctness audit (or regenerate audit failures standalone), then run 2-stage Variation QA:
 # (a) headless Gemini Decision triage (~$0.01-$0.02/ch; pass --stop-on-hero-flags if skipping step 5b)
 # (b) Option A Flash second-opinion filter on `flagged` tiles BEFORE paying for single-tile redos
 python3 tools/gemini_image_batch.py slice --mythology mythologies/ramayana_dutt_agy_bench --chapter <id>
-python3 tools/gemini_image_batch.py audit-variations --mythology mythologies/ramayana_dutt_agy_bench --chapter <id>
+python3 tools/gemini_image_batch.py audit-variations --mythology mythologies/ramayana_dutt_agy_bench --chapter <id> --enforce-pass-rate
+python3 tools/gemini_image_batch.py submit --mythology mythologies/ramayana_dutt_agy_bench --chapter <id> --variations-redo-audit-failed --live --wait
 python3 tools/gemini_image_batch.py qa-variations --mythology mythologies/ramayana_dutt_agy_bench --chapter <id> --no-hero-check         # dry-run ($0)
 python3 tools/gemini_image_batch.py qa-variations --mythology mythologies/ramayana_dutt_agy_bench --chapter <id> --no-hero-check --live  # triage report
 # Redo ONLY Flash-confirmed bad variations as single 1K 16:9 tiles (50%-off Batch, preserves sibling tiles):
@@ -371,7 +373,7 @@ Gemini Batch API (`:batchGenerateContent`), never live single-image calls.
 7. Multi-angle video variations (50% off Batch, 2x `2K` `2x2` grids -> 9 images/slide; ONLY after heroes pass step 6b):
    - Dry-run ($0): `python3 tools/gemini_image_batch.py submit --chapter <id> --variations-missing`
    - Live + auto-slice: `python3 tools/gemini_image_batch.py submit --chapter <id> --variations-missing --live --wait`
-   - Each finalized hero spawns Grid 1 (Pack A tight/character: head-and-shoulders CU, tight OTS / 90° profile CU, opposite-side counter-angle CU, macro detail insert -> `slide_NN_var_01..04.jpg`) and Grid 2 (Pack B dynamic/spatial: close heroic low-angle medium, steep 50° overhead high-corner, 90° lateral profile medium, tight 85mm environmental B-roll insert -> `slide_NN_var_05..08.jpg`). `collect` and `slice` automatically run the `$0` structural/seam/distinctness gate (`variations_audit.json`, catching `layout_missing_divider`, `bad_aspect`, `dark_border`, `interior_divider`, and duplicates with `struct_ncc >= 0.78` or `edge_ncc >= 0.45`). Follow with `qa-variations --no-hero-check --live` triage + Option A Flash second-opinion filter on `flagged` tiles BEFORE running `--redo-variations`. Use `--variations-under N` (e.g. `--variations-under 5`) to re-roll only weak grids on low-yield slides. `build_video.py` automatically skips flagged clones and interleaves wide/tight shots (`Hero -> var_01 -> var_05 -> var_02 -> var_06 -> var_03 -> var_07 -> var_04 -> var_08`; override with `--no-variations`, `--include-flagged-variations`, or `--min-variation-s`).
+   - Each finalized hero spawns Grid 1 (Pack A tight/character: head-and-shoulders CU, tight OTS / 90° profile CU, opposite-side counter-angle CU, macro detail insert -> `slide_NN_var_01..04.jpg`) and Grid 2 (Pack B dynamic/spatial: close heroic low-angle medium, steep 50° overhead high-corner, 90° lateral profile medium, tight 85mm environmental B-roll insert -> `slide_NN_var_05..08.jpg`). `collect` and `slice` automatically run the `$0` structural/seam/distinctness gate (`variations_audit.json`, catching `layout_missing_divider`, `bad_aspect`, `dark_border`, `interior_divider`, and duplicates with `struct_ncc >= 0.78` or `edge_ncc >= 0.45`). `submit --live --wait` and `collect --wait` enforce `--min-audit-pass-rate 0.90` by default (up to `--max-audit-regen-rounds 2` automatic regeneration batches: re-rolling `layout_missing_divider` grids at 2K and regenerating individual audit-failed tiles at 1K with distinctness/geometry repair prompts, failing closed if `<90%` persists; standalone trigger: `--variations-redo-audit-failed --live --wait`, check via `audit-variations --enforce-pass-rate`). Follow with `qa-variations --no-hero-check --live` triage + Option A Flash second-opinion filter on `flagged` tiles BEFORE running `--redo-variations`. Use `--variations-under N` (e.g. `--variations-under 5`) to re-roll only weak grids on low-yield slides. `build_video.py` automatically skips flagged clones and interleaves wide/tight shots (`Hero -> var_01 -> var_05 -> var_02 -> var_06 -> var_03 -> var_07 -> var_04 -> var_08`; override with `--no-variations`, `--include-flagged-variations`, or `--min-variation-s`).
 
 Text (English + Hindi) is immutable throughout.
 

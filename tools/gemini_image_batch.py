@@ -86,6 +86,8 @@ TERMINAL_STATES = SUCCEEDED_STATES | FAILED_STATES
 DEFAULT_MAX_ROUNDS = 3
 DEFAULT_VARIATION_GRIDS = 2       # 2 x (2x2 grid) = 8 angle variations + 1 hero = 9 images/slide
 DEFAULT_VARIATION_IMAGE_SIZE = "2K"  # 2752x1536 -> 4 x ~1360x758 panels (~identical to 1K hero)
+DEFAULT_MIN_VARIATION_PASS_RATE = 0.90  # >=90% of generated variations must pass audit
+DEFAULT_MAX_AUDIT_REGEN_ROUNDS = 2      # automatic regeneration rounds when pass_rate < threshold
 VARIATION_MAX_STRUCT_NCC = 0.78   # calibrated on Ch 0-10: sky/ground cuts reach 0.70-0.73, hero clones >=0.78
 VARIATION_MAX_EDGE_NCC = 0.45     # shift-tolerant signed (gx,gy) gradient NCC: real cuts -0.07..0.37, clones >=0.45
 VARIATION_EDGE_SHIFT_X = 2        # horizontal shift search (+/-2px on 32x18 grid) to catch slight crop/pan clones
@@ -588,6 +590,8 @@ def build_variation_tile_prompt(
     var_index: int,
     *,
     defect_rules: list[str] | None = None,
+    closest_ref: str = "",
+    attempt: int = 1,
     extra: str = "",
 ) -> str:
     """Build a single-tile 16:9 variation redo prompt anchored to a finalized hero slide.
@@ -625,8 +629,26 @@ def build_variation_tile_prompt(
         7: f"90-degree lateral medium shot of the staged character(s) in crisp side-profile interaction across the scene.",
         8: "Tight atmospheric environmental B-roll angle or alternate dramatic perspective matching the exact setting, palette, and lighting (never an empty wide clone with staged characters erased).",
     }
-    role_desc = slot_roles.get(int(var_index), "Distinct cinematic multi-angle camera shot of the exact same hero moment.")
+    alt_slot_roles = {
+        1: f"Extreme tight 85mm close-up of {c1} angled sharply from the opposite side with shallow-depth background architecture/foliage filling >=65% of frame height.",
+        2: f"Steep 55-degree high-corner diagonal medium close-up looking down onto {c2} with floor/ground texture filling the frame (horizon completely off-frame).",
+        3: f"Dramatic low-angle upward 3/4 portrait of {c1} from knee-level looking past foreground pillars/foliage toward sky or vaulted ceiling.",
+        4: "Tight 100mm macro insert on a secondary sacred prop, carved architectural frieze, drifting incense/oil lamp, or weathered stone/foliage texture (>=70% of frame).",
+        5: f"Pure 90-degree side-profile tight bust close-up of {c1} placed on the far left or right third facing into open negative space.",
+        6: "Low ground-level diagonal lead-in shot tucked beside stone steps, columns, or trail edge looking sharply across the scene in steep perspective.",
+        7: f"Reverse counter-angle over-the-shoulder close-up rotated 120 degrees from the hero axis showing {c2} reacting across the frame.",
+        8: "Tight backlit silhouette/rim-lit architectural or canopy detail (torana, spire, flame, river reflection, or carved motif filling >=65% of frame).",
+    }
+    rules_list = list(defect_rules or [])
+    if int(attempt) >= 2 and "near_duplicate" in rules_list:
+        role_desc = alt_slot_roles.get(
+            int(var_index),
+            "Radically relocated cinematic camera angle (tight close-up, steep overhead, or pure 90-degree profile) distinct from the hero and prior variations.",
+        )
+    else:
+        role_desc = slot_roles.get(int(var_index), "Distinct cinematic multi-angle camera shot of the exact same hero moment.")
 
+    dup_ref_note = f" of {closest_ref}" if (closest_ref and closest_ref.strip()) else ""
     rule_fixes = {
         "physics_anomaly": "Ensure strict physical and spatial coherence: every hand, wrist, arm, and weapon MUST visibly attach to its own rightful owner's body; ZERO detached/dangling limbs, ZERO objects clipping through walls/bodies, ZERO unsupported floating mundane objects.",
         "anatomy_or_prop": "Ensure clean human anatomy (exact 2 arms, 5 fingers per hand unless the hero depicts a multi-armed deity) and preserve the HERO's exact signature props without swapping or floating weapons.",
@@ -634,8 +656,17 @@ def build_variation_tile_prompt(
         "broken_grid": "Render ONE single full-bleed 16:9 widescreen image filling edge-to-edge with ZERO black divider bars, ZERO black borders, and ZERO adjacent panel slivers.",
         "text_leak": "Render ZERO visible text, letters, numbers, captions, watermarks, or speech bubbles anywhere in the frame.",
         "modesty_or_body_crop": "Keep all attire modest, culturally respectful, and fully consistent with the HERO; zero nudity, wardrobe malfunctions, or objectifying crops.",
+        "near_duplicate": (
+            f"CRITICAL DISTINCTNESS REPAIR: The previous variation was rejected as a near-duplicate{dup_ref_note}. "
+            "Do NOT reuse that framing, camera distance, horizon height, or layout. Relocate the virtual camera dramatically "
+            "(tight crop, steep overhead/low-angle tilt, 90-degree profile, or macro insert) so the silhouette, scale, and geometry are unmistakably distinct from the HERO and all sibling variations."
+        ),
+        "dark_border": "Render ONE full-bleed 16:9 widescreen image filling edge-to-edge with ZERO black outer borders, letterbox bars, or dark margin strips.",
+        "interior_divider": "Render ONE single unified 16:9 scene with ZERO black interior divider lines, panel seams, or multi-panel splits.",
+        "bad_aspect": "Render ONE full-bleed 16:9 widescreen image filling the entire horizontal frame with zero square/vertical cropping or side padding.",
+        "layout_missing_divider": "Render ONE single full-bleed 16:9 widescreen image (NOT a 2x2 grid) with zero divider lines, gutters, or outer borders.",
     }
-    fix_lines = [rule_fixes[r] for r in (defect_rules or []) if r in rule_fixes]
+    fix_lines = [rule_fixes[r] for r in rules_list if r in rule_fixes]
     cast_line = f"Staged characters: {', '.join(chars)}." if chars else "Architectural/environmental scene."
     loc_line = f" Location: {location}." if location else ""
 
@@ -963,6 +994,41 @@ def image_similarity(path_a: Path, path_b: Path) -> tuple[float, float]:
     )
 
 
+def _standalone_tile_indices(images: Path, slide: int) -> set[int]:
+    """Return variation indices whose latest render in `panel_log.json` is a standalone `variation_tile`.
+
+    Prevents a freshly redone single-tile 16:9 variation from inheriting `layout_missing_divider`
+    from an older un-gridded `slide_NN_grid_G.jpg` still sitting on disk.
+    """
+    latest_grid: dict[int, tuple[float, int]] = {}
+    latest_tile: dict[int, tuple[float, int]] = {}
+    for seq, row in enumerate(_read_panel_log(images)):
+        if not isinstance(row, dict) or row.get("slide") is None:
+            continue
+        try:
+            if int(row["slide"]) != int(slide):
+                continue
+        except (TypeError, ValueError):
+            continue
+        kind = row.get("kind")
+        ts = float(row.get("at") or 0.0)
+        if kind == "variation_grid" and row.get("grid_index") is not None:
+            g = int(row["grid_index"])
+            if (ts, seq) >= latest_grid.get(g, (-1.0, -1)):
+                latest_grid[g] = (ts, seq)
+        elif kind == "variation_tile" and row.get("var_index") is not None:
+            v = int(row["var_index"])
+            if (ts, seq) >= latest_tile.get(v, (-1.0, -1)):
+                latest_tile[v] = (ts, seq)
+    standalone: set[int] = set()
+    for v, t_stamp in latest_tile.items():
+        g = ((v - 1) // 4) + 1
+        g_stamp = latest_grid.get(g)
+        if g_stamp is None or t_stamp > g_stamp:
+            standalone.add(v)
+    return standalone
+
+
 def audit_slide_variations(
     images: Path,
     slide: int,
@@ -1025,10 +1091,12 @@ def audit_slide_variations(
     structural_flagged = 0
     visual_flagged = 0
 
+    standalone_tiles = _standalone_tile_indices(images, slide)
+
     for var_num, vp in var_files:
         gidx = ((var_num - 1) // 4) + 1
         issues = _check_variation_geometry(vp)
-        if gidx in bad_divider_grids:
+        if gidx in bad_divider_grids and var_num not in standalone_tiles:
             issues.insert(0, "layout_missing_divider")
 
         vfeat = _image_feature_vecs(vp)
@@ -1110,6 +1178,7 @@ def audit_chapter_variations(
     *,
     max_struct_ncc: float = VARIATION_MAX_STRUCT_NCC,
     max_edge_ncc: float = VARIATION_MAX_EDGE_NCC,
+    min_pass_rate: float = DEFAULT_MIN_VARIATION_PASS_RATE,
     write_report: bool = True,
     reset_visual_flags: bool = False,
 ) -> dict:
@@ -1160,6 +1229,12 @@ def audit_chapter_variations(
     total_flagged = sum(int(v.get("flagged_count") or 0) for v in ordered.values())
     total_struct_flagged = sum(int(v.get("structural_flagged_count") or 0) for v in ordered.values())
     total_visual_flagged = sum(int(v.get("visual_flagged_count") or 0) for v in ordered.values())
+    pass_rate = round(total_kept / total_vars, 4) if total_vars else 1.0
+    meets_min_pass_rate = (
+        (total_kept / total_vars >= float(min_pass_rate))
+        if (total_vars and float(min_pass_rate) > 0)
+        else True
+    )
     report = {
         "thresholds": {
             "max_struct_ncc": max_struct_ncc,
@@ -1168,6 +1243,7 @@ def audit_chapter_variations(
             "max_aspect": VARIATION_MAX_ASPECT,
             "dark_edge_lum": VARIATION_DARK_EDGE_LUM,
             "dark_edge_px": VARIATION_DARK_EDGE_PX,
+            "min_pass_rate": float(min_pass_rate),
         },
         "audited_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "slides_audited": len(ordered),
@@ -1176,6 +1252,9 @@ def audit_chapter_variations(
         "flagged_count": total_flagged,
         "structural_flagged_count": total_struct_flagged,
         "visual_flagged_count": total_visual_flagged,
+        "pass_rate": pass_rate,
+        "min_pass_rate": float(min_pass_rate),
+        "meets_min_pass_rate": meets_min_pass_rate,
         "slides": ordered,
     }
     if write_report and ordered:
@@ -1461,7 +1540,10 @@ def audit_batch_plan(images: Path, items: list[dict]) -> list[str]:
     seen: set[tuple[str, str]] = set()
     for it in items:
         tk = _target_key(
-            it.get("kind", "panel"), it.get("slide"), it.get("sheet_ref"), it.get("grid_index")
+            it.get("kind", "panel"),
+            it.get("slide"),
+            it.get("sheet_ref"),
+            it.get("var_index") or it.get("grid_index"),
         )
         if tk in seen:
             continue
@@ -1485,6 +1567,102 @@ def audit_batch_plan(images: Path, items: list[dict]) -> list[str]:
     return warnings
 
 
+def plan_audit_regen_targets(
+    images: Path,
+    audit_report: dict,
+    *,
+    slides: list[int] | None = None,
+    variation_grids: int = DEFAULT_VARIATION_GRIDS,
+    max_rounds: int = DEFAULT_MAX_ROUNDS,
+) -> tuple[list[dict], list[str]]:
+    """Build targeted regeneration items for all audit-failed variations.
+
+    - Grids with `layout_missing_divider` are regenerated as 2K `variation_grid`s
+      (fixes the grid file on disk and all 4 slices in 1 request), falling back
+      to standalone 1K `variation_tile`s if the grid already hit `max_rounds`.
+    - All other audit failures (`near_duplicate`, `dark_border`, `interior_divider`,
+      `bad_aspect`, `visual_qa`) are regenerated as targeted 1K `variation_tile`s
+      so passing sibling tiles in the same 2x2 grid are preserved.
+
+    Returns `(targets, skipped_capped)`.
+    """
+    images = Path(images)
+    paid = count_paid_rounds(images)
+    slides_map = audit_report.get("slides") if isinstance(audit_report, dict) else {}
+    if not isinstance(slides_map, dict):
+        return [], []
+    slide_filter = {int(s) for s in slides} if slides is not None else None
+
+    targets: list[dict] = []
+    skipped_capped: list[str] = []
+
+    def _under_cap(tk: tuple[str, str]) -> bool:
+        if not max_rounds or max_rounds <= 0:
+            return True
+        return paid.get(tk, 0) < max_rounds
+
+    for skey in sorted(slides_map.keys(), key=lambda x: int(x)):
+        snum = int(skey)
+        if slide_filter is not None and snum not in slide_filter:
+            continue
+        srec = slides_map[skey]
+        if not isinstance(srec, dict):
+            continue
+        by_grid: dict[int, list[dict]] = {}
+        for vr in srec.get("variations") or []:
+            if not isinstance(vr, dict) or vr.get("status") == "pass":
+                continue
+            fn = str(vr.get("file") or "").strip()
+            if not fn:
+                continue
+            try:
+                _, vidx = parse_variation_filename(fn)
+            except ValueError:
+                continue
+            gidx = ((vidx - 1) // 4) + 1
+            by_grid.setdefault(gidx, []).append({**vr, "_vidx": vidx, "_file": fn})
+
+        for gidx in sorted(by_grid.keys()):
+            fails = by_grid[gidx]
+            has_missing_div = any(
+                f.get("status") == "layout_missing_divider"
+                or "layout_missing_divider" in (f.get("issues") or [])
+                for f in fails
+            )
+            if has_missing_div and 1 <= gidx <= int(variation_grids):
+                gtk = _target_key("variation_grid", snum, None, gidx)
+                if _under_cap(gtk):
+                    targets.append({"kind": "variation_grid", "slide": snum, "grid_index": gidx})
+                    continue
+            for f in sorted(fails, key=lambda r: r["_vidx"]):
+                vidx = int(f["_vidx"])
+                canon = variation_tile_filename(snum, vidx)
+                ttk = _target_key("variation_tile", snum, None, vidx)
+                if not _under_cap(ttk):
+                    skipped_capped.append(canon)
+                    continue
+                status = str(f.get("status") or "").strip()
+                issues = [str(x) for x in (f.get("issues") or []) if str(x)]
+                rules = issues if issues else ([status] if status else [])
+                targets.append({
+                    "kind": "variation_tile",
+                    "slide": snum,
+                    "var_index": vidx,
+                    "file": canon,
+                    "defect_rules": rules,
+                    "closest_ref": str(f.get("closest_ref") or ""),
+                })
+
+    targets.sort(
+        key=lambda t: (
+            int(t["slide"]),
+            0 if t["kind"] == "variation_grid" else 1,
+            int(t.get("grid_index") or t.get("var_index") or 0),
+        )
+    )
+    return targets, skipped_capped
+
+
 def resolve_batch_targets(
     outputs: Path,
     chapter: str,
@@ -1500,7 +1678,9 @@ def resolve_batch_targets(
     variations_under: int | None = None,
     redo_variations: str | None = None,
     variations_redo_flagged: bool = False,
+    variations_redo_audit_failed: bool = False,
     variation_grids: int = DEFAULT_VARIATION_GRIDS,
+    max_rounds: int = DEFAULT_MAX_ROUNDS,
 ) -> list[dict]:
     """Resolve CLI target selectors into studio target dicts.
 
@@ -1509,6 +1689,8 @@ def resolve_batch_targets(
     When `redo_variations` or `variations_redo_flagged` is set, returns single-tile
     `{"kind": "variation_tile", "slide": N, "var_index": k, "file": ..., "defect_rules": [...]}`
     items so flagged variations are redone in place without touching sibling tiles.
+    When `variations_redo_audit_failed` is set, returns `variation_grid` items for
+    `layout_missing_divider` grids and `variation_tile` items for all other audit failures.
     """
     if variation_grids < 1 or variation_grids > 4:
         raise ValueError(f"--variation-grids must be 1..4 (got {variation_grids})")
@@ -1519,11 +1701,12 @@ def resolve_batch_targets(
 
     if variations and (
         variations_missing or variations_all or variations_under is not None
-        or redo_variations or variations_redo_flagged
+        or redo_variations or variations_redo_flagged or variations_redo_audit_failed
     ):
         raise ValueError(
             "do not combine --variations with --variations-missing / --variations-all / "
-            "--variations-under / --redo-variations / --variations-redo-flagged"
+            "--variations-under / --redo-variations / --variations-redo-flagged / "
+            "--variations-redo-audit-failed"
         )
     if variations and (sheets or sheets_missing or slides_missing):
         raise ValueError("--variations can only be combined with --slides or --all-slides")
@@ -1543,15 +1726,37 @@ def resolve_batch_targets(
             variations_under is not None,
             redo_variations,
             variations_redo_flagged,
+            variations_redo_audit_failed,
         )
     )
     if base_modes != 1:
         raise ValueError(
             "pass exactly one of --sheets, --sheets-missing, --slides, "
             "--all-slides, --slides-missing, --variations-missing, --variations-all, "
-            "--variations-under, --redo-variations, or --variations-redo-flagged"
+            "--variations-under, --redo-variations, --variations-redo-flagged, or "
+            "--variations-redo-audit-failed"
         )
     b = bundle_mod.chapter_bundle(outputs, chapter)
+    if variations_redo_audit_failed:
+        images = ig.images_dir(outputs, chapter)
+        audit_path = images / VARIATIONS_AUDIT_FILE
+        audit_report = None
+        if audit_path.is_file():
+            try:
+                raw = json.loads(audit_path.read_text(encoding="utf-8"))
+                if isinstance(raw, dict) and isinstance(raw.get("slides"), dict):
+                    audit_report = raw
+            except (json.JSONDecodeError, OSError):
+                audit_report = None
+        if audit_report is None:
+            audit_report = audit_chapter_variations(images, write_report=False)
+        regen_targets, _ = plan_audit_regen_targets(
+            images,
+            audit_report,
+            variation_grids=variation_grids,
+            max_rounds=max_rounds,
+        )
+        return regen_targets
     if redo_variations or variations_redo_flagged:
         images = ig.images_dir(outputs, chapter)
         qa_path = images / "variations_decision_qa.json"
@@ -1745,6 +1950,8 @@ def build_batch_plan(
     count: int,
     model: str,
     image_size: str,
+    grid_image_size: str | None = None,
+    tile_image_size: str | None = None,
     extra: str = "",
     allow_missing_refs: bool = False,
     max_rounds: int = DEFAULT_MAX_ROUNDS,
@@ -1878,10 +2085,13 @@ def build_batch_plan(
                 continue
             next_round = spent + 1
             defect_rules = list(target.get("defect_rules") or [])
+            closest_ref = str(target.get("closest_ref") or "")
             sent_text = build_variation_tile_prompt(
                 s_entry,
                 vidx,
                 defect_rules=defect_rules,
+                closest_ref=closest_ref,
+                attempt=next_round,
                 extra=extra,
             )
             unique_refs[str(hero_resolved)] = hero_resolved
@@ -1897,7 +2107,7 @@ def build_batch_plan(
                 "defect_rules": defect_rules,
                 "aspect": "16:9",
                 "model": model,
-                "image_size": image_size,
+                "image_size": tile_image_size or image_size,
                 "dest_file": dest_file,
                 "candidate_index": vidx,
                 "round": next_round,
@@ -1958,7 +2168,7 @@ def build_batch_plan(
                 "grid_index": gidx,
                 "aspect": "16:9",
                 "model": model,
-                "image_size": image_size,
+                "image_size": grid_image_size or image_size,
                 "dest_file": dest_file,
                 "sliced_files": variation_slice_filenames(snum, gidx),
                 "candidate_index": gidx,
@@ -2289,13 +2499,19 @@ def save_batch_results(
         for it in (entry.get("items") or [])
         if it.get("kind") == "variation_tile" and it.get("slide") is not None
     })
-    if redone_tile_files:
-        # Clear stale visual_qa flags on redone tiles so fresh tiles enter audit cleanly.
+    resliced_files = [
+        fn
+        for s in saved
+        for fn in (s.get("sliced_files") or [])
+    ]
+    clear_flag_files = list(dict.fromkeys(redone_tile_files + resliced_files))
+    if clear_flag_files:
+        # Clear stale visual_qa flags on redone tiles / re-sliced grids so fresh images enter audit cleanly.
         try:
-            flag_variations(Path(images), redone_tile_files, clear=True)
+            flag_variations(Path(images), clear_flag_files, clear=True)
         except ValueError:
             pass
-    audit_slides = sorted(set(sliced_slides if any(s.get("sliced_files") for s in saved) else []) | set(redone_tile_slides if redone_tile_files else []))
+    audit_slides = sorted(set(sliced_slides if resliced_files else []) | set(redone_tile_slides if redone_tile_files else []))
     if audit_slides:
         out["variation_audit"] = audit_chapter_variations(
             Path(images), slides=audit_slides, write_report=True
@@ -2448,13 +2664,218 @@ def collect_batch_entry(
             "flagged_count": va["flagged_count"],
             "structural_flagged_count": va.get("structural_flagged_count", 0),
             "visual_flagged_count": va.get("visual_flagged_count", 0),
+            "pass_rate": va.get("pass_rate", 1.0),
+            "min_pass_rate": va.get("min_pass_rate", DEFAULT_MIN_VARIATION_PASS_RATE),
+            "meets_min_pass_rate": va.get("meets_min_pass_rate", True),
             "audit_file": str(Path(images) / VARIATIONS_AUDIT_FILE),
         }
     return (0 if not res["errors"] else 1), report
 
 
+def _audit_scope_stats(
+    audit_report: dict,
+    slides: list[int] | None = None,
+) -> tuple[int, int, float, list[str]]:
+    """Return `(total_vars, kept_vars, pass_rate, failed_files)` for audited scope."""
+    slides_map = audit_report.get("slides") if isinstance(audit_report, dict) else {}
+    if not isinstance(slides_map, dict):
+        return 0, 0, 1.0, []
+    slide_filter = {int(s) for s in slides} if slides is not None else None
+    total = 0
+    kept = 0
+    failed_files: list[str] = []
+    for skey in sorted(slides_map.keys(), key=lambda x: int(x)):
+        if slide_filter is not None and int(skey) not in slide_filter:
+            continue
+        srec = slides_map[skey]
+        if not isinstance(srec, dict):
+            continue
+        total += int(srec.get("total_variations") or 0)
+        kept += int(srec.get("kept_count") or 0)
+        for fn in srec.get("flagged") or []:
+            failed_files.append(str(fn))
+    rate = round(kept / total, 4) if total else 1.0
+    return total, kept, rate, failed_files
+
+
+def ensure_variation_audit_pass_rate(
+    outputs: Path,
+    chapter: str,
+    *,
+    model: str,
+    grid_image_size: str = DEFAULT_VARIATION_IMAGE_SIZE,
+    tile_image_size: str | None = None,
+    api_key: str = "",
+    base_url: str = "",
+    slides: list[int] | None = None,
+    min_pass_rate: float = DEFAULT_MIN_VARIATION_PASS_RATE,
+    max_regen_rounds: int = DEFAULT_MAX_AUDIT_REGEN_ROUNDS,
+    variation_grids: int = DEFAULT_VARIATION_GRIDS,
+    max_rounds: int = DEFAULT_MAX_ROUNDS,
+    extra: str = "",
+    variation_specs: dict[int, dict[int, str]] | None = None,
+    poll_s: int = 15,
+    submit_and_collect_fn=None,
+) -> tuple[bool, dict, dict]:
+    """Enforce >=`min_pass_rate` on `variations_audit.json`, regenerating failures automatically.
+
+    Runs up to `max_regen_rounds` automatic batch regeneration passes while scoped
+    `kept / total < min_pass_rate`, re-rolling `layout_missing_divider` grids as 2K
+    `variation_grid`s and all other audit failures as targeted 1K `variation_tile`s.
+
+    Returns `(passed, gate_summary, final_audit_report)`.
+    """
+    images = ig.images_dir(outputs, chapter)
+    tile_sz = tile_image_size or ig.gemini_image_size(None)
+    audit_rep = audit_chapter_variations(
+        images,
+        slides=slides,
+        min_pass_rate=min_pass_rate,
+        write_report=True,
+    )
+    init_total, init_kept, init_rate, failed_files = _audit_scope_stats(audit_rep, slides)
+    total, kept, rate = init_total, init_kept, init_rate
+    regen_rounds: list[dict] = []
+    stopped_reason = ""
+    skipped_capped_all: list[str] = []
+
+    for r_idx in range(1, max(0, int(max_regen_rounds)) + 1):
+        if total == 0 or (kept / total) >= float(min_pass_rate):
+            break
+        regen_targets, skipped_capped = plan_audit_regen_targets(
+            images,
+            audit_rep,
+            slides=slides,
+            variation_grids=variation_grids,
+            max_rounds=max_rounds,
+        )
+        skipped_capped_all = skipped_capped
+        if not regen_targets:
+            stopped_reason = "round_cap_reached" if skipped_capped else "no_regen_targets"
+            break
+        r_items, r_fatals, r_refs = build_batch_plan(
+            outputs,
+            chapter,
+            regen_targets,
+            count=1,
+            model=model,
+            image_size=tile_sz,
+            grid_image_size=grid_image_size,
+            tile_image_size=tile_sz,
+            extra=extra,
+            max_rounds=max_rounds,
+            variation_specs=variation_specs,
+        )
+        if r_fatals or not r_items:
+            regen_rounds.append({
+                "regen_round": r_idx,
+                "planned_targets": len(regen_targets),
+                "fatal": r_fatals,
+                "skipped_capped": skipped_capped,
+            })
+            stopped_reason = "plan_fatal"
+            break
+
+        inferred_round = max((int(it.get("round") or 1) for it in r_items), default=r_idx + 1)
+        grid_count = sum(1 for it in r_items if it.get("kind") == "variation_grid")
+        tile_count = sum(1 for it in r_items if it.get("kind") == "variation_tile")
+        print(
+            f"[audit-gate] pass_rate={kept}/{total} ({rate * 100:.1f}% < {min_pass_rate * 100:.0f}%): "
+            f"auto-regenerating {len(r_items)} target(s) ({grid_count} grid(s), {tile_count} tile(s)), "
+            f"regen round {r_idx}/{max_regen_rounds}...",
+            file=sys.stderr,
+            flush=True,
+        )
+        if submit_and_collect_fn is not None:
+            r_rc, r_rep = submit_and_collect_fn(r_items, r_refs, inferred_round)
+        else:
+            batch_sz = grid_image_size if (grid_count and not tile_count) else tile_sz
+            r_entry, r_ledger = submit_plan_live(
+                outputs,
+                chapter,
+                r_items,
+                r_refs,
+                model=model,
+                image_size=batch_sz,
+                api_key=api_key,
+                base_url=base_url,
+                round_num=inferred_round,
+            )
+            r_rc, r_rep = collect_batch_entry(
+                images,
+                r_ledger,
+                r_entry,
+                api_key=api_key,
+                base_url=base_url,
+                wait=True,
+                poll_s=poll_s,
+            )
+
+        audit_rep = audit_chapter_variations(
+            images,
+            slides=slides,
+            min_pass_rate=min_pass_rate,
+            write_report=True,
+        )
+        total, kept, rate, failed_files = _audit_scope_stats(audit_rep, slides)
+        round_rec = {
+            "regen_round": r_idx,
+            "batch_name": r_rep.get("batch_name") if isinstance(r_rep, dict) else None,
+            "planned_targets": len(r_items),
+            "grids": grid_count,
+            "tiles": tile_count,
+            "saved_count": r_rep.get("saved_count", 0) if isinstance(r_rep, dict) else 0,
+            "error_count": r_rep.get("error_count", 0) if isinstance(r_rep, dict) else 0,
+            "rc": r_rc,
+            "kept_after": kept,
+            "total_after": total,
+            "pass_rate_after": rate,
+            "skipped_capped": skipped_capped,
+        }
+        if isinstance(r_rep, dict) and r_rep.get("usage_summary"):
+            round_rec["usage_summary"] = r_rep["usage_summary"]
+        regen_rounds.append(round_rec)
+        if r_rc != 0 and not round_rec["saved_count"]:
+            stopped_reason = "batch_failed"
+            break
+
+    passed = (total == 0) or ((kept / total) >= float(min_pass_rate))
+    if not passed and not stopped_reason:
+        stopped_reason = "max_regen_rounds_exhausted"
+    summary = {
+        "min_pass_rate": float(min_pass_rate),
+        "max_regen_rounds": int(max_regen_rounds),
+        "scope_slides": slides,
+        "initial_kept": init_kept,
+        "initial_total": init_total,
+        "initial_pass_rate": init_rate,
+        "final_kept": kept,
+        "final_total": total,
+        "final_pass_rate": rate,
+        "passed": passed,
+        "regen_rounds_run": len(regen_rounds),
+        "regen_rounds": regen_rounds,
+        "remaining_failed_files": failed_files,
+        **({"skipped_capped": skipped_capped_all} if skipped_capped_all else {}),
+        **({"stopped_reason": stopped_reason} if stopped_reason else {}),
+    }
+    return passed, summary, audit_rep
+
+
 # --- CLI commands -------------------------------------------------------------
 def cmd_submit(args) -> int:
+    if args.min_audit_pass_rate < 0.0 or args.min_audit_pass_rate > 1.0:
+        print(
+            f"bad invocation: --min-audit-pass-rate must be between 0.0 and 1.0 (got {args.min_audit_pass_rate})",
+            file=sys.stderr,
+        )
+        return 2
+    if args.max_audit_regen_rounds < 0:
+        print(
+            f"bad invocation: --max-audit-regen-rounds must be >= 0 (got {args.max_audit_regen_rounds})",
+            file=sys.stderr,
+        )
+        return 2
     try:
         _, outputs = server_mod.resolve_mythology(args.mythology)
         targets = resolve_batch_targets(
@@ -2471,19 +2892,38 @@ def cmd_submit(args) -> int:
             variations_under=args.variations_under,
             redo_variations=args.redo_variations,
             variations_redo_flagged=args.variations_redo_flagged,
+            variations_redo_audit_failed=args.variations_redo_audit_failed,
             variation_grids=args.variation_grids,
+            max_rounds=args.max_rounds,
         )
     except ValueError as e:
         print(f"bad invocation: {e}", file=sys.stderr)
         return 2
 
     if not targets:
-        print(json.dumps({"chapter": args.chapter, "targets": 0, "note": "nothing to submit"}))
+        out_empty = {"chapter": args.chapter, "targets": 0, "note": "nothing to submit"}
+        if args.variations_missing and args.min_audit_pass_rate > 0:
+            images_dir = ig.images_dir(outputs, args.chapter)
+            va_path = images_dir / VARIATIONS_AUDIT_FILE
+            if va_path.is_file():
+                try:
+                    va = json.loads(va_path.read_text(encoding="utf-8"))
+                    tot, kpt, pr, _ = _audit_scope_stats(va)
+                    if tot > 0 and (kpt / tot) < args.min_audit_pass_rate:
+                        out_empty["audit_warning"] = (
+                            f"existing variations pass rate is {kpt}/{tot} ({pr * 100:.1f}% < "
+                            f"{args.min_audit_pass_rate * 100:.0f}%); run with "
+                            "--variations-redo-audit-failed --live --wait to regenerate failures"
+                        )
+                except (json.JSONDecodeError, OSError):
+                    pass
+        print(json.dumps(out_empty))
         return 0
 
-    is_variation_mode = targets[0].get("kind") == "variation_grid"
-    is_variation_tile_mode = targets[0].get("kind") == "variation_tile"
-    if (is_variation_mode or is_variation_tile_mode) and (args.edit_from or args.edit_note or args.edits_json):
+    has_variation_grids = any(t.get("kind") == "variation_grid" for t in targets)
+    has_variation_tiles = any(t.get("kind") == "variation_tile" for t in targets)
+    is_variation_batch = all(t.get("kind") in ("variation_grid", "variation_tile") for t in targets)
+    if is_variation_batch and (args.edit_from or args.edit_note or args.edits_json):
         print(
             "bad invocation: variation mode cannot be combined with "
             "--edit-from / --edit-note / --edits-json",
@@ -2520,14 +2960,16 @@ def cmd_submit(args) -> int:
             return 2
 
     model = ig.gemini_image_model(args.model)
-    if is_variation_mode:
+    grid_image_size = (args.image_size or "").strip() or DEFAULT_VARIATION_IMAGE_SIZE
+    tile_image_size = ig.gemini_image_size(args.image_size)
+    if has_variation_grids and not has_variation_tiles:
         # Variation 2x2 grids default to 2K (2752x1536 -> four ~1360x758 panels)
         # even when GEMINI_IMAGE_SIZE=1K for heroes/sheets.
-        image_size = (args.image_size or "").strip() or DEFAULT_VARIATION_IMAGE_SIZE
+        image_size = grid_image_size
     else:
-        image_size = ig.gemini_image_size(args.image_size)
+        image_size = tile_image_size
     images = ig.images_dir(outputs, args.chapter)
-    use_smart_count = bool(args.smart_count and args.count is None and not is_variation_mode and not is_variation_tile_mode)
+    use_smart_count = bool(args.smart_count and args.count is None and not is_variation_batch)
     if args.count is not None:
         count = args.count
     elif targets[0]["kind"] == "sheet":
@@ -2547,6 +2989,8 @@ def cmd_submit(args) -> int:
         count=count,
         model=model,
         image_size=image_size,
+        grid_image_size=grid_image_size if is_variation_batch else None,
+        tile_image_size=tile_image_size if is_variation_batch else None,
         extra=args.extra,
         allow_missing_refs=args.allow_missing_refs,
         max_rounds=args.max_rounds,
@@ -2576,6 +3020,7 @@ def cmd_submit(args) -> int:
                 "label": it["label"],
                 "file": it["dest_file"],
                 "round": it["round"],
+                **({"image_size": it["image_size"]} if has_variation_grids and has_variation_tiles else {}),
                 **({"sliced_files": it["sliced_files"]} if it.get("sliced_files") else {}),
             }
             for it in items
@@ -2584,10 +3029,13 @@ def cmd_submit(args) -> int:
         "fatal": fatals,
         "live": bool(args.live),
     }
-    if is_variation_mode:
+    if has_variation_grids and not has_variation_tiles:
         summary["variation_grids_per_slide"] = args.variation_grids
         summary["expected_sliced_variations"] = len(items) * 4
         summary["total_images_per_slide"] = 1 + args.variation_grids * 4
+    if is_variation_batch:
+        summary["min_audit_pass_rate"] = args.min_audit_pass_rate
+        summary["max_audit_regen_rounds"] = args.max_audit_regen_rounds
     if args.edit_from:
         summary["edit_from"] = args.edit_from
         if args.edit_note:
@@ -2637,6 +3085,51 @@ def cmd_submit(args) -> int:
         wait=True,
         poll_s=args.poll_s,
     )
+    if is_variation_batch and args.min_audit_pass_rate > 0 and report.get("saved_count", 0) > 0:
+        if (
+            args.variations_missing
+            or args.variations_all
+            or (args.variations and args.all_slides)
+            or args.variations_under is not None
+            or args.variations_redo_audit_failed
+        ):
+            scope_slides = None
+        elif args.slides:
+            scope_slides = sorted({int(x.strip()) for x in args.slides.split(",") if x.strip()})
+        else:
+            scope_slides = sorted({int(t["slide"]) for t in targets if t.get("slide") is not None})
+        gate_ok, gate_summary, final_va = ensure_variation_audit_pass_rate(
+            outputs,
+            args.chapter,
+            model=model,
+            grid_image_size=grid_image_size,
+            tile_image_size=tile_image_size,
+            api_key=api_key,
+            base_url=base_url,
+            slides=scope_slides,
+            min_pass_rate=args.min_audit_pass_rate,
+            max_regen_rounds=args.max_audit_regen_rounds,
+            variation_grids=args.variation_grids,
+            max_rounds=args.max_rounds,
+            extra=args.extra,
+            variation_specs=variation_specs,
+            poll_s=args.poll_s,
+        )
+        report["variation_audit"] = {
+            "slides_audited": final_va["slides_audited"],
+            "total_variations": final_va["total_variations"],
+            "kept_count": final_va["kept_count"],
+            "flagged_count": final_va["flagged_count"],
+            "structural_flagged_count": final_va.get("structural_flagged_count", 0),
+            "visual_flagged_count": final_va.get("visual_flagged_count", 0),
+            "pass_rate": final_va.get("pass_rate", 1.0),
+            "min_pass_rate": final_va.get("min_pass_rate", args.min_audit_pass_rate),
+            "meets_min_pass_rate": final_va.get("meets_min_pass_rate", gate_ok),
+            "audit_file": str(Path(images) / VARIATIONS_AUDIT_FILE),
+        }
+        report["audit_pass_rate_gate"] = gate_summary
+        if not gate_ok:
+            rc = 1
     out_stream = sys.stderr if rc != 0 and "saved_count" not in report else sys.stdout
     print(json.dumps(report, indent=2), file=out_stream)
     return rc
@@ -2677,6 +3170,18 @@ def cmd_status(args) -> int:
 
 
 def cmd_collect(args) -> int:
+    if args.min_audit_pass_rate < 0.0 or args.min_audit_pass_rate > 1.0:
+        print(
+            f"bad invocation: --min-audit-pass-rate must be between 0.0 and 1.0 (got {args.min_audit_pass_rate})",
+            file=sys.stderr,
+        )
+        return 2
+    if args.max_audit_regen_rounds < 0:
+        print(
+            f"bad invocation: --max-audit-regen-rounds must be >= 0 (got {args.max_audit_regen_rounds})",
+            file=sys.stderr,
+        )
+        return 2
     try:
         _, outputs = server_mod.resolve_mythology(args.mythology)
         api_key, base_url = ig.gemini_credentials()
@@ -2703,6 +3208,49 @@ def cmd_collect(args) -> int:
         wait=args.wait,
         poll_s=args.poll_s,
     )
+    entry_items = entry.get("items") or []
+    is_variation_batch = bool(entry_items) and all(
+        it.get("kind") in ("variation_grid", "variation_tile") for it in entry_items
+    )
+    if is_variation_batch and args.min_audit_pass_rate > 0 and report.get("saved_count", 0) > 0:
+        if args.wait:
+            model = str(entry.get("model") or ig.gemini_image_model(None))
+            gate_ok, gate_summary, final_va = ensure_variation_audit_pass_rate(
+                outputs,
+                args.chapter,
+                model=model,
+                grid_image_size=DEFAULT_VARIATION_IMAGE_SIZE,
+                tile_image_size=ig.gemini_image_size(None),
+                api_key=api_key,
+                base_url=base_url,
+                slides=None,
+                min_pass_rate=args.min_audit_pass_rate,
+                max_regen_rounds=args.max_audit_regen_rounds,
+                max_rounds=args.max_rounds,
+                poll_s=args.poll_s,
+            )
+            report["variation_audit"] = {
+                "slides_audited": final_va["slides_audited"],
+                "total_variations": final_va["total_variations"],
+                "kept_count": final_va["kept_count"],
+                "flagged_count": final_va["flagged_count"],
+                "structural_flagged_count": final_va.get("structural_flagged_count", 0),
+                "visual_flagged_count": final_va.get("visual_flagged_count", 0),
+                "pass_rate": final_va.get("pass_rate", 1.0),
+                "min_pass_rate": final_va.get("min_pass_rate", args.min_audit_pass_rate),
+                "meets_min_pass_rate": final_va.get("meets_min_pass_rate", gate_ok),
+                "audit_file": str(Path(images) / VARIATIONS_AUDIT_FILE),
+            }
+            report["audit_pass_rate_gate"] = gate_summary
+            if not gate_ok:
+                rc = 1
+        elif report.get("variation_audit") and not report["variation_audit"].get("meets_min_pass_rate", True):
+            va = report["variation_audit"]
+            report["audit_warning"] = (
+                f"variation audit pass rate is {va['kept_count']}/{va['total_variations']} "
+                f"({va['pass_rate'] * 100:.1f}% < {args.min_audit_pass_rate * 100:.0f}%); "
+                "run `submit --variations-redo-audit-failed --live --wait` to regenerate failures"
+            )
     out_stream = sys.stderr if rc != 0 and "saved_count" not in report and report.get("state") in FAILED_STATES else sys.stdout
     print(json.dumps(report, indent=2), file=out_stream)
     return rc
@@ -2761,6 +3309,12 @@ def cmd_slice(args) -> int:
 
 def cmd_audit_variations(args) -> int:
     """Run deterministic $0 perceptual distinctness check across sliced slide variations."""
+    if args.min_pass_rate < 0.0 or args.min_pass_rate > 1.0:
+        print(
+            f"bad --min-pass-rate: must be between 0.0 and 1.0 (got {args.min_pass_rate})",
+            file=sys.stderr,
+        )
+        return 2
     try:
         _, outputs = server_mod.resolve_mythology(args.mythology)
     except ValueError as e:
@@ -2779,10 +3333,13 @@ def cmd_audit_variations(args) -> int:
         slides=slide_list,
         max_struct_ncc=args.max_struct_ncc,
         max_edge_ncc=args.max_edge_ncc,
+        min_pass_rate=args.min_pass_rate,
         write_report=not args.no_write,
         reset_visual_flags=args.reset_visual_flags,
     )
     print(json.dumps(report, indent=2))
+    if args.enforce_pass_rate and not report.get("meets_min_pass_rate", True):
+        return 1
     return 0
 
 
@@ -2943,6 +3500,12 @@ def main(argv=None) -> int:
                        help="comma-separated variation filenames (e.g. slide_04_var_02.jpg,slide_12_var_04.jpg) to redo as single 1K 16:9 tiles without overwriting sibling tiles")
     p_sub.add_argument("--variations-redo-flagged", action="store_true",
                        help="redo every variation tile flagged in studio_images/variations_decision_qa.json as a single 1K 16:9 tile (preserves sibling tiles)")
+    p_sub.add_argument("--variations-redo-audit-failed", action="store_true",
+                       help="regenerate every variation failing variations_audit.json (re-rolls layout_missing_divider grids at 2K and individual audit failures as 1K tiles)")
+    p_sub.add_argument("--min-audit-pass-rate", type=float, default=DEFAULT_MIN_VARIATION_PASS_RATE,
+                       help=f"minimum variation audit pass rate enforced after --live --wait (default: {DEFAULT_MIN_VARIATION_PASS_RATE:.2f}; 0 disables)")
+    p_sub.add_argument("--max-audit-regen-rounds", type=int, default=DEFAULT_MAX_AUDIT_REGEN_ROUNDS,
+                       help=f"max automatic regeneration batches when audit pass rate is below --min-audit-pass-rate (default: {DEFAULT_MAX_AUDIT_REGEN_ROUNDS})")
     p_sub.add_argument("--variation-grids", type=int, default=DEFAULT_VARIATION_GRIDS,
                        help=f"number of 2x2 grids per slide in variation mode (default: {DEFAULT_VARIATION_GRIDS} -> {1 + DEFAULT_VARIATION_GRIDS * 4} images/slide)")
     p_sub.add_argument("--variations-json", default=None,
@@ -2983,6 +3546,12 @@ def main(argv=None) -> int:
     p_col.add_argument("--batch", default=None)
     p_col.add_argument("--wait", action="store_true", help="poll until the batch completes")
     p_col.add_argument("--poll-s", type=int, default=15)
+    p_col.add_argument("--min-audit-pass-rate", type=float, default=DEFAULT_MIN_VARIATION_PASS_RATE,
+                       help=f"with --wait on variation batches, minimum audit pass rate enforced (default: {DEFAULT_MIN_VARIATION_PASS_RATE:.2f}; 0 disables)")
+    p_col.add_argument("--max-audit-regen-rounds", type=int, default=DEFAULT_MAX_AUDIT_REGEN_ROUNDS,
+                       help=f"with --wait on variation batches, max automatic regeneration rounds when below --min-audit-pass-rate (default: {DEFAULT_MAX_AUDIT_REGEN_ROUNDS})")
+    p_col.add_argument("--max-rounds", type=int, default=DEFAULT_MAX_ROUNDS,
+                       help=f"max paid rounds per target during auto-regeneration (default: {DEFAULT_MAX_ROUNDS}, 0=unlimited)")
 
     p_sl = sub.add_parser("slice", help="deterministically slice existing 2x2 variation grids into slide_NN_var_XX.jpg ($0)")
     p_sl.add_argument("--mythology", default="mythologies/ramayana_dutt")
@@ -2997,6 +3566,10 @@ def main(argv=None) -> int:
                       help=f"near-duplicate grayscale structural NCC threshold (default {VARIATION_MAX_STRUCT_NCC})")
     p_au.add_argument("--max-edge-ncc", type=float, default=VARIATION_MAX_EDGE_NCC,
                       help=f"near-duplicate shift-tolerant signed-gradient NCC threshold (default {VARIATION_MAX_EDGE_NCC})")
+    p_au.add_argument("--min-pass-rate", type=float, default=DEFAULT_MIN_VARIATION_PASS_RATE,
+                      help=f"target minimum audit pass rate recorded in variations_audit.json (default {DEFAULT_MIN_VARIATION_PASS_RATE:.2f}; 0 disables)")
+    p_au.add_argument("--enforce-pass-rate", action="store_true",
+                      help="exit 1 when total_variations > 0 and pass_rate < --min-pass-rate")
     p_au.add_argument("--reset-visual-flags", action="store_true",
                       help="drop preserved visual_qa flags when re-auditing")
     p_au.add_argument("--no-write", action="store_true", help="print report without updating variations_audit.json")

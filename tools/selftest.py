@@ -3623,6 +3623,166 @@ def main() -> int:
               and _v04_after_redo["status"] != "visual_qa",
               (_t_redo_explicit, _t_redo_flagged, _rt_fatals, _rt_saved, _v04_after_redo))
 
+        # 10b. >=90% variation audit pass-rate gate, mixed grid/tile auto-regeneration, and standalone tile divider immunity
+        _g90_root = _vdir.parent / "gate90_myth"
+        _g90_out = _g90_root / "outputs"
+        _g90_ch = _vch
+        _g90_ch_dir = _g90_out / _g90_ch
+        _g90_imgs = _g90_ch_dir / "studio_images"
+        _g90_imgs.mkdir(parents=True, exist_ok=True)
+        (_g90_root / "mythology.yaml").write_text("name: gate90\n", encoding="utf-8")
+        for _cfn in (
+            f"comic_storyboard_{_g90_ch}.json",
+            f"comic_entities_{_g90_ch}.json",
+            f"comic_muse_prompts_{_g90_ch}.json",
+            f"comic_render_plan_{_g90_ch}.json",
+        ):
+            _src_cf = _vout / _vch / _cfn
+            if _src_cf.is_file():
+                (_g90_ch_dir / _cfn).write_bytes(_src_cf.read_bytes())
+
+        def _make_distinct_img(seed: int, w: int = 640, h: int = 360) -> Image.Image:
+            import random as _rnd_g90
+            _rng = _rnd_g90.Random(1000 + seed * 7919)
+            _im = _PILImg.new("RGB", (w, h), (_rng.randint(30, 220), _rng.randint(30, 220), _rng.randint(30, 220)))
+            _dr = _PILDraw.Draw(_im)
+            for _ in range(14):
+                _x0, _y0 = _rng.randint(0, w - 40), _rng.randint(0, h - 40)
+                _x1, _y1 = _rng.randint(_x0 + 25, w), _rng.randint(_y0 + 25, h)
+                _col = (_rng.randint(15, 245), _rng.randint(15, 245), _rng.randint(15, 245))
+                _sh = _rng.randint(0, 2)
+                if _sh == 0:
+                    _dr.rectangle([_x0, _y0, _x1, _y1], fill=_col)
+                elif _sh == 1:
+                    _dr.ellipse([_x0, _y0, _x1, _y1], fill=_col)
+                else:
+                    _dr.polygon([(_x0, _y1), ((_x0 + _x1) // 2, _y0), (_x1, _y1)], fill=_col)
+            return _im
+
+        def _make_2x2_grid(seeds: list[int], with_dividers: bool = True) -> bytes:
+            _gw, _gh = 1280, 720
+            _g = _PILImg.new("RGB", (_gw, _gh), (0, 0, 0) if with_dividers else (150, 140, 120))
+            _qw, _qh = (_gw - 6) // 2, (_gh - 6) // 2
+            _pos = [(0, 0), (_qw + 6, 0), (0, _qh + 6), (_qw + 6, _qh + 6)]
+            if with_dividers:
+                for _si, (_px, _py) in zip(seeds, _pos):
+                    _g.paste(_make_distinct_img(_si, _qw, _qh), (_px, _py))
+            else:
+                _g.paste(_make_distinct_img(seeds[0], _gw, _gh), (0, 0))
+            _buf = _io_redo.BytesIO()
+            _g.save(_buf, format="JPEG", quality=94)
+            return _buf.getvalue()
+
+        _make_distinct_img(0).save(_g90_imgs / "slide_01_final.jpg", format="JPEG", quality=94)
+        # Grid 1: valid dividers, var_01..03 distinct, var_04 intentionally cloned from hero (near_duplicate)
+        (_g90_imgs / "slide_01_grid_1.jpg").write_bytes(_make_2x2_grid([1, 2, 3, 0], with_dividers=True))
+        _gib_var.slice_grid_2x2(_g90_imgs / "slide_01_grid_1.jpg", _g90_imgs, slide=1, grid_index=1)
+        # Grid 2: NO dividers -> all 4 slices fail layout_missing_divider
+        (_g90_imgs / "slide_01_grid_2.jpg").write_bytes(_make_2x2_grid([5, 6, 7, 8], with_dividers=False))
+        _gib_var.slice_grid_2x2(_g90_imgs / "slide_01_grid_2.jpg", _g90_imgs, slide=1, grid_index=2)
+
+        _g90_init = _gib_var.audit_chapter_variations(_g90_imgs, write_report=True)
+        _g90_targets = _gib_var.resolve_batch_targets(_g90_out, _g90_ch, variations_redo_audit_failed=True)
+        _g90_items, _g90_fatals, _ = _gib_var.build_batch_plan(
+            _g90_out, _g90_ch, _g90_targets, count=1, model="gemini-nano-banana-3",
+            image_size="1K", grid_image_size="2K", tile_image_size="1K",
+        )
+        _g90_by_kind = {it["kind"]: it for it in _g90_items}
+        _alt_prompt_r1 = _gib_var.build_variation_tile_prompt(
+            {"slide": 1, "title": "Test"}, 4, defect_rules=["near_duplicate"], closest_ref="slide_01_final.jpg", attempt=1
+        )
+        _alt_prompt_r2 = _gib_var.build_variation_tile_prompt(
+            {"slide": 1, "title": "Test"}, 4, defect_rules=["near_duplicate"], closest_ref="slide_01_final.jpg", attempt=2
+        )
+
+        # CLI audit-variations --enforce-pass-rate exits 1 when below 90%
+        _orig_resolve_myth = _gib_var.server_mod.resolve_mythology
+        _gib_var.server_mod.resolve_mythology = lambda _m: (_g90_root, _g90_out)
+        try:
+            _cli_fail_rc = _gib_var.main([
+                "audit-variations", "--mythology", "gate90_test", "--chapter", _g90_ch, "--enforce-pass-rate",
+            ])
+        finally:
+            _gib_var.server_mod.resolve_mythology = _orig_resolve_myth
+
+        # Test fail-closed when regeneration produces unchanged failing images
+        def _noop_regen(items, refs, rnd):
+            return 0, {"batch_name": f"batches/noop-r{rnd}", "saved_count": len(items), "error_count": 0}
+
+        _fail_ok, _fail_sum, _ = _gib_var.ensure_variation_audit_pass_rate(
+            _g90_out, _g90_ch, model="gemini-nano-banana-3",
+            min_pass_rate=0.90, max_regen_rounds=1, submit_and_collect_fn=_noop_regen,
+        )
+
+        # Test successful auto-regeneration pushing pass_rate from 37.5% -> 100% in 1 round
+        def _fix_regen(items, refs, rnd):
+            _rows = []
+            for _it in items:
+                if _it["kind"] == "variation_grid":
+                    _raw = _make_2x2_grid([5, 6, 7, 8], with_dividers=True)
+                else:
+                    _b = _io_redo.BytesIO()
+                    _make_distinct_img(9).save(_b, format="JPEG", quality=94)
+                    _raw = _b.getvalue()
+                _rows.append({
+                    "key": _it["key"],
+                    "response": {"candidates": [{"content": {"parts": [{"inlineData": {
+                        "mimeType": "image/jpeg",
+                        "data": base64.b64encode(_raw).decode("ascii"),
+                    }}]}}]},
+                })
+            _ent = {"batch_name": f"batches/fix-r{rnd}", "model": "gemini-nano-banana-3", "image_size": "1K", "items": items}
+            _sres = _gib_var.save_batch_results(_g90_imgs, _ent, jsonl_text="\n".join(json.dumps(r) for r in _rows))
+            return 0, {"batch_name": _ent["batch_name"], "saved_count": len(_sres["saved"]), "error_count": len(_sres["errors"])}
+
+        _pass_ok, _pass_sum, _pass_va = _gib_var.ensure_variation_audit_pass_rate(
+            _g90_out, _g90_ch, model="gemini-nano-banana-3",
+            min_pass_rate=0.90, max_regen_rounds=2, submit_and_collect_fn=_fix_regen,
+        )
+        _gib_var.server_mod.resolve_mythology = lambda _m: (_g90_root, _g90_out)
+        try:
+            _cli_pass_rc = _gib_var.main([
+                "audit-variations", "--mythology", "gate90_test", "--chapter", _g90_ch, "--enforce-pass-rate",
+            ])
+        finally:
+            _gib_var.server_mod.resolve_mythology = _orig_resolve_myth
+
+        # Verify standalone variation_tile saved after an un-gridded grid does NOT inherit layout_missing_divider
+        (_g90_imgs / "slide_01_grid_2.jpg").write_bytes(_make_2x2_grid([5, 6, 7, 8], with_dividers=False))
+        _solo_items, _, _ = _gib_var.build_batch_plan(
+            _g90_out, _g90_ch, [{"kind": "variation_tile", "slide": 1, "var_index": 5, "file": "slide_01_var_05.jpg", "defect_rules": []}],
+            count=1, model="gemini-nano-banana-3", image_size="1K",
+        )
+        _sb = _io_redo.BytesIO()
+        _make_distinct_img(10).save(_sb, format="JPEG", quality=94)
+        _solo_ent = {"batch_name": "batches/solo-v5", "model": "gemini-nano-banana-3", "image_size": "1K", "items": _solo_items}
+        _solo_row = {"key": _solo_items[0]["key"], "response": {"candidates": [{"content": {"parts": [{"inlineData": {
+            "mimeType": "image/jpeg", "data": base64.b64encode(_sb.getvalue()).decode("ascii"),
+        }}]}}]}}
+        _gib_var.save_batch_results(_g90_imgs, _solo_ent, jsonl_text=json.dumps(_solo_row))
+        _solo_va = _gib_var.audit_chapter_variations(_g90_imgs, slides=[1], write_report=False)
+        _solo_by_f = {v["file"]: v for v in _solo_va["slides"]["1"]["variations"]}
+
+        check("90% variation audit gate auto-regenerates missing-divider grids (2K) + failed tiles (1K), rotates retry angles, fails closed when unmet, and exempts standalone redone tiles from stale bad-grid dividers",
+              _g90_init["kept_count"] == 3 and _g90_init["total_variations"] == 8
+              and _g90_init["meets_min_pass_rate"] is False and _g90_init["pass_rate"] == 0.375
+              and not _g90_fatals and len(_g90_items) == 2
+              and _g90_by_kind["variation_grid"]["image_size"] == "2K"
+              and _g90_by_kind["variation_grid"]["grid_index"] == 2
+              and _g90_by_kind["variation_tile"]["image_size"] == "1K"
+              and _g90_by_kind["variation_tile"]["dest_file"] == "slide_01_var_04.jpg"
+              and "CRITICAL DISTINCTNESS REPAIR" in _g90_by_kind["variation_tile"]["prompt"]
+              and _alt_prompt_r1 != _alt_prompt_r2
+              and _cli_fail_rc == 1
+              and _fail_ok is False and _fail_sum["stopped_reason"] == "max_regen_rounds_exhausted"
+              and _pass_ok is True and _pass_sum["regen_rounds_run"] == 1
+              and _pass_sum["final_pass_rate"] == 1.0 and _pass_va["meets_min_pass_rate"] is True
+              and _cli_pass_rc == 0
+              and _solo_by_f["slide_01_var_05.jpg"]["status"] == "pass"
+              and _solo_by_f["slide_01_var_06.jpg"]["status"] == "layout_missing_divider",
+              (_g90_init.get("pass_rate"), _g90_targets, _fail_sum, _pass_sum,
+               _cli_fail_rc, _cli_pass_rc, _solo_by_f.get("slide_01_var_05.jpg"), _solo_by_f.get("slide_01_var_06.jpg")))
+
         # 10. Narration faithfulness decision gate (verify_chapter_narration, feedback, podcast_stage --verify-only, audit-all integration)
         _narr_root = _aud_root.parent / "narr_myth"
         (_narr_root / "sources").mkdir(parents=True, exist_ok=True)
