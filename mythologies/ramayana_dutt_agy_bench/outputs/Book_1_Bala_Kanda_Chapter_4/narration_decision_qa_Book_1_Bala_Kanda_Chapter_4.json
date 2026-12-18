@@ -14,17 +14,19 @@
     "core_meaning_loss": 0.0339,
     "factual_or_plot_distortion": 0.0346,
     "fabricated_events": 0.0126,
-    "major_omission": 0.0155,
-    "meaning_or_tone_shift": 0.0172,
+    "major_omission": 0.017,
+    "meaning_or_tone_shift": 0.0156,
+    "repetitive_or_bloated": 0.0334,
+    "format_or_tone_break": 0.0165,
     "bilingual_meaning_drift": 0.0429
   },
-  "latency_ms": 264.4,
+  "latency_ms": 389.3,
   "usage": {
-    "input_tokens": 4344,
+    "input_tokens": 4491,
     "output_tokens": 0,
-    "est_usd": 0.000434
+    "est_usd": 0.000449
   },
-  "verified_at": "2026-12-16T23:31:25Z",
+  "verified_at": "2026-12-17T23:44:28Z",
   "thresholds": {
     "core_meaning_loss": [
       0.25,
@@ -49,6 +51,14 @@
     "bilingual_meaning_drift": [
       0.3,
       0.7
+    ],
+    "repetitive_or_bloated": [
+      0.35,
+      0.75
+    ],
+    "format_or_tone_break": [
+      0.3,
+      0.7
     ]
   },
   "has_prev_recap": true,
@@ -60,7 +70,7 @@
     "flagged": 0,
     "core_meaning_confirmed": 1,
     "errors": 0,
-    "total_input_tokens": 4344,
-    "est_usd": 0.000434
+    "total_input_tokens": 4491,
+    "est_usd": 0.000449
   }
 }

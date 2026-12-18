@@ -1,9 +1,10 @@
 {
  "chapter": "Book_1_Bala_Kanda_Chapter_4",
- "model": "gemini-3.8-flash-lite-tts",
+ "model": "gemini-3.8-flash-tts",
  "voice": "Leda",
  "style": "calm, steady mythological storytelling narration",
  "emotion_styles": true,
+ "transport": "batchGenerateContent",
  "langs": [
   "en",
   "hi"
@@ -106,12 +107,16 @@
     "file": "audio_hi/chunk_004.wav",
     "emotion": "enthusiastic",
     "status": "ok",
-    "source": "synthesized",
+    "source": "batch",
     "live": true,
-    "hash": "c35317cc4e73c5d7",
-    "bytes": 1753474,
-    "duration_s": 36.53,
-    "style": "calm, steady mythological storytelling narration, warm, animated, with quiet wonder"
+    "hash": "73b840b70f514847",
+    "bytes": 1830668,
+    "duration_s": 38.14,
+    "batch_name": "batches/ot6bfozf7d4vo954l9q66m7oxsb047rwfsjb",
+    "style": "calm, steady mythological storytelling narration, warm, animated, with quiet wonder",
+    "warnings": [
+     "short_trail_silence:0.012s"
+    ]
    }
   },
   {
@@ -347,12 +352,16 @@
     "file": "audio_hi/chunk_013.wav",
     "emotion": "enthusiastic",
     "status": "ok",
-    "source": "synthesized",
+    "source": "batch",
     "live": true,
-    "hash": "374c680e0286e995",
-    "bytes": 3009582,
-    "duration_s": 62.7,
-    "style": "calm, steady mythological storytelling narration, warm, animated, with quiet wonder"
+    "hash": "9c9747ad628806f5",
+    "bytes": 3373612,
+    "duration_s": 70.28,
+    "batch_name": "batches/ot6bfozf7d4vo954l9q66m7oxsb047rwfsjb",
+    "style": "calm, steady mythological storytelling narration, warm, animated, with quiet wonder",
+    "warnings": [
+     "short_trail_silence:0.007s"
+    ]
    }
   },
   {
