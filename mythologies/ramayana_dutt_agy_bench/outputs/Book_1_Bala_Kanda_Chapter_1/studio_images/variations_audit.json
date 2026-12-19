@@ -8,14 +8,14 @@
     "dark_edge_px": 3,
     "min_pass_rate": 0.9
   },
-  "audited_at": "2026-12-18T12:57:17Z",
+  "audited_at": "2026-12-19T14:06:30Z",
   "slides_audited": 30,
-  "total_variations": 240,
-  "kept_count": 233,
-  "flagged_count": 7,
-  "structural_flagged_count": 0,
-  "visual_flagged_count": 0,
-  "pass_rate": 0.9708,
+  "total_variations": 216,
+  "kept_count": 208,
+  "flagged_count": 8,
+  "structural_flagged_count": 2,
+  "visual_flagged_count": 1,
+  "pass_rate": 0.963,
   "min_pass_rate": 0.9,
   "meets_min_pass_rate": true,
   "slides": {
@@ -42,58 +42,58 @@
         {
           "file": "slide_01_var_01.jpg",
           "status": "pass",
-          "struct_ncc": -0.246,
-          "edge_ncc": 0.0476,
+          "struct_ncc": 0.0431,
+          "edge_ncc": 0.0945,
           "closest_ref": "slide_01_final.jpg"
         },
         {
           "file": "slide_01_var_02.jpg",
           "status": "pass",
-          "struct_ncc": 0.5281,
-          "edge_ncc": 0.2153,
+          "struct_ncc": 0.1261,
+          "edge_ncc": 0.1889,
           "closest_ref": "slide_01_final.jpg"
         },
         {
           "file": "slide_01_var_03.jpg",
           "status": "pass",
-          "struct_ncc": 0.422,
-          "edge_ncc": 0.2577,
-          "closest_ref": "slide_01_var_02.jpg"
+          "struct_ncc": 0.0344,
+          "edge_ncc": 0.1589,
+          "closest_ref": "slide_01_final.jpg"
         },
         {
           "file": "slide_01_var_04.jpg",
           "status": "pass",
-          "struct_ncc": 0.2803,
-          "edge_ncc": 0.1461,
-          "closest_ref": "slide_01_final.jpg"
+          "struct_ncc": 0.179,
+          "edge_ncc": 0.1824,
+          "closest_ref": "slide_01_var_02.jpg"
         },
         {
           "file": "slide_01_var_05.jpg",
           "status": "pass",
-          "struct_ncc": 0.4859,
-          "edge_ncc": 0.2616,
-          "closest_ref": "slide_01_final.jpg"
+          "struct_ncc": 0.4609,
+          "edge_ncc": 0.1327,
+          "closest_ref": "slide_01_var_03.jpg"
         },
         {
           "file": "slide_01_var_06.jpg",
           "status": "pass",
-          "struct_ncc": 0.5272,
-          "edge_ncc": 0.1725,
+          "struct_ncc": 0.5553,
+          "edge_ncc": 0.3675,
           "closest_ref": "slide_01_final.jpg"
         },
         {
           "file": "slide_01_var_07.jpg",
           "status": "pass",
-          "struct_ncc": 0.6891,
-          "edge_ncc": 0.4444,
+          "struct_ncc": 0.5713,
+          "edge_ncc": 0.422,
           "closest_ref": "slide_01_final.jpg"
         },
         {
           "file": "slide_01_var_08.jpg",
           "status": "pass",
-          "struct_ncc": 0.6928,
-          "edge_ncc": 0.3094,
-          "closest_ref": "slide_01_var_05.jpg"
+          "struct_ncc": 0.0914,
+          "edge_ncc": 0.1304,
+          "closest_ref": "slide_01_var_02.jpg"
         }
       ],
       "grid_dividers": {
@@ -105,8 +105,8 @@
       "slide": 2,
       "hero": "slide_02_final.jpg",
       "total_variations": 8,
-      "kept_count": 7,
-      "flagged_count": 1,
+      "kept_count": 8,
+      "flagged_count": 0,
       "structural_flagged_count": 0,
       "visual_flagged_count": 0,
       "kept": [
@@ -116,67 +116,66 @@
         "slide_02_var_04.jpg",
         "slide_02_var_05.jpg",
         "slide_02_var_06.jpg",
+        "slide_02_var_07.jpg",
         "slide_02_var_08.jpg"
       ],
-      "flagged": [
-        "slide_02_var_07.jpg"
-      ],
+      "flagged": [],
       "variations": [
         {
           "file": "slide_02_var_01.jpg",
           "status": "pass",
-          "struct_ncc": -0.1785,
-          "edge_ncc": 0.1493,
+          "struct_ncc": 0.1333,
+          "edge_ncc": 0.1055,
           "closest_ref": "slide_02_final.jpg"
         },
         {
           "file": "slide_02_var_02.jpg",
           "status": "pass",
-          "struct_ncc": 0.3901,
-          "edge_ncc": 0.1203,
+          "struct_ncc": 0.312,
+          "edge_ncc": 0.1146,
           "closest_ref": "slide_02_final.jpg"
         },
         {
           "file": "slide_02_var_03.jpg",
           "status": "pass",
-          "struct_ncc": -0.0295,
-          "edge_ncc": 0.0755,
-          "closest_ref": "slide_02_var_02.jpg"
+          "struct_ncc": 0.1774,
+          "edge_ncc": 0.118,
+          "closest_ref": "slide_02_final.jpg"
         },
         {
           "file": "slide_02_var_04.jpg",
           "status": "pass",
-          "struct_ncc": 0.2244,
-          "edge_ncc": 0.0904,
-          "closest_ref": "slide_02_final.jpg"
+          "struct_ncc": 0.081,
+          "edge_ncc": 0.2084,
+          "closest_ref": "slide_02_var_03.jpg"
         },
         {
           "file": "slide_02_var_05.jpg",
           "status": "pass",
-          "struct_ncc": 0.7505,
-          "edge_ncc": 0.3746,
+          "struct_ncc": 0.3949,
+          "edge_ncc": 0.1729,
           "closest_ref": "slide_02_final.jpg"
         },
         {
           "file": "slide_02_var_06.jpg",
           "status": "pass",
-          "struct_ncc": 0.7156,
-          "edge_ncc": 0.411,
+          "struct_ncc": 0.3661,
+          "edge_ncc": 0.1785,
           "closest_ref": "slide_02_final.jpg"
         },
         {
           "file": "slide_02_var_07.jpg",
-          "status": "near_duplicate",
-          "struct_ncc": 0.7986,
-          "edge_ncc": 0.6521,
+          "status": "pass",
+          "struct_ncc": 0.4798,
+          "edge_ncc": 0.1992,
           "closest_ref": "slide_02_final.jpg"
         },
         {
           "file": "slide_02_var_08.jpg",
           "status": "pass",
-          "struct_ncc": 0.6437,
-          "edge_ncc": 0.2906,
-          "closest_ref": "slide_02_var_05.jpg"
+          "struct_ncc": 0.0573,
+          "edge_ncc": 0.174,
+          "closest_ref": "slide_02_var_07.jpg"
         }
       ],
       "grid_dividers": {
@@ -207,58 +206,58 @@
         {
           "file": "slide_03_var_01.jpg",
           "status": "pass",
-          "struct_ncc": -0.1356,
-          "edge_ncc": 0.0836,
+          "struct_ncc": -0.1383,
+          "edge_ncc": 0.103,
           "closest_ref": "slide_03_final.jpg"
         },
         {
           "file": "slide_03_var_02.jpg",
           "status": "pass",
-          "struct_ncc": 0.2929,
-          "edge_ncc": 0.1836,
+          "struct_ncc": 0.3388,
+          "edge_ncc": 0.1987,
           "closest_ref": "slide_03_final.jpg"
         },
         {
           "file": "slide_03_var_03.jpg",
           "status": "pass",
-          "struct_ncc": 0.2216,
-          "edge_ncc": 0.2387,
+          "struct_ncc": 0.0202,
+          "edge_ncc": 0.1406,
           "closest_ref": "slide_03_var_01.jpg"
         },
         {
           "file": "slide_03_var_04.jpg",
           "status": "pass",
-          "struct_ncc": 0.1524,
-          "edge_ncc": 0.1184,
-          "closest_ref": "slide_03_var_02.jpg"
+          "struct_ncc": 0.2943,
+          "edge_ncc": 0.1166,
+          "closest_ref": "slide_03_final.jpg"
         },
         {
           "file": "slide_03_var_05.jpg",
           "status": "pass",
-          "struct_ncc": 0.238,
-          "edge_ncc": 0.1619,
+          "struct_ncc": 0.3835,
+          "edge_ncc": 0.2695,
           "closest_ref": "slide_03_var_01.jpg"
         },
         {
           "file": "slide_03_var_06.jpg",
           "status": "pass",
-          "struct_ncc": -0.0452,
-          "edge_ncc": 0.2348,
+          "struct_ncc": -0.2702,
+          "edge_ncc": 0.1954,
           "closest_ref": "slide_03_var_03.jpg"
         },
         {
           "file": "slide_03_var_07.jpg",
           "status": "pass",
-          "struct_ncc": 0.4117,
-          "edge_ncc": 0.2206,
-          "closest_ref": "slide_03_final.jpg"
+          "struct_ncc": 0.1023,
+          "edge_ncc": 0.1966,
+          "closest_ref": "slide_03_var_02.jpg"
         },
         {
           "file": "slide_03_var_08.jpg",
           "status": "pass",
-          "struct_ncc": 0.0688,
-          "edge_ncc": 0.1563,
-          "closest_ref": "slide_03_final.jpg"
+          "struct_ncc": 0.276,
+          "edge_ncc": 0.1352,
+          "closest_ref": "slide_03_var_06.jpg"
         }
       ],
       "grid_dividers": {
@@ -289,58 +288,58 @@
         {
           "file": "slide_04_var_01.jpg",
           "status": "pass",
-          "struct_ncc": -0.0505,
-          "edge_ncc": 0.0894,
+          "struct_ncc": 0.1984,
+          "edge_ncc": 0.0689,
           "closest_ref": "slide_04_final.jpg"
         },
         {
           "file": "slide_04_var_02.jpg",
           "status": "pass",
-          "struct_ncc": 0.3457,
-          "edge_ncc": 0.1813,
+          "struct_ncc": 0.4564,
+          "edge_ncc": 0.175,
           "closest_ref": "slide_04_final.jpg"
         },
         {
           "file": "slide_04_var_03.jpg",
           "status": "pass",
-          "struct_ncc": 0.2348,
-          "edge_ncc": 0.2272,
-          "closest_ref": "slide_04_var_02.jpg"
+          "struct_ncc": 0.5005,
+          "edge_ncc": 0.0896,
+          "closest_ref": "slide_04_final.jpg"
         },
         {
           "file": "slide_04_var_04.jpg",
           "status": "pass",
-          "struct_ncc": -0.133,
-          "edge_ncc": 0.1691,
+          "struct_ncc": 0.1444,
+          "edge_ncc": 0.1453,
           "closest_ref": "slide_04_var_03.jpg"
         },
         {
           "file": "slide_04_var_05.jpg",
           "status": "pass",
-          "struct_ncc": 0.5101,
-          "edge_ncc": 0.1454,
+          "struct_ncc": -0.1988,
+          "edge_ncc": 0.0932,
           "closest_ref": "slide_04_final.jpg"
         },
         {
           "file": "slide_04_var_06.jpg",
           "status": "pass",
-          "struct_ncc": 0.3284,
-          "edge_ncc": 0.119,
+          "struct_ncc": 0.3564,
+          "edge_ncc": 0.1556,
           "closest_ref": "slide_04_final.jpg"
         },
         {
           "file": "slide_04_var_07.jpg",
           "status": "pass",
-          "struct_ncc": 0.2042,
-          "edge_ncc": 0.136,
-          "closest_ref": "slide_04_var_02.jpg"
+          "struct_ncc": 0.2282,
+          "edge_ncc": 0.14,
+          "closest_ref": "slide_04_var_06.jpg"
         },
         {
           "file": "slide_04_var_08.jpg",
           "status": "pass",
-          "struct_ncc": 0.49,
-          "edge_ncc": 0.1677,
-          "closest_ref": "slide_04_var_06.jpg"
+          "struct_ncc": 0.5197,
+          "edge_ncc": 0.1784,
+          "closest_ref": "slide_04_final.jpg"
         }
       ],
       "grid_dividers": {
@@ -371,58 +370,58 @@
         {
           "file": "slide_05_var_01.jpg",
           "status": "pass",
-          "struct_ncc": 0.1116,
-          "edge_ncc": 0.0539,
+          "struct_ncc": 0.0803,
+          "edge_ncc": 0.046,
           "closest_ref": "slide_05_final.jpg"
         },
         {
           "file": "slide_05_var_02.jpg",
           "status": "pass",
-          "struct_ncc": 0.1205,
-          "edge_ncc": 0.1202,
-          "closest_ref": "slide_05_var_01.jpg"
+          "struct_ncc": 0.1979,
+          "edge_ncc": 0.1211,
+          "closest_ref": "slide_05_final.jpg"
         },
         {
           "file": "slide_05_var_03.jpg",
           "status": "pass",
-          "struct_ncc": 0.0259,
-          "edge_ncc": 0.274,
-          "closest_ref": "slide_05_var_01.jpg"
+          "struct_ncc": 0.1305,
+          "edge_ncc": 0.0801,
+          "closest_ref": "slide_05_var_02.jpg"
         },
         {
           "file": "slide_05_var_04.jpg",
           "status": "pass",
-          "struct_ncc": -0.1447,
-          "edge_ncc": 0.0879,
+          "struct_ncc": 0.0975,
+          "edge_ncc": 0.1105,
           "closest_ref": "slide_05_var_03.jpg"
         },
         {
           "file": "slide_05_var_05.jpg",
           "status": "pass",
-          "struct_ncc": 0.1519,
-          "edge_ncc": 0.1827,
-          "closest_ref": "slide_05_var_03.jpg"
+          "struct_ncc": 0.1146,
+          "edge_ncc": 0.146,
+          "closest_ref": "slide_05_var_04.jpg"
         },
         {
           "file": "slide_05_var_06.jpg",
           "status": "pass",
-          "struct_ncc": 0.164,
-          "edge_ncc": 0.1336,
-          "closest_ref": "slide_05_var_01.jpg"
+          "struct_ncc": 0.2451,
+          "edge_ncc": 0.1997,
+          "closest_ref": "slide_05_final.jpg"
         },
         {
           "file": "slide_05_var_07.jpg",
           "status": "pass",
-          "struct_ncc": 0.1771,
-          "edge_ncc": 0.3444,
-          "closest_ref": "slide_05_final.jpg"
+          "struct_ncc": 0.3806,
+          "edge_ncc": 0.1101,
+          "closest_ref": "slide_05_var_05.jpg"
         },
         {
           "file": "slide_05_var_08.jpg",
           "status": "pass",
-          "struct_ncc": 0.436,
-          "edge_ncc": 0.1965,
-          "closest_ref": "slide_05_var_05.jpg"
+          "struct_ncc": 0.6073,
+          "edge_ncc": 0.1805,
+          "closest_ref": "slide_05_var_01.jpg"
         }
       ],
       "grid_dividers": {
@@ -433,8 +432,8 @@
     "6": {
       "slide": 6,
       "hero": "slide_06_final.jpg",
-      "total_variations": 8,
-      "kept_count": 8,
+      "total_variations": 4,
+      "kept_count": 4,
       "flagged_count": 0,
       "structural_flagged_count": 0,
       "visual_flagged_count": 0,
@@ -442,81 +441,48 @@
         "slide_06_var_01.jpg",
         "slide_06_var_02.jpg",
         "slide_06_var_03.jpg",
-        "slide_06_var_04.jpg",
-        "slide_06_var_05.jpg",
-        "slide_06_var_06.jpg",
-        "slide_06_var_07.jpg",
-        "slide_06_var_08.jpg"
+        "slide_06_var_04.jpg"
       ],
       "flagged": [],
       "variations": [
         {
           "file": "slide_06_var_01.jpg",
           "status": "pass",
-          "struct_ncc": -0.1636,
-          "edge_ncc": 0.088,
+          "struct_ncc": 0.0959,
+          "edge_ncc": 0.1212,
           "closest_ref": "slide_06_final.jpg"
         },
         {
           "file": "slide_06_var_02.jpg",
           "status": "pass",
-          "struct_ncc": 0.2686,
-          "edge_ncc": 0.2471,
-          "closest_ref": "slide_06_var_01.jpg"
+          "struct_ncc": 0.1555,
+          "edge_ncc": 0.1351,
+          "closest_ref": "slide_06_final.jpg"
         },
         {
           "file": "slide_06_var_03.jpg",
           "status": "pass",
-          "struct_ncc": 0.1584,
-          "edge_ncc": 0.1686,
-          "closest_ref": "slide_06_final.jpg"
+          "struct_ncc": 0.2844,
+          "edge_ncc": 0.2289,
+          "closest_ref": "slide_06_var_01.jpg"
         },
         {
           "file": "slide_06_var_04.jpg",
           "status": "pass",
-          "struct_ncc": 0.2685,
-          "edge_ncc": 0.1573,
-          "closest_ref": "slide_06_final.jpg"
-        },
-        {
-          "file": "slide_06_var_05.jpg",
-          "status": "pass",
-          "struct_ncc": 0.1422,
-          "edge_ncc": 0.1348,
-          "closest_ref": "slide_06_var_02.jpg"
-        },
-        {
-          "file": "slide_06_var_06.jpg",
-          "status": "pass",
-          "struct_ncc": 0.4836,
-          "edge_ncc": 0.4139,
-          "closest_ref": "slide_06_final.jpg"
-        },
-        {
-          "file": "slide_06_var_07.jpg",
-          "status": "pass",
-          "struct_ncc": 0.4657,
-          "edge_ncc": 0.3392,
-          "closest_ref": "slide_06_final.jpg"
-        },
-        {
-          "file": "slide_06_var_08.jpg",
-          "status": "pass",
-          "struct_ncc": 0.1532,
-          "edge_ncc": 0.2518,
+          "struct_ncc": -0.003,
+          "edge_ncc": 0.104,
           "closest_ref": "slide_06_final.jpg"
         }
       ],
       "grid_dividers": {
-        "1": true,
-        "2": true
+        "1": true
       }
     },
     "7": {
       "slide": 7,
       "hero": "slide_07_final.jpg",
-      "total_variations": 8,
-      "kept_count": 8,
+      "total_variations": 4,
+      "kept_count": 4,
       "flagged_count": 0,
       "structural_flagged_count": 0,
       "visual_flagged_count": 0,
@@ -524,74 +490,41 @@
         "slide_07_var_01.jpg",
         "slide_07_var_02.jpg",
         "slide_07_var_03.jpg",
-        "slide_07_var_04.jpg",
-        "slide_07_var_05.jpg",
-        "slide_07_var_06.jpg",
-        "slide_07_var_07.jpg",
-        "slide_07_var_08.jpg"
+        "slide_07_var_04.jpg"
       ],
       "flagged": [],
       "variations": [
         {
           "file": "slide_07_var_01.jpg",
           "status": "pass",
-          "struct_ncc": 0.2393,
-          "edge_ncc": 0.1054,
+          "struct_ncc": 0.0465,
+          "edge_ncc": 0.0414,
           "closest_ref": "slide_07_final.jpg"
         },
         {
           "file": "slide_07_var_02.jpg",
           "status": "pass",
-          "struct_ncc": 0.5849,
-          "edge_ncc": 0.2826,
+          "struct_ncc": 0.4775,
+          "edge_ncc": 0.2006,
           "closest_ref": "slide_07_final.jpg"
         },
         {
           "file": "slide_07_var_03.jpg",
           "status": "pass",
-          "struct_ncc": -0.0931,
-          "edge_ncc": 0.1246,
-          "closest_ref": "slide_07_final.jpg"
+          "struct_ncc": 0.4174,
+          "edge_ncc": 0.1717,
+          "closest_ref": "slide_07_var_02.jpg"
         },
         {
           "file": "slide_07_var_04.jpg",
           "status": "pass",
-          "struct_ncc": 0.09,
-          "edge_ncc": 0.1249,
-          "closest_ref": "slide_07_var_01.jpg"
-        },
-        {
-          "file": "slide_07_var_05.jpg",
-          "status": "pass",
-          "struct_ncc": 0.3863,
-          "edge_ncc": 0.2852,
-          "closest_ref": "slide_07_final.jpg"
-        },
-        {
-          "file": "slide_07_var_06.jpg",
-          "status": "pass",
-          "struct_ncc": 0.4562,
-          "edge_ncc": 0.2037,
-          "closest_ref": "slide_07_final.jpg"
-        },
-        {
-          "file": "slide_07_var_07.jpg",
-          "status": "pass",
-          "struct_ncc": 0.4342,
-          "edge_ncc": 0.1942,
+          "struct_ncc": 0.0984,
+          "edge_ncc": 0.0773,
           "closest_ref": "slide_07_var_02.jpg"
-        },
-        {
-          "file": "slide_07_var_08.jpg",
-          "status": "pass",
-          "struct_ncc": 0.0945,
-          "edge_ncc": 0.1877,
-          "closest_ref": "slide_07_var_07.jpg"
         }
       ],
       "grid_dividers": {
-        "1": true,
-        "2": true
+        "1": true
       }
     },
     "8": {
@@ -618,58 +551,58 @@
         {
           "file": "slide_08_var_01.jpg",
           "status": "pass",
-          "struct_ncc": 0.3896,
-          "edge_ncc": 0.1737,
+          "struct_ncc": 0.2708,
+          "edge_ncc": 0.072,
           "closest_ref": "slide_08_final.jpg"
         },
         {
           "file": "slide_08_var_02.jpg",
           "status": "pass",
-          "struct_ncc": 0.567,
-          "edge_ncc": 0.3177,
+          "struct_ncc": 0.4316,
+          "edge_ncc": 0.144,
           "closest_ref": "slide_08_final.jpg"
         },
         {
           "file": "slide_08_var_03.jpg",
           "status": "pass",
-          "struct_ncc": 0.1476,
-          "edge_ncc": 0.1437,
-          "closest_ref": "slide_08_var_02.jpg"
+          "struct_ncc": 0.4828,
+          "edge_ncc": 0.2519,
+          "closest_ref": "slide_08_final.jpg"
         },
         {
           "file": "slide_08_var_04.jpg",
           "status": "pass",
-          "struct_ncc": -0.0088,
-          "edge_ncc": 0.1459,
-          "closest_ref": "slide_08_var_01.jpg"
+          "struct_ncc": 0.2272,
+          "edge_ncc": 0.2104,
+          "closest_ref": "slide_08_var_03.jpg"
         },
         {
           "file": "slide_08_var_05.jpg",
           "status": "pass",
-          "struct_ncc": 0.5142,
-          "edge_ncc": 0.1825,
-          "closest_ref": "slide_08_final.jpg"
+          "struct_ncc": 0.4318,
+          "edge_ncc": 0.1958,
+          "closest_ref": "slide_08_var_03.jpg"
         },
         {
           "file": "slide_08_var_06.jpg",
           "status": "pass",
-          "struct_ncc": 0.4381,
-          "edge_ncc": 0.1969,
-          "closest_ref": "slide_08_final.jpg"
+          "struct_ncc": 0.6093,
+          "edge_ncc": 0.1694,
+          "closest_ref": "slide_08_var_05.jpg"
         },
         {
           "file": "slide_08_var_07.jpg",
           "status": "near_duplicate",
-          "struct_ncc": 0.9988,
-          "edge_ncc": 0.998,
+          "struct_ncc": 0.7195,
+          "edge_ncc": 0.5111,
           "closest_ref": "slide_08_final.jpg"
         },
         {
           "file": "slide_08_var_08.jpg",
           "status": "pass",
-          "struct_ncc": 0.6725,
-          "edge_ncc": 0.4443,
-          "closest_ref": "slide_08_final.jpg"
+          "struct_ncc": 0.5894,
+          "edge_ncc": 0.1857,
+          "closest_ref": "slide_08_var_05.jpg"
         }
       ],
       "grid_dividers": {
@@ -681,8 +614,8 @@
       "slide": 9,
       "hero": "slide_09_final.jpg",
       "total_variations": 8,
-      "kept_count": 8,
-      "flagged_count": 0,
+      "kept_count": 7,
+      "flagged_count": 1,
       "structural_flagged_count": 0,
       "visual_flagged_count": 0,
       "kept": [
@@ -692,66 +625,67 @@
         "slide_09_var_04.jpg",
         "slide_09_var_05.jpg",
         "slide_09_var_06.jpg",
-        "slide_09_var_07.jpg",
+        "slide_09_var_07.jpg"
+      ],
+      "flagged": [
         "slide_09_var_08.jpg"
       ],
-      "flagged": [],
       "variations": [
         {
           "file": "slide_09_var_01.jpg",
           "status": "pass",
-          "struct_ncc": 0.1427,
-          "edge_ncc": 0.0784,
+          "struct_ncc": 0.3178,
+          "edge_ncc": 0.1315,
           "closest_ref": "slide_09_final.jpg"
         },
         {
           "file": "slide_09_var_02.jpg",
           "status": "pass",
-          "struct_ncc": 0.5776,
-          "edge_ncc": 0.258,
-          "closest_ref": "slide_09_final.jpg"
+          "struct_ncc": 0.3053,
+          "edge_ncc": 0.2045,
+          "closest_ref": "slide_09_var_01.jpg"
         },
         {
           "file": "slide_09_var_03.jpg",
           "status": "pass",
-          "struct_ncc": 0.0706,
-          "edge_ncc": 0.203,
-          "closest_ref": "slide_09_var_01.jpg"
+          "struct_ncc": 0.1321,
+          "edge_ncc": 0.1805,
+          "closest_ref": "slide_09_final.jpg"
         },
         {
           "file": "slide_09_var_04.jpg",
           "status": "pass",
-          "struct_ncc": 0.4639,
-          "edge_ncc": 0.1516,
+          "struct_ncc": 0.2771,
+          "edge_ncc": 0.1397,
           "closest_ref": "slide_09_final.jpg"
         },
         {
           "file": "slide_09_var_05.jpg",
           "status": "pass",
-          "struct_ncc": 0.4398,
-          "edge_ncc": 0.2154,
-          "closest_ref": "slide_09_final.jpg"
+          "struct_ncc": 0.2859,
+          "edge_ncc": 0.1885,
+          "closest_ref": "slide_09_var_02.jpg"
         },
         {
           "file": "slide_09_var_06.jpg",
           "status": "pass",
-          "struct_ncc": 0.6847,
-          "edge_ncc": 0.389,
+          "struct_ncc": 0.2071,
+          "edge_ncc": 0.2034,
           "closest_ref": "slide_09_final.jpg"
         },
         {
           "file": "slide_09_var_07.jpg",
           "status": "pass",
-          "struct_ncc": 0.4317,
-          "edge_ncc": 0.193,
-          "closest_ref": "slide_09_var_04.jpg"
+          "struct_ncc": 0.2949,
+          "edge_ncc": 0.2959,
+          "closest_ref": "slide_09_var_05.jpg"
         },
         {
           "file": "slide_09_var_08.jpg",
-          "status": "pass",
-          "struct_ncc": 0.6613,
-          "edge_ncc": 0.4076,
-          "closest_ref": "slide_09_final.jpg"
+          "status": "near_duplicate",
+          "struct_ncc": 0.5058,
+          "edge_ncc": 0.4963,
+          "closest_ref": "slide_09_var_07.jpg"
         }
       ],
       "grid_dividers": {
@@ -782,58 +716,58 @@
         {
           "file": "slide_10_var_01.jpg",
           "status": "pass",
-          "struct_ncc": 0.1328,
-          "edge_ncc": 0.0551,
+          "struct_ncc": 0.3403,
+          "edge_ncc": 0.0812,
           "closest_ref": "slide_10_final.jpg"
         },
         {
           "file": "slide_10_var_02.jpg",
           "status": "pass",
-          "struct_ncc": 0.2744,
-          "edge_ncc": 0.1587,
-          "closest_ref": "slide_10_var_01.jpg"
+          "struct_ncc": 0.0698,
+          "edge_ncc": 0.079,
+          "closest_ref": "slide_10_final.jpg"
         },
         {
           "file": "slide_10_var_03.jpg",
           "status": "pass",
-          "struct_ncc": 0.135,
-          "edge_ncc": 0.1152,
-          "closest_ref": "slide_10_final.jpg"
+          "struct_ncc": -0.0912,
+          "edge_ncc": 0.156,
+          "closest_ref": "slide_10_var_01.jpg"
         },
         {
           "file": "slide_10_var_04.jpg",
           "status": "pass",
-          "struct_ncc": 0.1696,
-          "edge_ncc": 0.1312,
+          "struct_ncc": 0.2213,
+          "edge_ncc": 0.0785,
           "closest_ref": "slide_10_var_02.jpg"
         },
         {
           "file": "slide_10_var_05.jpg",
           "status": "pass",
-          "struct_ncc": 0.6038,
-          "edge_ncc": 0.2336,
-          "closest_ref": "slide_10_var_02.jpg"
+          "struct_ncc": 0.5204,
+          "edge_ncc": 0.1563,
+          "closest_ref": "slide_10_var_01.jpg"
         },
         {
           "file": "slide_10_var_06.jpg",
           "status": "pass",
-          "struct_ncc": 0.4472,
-          "edge_ncc": 0.3427,
+          "struct_ncc": 0.2487,
+          "edge_ncc": 0.1663,
           "closest_ref": "slide_10_var_05.jpg"
         },
         {
           "file": "slide_10_var_07.jpg",
           "status": "pass",
-          "struct_ncc": 0.259,
-          "edge_ncc": 0.1917,
-          "closest_ref": "slide_10_var_04.jpg"
+          "struct_ncc": 0.4811,
+          "edge_ncc": 0.3381,
+          "closest_ref": "slide_10_var_05.jpg"
         },
         {
           "file": "slide_10_var_08.jpg",
           "status": "pass",
-          "struct_ncc": 0.4437,
-          "edge_ncc": 0.2521,
-          "closest_ref": "slide_10_final.jpg"
+          "struct_ncc": 0.2364,
+          "edge_ncc": 0.128,
+          "closest_ref": "slide_10_var_03.jpg"
         }
       ],
       "grid_dividers": {
@@ -864,58 +798,58 @@
         {
           "file": "slide_11_var_01.jpg",
           "status": "pass",
-          "struct_ncc": -0.0282,
-          "edge_ncc": 0.0393,
+          "struct_ncc": 0.1546,
+          "edge_ncc": 0.0853,
           "closest_ref": "slide_11_final.jpg"
         },
         {
           "file": "slide_11_var_02.jpg",
           "status": "pass",
-          "struct_ncc": 0.5062,
-          "edge_ncc": 0.2889,
+          "struct_ncc": 0.3947,
+          "edge_ncc": 0.2206,
           "closest_ref": "slide_11_final.jpg"
         },
         {
           "file": "slide_11_var_03.jpg",
           "status": "pass",
-          "struct_ncc": 0.3569,
-          "edge_ncc": 0.1836,
-          "closest_ref": "slide_11_var_02.jpg"
+          "struct_ncc": 0.2466,
+          "edge_ncc": 0.1853,
+          "closest_ref": "slide_11_var_01.jpg"
         },
         {
           "file": "slide_11_var_04.jpg",
           "status": "pass",
-          "struct_ncc": 0.3379,
-          "edge_ncc": 0.0881,
-          "closest_ref": "slide_11_var_03.jpg"
+          "struct_ncc": 0.0099,
+          "edge_ncc": 0.1733,
+          "closest_ref": "slide_11_var_01.jpg"
         },
         {
           "file": "slide_11_var_05.jpg",
           "status": "pass",
-          "struct_ncc": 0.0769,
-          "edge_ncc": 0.1809,
-          "closest_ref": "slide_11_var_01.jpg"
+          "struct_ncc": 0.4606,
+          "edge_ncc": 0.1383,
+          "closest_ref": "slide_11_final.jpg"
         },
         {
           "file": "slide_11_var_06.jpg",
           "status": "pass",
-          "struct_ncc": 0.488,
-          "edge_ncc": 0.2114,
-          "closest_ref": "slide_11_var_04.jpg"
+          "struct_ncc": 0.65,
+          "edge_ncc": 0.1852,
+          "closest_ref": "slide_11_var_05.jpg"
         },
         {
           "file": "slide_11_var_07.jpg",
           "status": "pass",
-          "struct_ncc": 0.438,
-          "edge_ncc": 0.193,
-          "closest_ref": "slide_11_var_06.jpg"
+          "struct_ncc": 0.5633,
+          "edge_ncc": 0.1258,
+          "closest_ref": "slide_11_var_02.jpg"
         },
         {
           "file": "slide_11_var_08.jpg",
           "status": "pass",
-          "struct_ncc": 0.5359,
-          "edge_ncc": 0.2558,
-          "closest_ref": "slide_11_final.jpg"
+          "struct_ncc": 0.5209,
+          "edge_ncc": 0.1792,
+          "closest_ref": "slide_11_var_07.jpg"
         }
       ],
       "grid_dividers": {
@@ -927,77 +861,84 @@
       "slide": 12,
       "hero": "slide_12_final.jpg",
       "total_variations": 8,
-      "kept_count": 8,
-      "flagged_count": 0,
-      "structural_flagged_count": 0,
+      "kept_count": 6,
+      "flagged_count": 2,
+      "structural_flagged_count": 2,
       "visual_flagged_count": 0,
       "kept": [
         "slide_12_var_01.jpg",
         "slide_12_var_02.jpg",
         "slide_12_var_03.jpg",
         "slide_12_var_04.jpg",
-        "slide_12_var_05.jpg",
-        "slide_12_var_06.jpg",
         "slide_12_var_07.jpg",
         "slide_12_var_08.jpg"
       ],
-      "flagged": [],
+      "flagged": [
+        "slide_12_var_05.jpg",
+        "slide_12_var_06.jpg"
+      ],
       "variations": [
         {
           "file": "slide_12_var_01.jpg",
           "status": "pass",
-          "struct_ncc": 0.2107,
-          "edge_ncc": 0.1456,
+          "struct_ncc": 0.3565,
+          "edge_ncc": 0.1283,
           "closest_ref": "slide_12_final.jpg"
         },
         {
           "file": "slide_12_var_02.jpg",
           "status": "pass",
-          "struct_ncc": 0.5066,
-          "edge_ncc": 0.1486,
+          "struct_ncc": -0.0303,
+          "edge_ncc": 0.1199,
           "closest_ref": "slide_12_final.jpg"
         },
         {
           "file": "slide_12_var_03.jpg",
           "status": "pass",
-          "struct_ncc": 0.0834,
-          "edge_ncc": 0.0773,
+          "struct_ncc": 0.0157,
+          "edge_ncc": 0.1068,
           "closest_ref": "slide_12_final.jpg"
         },
         {
           "file": "slide_12_var_04.jpg",
           "status": "pass",
-          "struct_ncc": 0.2615,
-          "edge_ncc": 0.1768,
-          "closest_ref": "slide_12_var_02.jpg"
+          "struct_ncc": 0.0228,
+          "edge_ncc": 0.1103,
+          "closest_ref": "slide_12_final.jpg"
         },
         {
           "file": "slide_12_var_05.jpg",
-          "status": "pass",
-          "struct_ncc": 0.3802,
-          "edge_ncc": 0.3159,
-          "closest_ref": "slide_12_var_03.jpg"
+          "status": "dark_border",
+          "issues": [
+            "dark_border"
+          ],
+          "struct_ncc": -0.2334,
+          "edge_ncc": 0.1268,
+          "closest_ref": "slide_12_var_02.jpg"
         },
         {
           "file": "slide_12_var_06.jpg",
-          "status": "pass",
-          "struct_ncc": 0.1281,
-          "edge_ncc": 0.1398,
-          "closest_ref": "slide_12_var_01.jpg"
+          "status": "dark_border",
+          "issues": [
+            "dark_border"
+          ],
+          "struct_ncc": 0.285,
+          "edge_ncc": 0.1168,
+          "closest_ref": "slide_12_final.jpg"
         },
         {
           "file": "slide_12_var_07.jpg",
           "status": "pass",
-          "struct_ncc": 0.2543,
-          "edge_ncc": 0.1778,
-          "closest_ref": "slide_12_final.jpg"
+          "struct_ncc": 0.2864,
+          "edge_ncc": 0.225,
+          "closest_ref": "slide_12_var_03.jpg"
         },
         {
           "file": "slide_12_var_08.jpg",
           "status": "pass",
-          "struct_ncc": 0.4466,
-          "edge_ncc": 0.3796,
-          "closest_ref": "slide_12_var_07.jpg"
+          "struct_ncc": -0.0526,
+          "edge_ncc": 0.1341,
+          "closest_ref": "slide_12_var_04.jpg"
         }
       ],
       "grid_dividers": {
@@ -1009,8 +950,8 @@
       "slide": 13,
       "hero": "slide_13_final.jpg",
       "total_variations": 8,
-      "kept_count": 8,
-      "flagged_count": 0,
+      "kept_count": 7,
+      "flagged_count": 1,
       "structural_flagged_count": 0,
       "visual_flagged_count": 0,
       "kept": [
@@ -1019,67 +960,68 @@
         "slide_13_var_03.jpg",
         "slide_13_var_04.jpg",
         "slide_13_var_05.jpg",
-        "slide_13_var_06.jpg",
         "slide_13_var_07.jpg",
         "slide_13_var_08.jpg"
       ],
-      "flagged": [],
+      "flagged": [
+        "slide_13_var_06.jpg"
+      ],
       "variations": [
         {
           "file": "slide_13_var_01.jpg",
           "status": "pass",
-          "struct_ncc": 0.2518,
-          "edge_ncc": 0.0876,
+          "struct_ncc": 0.2463,
+          "edge_ncc": 0.0784,
           "closest_ref": "slide_13_final.jpg"
         },
         {
           "file": "slide_13_var_02.jpg",
           "status": "pass",
-          "struct_ncc": 0.7422,
-          "edge_ncc": 0.3924,
+          "struct_ncc": 0.5564,
+          "edge_ncc": 0.1577,
           "closest_ref": "slide_13_final.jpg"
         },
         {
           "file": "slide_13_var_03.jpg",
           "status": "pass",
-          "struct_ncc": 0.5434,
-          "edge_ncc": 0.1984,
-          "closest_ref": "slide_13_final.jpg"
+          "struct_ncc": 0.5002,
+          "edge_ncc": 0.231,
+          "closest_ref": "slide_13_var_02.jpg"
         },
         {
           "file": "slide_13_var_04.jpg",
           "status": "pass",
-          "struct_ncc": 0.5277,
-          "edge_ncc": 0.1335,
+          "struct_ncc": 0.2604,
+          "edge_ncc": 0.1426,
           "closest_ref": "slide_13_final.jpg"
         },
         {
           "file": "slide_13_var_05.jpg",
           "status": "pass",
-          "struct_ncc": 0.6734,
-          "edge_ncc": 0.2297,
+          "struct_ncc": 0.294,
+          "edge_ncc": 0.2368,
           "closest_ref": "slide_13_final.jpg"
         },
         {
           "file": "slide_13_var_06.jpg",
-          "status": "pass",
-          "struct_ncc": 0.6497,
-          "edge_ncc": 0.2399,
+          "status": "near_duplicate",
+          "struct_ncc": 0.7108,
+          "edge_ncc": 0.4883,
           "closest_ref": "slide_13_final.jpg"
         },
         {
           "file": "slide_13_var_07.jpg",
           "status": "pass",
-          "struct_ncc": 0.6375,
-          "edge_ncc": 0.3242,
-          "closest_ref": "slide_13_var_06.jpg"
+          "struct_ncc": 0.6816,
+          "edge_ncc": 0.1917,
+          "closest_ref": "slide_13_final.jpg"
         },
         {
           "file": "slide_13_var_08.jpg",
           "status": "pass",
-          "struct_ncc": 0.7304,
-          "edge_ncc": 0.235,
-          "closest_ref": "slide_13_var_07.jpg"
+          "struct_ncc": 0.3532,
+          "edge_ncc": 0.1563,
+          "closest_ref": "slide_13_var_05.jpg"
         }
       ],
       "grid_dividers": {
@@ -1094,75 +1036,76 @@
       "kept_count": 7,
       "flagged_count": 1,
       "structural_flagged_count": 0,
-      "visual_flagged_count": 0,
+      "visual_flagged_count": 1,
       "kept": [
         "slide_14_var_01.jpg",
         "slide_14_var_02.jpg",
         "slide_14_var_03.jpg",
         "slide_14_var_04.jpg",
-        "slide_14_var_05.jpg",
         "slide_14_var_06.jpg",
+        "slide_14_var_07.jpg",
         "slide_14_var_08.jpg"
       ],
       "flagged": [
-        "slide_14_var_07.jpg"
+        "slide_14_var_05.jpg"
       ],
       "variations": [
         {
           "file": "slide_14_var_01.jpg",
           "status": "pass",
-          "struct_ncc": -0.0131,
-          "edge_ncc": 0.0592,
+          "struct_ncc": 0.1349,
+          "edge_ncc": 0.1264,
           "closest_ref": "slide_14_final.jpg"
         },
         {
           "file": "slide_14_var_02.jpg",
           "status": "pass",
-          "struct_ncc": 0.0861,
-          "edge_ncc": 0.0763,
-          "closest_ref": "slide_14_final.jpg"
+          "struct_ncc": 0.364,
+          "edge_ncc": 0.0964,
+          "closest_ref": "slide_14_var_01.jpg"
         },
         {
           "file": "slide_14_var_03.jpg",
           "status": "pass",
-          "struct_ncc": 0.1019,
-          "edge_ncc": 0.1221,
+          "struct_ncc": -0.0669,
+          "edge_ncc": 0.0974,
           "closest_ref": "slide_14_var_02.jpg"
         },
         {
           "file": "slide_14_var_04.jpg",
           "status": "pass",
-          "struct_ncc": 0.54,
-          "edge_ncc": 0.1296,
-          "closest_ref": "slide_14_var_01.jpg"
+          "struct_ncc": 0.5876,
+          "edge_ncc": 0.2279,
+          "closest_ref": "slide_14_var_03.jpg"
         },
         {
           "file": "slide_14_var_05.jpg",
-          "status": "pass",
-          "struct_ncc": 0.6701,
-          "edge_ncc": 0.3818,
+          "status": "visual_qa",
+          "visual_qa_reason": "character_drift: Sugriva rendered in Vali purple dhoti and spiked crown",
+          "struct_ncc": 0.4829,
+          "edge_ncc": 0.0655,
           "closest_ref": "slide_14_final.jpg"
         },
         {
           "file": "slide_14_var_06.jpg",
           "status": "pass",
-          "struct_ncc": 0.356,
-          "edge_ncc": 0.1866,
-          "closest_ref": "slide_14_final.jpg"
+          "struct_ncc": 0.2588,
+          "edge_ncc": 0.1652,
+          "closest_ref": "slide_14_var_02.jpg"
         },
         {
           "file": "slide_14_var_07.jpg",
-          "status": "near_duplicate",
-          "struct_ncc": 0.9602,
-          "edge_ncc": 0.8483,
+          "status": "pass",
+          "struct_ncc": 0.521,
+          "edge_ncc": 0.1382,
           "closest_ref": "slide_14_final.jpg"
         },
         {
           "file": "slide_14_var_08.jpg",
           "status": "pass",
-          "struct_ncc": 0.5421,
-          "edge_ncc": 0.2123,
-          "closest_ref": "slide_14_final.jpg"
+          "struct_ncc": 0.5123,
+          "edge_ncc": 0.1185,
+          "closest_ref": "slide_14_var_03.jpg"
         }
       ],
       "grid_dividers": {
@@ -1193,58 +1136,58 @@
         {
           "file": "slide_15_var_01.jpg",
           "status": "pass",
-          "struct_ncc": 0.1967,
-          "edge_ncc": 0.0583,
+          "struct_ncc": 0.331,
+          "edge_ncc": 0.1656,
           "closest_ref": "slide_15_final.jpg"
         },
         {
           "file": "slide_15_var_02.jpg",
           "status": "pass",
-          "struct_ncc": 0.2858,
-          "edge_ncc": 0.1352,
-          "closest_ref": "slide_15_final.jpg"
+          "struct_ncc": 0.1349,
+          "edge_ncc": 0.1426,
+          "closest_ref": "slide_15_var_01.jpg"
         },
         {
           "file": "slide_15_var_03.jpg",
           "status": "pass",
-          "struct_ncc": 0.3913,
-          "edge_ncc": 0.1569,
-          "closest_ref": "slide_15_var_02.jpg"
+          "struct_ncc": 0.1336,
+          "edge_ncc": 0.0842,
+          "closest_ref": "slide_15_final.jpg"
         },
         {
           "file": "slide_15_var_04.jpg",
           "status": "pass",
-          "struct_ncc": 0.1676,
-          "edge_ncc": 0.1566,
-          "closest_ref": "slide_15_var_01.jpg"
+          "struct_ncc": 0.413,
+          "edge_ncc": 0.1602,
+          "closest_ref": "slide_15_final.jpg"
         },
         {
           "file": "slide_15_var_05.jpg",
           "status": "pass",
-          "struct_ncc": 0.4126,
-          "edge_ncc": 0.1776,
-          "closest_ref": "slide_15_final.jpg"
+          "struct_ncc": 0.3215,
+          "edge_ncc": 0.1531,
+          "closest_ref": "slide_15_var_04.jpg"
         },
         {
           "file": "slide_15_var_06.jpg",
           "status": "pass",
-          "struct_ncc": 0.4058,
-          "edge_ncc": 0.2663,
-          "closest_ref": "slide_15_final.jpg"
+          "struct_ncc": 0.0016,
+          "edge_ncc": 0.1508,
+          "closest_ref": "slide_15_var_05.jpg"
         },
         {
           "file": "slide_15_var_07.jpg",
           "status": "pass",
-          "struct_ncc": 0.5655,
-          "edge_ncc": 0.3312,
-          "closest_ref": "slide_15_final.jpg"
+          "struct_ncc": 0.636,
+          "edge_ncc": 0.1837,
+          "closest_ref": "slide_15_var_01.jpg"
         },
         {
           "file": "slide_15_var_08.jpg",
           "status": "pass",
-          "struct_ncc": 0.6046,
-          "edge_ncc": 0.282,
-          "closest_ref": "slide_15_var_05.jpg"
+          "struct_ncc": 0.445,
+          "edge_ncc": 0.1876,
+          "closest_ref": "slide_15_var_04.jpg"
         }
       ],
       "grid_dividers": {
@@ -1275,58 +1218,58 @@
         {
           "file": "slide_16_var_01.jpg",
           "status": "pass",
-          "struct_ncc": 0.1407,
-          "edge_ncc": 0.1353,
+          "struct_ncc": -0.0517,
+          "edge_ncc": 0.0681,
           "closest_ref": "slide_16_final.jpg"
         },
         {
           "file": "slide_16_var_02.jpg",
           "status": "pass",
-          "struct_ncc": 0.1822,
-          "edge_ncc": 0.0945,
-          "closest_ref": "slide_16_final.jpg"
+          "struct_ncc": -0.1838,
+          "edge_ncc": 0.0652,
+          "closest_ref": "slide_16_var_01.jpg"
         },
         {
           "file": "slide_16_var_03.jpg",
           "status": "pass",
-          "struct_ncc": -0.0593,
-          "edge_ncc": 0.0644,
+          "struct_ncc": -0.184,
+          "edge_ncc": 0.1577,
           "closest_ref": "slide_16_var_01.jpg"
         },
         {
           "file": "slide_16_var_04.jpg",
           "status": "pass",
-          "struct_ncc": -0.0692,
-          "edge_ncc": 0.145,
-          "closest_ref": "slide_16_var_03.jpg"
+          "struct_ncc": 0.1444,
+          "edge_ncc": 0.1027,
+          "closest_ref": "slide_16_var_02.jpg"
         },
         {
           "file": "slide_16_var_05.jpg",
           "status": "pass",
-          "struct_ncc": 0.565,
-          "edge_ncc": 0.2366,
-          "closest_ref": "slide_16_final.jpg"
+          "struct_ncc": 0.692,
+          "edge_ncc": 0.1992,
+          "closest_ref": "slide_16_var_03.jpg"
         },
         {
           "file": "slide_16_var_06.jpg",
           "status": "pass",
-          "struct_ncc": 0.0566,
-          "edge_ncc": 0.1729,
-          "closest_ref": "slide_16_var_04.jpg"
+          "struct_ncc": 0.2598,
+          "edge_ncc": 0.126,
+          "closest_ref": "slide_16_var_01.jpg"
         },
         {
           "file": "slide_16_var_07.jpg",
           "status": "pass",
-          "struct_ncc": 0.4973,
-          "edge_ncc": 0.2237,
+          "struct_ncc": 0.167,
+          "edge_ncc": 0.1265,
           "closest_ref": "slide_16_var_02.jpg"
         },
         {
           "file": "slide_16_var_08.jpg",
           "status": "pass",
-          "struct_ncc": 0.286,
-          "edge_ncc": 0.1743,
-          "closest_ref": "slide_16_var_06.jpg"
+          "struct_ncc": 0.6376,
+          "edge_ncc": 0.2037,
+          "closest_ref": "slide_16_var_03.jpg"
         }
       ],
       "grid_dividers": {
@@ -1337,8 +1280,8 @@
     "17": {
       "slide": 17,
       "hero": "slide_17_final.jpg",
-      "total_variations": 8,
-      "kept_count": 8,
+      "total_variations": 4,
+      "kept_count": 4,
       "flagged_count": 0,
       "structural_flagged_count": 0,
       "visual_flagged_count": 0,
@@ -1346,247 +1289,146 @@
         "slide_17_var_01.jpg",
         "slide_17_var_02.jpg",
         "slide_17_var_03.jpg",
-        "slide_17_var_04.jpg",
-        "slide_17_var_05.jpg",
-        "slide_17_var_06.jpg",
-        "slide_17_var_07.jpg",
-        "slide_17_var_08.jpg"
+        "slide_17_var_04.jpg"
       ],
       "flagged": [],
       "variations": [
         {
           "file": "slide_17_var_01.jpg",
           "status": "pass",
-          "struct_ncc": 0.0828,
-          "edge_ncc": 0.0516,
+          "struct_ncc": -0.1025,
+          "edge_ncc": 0.0716,
           "closest_ref": "slide_17_final.jpg"
         },
         {
           "file": "slide_17_var_02.jpg",
           "status": "pass",
-          "struct_ncc": -0.091,
-          "edge_ncc": 0.0717,
-          "closest_ref": "slide_17_final.jpg"
+          "struct_ncc": -0.253,
+          "edge_ncc": 0.0479,
+          "closest_ref": "slide_17_var_01.jpg"
         },
         {
           "file": "slide_17_var_03.jpg",
           "status": "pass",
-          "struct_ncc": 0.2554,
-          "edge_ncc": 0.0763,
+          "struct_ncc": -0.0296,
+          "edge_ncc": 0.1146,
           "closest_ref": "slide_17_final.jpg"
         },
         {
           "file": "slide_17_var_04.jpg",
           "status": "pass",
-          "struct_ncc": 0.2564,
-          "edge_ncc": 0.177,
-          "closest_ref": "slide_17_final.jpg"
-        },
-        {
-          "file": "slide_17_var_05.jpg",
-          "status": "pass",
-          "struct_ncc": 0.0762,
-          "edge_ncc": 0.1409,
-          "closest_ref": "slide_17_final.jpg"
-        },
-        {
-          "file": "slide_17_var_06.jpg",
-          "status": "pass",
-          "struct_ncc": 0.626,
-          "edge_ncc": 0.3813,
-          "closest_ref": "slide_17_final.jpg"
-        },
-        {
-          "file": "slide_17_var_07.jpg",
-          "status": "pass",
-          "struct_ncc": 0.4037,
-          "edge_ncc": 0.2594,
-          "closest_ref": "slide_17_var_06.jpg"
-        },
-        {
-          "file": "slide_17_var_08.jpg",
-          "status": "pass",
-          "struct_ncc": 0.1602,
-          "edge_ncc": 0.2294,
-          "closest_ref": "slide_17_var_05.jpg"
+          "struct_ncc": 0.3279,
+          "edge_ncc": 0.1334,
+          "closest_ref": "slide_17_var_01.jpg"
         }
       ],
       "grid_dividers": {
-        "1": true,
-        "2": true
+        "1": true
       }
     },
     "18": {
       "slide": 18,
       "hero": "slide_18_final.jpg",
-      "total_variations": 8,
-      "kept_count": 7,
-      "flagged_count": 1,
+      "total_variations": 4,
+      "kept_count": 4,
+      "flagged_count": 0,
       "structural_flagged_count": 0,
       "visual_flagged_count": 0,
       "kept": [
+        "slide_18_var_01.jpg",
         "slide_18_var_02.jpg",
         "slide_18_var_03.jpg",
-        "slide_18_var_04.jpg",
-        "slide_18_var_05.jpg",
-        "slide_18_var_06.jpg",
-        "slide_18_var_07.jpg",
-        "slide_18_var_08.jpg"
+        "slide_18_var_04.jpg"
       ],
-      "flagged": [
-        "slide_18_var_01.jpg"
-      ],
+      "flagged": [],
       "variations": [
         {
           "file": "slide_18_var_01.jpg",
-          "status": "near_duplicate",
-          "struct_ncc": 0.7234,
-          "edge_ncc": 0.4685,
+          "status": "pass",
+          "struct_ncc": -0.0033,
+          "edge_ncc": 0.1273,
           "closest_ref": "slide_18_final.jpg"
         },
         {
           "file": "slide_18_var_02.jpg",
           "status": "pass",
-          "struct_ncc": 0.2942,
-          "edge_ncc": 0.0836,
+          "struct_ncc": 0.4492,
+          "edge_ncc": 0.1719,
           "closest_ref": "slide_18_final.jpg"
         },
         {
           "file": "slide_18_var_03.jpg",
           "status": "pass",
-          "struct_ncc": 0.2132,
-          "edge_ncc": 0.1742,
+          "struct_ncc": 0.1667,
+          "edge_ncc": 0.1204,
           "closest_ref": "slide_18_final.jpg"
         },
         {
           "file": "slide_18_var_04.jpg",
           "status": "pass",
-          "struct_ncc": -0.1001,
-          "edge_ncc": 0.1588,
-          "closest_ref": "slide_18_var_03.jpg"
-        },
-        {
-          "file": "slide_18_var_05.jpg",
-          "status": "pass",
-          "struct_ncc": 0.2207,
-          "edge_ncc": 0.2101,
-          "closest_ref": "slide_18_var_02.jpg"
-        },
-        {
-          "file": "slide_18_var_06.jpg",
-          "status": "pass",
-          "struct_ncc": 0.1798,
-          "edge_ncc": 0.2188,
-          "closest_ref": "slide_18_final.jpg"
-        },
-        {
-          "file": "slide_18_var_07.jpg",
-          "status": "pass",
-          "struct_ncc": 0.5027,
-          "edge_ncc": 0.3812,
-          "closest_ref": "slide_18_final.jpg"
-        },
-        {
-          "file": "slide_18_var_08.jpg",
-          "status": "pass",
-          "struct_ncc": 0.6756,
-          "edge_ncc": 0.267,
-          "closest_ref": "slide_18_var_07.jpg"
+          "struct_ncc": 0.6081,
+          "edge_ncc": 0.1287,
+          "closest_ref": "slide_18_var_01.jpg"
         }
       ],
       "grid_dividers": {
-        "1": true,
-        "2": true
+        "1": true
       }
     },
     "19": {
       "slide": 19,
       "hero": "slide_19_final.jpg",
-      "total_variations": 8,
-      "kept_count": 7,
-      "flagged_count": 1,
+      "total_variations": 4,
+      "kept_count": 4,
+      "flagged_count": 0,
       "structural_flagged_count": 0,
       "visual_flagged_count": 0,
       "kept": [
         "slide_19_var_01.jpg",
         "slide_19_var_02.jpg",
         "slide_19_var_03.jpg",
-        "slide_19_var_04.jpg",
-        "slide_19_var_05.jpg",
-        "slide_19_var_06.jpg",
-        "slide_19_var_08.jpg"
+        "slide_19_var_04.jpg"
       ],
-      "flagged": [
-        "slide_19_var_07.jpg"
-      ],
+      "flagged": [],
       "variations": [
         {
           "file": "slide_19_var_01.jpg",
           "status": "pass",
-          "struct_ncc": 0.1681,
-          "edge_ncc": 0.0905,
+          "struct_ncc": 0.1331,
+          "edge_ncc": 0.0514,
           "closest_ref": "slide_19_final.jpg"
         },
         {
           "file": "slide_19_var_02.jpg",
           "status": "pass",
-          "struct_ncc": 0.607,
-          "edge_ncc": 0.3453,
+          "struct_ncc": 0.3355,
+          "edge_ncc": 0.0551,
           "closest_ref": "slide_19_final.jpg"
         },
         {
           "file": "slide_19_var_03.jpg",
           "status": "pass",
-          "struct_ncc": 0.5006,
-          "edge_ncc": 0.1749,
-          "closest_ref": "slide_19_var_01.jpg"
+          "struct_ncc": 0.2735,
+          "edge_ncc": 0.1233,
+          "closest_ref": "slide_19_final.jpg"
         },
         {
           "file": "slide_19_var_04.jpg",
           "status": "pass",
-          "struct_ncc": 0.1527,
-          "edge_ncc": 0.1655,
-          "closest_ref": "slide_19_final.jpg"
-        },
-        {
-          "file": "slide_19_var_05.jpg",
-          "status": "pass",
-          "struct_ncc": 0.4516,
-          "edge_ncc": 0.1549,
+          "struct_ncc": 0.1259,
+          "edge_ncc": 0.1309,
           "closest_ref": "slide_19_var_02.jpg"
-        },
-        {
-          "file": "slide_19_var_06.jpg",
-          "status": "pass",
-          "struct_ncc": 0.1326,
-          "edge_ncc": 0.1102,
-          "closest_ref": "slide_19_var_04.jpg"
-        },
-        {
-          "file": "slide_19_var_07.jpg",
-          "status": "near_duplicate",
-          "struct_ncc": 0.7513,
-          "edge_ncc": 0.5777,
-          "closest_ref": "slide_19_final.jpg"
-        },
-        {
-          "file": "slide_19_var_08.jpg",
-          "status": "pass",
-          "struct_ncc": 0.4259,
-          "edge_ncc": 0.1788,
-          "closest_ref": "slide_19_var_03.jpg"
         }
       ],
       "grid_dividers": {
-        "1": true,
-        "2": true
+        "1": true
       }
     },
     "20": {
       "slide": 20,
       "hero": "slide_20_final.jpg",
-      "total_variations": 8,
-      "kept_count": 8,
+      "total_variations": 4,
+      "kept_count": 4,
       "flagged_count": 0,
       "structural_flagged_count": 0,
       "visual_flagged_count": 0,
@@ -1594,82 +1436,49 @@
         "slide_20_var_01.jpg",
         "slide_20_var_02.jpg",
         "slide_20_var_03.jpg",
-        "slide_20_var_04.jpg",
-        "slide_20_var_05.jpg",
-        "slide_20_var_06.jpg",
-        "slide_20_var_07.jpg",
-        "slide_20_var_08.jpg"
+        "slide_20_var_04.jpg"
       ],
       "flagged": [],
       "variations": [
         {
           "file": "slide_20_var_01.jpg",
           "status": "pass",
-          "struct_ncc": 0.0671,
-          "edge_ncc": 0.0599,
+          "struct_ncc": -0.0456,
+          "edge_ncc": 0.0734,
           "closest_ref": "slide_20_final.jpg"
         },
         {
           "file": "slide_20_var_02.jpg",
           "status": "pass",
-          "struct_ncc": 0.188,
-          "edge_ncc": 0.1051,
+          "struct_ncc": -0.0202,
+          "edge_ncc": 0.1178,
           "closest_ref": "slide_20_var_01.jpg"
         },
         {
           "file": "slide_20_var_03.jpg",
           "status": "pass",
-          "struct_ncc": 0.332,
-          "edge_ncc": 0.1569,
-          "closest_ref": "slide_20_var_02.jpg"
+          "struct_ncc": 0.1049,
+          "edge_ncc": 0.1457,
+          "closest_ref": "slide_20_var_01.jpg"
         },
         {
           "file": "slide_20_var_04.jpg",
           "status": "pass",
-          "struct_ncc": -0.0145,
-          "edge_ncc": 0.2186,
-          "closest_ref": "slide_20_var_02.jpg"
-        },
-        {
-          "file": "slide_20_var_05.jpg",
-          "status": "pass",
           "struct_ncc": 0.091,
-          "edge_ncc": 0.19,
-          "closest_ref": "slide_20_var_02.jpg"
-        },
-        {
-          "file": "slide_20_var_06.jpg",
-          "status": "pass",
-          "struct_ncc": 0.0441,
-          "edge_ncc": 0.1569,
-          "closest_ref": "slide_20_var_04.jpg"
-        },
-        {
-          "file": "slide_20_var_07.jpg",
-          "status": "pass",
-          "struct_ncc": 0.5424,
-          "edge_ncc": 0.2164,
-          "closest_ref": "slide_20_var_02.jpg"
-        },
-        {
-          "file": "slide_20_var_08.jpg",
-          "status": "pass",
-          "struct_ncc": 0.3403,
-          "edge_ncc": 0.2635,
-          "closest_ref": "slide_20_var_02.jpg"
+          "edge_ncc": 0.1938,
+          "closest_ref": "slide_20_var_01.jpg"
         }
       ],
       "grid_dividers": {
-        "1": true,
-        "2": true
+        "1": true
       }
     },
     "21": {
       "slide": 21,
       "hero": "slide_21_final.jpg",
       "total_variations": 8,
-      "kept_count": 7,
-      "flagged_count": 1,
+      "kept_count": 8,
+      "flagged_count": 0,
       "structural_flagged_count": 0,
       "visual_flagged_count": 0,
       "kept": [
@@ -1679,67 +1488,66 @@
         "slide_21_var_04.jpg",
         "slide_21_var_05.jpg",
         "slide_21_var_06.jpg",
-        "slide_21_var_07.jpg"
-      ],
-      "flagged": [
+        "slide_21_var_07.jpg",
         "slide_21_var_08.jpg"
       ],
+      "flagged": [],
       "variations": [
         {
           "file": "slide_21_var_01.jpg",
           "status": "pass",
-          "struct_ncc": 0.1806,
-          "edge_ncc": 0.1279,
+          "struct_ncc": 0.0362,
+          "edge_ncc": 0.0805,
           "closest_ref": "slide_21_final.jpg"
         },
         {
           "file": "slide_21_var_02.jpg",
           "status": "pass",
-          "struct_ncc": 0.3938,
-          "edge_ncc": 0.1514,
+          "struct_ncc": 0.0729,
+          "edge_ncc": 0.095,
           "closest_ref": "slide_21_final.jpg"
         },
         {
           "file": "slide_21_var_03.jpg",
           "status": "pass",
-          "struct_ncc": 0.0382,
-          "edge_ncc": 0.1437,
-          "closest_ref": "slide_21_var_02.jpg"
+          "struct_ncc": -0.18,
+          "edge_ncc": 0.1345,
+          "closest_ref": "slide_21_final.jpg"
         },
         {
           "file": "slide_21_var_04.jpg",
           "status": "pass",
-          "struct_ncc": 0.1389,
-          "edge_ncc": 0.1461,
-          "closest_ref": "slide_21_var_03.jpg"
+          "struct_ncc": 0.2783,
+          "edge_ncc": 0.1635,
+          "closest_ref": "slide_21_final.jpg"
         },
         {
           "file": "slide_21_var_05.jpg",
           "status": "pass",
-          "struct_ncc": 0.3862,
-          "edge_ncc": 0.2978,
-          "closest_ref": "slide_21_final.jpg"
+          "struct_ncc": 0.2967,
+          "edge_ncc": 0.1702,
+          "closest_ref": "slide_21_var_03.jpg"
         },
         {
           "file": "slide_21_var_06.jpg",
           "status": "pass",
-          "struct_ncc": 0.1451,
-          "edge_ncc": 0.1731,
-          "closest_ref": "slide_21_var_05.jpg"
+          "struct_ncc": 0.1499,
+          "edge_ncc": 0.1655,
+          "closest_ref": "slide_21_var_03.jpg"
         },
         {
           "file": "slide_21_var_07.jpg",
           "status": "pass",
-          "struct_ncc": 0.2648,
-          "edge_ncc": 0.3527,
-          "closest_ref": "slide_21_final.jpg"
+          "struct_ncc": 0.4261,
+          "edge_ncc": 0.1887,
+          "closest_ref": "slide_21_var_01.jpg"
         },
         {
           "file": "slide_21_var_08.jpg",
-          "status": "near_duplicate",
-          "struct_ncc": 0.844,
-          "edge_ncc": 0.7156,
-          "closest_ref": "slide_21_final.jpg"
+          "status": "pass",
+          "struct_ncc": 0.1312,
+          "edge_ncc": 0.171,
+          "closest_ref": "slide_21_var_05.jpg"
         }
       ],
       "grid_dividers": {
@@ -1770,58 +1578,58 @@
         {
           "file": "slide_22_var_01.jpg",
           "status": "pass",
-          "struct_ncc": 0.0461,
-          "edge_ncc": 0.0792,
+          "struct_ncc": 0.0632,
+          "edge_ncc": 0.0679,
           "closest_ref": "slide_22_final.jpg"
         },
         {
           "file": "slide_22_var_02.jpg",
           "status": "pass",
-          "struct_ncc": 0.1439,
-          "edge_ncc": 0.1002,
-          "closest_ref": "slide_22_var_01.jpg"
+          "struct_ncc": 0.2005,
+          "edge_ncc": 0.0724,
+          "closest_ref": "slide_22_final.jpg"
         },
         {
           "file": "slide_22_var_03.jpg",
           "status": "pass",
-          "struct_ncc": 0.1437,
-          "edge_ncc": 0.1584,
-          "closest_ref": "slide_22_var_01.jpg"
+          "struct_ncc": 0.2228,
+          "edge_ncc": 0.1823,
+          "closest_ref": "slide_22_var_02.jpg"
         },
         {
           "file": "slide_22_var_04.jpg",
           "status": "pass",
-          "struct_ncc": 0.0077,
-          "edge_ncc": 0.1035,
-          "closest_ref": "slide_22_var_02.jpg"
+          "struct_ncc": 0.1972,
+          "edge_ncc": 0.1287,
+          "closest_ref": "slide_22_var_03.jpg"
         },
         {
           "file": "slide_22_var_05.jpg",
           "status": "pass",
-          "struct_ncc": 0.5479,
-          "edge_ncc": 0.4291,
-          "closest_ref": "slide_22_final.jpg"
+          "struct_ncc": 0.452,
+          "edge_ncc": 0.2551,
+          "closest_ref": "slide_22_var_01.jpg"
         },
         {
           "file": "slide_22_var_06.jpg",
           "status": "pass",
-          "struct_ncc": 0.0929,
-          "edge_ncc": 0.1424,
-          "closest_ref": "slide_22_var_05.jpg"
+          "struct_ncc": -0.0545,
+          "edge_ncc": 0.1906,
+          "closest_ref": "slide_22_final.jpg"
         },
         {
           "file": "slide_22_var_07.jpg",
           "status": "pass",
-          "struct_ncc": 0.3217,
-          "edge_ncc": 0.2445,
-          "closest_ref": "slide_22_var_03.jpg"
+          "struct_ncc": 0.077,
+          "edge_ncc": 0.1668,
+          "closest_ref": "slide_22_var_05.jpg"
         },
         {
           "file": "slide_22_var_08.jpg",
           "status": "pass",
-          "struct_ncc": 0.3316,
-          "edge_ncc": 0.1655,
-          "closest_ref": "slide_22_var_04.jpg"
+          "struct_ncc": 0.4098,
+          "edge_ncc": 0.2399,
+          "closest_ref": "slide_22_var_01.jpg"
         }
       ],
       "grid_dividers": {
@@ -1852,58 +1660,58 @@
         {
           "file": "slide_23_var_01.jpg",
           "status": "pass",
-          "struct_ncc": 0.5282,
-          "edge_ncc": 0.2751,
+          "struct_ncc": -0.0403,
+          "edge_ncc": 0.0662,
           "closest_ref": "slide_23_final.jpg"
         },
         {
           "file": "slide_23_var_02.jpg",
           "status": "pass",
-          "struct_ncc": 0.6316,
-          "edge_ncc": 0.2113,
+          "struct_ncc": 0.0344,
+          "edge_ncc": 0.084,
           "closest_ref": "slide_23_final.jpg"
         },
         {
           "file": "slide_23_var_03.jpg",
           "status": "pass",
-          "struct_ncc": 0.4494,
-          "edge_ncc": 0.2076,
-          "closest_ref": "slide_23_final.jpg"
+          "struct_ncc": 0.1527,
+          "edge_ncc": 0.3553,
+          "closest_ref": "slide_23_var_01.jpg"
         },
         {
           "file": "slide_23_var_04.jpg",
           "status": "pass",
-          "struct_ncc": 0.3482,
-          "edge_ncc": 0.087,
-          "closest_ref": "slide_23_var_02.jpg"
+          "struct_ncc": 0.337,
+          "edge_ncc": 0.1559,
+          "closest_ref": "slide_23_final.jpg"
         },
         {
           "file": "slide_23_var_05.jpg",
           "status": "pass",
-          "struct_ncc": 0.4342,
-          "edge_ncc": 0.2746,
-          "closest_ref": "slide_23_var_02.jpg"
+          "struct_ncc": 0.2698,
+          "edge_ncc": 0.142,
+          "closest_ref": "slide_23_var_03.jpg"
         },
         {
           "file": "slide_23_var_06.jpg",
           "status": "pass",
-          "struct_ncc": 0.558,
-          "edge_ncc": 0.175,
-          "closest_ref": "slide_23_final.jpg"
+          "struct_ncc": 0.0682,
+          "edge_ncc": 0.1406,
+          "closest_ref": "slide_23_var_01.jpg"
         },
         {
           "file": "slide_23_var_07.jpg",
           "status": "pass",
-          "struct_ncc": 0.7455,
-          "edge_ncc": 0.4239,
-          "closest_ref": "slide_23_final.jpg"
+          "struct_ncc": 0.1299,
+          "edge_ncc": 0.1913,
+          "closest_ref": "slide_23_var_03.jpg"
         },
         {
           "file": "slide_23_var_08.jpg",
           "status": "pass",
-          "struct_ncc": 0.6897,
-          "edge_ncc": 0.2863,
-          "closest_ref": "slide_23_var_02.jpg"
+          "struct_ncc": 0.0656,
+          "edge_ncc": 0.1676,
+          "closest_ref": "slide_23_var_04.jpg"
         }
       ],
       "grid_dividers": {
@@ -1934,58 +1742,58 @@
         {
           "file": "slide_24_var_01.jpg",
           "status": "pass",
-          "struct_ncc": 0.5394,
-          "edge_ncc": 0.1414,
+          "struct_ncc": 0.5903,
+          "edge_ncc": 0.0891,
           "closest_ref": "slide_24_final.jpg"
         },
         {
           "file": "slide_24_var_02.jpg",
           "status": "pass",
-          "struct_ncc": 0.5847,
-          "edge_ncc": 0.1479,
-          "closest_ref": "slide_24_final.jpg"
+          "struct_ncc": 0.1888,
+          "edge_ncc": 0.0686,
+          "closest_ref": "slide_24_var_01.jpg"
         },
         {
           "file": "slide_24_var_03.jpg",
           "status": "pass",
-          "struct_ncc": 0.3511,
-          "edge_ncc": 0.1246,
+          "struct_ncc": 0.5996,
+          "edge_ncc": 0.1343,
           "closest_ref": "slide_24_final.jpg"
         },
         {
           "file": "slide_24_var_04.jpg",
           "status": "pass",
-          "struct_ncc": 0.527,
-          "edge_ncc": 0.2035,
+          "struct_ncc": -0.0349,
+          "edge_ncc": 0.0957,
           "closest_ref": "slide_24_var_02.jpg"
         },
         {
           "file": "slide_24_var_05.jpg",
           "status": "pass",
-          "struct_ncc": 0.3971,
-          "edge_ncc": 0.197,
-          "closest_ref": "slide_24_var_02.jpg"
+          "struct_ncc": 0.7021,
+          "edge_ncc": 0.2375,
+          "closest_ref": "slide_24_var_01.jpg"
         },
         {
           "file": "slide_24_var_06.jpg",
           "status": "pass",
-          "struct_ncc": 0.0198,
-          "edge_ncc": 0.097,
-          "closest_ref": "slide_24_var_03.jpg"
+          "struct_ncc": 0.3412,
+          "edge_ncc": 0.1948,
+          "closest_ref": "slide_24_final.jpg"
         },
         {
           "file": "slide_24_var_07.jpg",
           "status": "pass",
-          "struct_ncc": 0.6629,
-          "edge_ncc": 0.3249,
-          "closest_ref": "slide_24_final.jpg"
+          "struct_ncc": 0.0581,
+          "edge_ncc": 0.1853,
+          "closest_ref": "slide_24_var_01.jpg"
         },
         {
           "file": "slide_24_var_08.jpg",
           "status": "pass",
-          "struct_ncc": 0.245,
-          "edge_ncc": 0.2347,
-          "closest_ref": "slide_24_var_04.jpg"
+          "struct_ncc": 0.3326,
+          "edge_ncc": 0.1361,
+          "closest_ref": "slide_24_final.jpg"
         }
       ],
       "grid_dividers": {
@@ -1997,8 +1805,8 @@
       "slide": 25,
       "hero": "slide_25_final.jpg",
       "total_variations": 8,
-      "kept_count": 8,
-      "flagged_count": 0,
+      "kept_count": 7,
+      "flagged_count": 1,
       "structural_flagged_count": 0,
       "visual_flagged_count": 0,
       "kept": [
@@ -2006,68 +1814,69 @@
         "slide_25_var_02.jpg",
         "slide_25_var_03.jpg",
         "slide_25_var_04.jpg",
-        "slide_25_var_05.jpg",
         "slide_25_var_06.jpg",
         "slide_25_var_07.jpg",
         "slide_25_var_08.jpg"
       ],
-      "flagged": [],
+      "flagged": [
+        "slide_25_var_05.jpg"
+      ],
       "variations": [
         {
           "file": "slide_25_var_01.jpg",
           "status": "pass",
-          "struct_ncc": 0.1778,
-          "edge_ncc": 0.1429,
+          "struct_ncc": 0.0425,
+          "edge_ncc": 0.094,
           "closest_ref": "slide_25_final.jpg"
         },
         {
           "file": "slide_25_var_02.jpg",
           "status": "pass",
-          "struct_ncc": 0.5023,
-          "edge_ncc": 0.0749,
-          "closest_ref": "slide_25_final.jpg"
+          "struct_ncc": 0.0654,
+          "edge_ncc": 0.1835,
+          "closest_ref": "slide_25_var_01.jpg"
         },
         {
           "file": "slide_25_var_03.jpg",
           "status": "pass",
-          "struct_ncc": 0.0428,
-          "edge_ncc": 0.1148,
-          "closest_ref": "slide_25_var_01.jpg"
+          "struct_ncc": 0.3974,
+          "edge_ncc": 0.2445,
+          "closest_ref": "slide_25_var_02.jpg"
         },
         {
           "file": "slide_25_var_04.jpg",
           "status": "pass",
-          "struct_ncc": 0.0958,
-          "edge_ncc": 0.0934,
-          "closest_ref": "slide_25_final.jpg"
+          "struct_ncc": 0.4376,
+          "edge_ncc": 0.3048,
+          "closest_ref": "slide_25_var_02.jpg"
         },
         {
           "file": "slide_25_var_05.jpg",
-          "status": "pass",
-          "struct_ncc": 0.5845,
-          "edge_ncc": 0.2812,
-          "closest_ref": "slide_25_final.jpg"
+          "status": "near_duplicate",
+          "struct_ncc": 0.6423,
+          "edge_ncc": 0.4732,
+          "closest_ref": "slide_25_var_01.jpg"
         },
         {
           "file": "slide_25_var_06.jpg",
           "status": "pass",
-          "struct_ncc": 0.6202,
-          "edge_ncc": 0.2532,
-          "closest_ref": "slide_25_final.jpg"
+          "struct_ncc": 0.1023,
+          "edge_ncc": 0.2846,
+          "closest_ref": "slide_25_var_01.jpg"
         },
         {
           "file": "slide_25_var_07.jpg",
           "status": "pass",
-          "struct_ncc": 0.5063,
-          "edge_ncc": 0.3543,
-          "closest_ref": "slide_25_final.jpg"
+          "struct_ncc": 0.182,
+          "edge_ncc": 0.199,
+          "closest_ref": "slide_25_var_03.jpg"
         },
         {
           "file": "slide_25_var_08.jpg",
           "status": "pass",
-          "struct_ncc": 0.2992,
-          "edge_ncc": 0.2402,
-          "closest_ref": "slide_25_final.jpg"
+          "struct_ncc": 0.3327,
+          "edge_ncc": 0.3219,
+          "closest_ref": "slide_25_var_04.jpg"
         }
       ],
       "grid_dividers": {
@@ -2098,58 +1907,58 @@
         {
           "file": "slide_26_var_01.jpg",
           "status": "pass",
-          "struct_ncc": 0.0229,
-          "edge_ncc": 0.0476,
+          "struct_ncc": -0.0045,
+          "edge_ncc": 0.0619,
           "closest_ref": "slide_26_final.jpg"
         },
         {
           "file": "slide_26_var_02.jpg",
           "status": "pass",
-          "struct_ncc": -0.1375,
-          "edge_ncc": 0.0481,
-          "closest_ref": "slide_26_final.jpg"
+          "struct_ncc": 0.3807,
+          "edge_ncc": 0.3921,
+          "closest_ref": "slide_26_var_01.jpg"
         },
         {
           "file": "slide_26_var_03.jpg",
           "status": "pass",
-          "struct_ncc": 0.2699,
-          "edge_ncc": 0.0882,
-          "closest_ref": "slide_26_var_02.jpg"
+          "struct_ncc": -0.0404,
+          "edge_ncc": 0.11,
+          "closest_ref": "slide_26_final.jpg"
         },
         {
           "file": "slide_26_var_04.jpg",
           "status": "pass",
-          "struct_ncc": 0.0603,
-          "edge_ncc": 0.1525,
-          "closest_ref": "slide_26_var_02.jpg"
+          "struct_ncc": 0.105,
+          "edge_ncc": 0.1791,
+          "closest_ref": "slide_26_var_01.jpg"
         },
         {
           "file": "slide_26_var_05.jpg",
           "status": "pass",
-          "struct_ncc": 0.1843,
-          "edge_ncc": 0.2082,
-          "closest_ref": "slide_26_var_04.jpg"
+          "struct_ncc": 0.0365,
+          "edge_ncc": 0.3012,
+          "closest_ref": "slide_26_final.jpg"
         },
         {
           "file": "slide_26_var_06.jpg",
           "status": "pass",
-          "struct_ncc": 0.1932,
-          "edge_ncc": 0.1489,
-          "closest_ref": "slide_26_var_05.jpg"
+          "struct_ncc": 0.2406,
+          "edge_ncc": 0.1529,
+          "closest_ref": "slide_26_final.jpg"
         },
         {
           "file": "slide_26_var_07.jpg",
           "status": "pass",
-          "struct_ncc": 0.2816,
-          "edge_ncc": 0.2122,
+          "struct_ncc": 0.3037,
+          "edge_ncc": 0.3118,
           "closest_ref": "slide_26_final.jpg"
         },
         {
           "file": "slide_26_var_08.jpg",
           "status": "pass",
-          "struct_ncc": 0.5968,
-          "edge_ncc": 0.376,
-          "closest_ref": "slide_26_var_07.jpg"
+          "struct_ncc": 0.1745,
+          "edge_ncc": 0.1568,
+          "closest_ref": "slide_26_final.jpg"
         }
       ],
       "grid_dividers": {
@@ -2171,68 +1980,68 @@
         "slide_27_var_03.jpg",
         "slide_27_var_04.jpg",
         "slide_27_var_05.jpg",
-        "slide_27_var_06.jpg",
+        "slide_27_var_07.jpg",
         "slide_27_var_08.jpg"
       ],
       "flagged": [
-        "slide_27_var_07.jpg"
+        "slide_27_var_06.jpg"
       ],
       "variations": [
         {
           "file": "slide_27_var_01.jpg",
           "status": "pass",
-          "struct_ncc": 0.1591,
-          "edge_ncc": 0.1977,
+          "struct_ncc": 0.2956,
+          "edge_ncc": 0.1886,
           "closest_ref": "slide_27_final.jpg"
         },
         {
           "file": "slide_27_var_02.jpg",
           "status": "pass",
-          "struct_ncc": 0.2922,
-          "edge_ncc": 0.2407,
+          "struct_ncc": 0.5547,
+          "edge_ncc": 0.4143,
           "closest_ref": "slide_27_var_01.jpg"
         },
         {
           "file": "slide_27_var_03.jpg",
           "status": "pass",
-          "struct_ncc": 0.2798,
-          "edge_ncc": 0.1836,
-          "closest_ref": "slide_27_final.jpg"
+          "struct_ncc": -0.0771,
+          "edge_ncc": 0.0872,
+          "closest_ref": "slide_27_var_01.jpg"
         },
         {
           "file": "slide_27_var_04.jpg",
           "status": "pass",
-          "struct_ncc": 0.1201,
-          "edge_ncc": 0.1067,
-          "closest_ref": "slide_27_final.jpg"
+          "struct_ncc": 0.0473,
+          "edge_ncc": 0.118,
+          "closest_ref": "slide_27_var_02.jpg"
         },
         {
           "file": "slide_27_var_05.jpg",
           "status": "pass",
-          "struct_ncc": -0.0203,
-          "edge_ncc": 0.1525,
-          "closest_ref": "slide_27_var_01.jpg"
+          "struct_ncc": 0.045,
+          "edge_ncc": 0.213,
+          "closest_ref": "slide_27_var_02.jpg"
         },
         {
           "file": "slide_27_var_06.jpg",
-          "status": "pass",
-          "struct_ncc": 0.375,
-          "edge_ncc": 0.2198,
+          "status": "near_duplicate",
+          "struct_ncc": 0.9049,
+          "edge_ncc": 0.8074,
           "closest_ref": "slide_27_final.jpg"
         },
         {
           "file": "slide_27_var_07.jpg",
-          "status": "near_duplicate",
-          "struct_ncc": 0.8442,
-          "edge_ncc": 0.8848,
+          "status": "pass",
+          "struct_ncc": 0.4462,
+          "edge_ncc": 0.3683,
           "closest_ref": "slide_27_final.jpg"
         },
         {
           "file": "slide_27_var_08.jpg",
           "status": "pass",
-          "struct_ncc": -0.0289,
-          "edge_ncc": 0.2327,
-          "closest_ref": "slide_27_var_02.jpg"
+          "struct_ncc": 0.0985,
+          "edge_ncc": 0.1316,
+          "closest_ref": "slide_27_var_01.jpg"
         }
       ],
       "grid_dividers": {
@@ -2263,58 +2072,58 @@
         {
           "file": "slide_28_var_01.jpg",
           "status": "pass",
-          "struct_ncc": -0.1985,
-          "edge_ncc": 0.1315,
+          "struct_ncc": -0.076,
+          "edge_ncc": 0.132,
           "closest_ref": "slide_28_final.jpg"
         },
         {
           "file": "slide_28_var_02.jpg",
           "status": "pass",
-          "struct_ncc": 0.2303,
-          "edge_ncc": 0.2749,
-          "closest_ref": "slide_28_final.jpg"
+          "struct_ncc": 0.0856,
+          "edge_ncc": 0.1616,
+          "closest_ref": "slide_28_var_01.jpg"
         },
         {
           "file": "slide_28_var_03.jpg",
           "status": "pass",
-          "struct_ncc": -0.0323,
-          "edge_ncc": 0.1449,
+          "struct_ncc": 0.2964,
+          "edge_ncc": 0.0869,
           "closest_ref": "slide_28_var_02.jpg"
         },
         {
           "file": "slide_28_var_04.jpg",
           "status": "pass",
-          "struct_ncc": -0.0658,
-          "edge_ncc": 0.1378,
-          "closest_ref": "slide_28_var_01.jpg"
+          "struct_ncc": 0.2171,
+          "edge_ncc": 0.089,
+          "closest_ref": "slide_28_final.jpg"
         },
         {
           "file": "slide_28_var_05.jpg",
           "status": "pass",
-          "struct_ncc": 0.5326,
-          "edge_ncc": 0.385,
-          "closest_ref": "slide_28_final.jpg"
+          "struct_ncc": 0.0411,
+          "edge_ncc": 0.1056,
+          "closest_ref": "slide_28_var_01.jpg"
         },
         {
           "file": "slide_28_var_06.jpg",
           "status": "pass",
-          "struct_ncc": 0.3943,
-          "edge_ncc": 0.1666,
-          "closest_ref": "slide_28_final.jpg"
+          "struct_ncc": 0.0841,
+          "edge_ncc": 0.1664,
+          "closest_ref": "slide_28_var_05.jpg"
         },
         {
           "file": "slide_28_var_07.jpg",
           "status": "pass",
-          "struct_ncc": -0.1265,
-          "edge_ncc": 0.1779,
-          "closest_ref": "slide_28_var_01.jpg"
+          "struct_ncc": 0.3881,
+          "edge_ncc": 0.1913,
+          "closest_ref": "slide_28_var_02.jpg"
         },
         {
           "file": "slide_28_var_08.jpg",
           "status": "pass",
-          "struct_ncc": 0.6331,
-          "edge_ncc": 0.2795,
-          "closest_ref": "slide_28_final.jpg"
+          "struct_ncc": 0.4499,
+          "edge_ncc": 0.234,
+          "closest_ref": "slide_28_var_05.jpg"
         }
       ],
       "grid_dividers": {
@@ -2345,58 +2154,58 @@
         {
           "file": "slide_29_var_01.jpg",
           "status": "pass",
-          "struct_ncc": 0.0948,
-          "edge_ncc": 0.1006,
+          "struct_ncc": -0.275,
+          "edge_ncc": -0.0298,
           "closest_ref": "slide_29_final.jpg"
         },
         {
           "file": "slide_29_var_02.jpg",
           "status": "pass",
-          "struct_ncc": 0.3964,
-          "edge_ncc": 0.296,
-          "closest_ref": "slide_29_final.jpg"
+          "struct_ncc": 0.3713,
+          "edge_ncc": 0.2678,
+          "closest_ref": "slide_29_var_01.jpg"
         },
         {
           "file": "slide_29_var_03.jpg",
           "status": "pass",
-          "struct_ncc": 0.1424,
-          "edge_ncc": 0.2676,
-          "closest_ref": "slide_29_final.jpg"
+          "struct_ncc": -0.0639,
+          "edge_ncc": 0.0912,
+          "closest_ref": "slide_29_var_02.jpg"
         },
         {
           "file": "slide_29_var_04.jpg",
           "status": "pass",
-          "struct_ncc": 0.071,
-          "edge_ncc": 0.0981,
+          "struct_ncc": 0.0333,
+          "edge_ncc": 0.0995,
           "closest_ref": "slide_29_var_01.jpg"
         },
         {
           "file": "slide_29_var_05.jpg",
           "status": "pass",
-          "struct_ncc": 0.17,
-          "edge_ncc": 0.0929,
+          "struct_ncc": 0.0132,
+          "edge_ncc": 0.1238,
           "closest_ref": "slide_29_final.jpg"
         },
         {
           "file": "slide_29_var_06.jpg",
           "status": "pass",
-          "struct_ncc": 0.4101,
-          "edge_ncc": 0.2396,
-          "closest_ref": "slide_29_final.jpg"
+          "struct_ncc": 0.2319,
+          "edge_ncc": 0.1415,
+          "closest_ref": "slide_29_var_04.jpg"
         },
         {
           "file": "slide_29_var_07.jpg",
           "status": "pass",
-          "struct_ncc": 0.366,
-          "edge_ncc": 0.3386,
-          "closest_ref": "slide_29_var_03.jpg"
+          "struct_ncc": 0.2099,
+          "edge_ncc": 0.187,
+          "closest_ref": "slide_29_var_06.jpg"
         },
         {
           "file": "slide_29_var_08.jpg",
           "status": "pass",
-          "struct_ncc": 0.0463,
-          "edge_ncc": 0.2046,
-          "closest_ref": "slide_29_var_05.jpg"
+          "struct_ncc": -0.1228,
+          "edge_ncc": 0.1358,
+          "closest_ref": "slide_29_var_07.jpg"
         }
       ],
       "grid_dividers": {
@@ -2427,57 +2236,57 @@
         {
           "file": "slide_30_var_01.jpg",
           "status": "pass",
-          "struct_ncc": 0.4419,
-          "edge_ncc": 0.1621,
+          "struct_ncc": 0.4076,
+          "edge_ncc": 0.2334,
           "closest_ref": "slide_30_final.jpg"
         },
         {
           "file": "slide_30_var_02.jpg",
           "status": "pass",
-          "struct_ncc": 0.6387,
-          "edge_ncc": 0.241,
+          "struct_ncc": 0.5406,
+          "edge_ncc": 0.1706,
           "closest_ref": "slide_30_final.jpg"
         },
         {
           "file": "slide_30_var_03.jpg",
           "status": "pass",
-          "struct_ncc": 0.4311,
-          "edge_ncc": 0.1597,
+          "struct_ncc": 0.2465,
+          "edge_ncc": 0.1395,
           "closest_ref": "slide_30_final.jpg"
         },
         {
           "file": "slide_30_var_04.jpg",
           "status": "pass",
-          "struct_ncc": 0.0618,
-          "edge_ncc": 0.0983,
-          "closest_ref": "slide_30_var_01.jpg"
+          "struct_ncc": 0.277,
+          "edge_ncc": 0.1338,
+          "closest_ref": "slide_30_final.jpg"
         },
         {
           "file": "slide_30_var_05.jpg",
           "status": "pass",
-          "struct_ncc": 0.6805,
-          "edge_ncc": 0.4475,
+          "struct_ncc": 0.5304,
+          "edge_ncc": 0.346,
           "closest_ref": "slide_30_final.jpg"
         },
         {
           "file": "slide_30_var_06.jpg",
           "status": "pass",
-          "struct_ncc": 0.5844,
-          "edge_ncc": 0.1776,
-          "closest_ref": "slide_30_var_03.jpg"
+          "struct_ncc": 0.2989,
+          "edge_ncc": 0.1722,
+          "closest_ref": "slide_30_final.jpg"
         },
         {
           "file": "slide_30_var_07.jpg",
           "status": "pass",
-          "struct_ncc": 0.0908,
-          "edge_ncc": 0.1934,
-          "closest_ref": "slide_30_final.jpg"
+          "struct_ncc": 0.2767,
+          "edge_ncc": 0.2994,
+          "closest_ref": "slide_30_var_05.jpg"
         },
         {
           "file": "slide_30_var_08.jpg",
           "status": "pass",
-          "struct_ncc": 0.5277,
-          "edge_ncc": 0.2445,
+          "struct_ncc": 0.5174,
+          "edge_ncc": 0.1655,
           "closest_ref": "slide_30_var_02.jpg"
         }
       ],

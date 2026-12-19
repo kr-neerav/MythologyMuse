@@ -1,6 +1,6 @@
 {
   "chapter": "Book_1_Bala_Kanda_Chapter_1",
-  "strategy": "antigravity-semantic-v1 (clean); enriched (slides kept)",
+  "strategy": "antigravity-semantic-v1 (clean); enriched (slides kept); enriched (slides kept)",
   "script_segments": 30,
   "slides": 30,
   "prompts_source": "comic_muse_prompts_Book_1_Bala_Kanda_Chapter_1.json",
@@ -710,7 +710,7 @@
         },
         "hi": {
           "file": "audio_hi/chunk_016.wav",
-          "duration_s": 25.498
+          "duration_s": 21.132
         }
       },
       "panels": [
@@ -730,8 +730,8 @@
           },
           "hi": {
             "start_s": 530.367,
-            "end_s": 555.865,
-            "duration_s": 25.498
+            "end_s": 551.499,
+            "duration_s": 21.132
           }
         }
       ]
@@ -773,8 +773,8 @@
             "duration_s": 27.704
           },
           "hi": {
-            "start_s": 555.865,
-            "end_s": 585.39,
+            "start_s": 551.499,
+            "end_s": 581.024,
             "duration_s": 29.525
           }
         }
@@ -819,8 +819,8 @@
             "duration_s": 16.105
           },
           "hi": {
-            "start_s": 585.39,
-            "end_s": 602.638,
+            "start_s": 581.024,
+            "end_s": 598.272,
             "duration_s": 17.248
           }
         },
@@ -839,8 +839,8 @@
             "duration_s": 16.104
           },
           "hi": {
-            "start_s": 602.638,
-            "end_s": 619.886,
+            "start_s": 598.272,
+            "end_s": 615.52,
             "duration_s": 17.248
           }
         }
@@ -885,8 +885,8 @@
             "duration_s": 14.033
           },
           "hi": {
-            "start_s": 619.886,
-            "end_s": 633.718,
+            "start_s": 615.52,
+            "end_s": 629.352,
             "duration_s": 13.832
           }
         },
@@ -905,8 +905,8 @@
             "duration_s": 14.033
           },
           "hi": {
-            "start_s": 633.718,
-            "end_s": 647.549,
+            "start_s": 629.352,
+            "end_s": 643.183,
             "duration_s": 13.831
           }
         }
@@ -949,8 +949,8 @@
             "duration_s": 28.571
           },
           "hi": {
-            "start_s": 647.549,
-            "end_s": 681.589,
+            "start_s": 643.183,
+            "end_s": 677.223,
             "duration_s": 34.04
           }
         }
@@ -993,8 +993,8 @@
             "duration_s": 27.91
           },
           "hi": {
-            "start_s": 681.589,
-            "end_s": 710.083,
+            "start_s": 677.223,
+            "end_s": 705.717,
             "duration_s": 28.494
           }
         }
@@ -1037,8 +1037,8 @@
             "duration_s": 32.72
           },
           "hi": {
-            "start_s": 710.083,
-            "end_s": 744.963,
+            "start_s": 705.717,
+            "end_s": 740.597,
             "duration_s": 34.88
           }
         }
@@ -1081,8 +1081,8 @@
             "duration_s": 38.173
           },
           "hi": {
-            "start_s": 744.963,
-            "end_s": 785.373,
+            "start_s": 740.597,
+            "end_s": 781.007,
             "duration_s": 40.41
           }
         }
@@ -1102,7 +1102,7 @@
       "audio": {
         "en": {
           "file": "audio_en/chunk_024.wav",
-          "duration_s": 33.992
+          "duration_s": 35.581
         },
         "hi": {
           "file": "audio_hi/chunk_024.wav",
@@ -1121,12 +1121,12 @@
           "share": 1.0,
           "en": {
             "start_s": 762.092,
-            "end_s": 796.084,
-            "duration_s": 33.992
+            "end_s": 797.673,
+            "duration_s": 35.581
           },
           "hi": {
-            "start_s": 785.373,
-            "end_s": 817.541,
+            "start_s": 781.007,
+            "end_s": 813.175,
             "duration_s": 32.168
           }
         }
@@ -1164,13 +1164,13 @@
           "type": "scene",
           "share": 1.0,
           "en": {
-            "start_s": 796.084,
-            "end_s": 831.043,
+            "start_s": 797.673,
+            "end_s": 832.632,
             "duration_s": 34.959
           },
           "hi": {
-            "start_s": 817.541,
-            "end_s": 850.93,
+            "start_s": 813.175,
+            "end_s": 846.564,
             "duration_s": 33.389
           }
         }
@@ -1208,13 +1208,13 @@
           "type": "insight",
           "share": 1.0,
           "en": {
-            "start_s": 831.043,
-            "end_s": 896.935,
+            "start_s": 832.632,
+            "end_s": 898.524,
             "duration_s": 65.892
           },
           "hi": {
-            "start_s": 850.93,
-            "end_s": 927.197,
+            "start_s": 846.564,
+            "end_s": 922.831,
             "duration_s": 76.267
           }
         }
@@ -1252,13 +1252,13 @@
           "type": "insight",
           "share": 1.0,
           "en": {
-            "start_s": 896.935,
-            "end_s": 956.095,
+            "start_s": 898.524,
+            "end_s": 957.684,
             "duration_s": 59.16
           },
           "hi": {
-            "start_s": 927.197,
-            "end_s": 988.744,
+            "start_s": 922.831,
+            "end_s": 984.378,
             "duration_s": 61.547
           }
         }
@@ -1278,7 +1278,7 @@
       "audio": {
         "en": {
           "file": "audio_en/chunk_028.wav",
-          "duration_s": 70.96
+          "duration_s": 73.707
         },
         "hi": {
           "file": "audio_hi/chunk_028.wav",
@@ -1296,13 +1296,13 @@
           "type": "insight",
           "share": 1.0,
           "en": {
-            "start_s": 956.095,
-            "end_s": 1027.055,
-            "duration_s": 70.96
+            "start_s": 957.684,
+            "end_s": 1031.391,
+            "duration_s": 73.707
           },
           "hi": {
-            "start_s": 988.744,
-            "end_s": 1064.177,
+            "start_s": 984.378,
+            "end_s": 1059.811,
             "duration_s": 75.433
           }
         }
@@ -1340,13 +1340,13 @@
           "type": "insight",
           "share": 1.0,
           "en": {
-            "start_s": 1027.055,
-            "end_s": 1099.655,
+            "start_s": 1031.391,
+            "end_s": 1103.991,
             "duration_s": 72.6
           },
           "hi": {
-            "start_s": 1064.177,
-            "end_s": 1144.457,
+            "start_s": 1059.811,
+            "end_s": 1140.091,
             "duration_s": 80.28
           }
         }
@@ -1384,13 +1384,13 @@
           "type": "insight",
           "share": 1.0,
           "en": {
-            "start_s": 1099.655,
-            "end_s": 1165.355,
+            "start_s": 1103.991,
+            "end_s": 1169.691,
             "duration_s": 65.7
           },
           "hi": {
-            "start_s": 1144.457,
-            "end_s": 1221.24,
+            "start_s": 1140.091,
+            "end_s": 1216.874,
             "duration_s": 76.783
           }
         }
