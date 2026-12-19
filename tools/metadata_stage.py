@@ -227,12 +227,441 @@ def _fallback_info(chapter: str) -> dict[str, str]:
 
 def _mmss(seconds: float) -> str:
     total = max(0, int(round(seconds)))
-    return f"{total // 60:02d}:{total % 60:02d}"
+    hrs, rem = divmod(total, 3600)
+    mins, secs = divmod(rem, 60)
+    if hrs > 0:
+        return f"{hrs}:{mins:02d}:{secs:02d}"
+    return f"{mins:02d}:{secs:02d}"
+
+
+def _clean_caption_snippet(text: str, max_chars: int = 58, max_words: int = 8) -> str:
+    """Short, clean chapter heading snippet without tags, newlines, or mid-word cuts."""
+    clean = re.sub(r"\s*<[^>]+>\s*", " ", text or "")
+    clean = re.sub(r"\s+", " ", clean).strip().strip('"\'“”‘’')
+    if not clean:
+        return ""
+    # Prefer the first sentence or clause if concise.
+    first_sent = re.split(r"(?<=[.!?।])\s+", clean, maxsplit=1)[0].strip()
+    if 8 <= len(first_sent) <= max_chars:
+        return first_sent
+    words = clean.split()
+    out_words: list[str] = []
+    for w in words[:max_words]:
+        cand = " ".join(out_words + [w])
+        if out_words and len(cand) > max_chars:
+            break
+        out_words.append(w)
+    out = " ".join(out_words).rstrip(",;:-—")
+    if len(words) > len(out_words):
+        out += "..."
+    return out
+
+
+def _load_json_opt(path: Path) -> object | None:
+    if not path.is_file():
+        return None
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return None
+
+
+def _load_slide_chapter_labels(chapter_dir: Path, chapter: str) -> dict[int, dict]:
+    """Load EN/HI slide titles & reflection questions from storyboard + variation plan."""
+    labels: dict[int, dict] = {}
+    sb = _load_json_opt(chapter_dir / f"comic_storyboard_{chapter}.json")
+    if isinstance(sb, list):
+        for row in sb:
+            if isinstance(row, dict) and row.get("slide") is not None:
+                try:
+                    sn = int(row["slide"])
+                except (TypeError, ValueError):
+                    continue
+                labels[sn] = {
+                    "type": str(row.get("type") or "scene").strip().lower(),
+                    "title_en": str(row.get("title") or "").strip(),
+                    "question_en": str(row.get("question") or "").strip(),
+                    "text_en": str(row.get("on_slide_text") or "").strip(),
+                    "title_hi": "",
+                    "question_hi": "",
+                    "text_hi": "",
+                }
+    sbh = _load_json_opt(chapter_dir / f"comic_storyboard_hindi_{chapter}.json")
+    if isinstance(sbh, list):
+        for row in sbh:
+            if isinstance(row, dict) and row.get("slide") is not None:
+                try:
+                    sn = int(row["slide"])
+                except (TypeError, ValueError):
+                    continue
+                cur = labels.setdefault(sn, {
+                    "type": str(row.get("type") or "scene").strip().lower(),
+                    "title_en": str(row.get("title") or "").strip(),
+                    "question_en": "",
+                    "text_en": "",
+                    "title_hi": "",
+                    "question_hi": "",
+                    "text_hi": "",
+                })
+                cur["question_hi"] = str(row.get("question") or "").strip()
+                cur["text_hi"] = str(row.get("on_slide_text") or "").strip()
+    vp = _load_json_opt(chapter_dir / f"variation_plan_{chapter}.json")
+    if isinstance(vp, dict) and isinstance(vp.get("slides"), dict):
+        for skey, srec in vp["slides"].items():
+            if not isinstance(srec, dict):
+                continue
+            try:
+                sn = int(skey)
+            except (TypeError, ValueError):
+                continue
+            cur = labels.setdefault(sn, {
+                "type": str(srec.get("type") or "scene").strip().lower(),
+                "title_en": "",
+                "question_en": "",
+                "text_en": "",
+                "title_hi": "",
+                "question_hi": "",
+                "text_hi": "",
+            })
+            if not cur["title_en"] and srec.get("title"):
+                cur["title_en"] = str(srec["title"]).strip()
+    av = _load_json_opt(chapter_dir / f"av_mapping_{chapter}.json")
+    if isinstance(av, dict):
+        for ch_row in av.get("chunks") or []:
+            if not isinstance(ch_row, dict):
+                continue
+            for p in ch_row.get("panels") or []:
+                if isinstance(p, dict) and isinstance(p.get("slide"), int):
+                    sn = int(p["slide"])
+                    cur = labels.setdefault(sn, {
+                        "type": "insight" if ch_row.get("kind") == "discussion" else "scene",
+                        "title_en": "",
+                        "question_en": "",
+                        "text_en": "",
+                        "title_hi": "",
+                        "question_hi": "",
+                        "text_hi": "",
+                    })
+                    if not cur["title_en"] and p.get("title"):
+                        cur["title_en"] = str(p["title"]).strip()
+    return labels
+
+
+def _format_beat_titles(
+    *,
+    kind: str,
+    slide: int | None,
+    script_index: int | None,
+    script: list[dict],
+    slide_labels: dict[int, dict],
+) -> tuple[str, str]:
+    """Return `(title_en, title_hi)` for one YouTube chapter beat."""
+    seg = script[script_index] if (script_index is not None and 0 <= script_index < len(script)) else {}
+    sl = slide_labels.get(slide) if slide is not None else None
+    is_refl = (kind == "discussion") or (sl is not None and sl.get("type") == "insight")
+
+    if is_refl:
+        en_base = (sl or {}).get("title_en") or _clean_caption_snippet(
+            (sl or {}).get("question_en") or seg.get("text_en", ""), max_chars=56, max_words=9
+        )
+        hi_q = (sl or {}).get("question_hi") or ""
+        if not hi_q:
+            raw_hi = re.sub(r"\s*<[^>]+>\s*", " ", seg.get("text", "")).strip()
+            q_pos = raw_hi.find("?")
+            hi_q = raw_hi[: q_pos + 1].strip() if q_pos != -1 else raw_hi
+        hi_base = _clean_caption_snippet(hi_q, max_chars=62, max_words=10)
+        en_title = f"Reflection: {en_base}" if en_base else "Reflection"
+        hi_title = f"चिंतन: {hi_base}" if hi_base else "चिंतन"
+        return en_title, hi_title
+
+    en_title = (sl or {}).get("title_en") or _clean_caption_snippet(
+        seg.get("text_en", ""), max_chars=56, max_words=8
+    )
+    hi_src = (sl or {}).get("text_hi") or seg.get("text", "")
+    hi_title = _clean_caption_snippet(hi_src, max_chars=54, max_words=8)
+    part_n = (script_index + 1) if script_index is not None else (slide or 1)
+    return en_title or f"Part {part_n}", hi_title or f"भाग {part_n}"
+
+
+def _normalize_youtube_chapters(
+    raw_beats: list[dict],
+    total_dur_s: float,
+    *,
+    min_gap_s: int = 10,
+) -> list[dict]:
+    """Enforce YouTube chapter compliance: start at 00:00, dedup, >=10s spacing."""
+    if not raw_beats:
+        return []
+    enforce_gap = total_dur_s >= 30.0
+    out: list[dict] = []
+    seen_last_key: tuple | None = None
+    for idx, b in enumerate(raw_beats):
+        sec = 0 if idx == 0 else max(0, int(round(float(b["start_s"]))))
+        key = (b.get("kind"), b.get("slide"), b.get("title_en"))
+        if key == seen_last_key:
+            continue
+        seen_last_key = key
+        row = {
+            "start_s": sec,
+            "start": _mmss(sec),
+            "kind": b.get("kind") or "narration",
+            "slide": b.get("slide"),
+            "title_en": b["title_en"],
+            "title_hi": b["title_hi"],
+        }
+        if not out:
+            row["start_s"] = 0
+            row["start"] = "00:00"
+            out.append(row)
+            continue
+        gap = sec - out[-1]["start_s"]
+        if enforce_gap and gap < min_gap_s:
+            # Never lose the start of Reflection to a short narration tail right before it.
+            if (
+                row["kind"] == "discussion"
+                and out[-1]["kind"] != "discussion"
+                and len(out) > 1
+                and (sec - out[-2]["start_s"]) >= min_gap_s
+            ):
+                out[-1] = row
+            continue
+        if not enforce_gap and sec <= out[-1]["start_s"]:
+            continue
+        out.append(row)
+    return out
+
+
+def _extract_timed_chapters_for_lang(
+    chapter_dir: Path,
+    chapter: str,
+    lang: str,
+    script: list[dict],
+    slide_labels: dict[int, dict],
+) -> tuple[list[dict], float | None, str]:
+    """Derive exact YouTube chapter markers for `lang` from video_manifest -> variation_plan -> audio_manifest.
+
+    Returns `(chapters, total_duration_s, timing_source)`.
+    """
+    n_seg = len(script)
+    if n_seg <= 0:
+        return [], None, "none"
+
+    # 1. Highest authority: rendered/planned video_manifest_<chapter>.json timeline.
+    vman = _load_json_opt(chapter_dir / f"video_manifest_{chapter}.json")
+    if isinstance(vman, dict) and isinstance(vman.get("videos"), dict):
+        vent = vman["videos"].get(lang)
+        if isinstance(vent, dict):
+            segs = [s for s in (vent.get("segments") or []) if isinstance(s, dict)]
+            s_idxs = {
+                int(s["script_index"])
+                for s in segs
+                if isinstance(s.get("script_index"), int)
+            }
+            if segs and len(s_idxs) == n_seg:
+                raw_beats: list[dict] = []
+                last_marker: tuple[str, int | None] | None = None
+                for seg in segs:
+                    if seg.get("is_flashback"):
+                        continue
+                    kind = str(seg.get("kind") or "narration").strip().lower()
+                    sn = seg.get("slide") if isinstance(seg.get("slide"), int) else None
+                    si = seg.get("script_index") if isinstance(seg.get("script_index"), int) else None
+                    marker = (kind, sn if sn is not None else si)
+                    if marker == last_marker:
+                        continue
+                    last_marker = marker
+                    t_en, t_hi = _format_beat_titles(
+                        kind=kind, slide=sn, script_index=si,
+                        script=script, slide_labels=slide_labels,
+                    )
+                    raw_beats.append({
+                        "start_s": float(seg.get("start_s") or 0.0),
+                        "kind": kind,
+                        "slide": sn,
+                        "title_en": t_en,
+                        "title_hi": t_hi,
+                    })
+                tot = float(vent.get("video_total_s") or vent.get("audio_total_s") or 0.0)
+                if tot <= 0.0 and segs:
+                    tot = float(segs[-1].get("end_s") or 0.0)
+                chapters = _normalize_youtube_chapters(raw_beats, tot)
+                return chapters, (round(tot, 1) if tot > 0 else None), "video_manifest"
+
+    # 2. Second authority: variation_plan_<chapter>.json pause-snapped chapter timeline.
+    vplan = _load_json_opt(chapter_dir / f"variation_plan_{chapter}.json")
+    if isinstance(vplan, dict) and isinstance(vplan.get("chunks"), list):
+        vp_chunks = vplan["chunks"]
+        if len(vp_chunks) == n_seg:
+            raw_beats = []
+            last_marker = None
+            tot = float(((vplan.get("audio") or {}).get(f"chapter_total_{lang}_s")) or 0.0)
+            cursor = 0.0
+            valid_vp = True
+            for c in vp_chunks:
+                if not isinstance(c, dict):
+                    valid_vp = False
+                    break
+                dur = float(c.get(f"duration_{lang}_s") or 0.0)
+                if dur <= 0.0:
+                    valid_vp = False
+                    break
+                kind = str(c.get("kind") or "narration").strip().lower()
+                si = int(c.get("script_index", int(c.get("chunk", 1)) - 1))
+                cues = [q for q in (c.get("cues") or []) if isinstance(q, dict) and not q.get("is_flashback")]
+                if cues:
+                    for q in cues:
+                        sn = int(q["slide"]) if q.get("slide") is not None else None
+                        lt = q.get(lang) if isinstance(q.get(lang), dict) else {}
+                        st = float(lt.get("chapter_start_s", cursor + float(lt.get("start_s") or 0.0)))
+                        marker = (kind, sn if sn is not None else si)
+                        if marker == last_marker:
+                            continue
+                        last_marker = marker
+                        t_en, t_hi = _format_beat_titles(
+                            kind=kind, slide=sn, script_index=si,
+                            script=script, slide_labels=slide_labels,
+                        )
+                        raw_beats.append({
+                            "start_s": st,
+                            "kind": kind,
+                            "slide": sn,
+                            "title_en": t_en,
+                            "title_hi": t_hi,
+                        })
+                else:
+                    c_slides = c.get("slides") or []
+                    sn = int(c_slides[0]) if c_slides else None
+                    marker = (kind, sn if sn is not None else si)
+                    if marker != last_marker:
+                        last_marker = marker
+                        t_en, t_hi = _format_beat_titles(
+                            kind=kind, slide=sn, script_index=si,
+                            script=script, slide_labels=slide_labels,
+                        )
+                        raw_beats.append({
+                            "start_s": cursor,
+                            "kind": kind,
+                            "slide": sn,
+                            "title_en": t_en,
+                            "title_hi": t_hi,
+                        })
+                cursor += dur
+            if valid_vp and raw_beats:
+                tot = tot if tot > 0 else cursor
+                chapters = _normalize_youtube_chapters(raw_beats, tot)
+                return chapters, round(tot, 1), "variation_plan"
+
+    # 3. Third authority: audio_manifest_<chapter>.json (+ av_mapping slide titles if present).
+    aman = _load_json_opt(chapter_dir / f"audio_manifest_{chapter}.json")
+    if isinstance(aman, dict) and isinstance(aman.get("chunks"), list):
+        am_chunks = aman["chunks"]
+        durs: list[float] = []
+        for c in am_chunks:
+            if isinstance(c, dict) and isinstance(c.get(lang), dict):
+                d = c[lang].get("duration_s")
+                if isinstance(d, (int, float)) and d > 0:
+                    durs.append(float(d))
+        tot_s = round(sum(durs), 1) if durs else None
+        if len(durs) != n_seg:
+            # Stale manifest: keep duration measurement, drop chapter timestamps.
+            return [], tot_s, "stale_audio_manifest"
+
+        av = _load_json_opt(chapter_dir / f"av_mapping_{chapter}.json")
+        av_by_si: dict[int, dict] = {}
+        if isinstance(av, dict):
+            for c in av.get("chunks") or []:
+                if isinstance(c, dict) and isinstance(c.get("script_index"), int):
+                    av_by_si[int(c["script_index"])] = c
+
+        raw_beats = []
+        last_marker = None
+        t = 0.0
+        for i, dur in enumerate(durs):
+            av_c = av_by_si.get(i) or {}
+            kind = str(av_c.get("kind") or "narration").strip().lower()
+            panels = [p for p in (av_c.get("panels") or []) if isinstance(p, dict)]
+            if panels and len(panels) > 1:
+                weights = [
+                    float(p["share"]) if isinstance(p.get("share"), (int, float)) and p["share"] > 0 else 1.0
+                    for p in panels
+                ]
+                wsum = sum(weights) or float(len(panels))
+                sub_t = t
+                for p, w in zip(panels, weights):
+                    sn = int(p["slide"]) if isinstance(p.get("slide"), int) else None
+                    marker = (kind, sn if sn is not None else i)
+                    if marker != last_marker:
+                        last_marker = marker
+                        t_en, t_hi = _format_beat_titles(
+                            kind=kind, slide=sn, script_index=i,
+                            script=script, slide_labels=slide_labels,
+                        )
+                        raw_beats.append({
+                            "start_s": sub_t,
+                            "kind": kind,
+                            "slide": sn,
+                            "title_en": t_en,
+                            "title_hi": t_hi,
+                        })
+                    sub_t += dur * (w / wsum)
+            else:
+                c_slides = av_c.get("slides") or []
+                sn = int(c_slides[0]) if c_slides else None
+                marker = (kind, sn if sn is not None else i)
+                if marker != last_marker:
+                    last_marker = marker
+                    t_en, t_hi = _format_beat_titles(
+                        kind=kind, slide=sn, script_index=i,
+                        script=script, slide_labels=slide_labels,
+                    )
+                    raw_beats.append({
+                        "start_s": t,
+                        "kind": kind,
+                        "slide": sn,
+                        "title_en": t_en,
+                        "title_hi": t_hi,
+                    })
+            t += dur
+        chapters = _normalize_youtube_chapters(raw_beats, t)
+        return chapters, tot_s, "audio_manifest"
+
+    return [], None, "none"
+
+
+def _fit_chapter_lines_to_limit(
+    chapters: list[dict],
+    title_key: str,
+    base_len: int,
+    max_desc_chars: int = YT_DESC_MAX,
+) -> tuple[list[dict], str]:
+    """Keep chapter lines inside YouTube's 5000-char description limit."""
+    if not chapters:
+        return [], ""
+    picked = list(chapters)
+    while True:
+        lines = "\n".join(f"{r['start']} {r[title_key]}" for r in picked)
+        if base_len + len(lines) + 20 <= max_desc_chars or len(picked) <= 4:
+            return picked, lines
+        # Thin every second non-reflection middle beat first, preserving 00:00 and all reflections.
+        narr_mid = [
+            i for i in range(1, len(picked))
+            if picked[i].get("kind") != "discussion"
+        ]
+        if not narr_mid:
+            # Last resort: shorten titles slightly.
+            picked = [
+                {**r, title_key: r[title_key][:45].rstrip() + ("..." if len(r[title_key]) > 45 else "")}
+                for r in picked
+            ]
+            lines = "\n".join(f"{r['start']} {r[title_key]}" for r in picked)
+            return picked, lines
+        drop = set(narr_mid[1::2] or [narr_mid[-1]])
+        picked = [r for i, r in enumerate(picked) if i not in drop]
 
 
 def _segment_chapters(script: list[dict], durations: list[float] | None,
                       info: dict[str, str]) -> list[dict]:
-    """YouTube timestamp chapters: one per script segment when timed."""
+    """Legacy fallback YouTube timestamp chapters: one per script segment when timed."""
     if not durations or len(durations) != len(script):
         return []
     rows: list[dict] = []
@@ -298,9 +727,21 @@ def _resolve_music_credit(chapter_dir: Path, chapter: str, lang: str) -> str:
                 break
     music = entry.get("music") if isinstance(entry, dict) else None
     mfile = str(music.get("file", "")) if isinstance(music, dict) else ""
-    if "meditation_impromptu_01" in mfile.lower():
+    rbed = music.get("reflection_bed") if isinstance(music, dict) else None
+    rfile = str(rbed.get("file", "")) if isinstance(rbed, dict) else ""
+    if "meditation_impromptu_01" in mfile.lower() or "meditation_impromptu_01" in rfile.lower():
         return MUSIC_CREDIT
     return ""
+
+
+def _rel_chapter_dir(myth_root: Path, chapter: str) -> str:
+    """Return a readable repo-relative chapter output path when inside project root."""
+    from muse_client import PROJECT_ROOT  # noqa: E402
+    ch_dir = (Path(myth_root) / "outputs" / chapter).resolve()
+    try:
+        return ch_dir.relative_to(PROJECT_ROOT.resolve()).as_posix()
+    except ValueError:
+        return f"mythologies/{Path(myth_root).name}/outputs/{chapter}"
 
 
 def build_metadata(myth_root: Path, chapter: str) -> dict:
@@ -311,32 +752,21 @@ def build_metadata(myth_root: Path, chapter: str) -> dict:
     script = json.loads(script_path.read_text(encoding="utf-8"))
     info = _load_chapter_info(chapter_dir, chapter)
     season, episode, kind = _chapter_numbers(chapter)
+    slide_labels = _load_slide_chapter_labels(chapter_dir, chapter)
 
-    durations_en: list[float] | None = None
-    durations_hi: list[float] | None = None
-    duration_en_s: float | None = None
-    duration_hi_s: float | None = None
+    chapters_en, duration_en_s, timing_src_en = _extract_timed_chapters_for_lang(
+        chapter_dir, chapter, "en", script, slide_labels
+    )
+    chapters_hi, duration_hi_s, timing_src_hi = _extract_timed_chapters_for_lang(
+        chapter_dir, chapter, "hi", script, slide_labels
+    )
     duration_s: float | None = None
-    audio_path = chapter_dir / f"audio_manifest_{chapter}.json"
-    if audio_path.is_file():
-        try:
-            manif = json.loads(audio_path.read_text(encoding="utf-8"))
-            chunks = manif.get("chunks", [])
-            durations_en = [c["en"]["duration_s"] for c in chunks
-                            if "en" in c and "hi" in c]
-            durations_hi = [c["hi"]["duration_s"] for c in chunks
-                            if "en" in c and "hi" in c]
-            duration_en_s = round(sum(durations_en), 1) if durations_en else None
-            duration_hi_s = round(sum(durations_hi), 1) if durations_hi else None
-            if duration_en_s is not None and duration_hi_s is not None:
-                duration_s = round(max(duration_en_s, duration_hi_s), 1)
-            if durations_en and len(durations_en) != len(script):
-                durations_en = None  # stale manifest: no timestamp chapters
-            if durations_hi and len(durations_hi) != len(script):
-                durations_hi = None
-        except (json.JSONDecodeError, KeyError, TypeError, OSError):
-            durations_en = None
-            durations_hi = None
+    if duration_en_s is not None and duration_hi_s is not None:
+        duration_s = round(max(duration_en_s, duration_hi_s), 1)
+    elif duration_en_s is not None:
+        duration_s = duration_en_s
+    elif duration_hi_s is not None:
+        duration_s = duration_hi_s
 
     # Titles name the book, chapter, and topic in English; the language
     # marker is the only difference between the two uploads.
@@ -357,10 +787,6 @@ def build_metadata(myth_root: Path, chapter: str) -> dict:
     if len(yt_title_hi) > YT_TITLE_MAX:
         yt_title_hi = yt_short_hi
 
-    chapters_en = _segment_chapters(script, durations_en, info)
-    chapters_hi = _segment_chapters(script, durations_hi, info)
-    chapter_lines = "\n".join(f"{r['start']} {r['title_en']}" for r in chapters_en)
-    chapter_lines_hi = "\n".join(f"{r['start']} {r['title_hi']}" for r in chapters_hi)
     hashtags = f"#{' #'.join(['रामायण', 'Ramayana', 'BalaKanda' if season == 1 else 'Introduction', 'Kavya'])}"
 
     music_credit_en = _resolve_music_credit(chapter_dir, chapter, "en")
@@ -377,6 +803,10 @@ def build_metadata(myth_root: Path, chapter: str) -> dict:
     ]
     if music_credit_en:
         yt_desc_parts += ["", music_credit_en]
+    base_en_len = len("\n".join(yt_desc_parts + ["", hashtags]))
+    chapters_en, chapter_lines = _fit_chapter_lines_to_limit(
+        chapters_en, "title_en", base_en_len, YT_DESC_MAX
+    )
     if chapter_lines:
         yt_desc_parts += ["", "Chapters:", chapter_lines]
     yt_desc_parts += ["", hashtags]
@@ -393,6 +823,10 @@ def build_metadata(myth_root: Path, chapter: str) -> dict:
     ]
     if music_credit_hi:
         yt_desc_hi_parts += ["", music_credit_hi]
+    base_hi_len = len("\n".join(yt_desc_hi_parts + ["", hashtags]))
+    chapters_hi, chapter_lines_hi = _fit_chapter_lines_to_limit(
+        chapters_hi, "title_hi", base_hi_len, YT_DESC_MAX
+    )
     if chapter_lines_hi:
         yt_desc_hi_parts += ["", "अध्याय:", chapter_lines_hi]
     yt_desc_hi_parts += ["", hashtags]
@@ -435,7 +869,26 @@ def build_metadata(myth_root: Path, chapter: str) -> dict:
     limits["youtube_hi_description_chars"] = len(yt_desc_hi)
     limits["youtube_hi_description_ok"] = len(yt_desc_hi) <= YT_DESC_MAX
 
-    durations_timed = durations_en is not None and durations_hi is not None
+    durations_timed = bool(chapters_en) and bool(chapters_hi)
+    rel_dir = _rel_chapter_dir(myth_root, chapter)
+    srt_en_name = f"subtitles_{chapter}_en.srt"
+    srt_hi_name = f"subtitles_{chapter}_hi.srt"
+    srt_en_ready = (chapter_dir / srt_en_name).is_file()
+    srt_hi_ready = (chapter_dir / srt_hi_name).is_file()
+    captions_en = (
+        f"Upload timed English SRT captions: {rel_dir}/{srt_en_name}"
+        if srt_en_ready
+        else f"Generate timed SRT captions via: python3 tools/variation_plan_stage.py "
+             f"--mythology {Path(myth_root).name} --chapter {chapter} --export-srt "
+             f"(writes {srt_en_name})"
+    )
+    captions_hi = (
+        f"Upload timed Hindi SRT captions: {rel_dir}/{srt_hi_name}"
+        if srt_hi_ready
+        else f"Generate timed SRT captions via: python3 tools/variation_plan_stage.py "
+             f"--mythology {Path(myth_root).name} --chapter {chapter} --export-srt "
+             f"(writes {srt_hi_name})"
+    )
 
     return {
         "chapter": chapter,
@@ -444,14 +897,19 @@ def build_metadata(myth_root: Path, chapter: str) -> dict:
         "episode": episode,
         "kind": kind,
         "assets": {
+            "chapter_dir": rel_dir,
             "video_en": f"video_{chapter}_en.mp4",
             "video_hi": f"video_{chapter}_hi.mp4",
             "audio_en": f"audio_track_{chapter}_en.wav",
             "audio_hi": f"audio_track_{chapter}_hi.wav",
+            "subtitles_en": srt_en_name,
+            "subtitles_hi": srt_hi_name,
+            "subtitles_ready": {"en": srt_en_ready, "hi": srt_hi_ready},
             "duration_s": duration_s,
             "duration_en_s": duration_en_s,
             "duration_hi_s": duration_hi_s,
             "durations_timed": durations_timed,
+            "chapter_timing_source": {"en": timing_src_en, "hi": timing_src_hi},
         },
         "youtube": {
             "strategy": ("Two separate monolingual uploads per chapter "
@@ -459,6 +917,7 @@ def build_metadata(myth_root: Path, chapter: str) -> dict:
             "uploads": {
                 "en": {
                     "upload_file": f"video_{chapter}_en.mp4",
+                    "subtitles_file": srt_en_name,
                     "language": "en",
                     "title": yt_title,
                     "description": yt_desc,
@@ -468,12 +927,11 @@ def build_metadata(myth_root: Path, chapter: str) -> dict:
                     "audience": "general — not made for kids",
                     "chapters": [{"start": r["start"], "title": r["title_en"]}
                                  for r in chapters_en],
-                    "captions": ("Upload English subtitles from "
-                                 "english_narration_<ch>.txt once timed files "
-                                 "exist."),
+                    "captions": captions_en,
                 },
                 "hi": {
                     "upload_file": f"video_{chapter}_hi.mp4",
+                    "subtitles_file": srt_hi_name,
                     "language": "hi",
                     "title": yt_title_hi,
                     "description": yt_desc_hi,
@@ -483,9 +941,7 @@ def build_metadata(myth_root: Path, chapter: str) -> dict:
                     "audience": "general — not made for kids",
                     "chapters": [{"start": r["start"], "title": r["title_hi"]}
                                  for r in chapters_hi],
-                    "captions": ("Upload Hindi subtitles from "
-                                 "hindi_narration_<ch>.txt once timed files "
-                                 "exist."),
+                    "captions": captions_hi,
                 },
             },
         },
@@ -522,13 +978,16 @@ def build_metadata(myth_root: Path, chapter: str) -> dict:
 def build_upload_copy(meta: dict) -> str:
     """Paste-ready upload copy rendered from a built metadata dict."""
     chapter = meta["chapter"]
+    rel_dir = (meta.get("assets") or {}).get("chapter_dir") or f"mythologies/ramayana_dutt/outputs/{chapter}"
     out = [f"UPLOAD COPY — {chapter} — paste from this file, not from chat.",
            "Two separate YouTube uploads (EN + HI) plus two Spotify episodes.",
            ""]
     for lang, label in (("en", "YOUTUBE — ENGLISH"), ("hi", "YOUTUBE — HINDI")):
         up = meta["youtube"]["uploads"][lang]
+        srt_file = up.get("subtitles_file") or f"subtitles_{chapter}_{lang}.srt"
         out += ["=" * 64, label,
-                f"File: mythologies/ramayana_dutt/outputs/{chapter}/{up['upload_file']}",
+                f"File: {rel_dir}/{up['upload_file']}",
+                f"Subtitles: {rel_dir}/{srt_file}",
                 f"Category: {up['category']} | Audience: {up['audience']} "
                 f"| Language: {'English' if lang == 'en' else 'Hindi'}",
                 f"Playlist: {up['playlist']}", "=" * 64,
@@ -539,7 +998,7 @@ def build_upload_copy(meta: dict) -> str:
     for lang, label in (("en", "SPOTIFY — ENGLISH"), ("hi", "SPOTIFY — HINDI")):
         ep = meta["spotify"]["episodes"][lang]
         out += ["=" * 64, label,
-                f"File: mythologies/ramayana_dutt/outputs/{chapter}/{ep['upload_file']}",
+                f"File: {rel_dir}/{ep['upload_file']}",
                 "=" * 64,
                 "TITLE:", ep["title"], "",
                 "DESCRIPTION:", ep["description"], "",

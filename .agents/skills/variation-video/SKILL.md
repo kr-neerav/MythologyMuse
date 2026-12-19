@@ -1,11 +1,11 @@
 ---
 name: variation-video
-description: Verify hero slides first, generate 2x2 2K multi-angle variation grids from clean finalized MythologyMuse hero slides, run $0 structural + Decision triage + Flash second-opinion visual QA, and render verified EN/HI chapter videos at minimal token cost. Activate when the user asks to generate variation/other images from hero slides and/or build chapter video(s) from them.
+description: Verify hero slides first, generate an audio-contextual variation plan + timed cue sheet from generated EN/HI audio, render 2x2 2K contextual variation grids from clean finalized MythologyMuse hero slides, run $0 structural + context-aware Decision triage + Flash second-opinion visual QA, and render verified EN/HI chapter videos timed to exact spoken beats at minimal token cost. Activate when the user asks to generate variation/other images from hero slides and/or build chapter video(s) from them.
 ---
 
-# Variation Grids + Chapter Video (Hero-First, Decision-Triage + Option A Funnel)
+# Variation Grids + Chapter Video (Hero-First, Audio-Contextual Plan, Decision-Triage + Option A Funnel)
 
-Run the **hero verify -> variations -> 2-stage QA -> video** pipeline in 5 steps. Never explore or read full pipeline source files.
+Run the **hero verify -> audio-contextual variation plan -> contextual variations -> 2-stage QA -> timed video** pipeline in 6 steps. Never explore or read full pipeline source files.
 
 ## Hard Token, Ordering & Concurrency Rules
 
@@ -21,7 +21,7 @@ Run the **hero verify -> variations -> 2-stage QA -> video** pipeline in 5 steps
 
 - **Mythology root**: `mythologies/ramayana_dutt_agy_bench` (Antigravity outputs; pass `--mythology mythologies/ramayana_dutt_agy_bench` explicitly because CLI defaults to legacy `mythologies/ramayana_dutt`).
 - **Chapter ID mapping**: "Chapter 0 / Introduction" -> `Book_0_Introduction`; "Chapter N" (Bala Kanda) -> `Book_1_Bala_Kanda_Chapter_<N>`. Check `ls mythologies/ramayana_dutt_agy_bench/outputs/` only if ambiguous.
-- **Music bed**: Lyria mood beds under `assets/music/beds/` via `--music-mood auto` (attribution-free; `Book_0_Introduction` resolves to `reflection_calm`, auto-normalized to `-23.5 LUFS` reference and seamlessly crossfade-looped).
+- **Music bed**: Lyria mood beds under `assets/music/beds/` via `--music-mood auto` (attribution-free; auto-normalized to `-23.5 LUFS`, seamlessly crossfade-looped, sidechain-ducked ~5 dB under speech via FFmpeg `sidechaincompress` with gentle swell in `0.6s+` pauses, and auto-crossfaded over `4s` into `reflection_calm` when Discussion starts).
 
 ## Procedure
 
@@ -54,9 +54,36 @@ It evaluates every finalized `slide_NN_final.jpg` against its `muse_prompt` for 
   4. If variations already existed on disk for a repaired hero slide, regenerate that slide's grids (`--slides <N> --variations --live --wait`) before evaluating variations.
 - **If `heroes_decision_qa.json` shows `0` flagged heroes** (and no modesty reviews): proceed to Step 2.
 
-### 2. Generate 2x2 2K Variation Grids (50%-Off Batch + `$0` Structural/Seam Gate + >=90% Auto-Regen)
+### 2. Generate Audio-Contextual Variation Plan & Timed Cue Sheet (`$0` API Spend, Requires Audio)
 
-Run a `$0` dry-run first, then submit live with `--wait`:
+Once EN/HI TTS WAVs (`audio_en/chunk_*.wav` and/or `audio_hi/chunk_*.wav`) exist on disk, run the Antigravity Variation Director stage (`tools/agy_chapter_workflow.py` with `stages: "variation_plan"`):
+
+```python
+run_workflow(
+    ScriptPath="/Users/neerav/Documents/Projects/MythologyMuse/tools/agy_chapter_workflow.py",
+    Args={
+        "mythology": "mythologies/ramayana_dutt_agy_bench",
+        "chapter": "<chapter_id>",
+        "stages": "variation_plan",
+    },
+    Description="Plan audio-contextual variation grids and timed FFmpeg cues for <chapter_id>",
+)
+```
+
+This probes exact EN/HI WAV durations and acoustic speech pauses (`wave` + `numpy`), aligns spoken beats per connected `(chunks, slides)` group, and writes:
+- `variation_plan_<chapter_id>.json`: contextual per-slide 2x2 grid prompts, per-slot descriptions (adaptive 1 grid for short <=22s slides, 2 grids for longer slides), `$0` discussion flashback callbacks (1-2 already-rendered narration slides intercut for 5-8s during reflection beats), and exact `start_s`/`end_s` EN + HI cue timelines snapped to WAV silence pauses.
+- `variation_plan_<chapter_id>.md`: readable cue sheet to spot-check before spending image batch quota.
+- `subtitles_<chapter_id>_en.srt` & `subtitles_<chapter_id>_hi.srt`: pause-snapped 1-2 line captions exported at `$0` for YouTube upload.
+
+Useful `$0` maintenance commands:
+- Validate plan: `python3 tools/variation_plan_stage.py --mythology mythologies/ramayana_dutt_agy_bench --chapter <chapter_id> --validate`
+- Re-sync after redoing any audio chunk (also refreshes `.srt`): `python3 tools/variation_plan_stage.py --mythology mythologies/ramayana_dutt_agy_bench --chapter <chapter_id> --resync-audio`
+- Add `$0` discussion flashback callbacks to an existing plan: `python3 tools/variation_plan_stage.py --mythology mythologies/ramayana_dutt_agy_bench --chapter <chapter_id> --inject-flashbacks`
+- Export `.srt` captions standalone: `python3 tools/variation_plan_stage.py --mythology mythologies/ramayana_dutt_agy_bench --chapter <chapter_id> --export-srt`
+
+### 3. Generate Contextual 2x2 2K Variation Grids (50%-Off Batch + `$0` Structural/Seam Gate + >=90% Auto-Regen)
+
+Run a `$0` dry-run first (confirm `"variation_plan_used": true` in JSON output), then submit live with `--wait` (use `--variations-all` instead of `--variations-missing` when replacing old generic variations on an existing chapter):
 
 ```bash
 python3 tools/gemini_image_batch.py submit \
@@ -68,8 +95,8 @@ python3 tools/gemini_image_batch.py submit \
   --chapter <chapter_id> --variations-missing --live --wait --poll-s 15
 ```
 
-Collect automatically:
-- Slices 2x `2K` grids per clean finalized hero into `slide_NN_var_01..08.jpg` (trimming center dividers and thin black outer borders).
+`gemini_image_batch.py` automatically loads contextual 2x2 prompts, adaptive per-slide grid counts, and single-tile redo descriptions from `variation_plan_<chapter_id>.json` (pass `--ignore-variation-plan` to revert to generic Pack A/B prompts). Collect automatically:
+- Slices `2K` grids per clean finalized hero into `slide_NN_var_01..04/08.jpg` (trimming center dividers and thin black outer borders).
 - Runs the `$0` structural + perceptual distinctness gate into `studio_images/variations_audit.json`, auto-flagging:
   - `layout_missing_divider` (grid lacked vertical/horizontal center divider)
   - `bad_aspect` (slice outside `1.60..1.95` ratio)
@@ -91,12 +118,14 @@ Collect automatically:
       --chapter <chapter_id> --variations-redo-audit-failed --live --wait --poll-s 15
     ```
 
-### 3. Variation Visual QA (2-Stage Funnel: Decision Triage -> Option A Flash Second-Opinion -> Paid Redo)
+### 4. Variation Visual QA (2-Stage Funnel: Context-Aware Decision Triage -> Option A Flash Second-Opinion -> Paid Redo)
 
-**Redo-First Policy:** Confirmed bad variations are **redone** as single 1K 16:9 tiles, NOT silently dropped.
+**Redo-First Policy:** Confirmed bad variations are **redone** as single 1K 16:9 tiles using their contextual slot prompt from `variation_plan_<chapter_id>.json`, NOT silently dropped.
 - **Midway character crops are allowed in variations:** A character partially or midway cropped at the frame border in a tight camera-angle variation is normal and must NOT be flagged or redone. Only redo genuine P0 defects (text leaks, unmistakable multi-panel grid split bars/slivers, major character/garment/headgear drift, gross anatomy/prop errors, prompt-unjustified `physics_anomaly`, or real modesty violations).
 
-#### Stage 3a: Headless `gemini-decision-2` Triage (`~$0.01-$0.02/ch`, auto-passes clean ~70%)
+#### Stage 4a: Headless `gemini-decision-2` Triage (`~$0.01-$0.02/ch`, auto-passes clean ~70%)
+
+`qa-variations` automatically loads per-slot contextual roles and `is_detail_or_broll` flags from `variation_plan_<chapter_id>.json` so intentional contextual detail/environmental inserts are not falsely flagged as character drift.
 
 Run dry-run first, then `--live` without `--apply` (pass `--no-hero-check` when Step 1 already verified heroes; if running standalone without Step 1, omit `--no-hero-check` and pass `--stop-on-hero-flags` so heroes are ALWAYS evaluated first and any flagged hero halts its variations):
 
@@ -110,7 +139,7 @@ python3 tools/gemini_image_batch.py qa-variations \
   --chapter <chapter_id> --no-hero-check --live
 ```
 
-#### Stage 3b: Option A Flash Second-Opinion Filter (REQUIRED Before Paid Redos)
+#### Stage 4b: Option A Flash Second-Opinion Filter (REQUIRED Before Paid Redos)
 
 Do **NOT** pipe `variations_decision_qa.json` `flagged` tiles directly into `--variations-redo-flagged` without filtering: 20-chapter empirical calibration showed ~37% false positives in the Decision `flag` band (mostly tight edge crops and harmless framing shifts).
 
@@ -121,7 +150,7 @@ If `flagged` is non-empty (or if any `modesty_or_body_crop` appears in `review`)
   - `FALSE_POSITIVE: slide_NN_var_XX.jpg (<why clean>)` - clean tile (including normal midway edge crops, shadows, or harmless B-roll variation) -> keep, spend `$0`
   - `BORDERLINE: slide_NN_var_XX.jpg (<tradeoff>)` - minor visual nit -> surface in final summary (do not auto-spend unless slide has <4 kept tiles)
 
-#### Stage 3c: Targeted 50%-Off Single-Tile Redo (Confirmed Defects Only)
+#### Stage 4c: Targeted 50%-Off Single-Tile Redo (Confirmed Defects Only)
 
 Submit single-tile 1K redos ONLY for `CONFIRM_REDO` filenames (preserves sibling tiles in the same 2x2 grid):
 
@@ -166,9 +195,11 @@ Launch ONE `research` subagent (`Model: "flash"`, Role `"Hero + Variation Visual
 
 If any `HERO_FLAG` is reported, repair and re-finalize the hero + regenerate its variations BEFORE redoing individual variation tiles with `--redo-variations`.
 
-### 4. Render EN + HI Videos from Hero + Variations
+### 5. Render EN + HI Videos from Hero + Timed Contextual Variations
 
 First confirm the chapter meets the >=90% audit gate (`audit-variations --enforce-pass-rate` exits `0`). Never render a new chapter video while `variations_audit.json` `pass_rate < 0.90`: run `--variations-redo-audit-failed --live --wait` first.
+
+`build_video.py` automatically loads `variation_plan_<chapter_id>.json`, plays each planned hero/variation/flashback cue across its exact EN/HI `start_s`/`end_s` window (reconciled to the live probed WAV duration with 0.000s drift, falling back cleanly if a planned tile is flagged/missing), honors per-cue `camera_move` hints, sidechain-ducks the music bed under speech and crossfades into `reflection_calm` when Discussion starts, exports `subtitles_<chapter_id>_<lang>.srt`, and refreshes `upload_copy_<chapter_id>.txt` with clickable `MM:SS` YouTube chapter markers. Pass `--no-variation-plan` only if you explicitly want legacy uniform cycling.
 
 Always pass `--no-video-clips` when building from variation stills so any existing `studio_videos/slide_NN.mp4` Flow loops do not shadow the variations:
 
@@ -184,7 +215,7 @@ python3 tools/build_video.py \
 - Use `--lang en` or `--lang hi` only if the user asks for one language.
 - Run as one background command with `NotificationTimeoutSeconds: 900` and wait for completion.
 
-### 5. Verify Both MP4s in One Compact Command
+### 6. Verify Both MP4s in One Compact Command
 
 Run `ffprobe` + full-stream decode check (`ffmpeg -v error -f null -`) on every rendered MP4 before reporting done:
 

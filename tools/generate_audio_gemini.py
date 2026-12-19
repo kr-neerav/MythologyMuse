@@ -88,9 +88,15 @@ DEFAULT_STYLE = os.getenv(
 DEFAULT_DISCUSSION_MODEL = os.getenv(
     "GEMINI_TTS_DISCUSSION_MODEL", "gemini-3.8-flash-tts")
 DEFAULT_DISCUSSION_VOICE = os.getenv("GEMINI_TTS_DISCUSSION_VOICE", "")
+DEFAULT_COHOST_VOICE = os.getenv("GEMINI_TTS_COHOST_VOICE", "Puck")
+DEFAULT_DISCUSSION_MODE = os.getenv("GEMINI_TTS_DISCUSSION_MODE", "banter")
 DEFAULT_QUESTION_STYLE = os.getenv(
     "GEMINI_TTS_QUESTION_STYLE",
     "curious, engaged podcast co-host asking a thoughtful question",
+)
+DEFAULT_COHOST_STYLE = os.getenv(
+    "GEMINI_TTS_COHOST_STYLE",
+    "thoughtful, conversational podcast co-host connecting the insight to modern life",
 )
 DEFAULT_ANSWER_STYLE = os.getenv(
     "GEMINI_TTS_ANSWER_STYLE",
@@ -214,6 +220,109 @@ def split_discussion_qa(transcript: str) -> tuple[str, str] | None:
     if len(question) < 6 or len(answer) < 12:
         return None
     return question, answer
+
+
+_TAKEAWAY_HINTS = (
+    "this week",
+    "try this",
+    "today,",
+    "ask yourself",
+    "next time",
+    "pick one",
+    "write down",
+    "once a day",
+    "before you",
+    "इस सप्ताह",
+    "करके देखें",
+    "आज ",
+    "अगली बार",
+    "खुद से पूछें",
+    "अपने आप से पूछें",
+    "ध्यान दें",
+)
+
+
+def split_discussion_turns(
+    transcript: str,
+    *,
+    mode: str = "banter",
+    max_monologue_words: int = 55,
+) -> list[tuple[str, str]] | None:
+    """Split a label-free discussion chunk into alternating `(role, text)` turns.
+
+    Roles are ``"question"`` (co-host question), ``"cohost"`` (co-host modern
+    bridge/counterpoint), and ``"answer"`` (Kavya reflection & takeaway).
+    Preserves every word verbatim (zero invented text, zero spoken labels).
+
+    - ``mode="qa"``: strict 2-turn ``(question, answer)`` split at first ``?``.
+    - ``mode="banter"``: splits multi-question chunks on every ``?`` sentence,
+      and breaks long 60-80s monologues (> ``max_monologue_words`` words, >=3
+      sentences after the opening ``?``) into a 4-turn back-and-forth exchange
+      where Kavya always lands the closing takeaway.
+    """
+    qa = split_discussion_qa(transcript)
+    if qa is None:
+        return None
+    q_text, a_text = qa
+    eff_mode = (mode or "banter").strip().lower()
+    if eff_mode == "qa":
+        return [("question", q_text), ("answer", a_text)]
+
+    sents = [s.strip() for s in re.split(r"(?<=[.!?।])\s+", a_text) if s.strip()]
+    if len(sents) < 2:
+        return [("question", q_text), ("answer", a_text)]
+
+    # Path A: explicit follow-up questions inside the body -> alternate Q/A turns.
+    has_followup_q = any(s.endswith("?") for s in sents[:-1])
+    if has_followup_q:
+        turns: list[tuple[str, str]] = [("question", q_text)]
+        buf: list[str] = []
+        for s in sents:
+            if s.endswith("?") and buf:
+                turns.append(("answer", " ".join(buf)))
+                buf = []
+                turns.append(("question", s))
+            elif s.endswith("?") and turns[-1][0] == "question":
+                turns[-1] = ("question", f"{turns[-1][1]} {s}")
+            else:
+                buf.append(s)
+        if buf:
+            turns.append(("answer", " ".join(buf)))
+        if len(turns) >= 2:
+            return turns
+
+    # Path B: long single-question monologue -> 4-turn Q -> Kavya -> Co-host bridge -> Kavya takeaway.
+    if len(sents) < 3 or len(a_text.split()) <= max_monologue_words:
+        return [("question", q_text), ("answer", a_text)]
+
+    n = len(sents)
+    takeaway_idx: int | None = None
+    for idx in range(max(2, n - 2), n):
+        low = sents[idx].lower()
+        if any(h in low for h in _TAKEAWAY_HINTS):
+            takeaway_idx = idx
+            break
+
+    if takeaway_idx is not None and takeaway_idx >= 2:
+        bridge_start = max(1, takeaway_idx - (2 if takeaway_idx >= 4 else 1))
+        kavya_1 = " ".join(sents[:bridge_start]).strip()
+        cohost_mid = " ".join(sents[bridge_start:takeaway_idx]).strip()
+        kavya_2 = " ".join(sents[takeaway_idx:]).strip()
+    else:
+        cut1 = max(1, int(round(n * 0.42)))
+        cut2 = max(cut1 + 1, min(n - 1, int(round(n * 0.72))))
+        kavya_1 = " ".join(sents[:cut1]).strip()
+        cohost_mid = " ".join(sents[cut1:cut2]).strip()
+        kavya_2 = " ".join(sents[cut2:]).strip()
+
+    if kavya_1 and cohost_mid and kavya_2:
+        return [
+            ("question", q_text),
+            ("answer", kavya_1),
+            ("cohost", cohost_mid),
+            ("answer", kavya_2),
+        ]
+    return [("question", q_text), ("answer", a_text)]
 
 
 def detect_narration_count(chapter_dir: Path, chapter: str,
@@ -1093,6 +1202,10 @@ def apply_batch_results(
             slot["model"] = meta.get("model") or entry.get("model")
             if meta.get("voices"):
                 slot["voices"] = dict(meta["voices"])
+            if meta.get("turn_count"):
+                slot["turn_count"] = int(meta["turn_count"])
+            if meta.get("discussion_mode"):
+                slot["discussion_mode"] = str(meta["discussion_mode"])
         chunk_entry[lang] = slot
 
         if row.get("error"):
@@ -1331,8 +1444,12 @@ def generate(argv: list[str] | None = None) -> int:
         "GEMINI_TTS_DISCUSSION_MODEL", DEFAULT_DISCUSSION_MODEL)
     env_disc_voice = os.getenv(
         "GEMINI_TTS_DISCUSSION_VOICE", DEFAULT_DISCUSSION_VOICE)
+    env_disc_mode = os.getenv(
+        "GEMINI_TTS_DISCUSSION_MODE", DEFAULT_DISCUSSION_MODE)
     env_q_style = os.getenv(
         "GEMINI_TTS_QUESTION_STYLE", DEFAULT_QUESTION_STYLE)
+    env_cohost_style = os.getenv(
+        "GEMINI_TTS_COHOST_STYLE", DEFAULT_COHOST_STYLE)
     env_a_style = os.getenv(
         "GEMINI_TTS_ANSWER_STYLE", DEFAULT_ANSWER_STYLE)
     env_delay = float(os.getenv("GEMINI_TTS_DELAY_S", str(DEFAULT_DELAY_S)))
@@ -1353,15 +1470,25 @@ def generate(argv: list[str] | None = None) -> int:
     ap.add_argument("--style", default=env_style,
                     help="base speech_metadata style annotation")
     ap.add_argument("--discussion-voice", default=env_disc_voice,
-                    help="optional 2nd prebuilt voice for opening questions "
+                    help="optional 2nd prebuilt voice for co-host banter "
                          "in discussion Q&A chunks (enables multi-speaker "
                          "dialogue; empty = single-speaker across chapter)")
+    ap.add_argument("--two-host", action="store_true",
+                    help=f"enable two-host discussion banter using {DEFAULT_COHOST_VOICE} "
+                         f"as co-host voice (ignored if --discussion-voice is set)")
+    ap.add_argument("--discussion-mode", choices=("banter", "qa"),
+                    default=env_disc_mode if env_disc_mode in ("banter", "qa") else "banter",
+                    help="two-host discussion turn pacing: 'banter' (default, breaks "
+                         "long 65-80s reflections into 4-turn exchanges) or 'qa' (2-turn Q&A only)")
     ap.add_argument("--discussion-model", default=env_disc_model,
                     help="TTS model for multi-speaker discussion chunks "
                          f"(default {DEFAULT_DISCUSSION_MODEL})")
     ap.add_argument("--question-style", default=env_q_style,
                     help="speech_metadata style for Questioner turn in "
                          "multi-speaker discussion chunks")
+    ap.add_argument("--cohost-style", default=env_cohost_style,
+                    help="speech_metadata style for mid-passage co-host banter turns "
+                         "in multi-speaker discussion chunks")
     ap.add_argument("--answer-style", default=env_a_style,
                     help="speech_metadata style for Kavya answer turn in "
                          "multi-speaker discussion chunks")
@@ -1517,6 +1644,9 @@ def generate(argv: list[str] | None = None) -> int:
         chunks_map[i] = base_entry
 
     disc_voice = (args.discussion_voice or "").strip()
+    if not disc_voice and args.two_host:
+        disc_voice = os.getenv("GEMINI_TTS_COHOST_VOICE", DEFAULT_COHOST_VOICE).strip() or "Puck"
+    disc_mode = (args.discussion_mode or "banter").strip().lower()
 
     def build_manifest(
         *,
@@ -1559,6 +1689,7 @@ def generate(argv: list[str] | None = None) -> int:
         if m_dv:
             out_manifest["discussion_voice"] = m_dv
             out_manifest["discussion_model"] = m_dm
+            out_manifest["discussion_mode"] = disc_mode
         return out_manifest
 
     def _run_verify_audio() -> bool:
@@ -1689,14 +1820,30 @@ def generate(argv: list[str] | None = None) -> int:
         emotion = extract_emotion_tag(raw)
         transcript = clean_transcript(raw)
         is_disc = (narr_count is not None and (i - 1) >= narr_count)
-        qa_pair = split_discussion_qa(transcript) if (disc_voice and is_disc) else None
-        if qa_pair is not None:
-            q_text, a_text = qa_pair
+        role_turns = (
+            split_discussion_turns(transcript, mode=disc_mode)
+            if (disc_voice and is_disc)
+            else None
+        )
+        if role_turns is not None:
             q_style = args.question_style.strip()
+            ch_style = args.cohost_style.strip()
             a_style = resolve_style(args.answer_style, emotion, use_emotions)
             eff_model = args.discussion_model or args.model
+            mapped_turns: list[tuple[str, str, str]] = []
+            for role, text_part in role_turns:
+                if role == "question":
+                    mapped_turns.append(("Questioner", q_style, text_part))
+                elif role == "cohost":
+                    mapped_turns.append(("Questioner", ch_style, text_part))
+                else:
+                    mapped_turns.append(("Kavya", a_style, text_part))
             voice_key = f"{disc_voice}+{args.voice}"
-            style_key = f"{q_style}|{a_style}"
+            style_key = (
+                f"{q_style}|{a_style}"
+                if len(mapped_turns) <= 2
+                else f"{disc_mode}:{len(mapped_turns)}t|{q_style}|{ch_style}|{a_style}"
+            )
             digest = slot_hash(eff_model, voice_key, style_key, transcript)
             return {
                 "transcript": transcript,
@@ -1704,11 +1851,10 @@ def generate(argv: list[str] | None = None) -> int:
                 "style": style_key,
                 "digest": digest,
                 "mode": "multi-speaker",
+                "discussion_mode": disc_mode,
+                "turn_count": len(mapped_turns),
                 "model": eff_model,
-                "turns": [
-                    ("Questioner", q_style, q_text),
-                    ("Kavya", a_style, a_text),
-                ],
+                "turns": mapped_turns,
                 "speakers": [
                     ("Questioner", disc_voice),
                     ("Kavya", args.voice),
@@ -1834,6 +1980,10 @@ def generate(argv: list[str] | None = None) -> int:
                         slot["mode"] = "multi-speaker"
                         slot["model"] = plan["model"]
                         slot["voices"] = {spk: v for spk, v in plan["speakers"]}
+                        if plan.get("turn_count"):
+                            slot["turn_count"] = int(plan["turn_count"])
+                        if plan.get("discussion_mode"):
+                            slot["discussion_mode"] = str(plan["discussion_mode"])
                     if isinstance(old_slot, dict) and old_slot.get("warnings"):
                         slot["warnings"] = list(old_slot["warnings"])
                     entry[lang] = slot
@@ -1856,6 +2006,8 @@ def generate(argv: list[str] | None = None) -> int:
                     "style": eff_style,
                     "digest": digest,
                     "mode": mode,
+                    "discussion_mode": plan.get("discussion_mode"),
+                    "turn_count": plan.get("turn_count"),
                     "model": plan["model"],
                     "voices": ({spk: v for spk, v in plan["speakers"]}
                                if mode == "multi-speaker" else None),
@@ -2011,6 +2163,10 @@ def generate(argv: list[str] | None = None) -> int:
                     slot["mode"] = "multi-speaker"
                     slot["model"] = plan["model"]
                     slot["voices"] = {spk: v for spk, v in plan["speakers"]}
+                    if plan.get("turn_count"):
+                        slot["turn_count"] = int(plan["turn_count"])
+                    if plan.get("discussion_mode"):
+                        slot["discussion_mode"] = str(plan["discussion_mode"])
                 entry[lang] = slot
                 if not transcript:
                     slot.update(status="skipped-empty", duration_s=0.0)

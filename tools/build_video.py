@@ -68,6 +68,16 @@ HEADROOM_CROP_Y = 0.22
 MUSIC_REF_LUFS = -23.5
 # Equal-power overlap when seamlessly looping short beds (e.g. ~30s Lyria clips).
 MUSIC_LOOP_FADE_S = 3.0
+# Default reflection mood + crossfade window when transitioning from Narration -> Discussion.
+MUSIC_REFLECTION_MOOD = "reflection_calm"
+MUSIC_MOOD_XFADE_S = 4.0
+# Sidechain ducking defaults: ~5.0 dB gain reduction while Kavya speaks (-15 LUFS),
+# holding steady over micro-gaps and swelling gently during 0.6s+ pauses.
+DUCK_THRESHOLD = 0.03
+DUCK_RATIO = 2.0
+DUCK_ATTACK_MS = 80.0
+DUCK_RELEASE_MS = 650.0
+DUCK_KNEE = 2.8
 # Only split a hold when it clears MAX_SHOT_S * SPLIT_HYSTERESIS (~10s), so an
 # 8.5s establishing beat does not fracture into two short 4s cuts.
 MAX_SHOT_S = 8.0
@@ -423,7 +433,10 @@ def _music_bed_params(music_path: Path, vdur: float, music_db: float,
 def music_bed_chain(music_idx: int, vdur: float, db: float,
                     label: str, *, clip_dur: float = 0.0,
                     loop_fade_s: float = MUSIC_LOOP_FADE_S,
-                    gain_offset_db: float = 0.0) -> str:
+                    gain_offset_db: float = 0.0,
+                    fade_in_s: float | None = None,
+                    fade_out_s: float | None = None,
+                    input_spec: str | None = None) -> str:
     """Loop-ready 48 kHz stereo bed: trimmed to picture, quiet, faded at ends.
 
     When ``clip_dur`` is provided and shorter than ``vdur`` (e.g. ~30s Lyria
@@ -432,9 +445,15 @@ def music_bed_chain(music_idx: int, vdur: float, db: float,
     """
     eff_db = db + gain_offset_db
     vol = 10.0 ** (eff_db / 20.0)
-    fade_in = min(2.0, vdur / 2.0)
-    fade_d = min(4.0, vdur / 2.0)
+    fade_in = min(2.0, vdur / 2.0) if fade_in_s is None else max(0.0, min(float(fade_in_s), vdur / 2.0))
+    fade_d = min(4.0, vdur / 2.0) if fade_out_s is None else max(0.0, min(float(fade_out_s), vdur / 2.0))
     fade_st = max(0.0, vdur - fade_d)
+    fades_part = ""
+    if fade_in > 0.0:
+        fades_part += f",afade=t=in:st=0:d={fade_in:.3f}"
+    if fade_d > 0.0:
+        fades_part += f",afade=t=out:st={fade_st:.3f}:d={fade_d:.3f}"
+    src_spec = input_spec if input_spec is not None else f"[{music_idx}:a]"
     use_seamless = (
         clip_dur > 0.0
         and vdur > clip_dur
@@ -448,7 +467,7 @@ def music_bed_chain(music_idx: int, vdur: float, db: float,
         tile_samples = int(round((usable - xf) * 48000))
         p = label
         return (
-            f"[{music_idx}:a]aresample=48000,"
+            f"{src_spec}aresample=48000,"
             f"aformat=sample_rates=48000:channel_layouts=stereo,"
             f"asplit=3[{p}_h][{p}_b][{p}_t];"
             f"[{p}_h]atrim=start=0:end={xf:.3f},asetpts=PTS-STARTPTS,"
@@ -462,23 +481,105 @@ def music_bed_chain(music_idx: int, vdur: float, db: float,
             f"[{p}_bf][{p}_s]concat=n=2:v=0:a=1,"
             f"aloop=loop=-1:size={tile_samples},"
             f"atrim=0:{vdur:.3f},asetpts=PTS-STARTPTS,"
-            f"volume={vol:.4f},"
-            f"afade=t=in:st=0:d={fade_in:.3f},"
-            f"afade=t=out:st={fade_st:.3f}:d={fade_d:.3f}"
+            f"volume={vol:.4f}{fades_part}"
             f"[{label}]"
         )
     return (
-        f"[{music_idx}:a]atrim=0:{vdur:.3f},"
+        f"{src_spec}atrim=0:{vdur:.3f},"
         f"aresample=48000,aformat=sample_rates=48000:channel_layouts=stereo,"
-        f"volume={vol:.4f},"
-        f"afade=t=in:st=0:d={fade_in:.3f},"
-        f"afade=t=out:st={fade_st:.3f}:d={fade_d:.3f}"
+        f"volume={vol:.4f}{fades_part}"
         f"[{label}]"
     )
 
 
-def mix_chain(narr_label: str, bed_label: str, out_label: str) -> str:
-    """Narration at full level with quiet bed underneath and peak limiter."""
+def find_discussion_start_s(segments: list[dict]) -> float | None:
+    """Return the exact start second where Discussion begins after Narration, or None."""
+    if not segments:
+        return None
+    saw_narration = False
+    total_end = max(float(s.get("end_s") or 0.0) for s in segments)
+    for s in segments:
+        kind = str(s.get("kind") or "narration").strip().lower()
+        if kind == "narration":
+            saw_narration = True
+        elif kind == "discussion" and saw_narration:
+            st = round(float(s.get("start_s") or 0.0), 3)
+            if st >= 2.0 and (total_end - st) >= 2.0:
+                return st
+            return None
+    return None
+
+
+def dual_mood_music_chain(
+    narr_idx: int,
+    refl_idx: int,
+    vdur: float,
+    split_s: float,
+    db: float,
+    label: str,
+    *,
+    narr_params: dict,
+    refl_params: dict,
+    xfade_s: float = MUSIC_MOOD_XFADE_S,
+    narr_input_spec: str | None = None,
+    refl_input_spec: str | None = None,
+) -> tuple[str, float]:
+    """Crossfade a chapter's narrative mood bed into reflection_calm when Discussion starts."""
+    xf = round(max(0.5, min(float(xfade_s), split_s * 0.45, (vdur - split_s) * 0.45)), 3)
+    half_xf = xf / 2.0
+    d1 = round(split_s + half_xf, 3)
+    d2 = round((vdur - split_s) + half_xf, 3)
+    l_narr = f"{label}_narr"
+    l_refl = f"{label}_refl"
+    c1 = music_bed_chain(
+        narr_idx, d1, db, l_narr,
+        clip_dur=narr_params["clip_dur"],
+        loop_fade_s=narr_params["loop_fade_s"],
+        gain_offset_db=narr_params["gain_offset_db"],
+        fade_in_s=None,
+        fade_out_s=0.0,
+        input_spec=narr_input_spec,
+    )
+    c2 = music_bed_chain(
+        refl_idx, d2, db, l_refl,
+        clip_dur=refl_params["clip_dur"],
+        loop_fade_s=refl_params["loop_fade_s"],
+        gain_offset_db=refl_params["gain_offset_db"],
+        fade_in_s=0.0,
+        fade_out_s=None,
+        input_spec=refl_input_spec,
+    )
+    join = (
+        f"[{l_narr}][{l_refl}]acrossfade=d={xf:.3f}:c1=qsin:c2=qsin,"
+        f"atrim=0:{vdur:.3f},asetpts=PTS-STARTPTS[{label}]"
+    )
+    return ";".join([c1, c2, join]), xf
+
+
+def mix_chain(
+    narr_label: str,
+    bed_label: str,
+    out_label: str,
+    *,
+    duck: bool = True,
+    duck_threshold: float = DUCK_THRESHOLD,
+    duck_ratio: float = DUCK_RATIO,
+    duck_attack_ms: float = DUCK_ATTACK_MS,
+    duck_release_ms: float = DUCK_RELEASE_MS,
+    duck_knee: float = DUCK_KNEE,
+) -> str:
+    """Narration at full level with sidechain-ducked bed underneath and peak limiter."""
+    if duck:
+        return (
+            f"[{narr_label}]asplit=2[{narr_label}_mix][{narr_label}_sc];"
+            f"[{bed_label}][{narr_label}_sc]sidechaincompress="
+            f"threshold={duck_threshold:.4f}:ratio={duck_ratio:.2f}:"
+            f"attack={duck_attack_ms:.1f}:release={duck_release_ms:.1f}:"
+            f"knee={duck_knee:.2f}:detection=rms:makeup=1:level_sc=1[{bed_label}_duck];"
+            f"[{narr_label}_mix][{bed_label}_duck]amix=inputs=2:duration=first:"
+            f"dropout_transition=0:normalize=0,"
+            f"alimiter=limit=0.95:attack=5:release=50[{out_label}]"
+        )
     return (
         f"[{narr_label}][{bed_label}]amix=inputs=2:duration=first:"
         f"dropout_transition=0:normalize=0,"
@@ -518,10 +619,10 @@ def build_filter(seg_durs: list[float], motion: str, transition: str,
 
 def shot_motion(shot: dict, motion: str) -> str:
     """Per-shot move: video-backed slides loop directly, discussion shots hold
-    still under kenburns, narration scenes use the requested --motion."""
+    still under kenburns (except narration flashbacks), narration scenes use --motion."""
     if shot.get("video"):
         return "video"
-    if motion == "kenburns" and shot.get("kind") == "discussion":
+    if motion == "kenburns" and shot.get("kind") == "discussion" and not shot.get("is_flashback"):
         return "static"
     return motion
 
@@ -530,18 +631,18 @@ def shot_motion(shot: dict, motion: str) -> str:
 
 def cinematic_exprs(shot_num: int, total_shots: int, i: int,
                     frames: int, kind: str = "narration",
-                    shot_type: str = "") -> tuple[str, str, str]:
+                    shot_type: str = "",
+                    camera_move: str = "") -> tuple[str, str, str]:
     """Headroom-safe cosine-eased multi-camera framing across sub-shots.
 
     Keeps zoom modest (<= 1.18) and vertical anchors upper-biased (0.14-0.18)
     so character heads never clip off the top edge, while each sub-shot frames
     a distinct eased move:
       Establishing: Wide calm push-in (1.00 -> 1.08), centered.
-      Shot 1: Wide establishing push-in (1.00 -> 1.10).
-      Shot 2: Left-weighted gentle focus (1.14 -> 1.18), upper-anchored.
-      Shot 3: Right-weighted gentle focus (1.18 -> 1.14), upper-anchored.
-      Shot 4: Center pull-out reveal (1.16 -> 1.00).
-      Shot 5+: Smooth panoramic sweep across the middle ground (1.12).
+      Explicit camera_move (from variation_plan): honors push_in / pull_out /
+        pan_left / pan_right / hold with headroom-safe bounds.
+      Default cycle: Wide establishing push-in, left/right medium focus,
+        pull-out reveal, and panoramic sweep.
     Discussion slides stay centered-ish (0.38..0.62) so solo hosts never slide
     off the frame edge.
     """
@@ -553,6 +654,33 @@ def cinematic_exprs(shot_num: int, total_shots: int, i: int,
         return (f"1.00+0.08*{p}",
                 cx,
                 f"(ih-ih/zoom)*(0.24+0.06*{p})")
+
+    mv = (camera_move or "").strip().lower()
+    if mv in ("push_in", "pull_out", "pan_left", "pan_right", "hold"):
+        is_disc = kind == "discussion"
+        if mv == "push_in":
+            delta = 0.08 if is_disc else 0.10
+            return (f"1.00+{delta:.2f}*{p}",
+                    cx,
+                    f"(ih-ih/zoom)*(0.17+0.05*{p})")
+        if mv == "pull_out":
+            z0 = 1.12 if is_disc else 1.15
+            dz = z0 - 1.0
+            return (f"max({z0:.2f}-{dz:.2f}*{p},1.00)",
+                    cx,
+                    f"(ih-ih/zoom)*(0.18+0.04*{p})")
+        if mv == "pan_right":
+            if is_disc:
+                return ("1.10", f"(iw-iw/zoom)*(0.38+0.24*{p})", "(ih-ih/zoom)*0.18")
+            return ("1.12", f"(iw-iw/zoom)*(0.22+0.56*{p})", "(ih-ih/zoom)*0.16")
+        if mv == "pan_left":
+            if is_disc:
+                return ("1.10", f"(iw-iw/zoom)*(0.62-0.24*{p})", "(ih-ih/zoom)*0.18")
+            return ("1.12", f"(iw-iw/zoom)*(0.78-0.56*{p})", "(ih-ih/zoom)*0.16")
+        # hold: subtle breathing drift so frame feels alive without jarring motion
+        return (f"1.00+0.04*{p}",
+                cx,
+                f"(ih-ih/zoom)*(0.18+0.02*{p})")
 
     if kind == "discussion":
         slot = (shot_num - 1) % 4
@@ -611,13 +739,15 @@ def cinematic_segment_chain(i: int, shot: dict, width: int,
     nf = n_frames if n_frames is not None else frames_for(shot["duration_s"], fps)
     if shot.get("video"):
         return video_segment_chain(width, height, fps, nf, grain=0)
+    eff_kind = "narration" if shot.get("is_flashback") else shot.get("kind", "narration")
     z, x, y = cinematic_exprs(
         shot.get("shot", 1),
         shot.get("shots", 1),
         i,
         nf,
-        shot.get("kind", "narration"),
+        eff_kind,
         shot.get("type") or "",
+        shot.get("camera_move") or "",
     )
     # No duplicate `,fps={fps}` after zoompan (avoids 1-frame drop per shot).
     return (
@@ -807,7 +937,8 @@ def _is_wide_image(path: Path) -> bool:
 
 def inject_location_broll(chunks: list[dict], chapter_dir: Path,
                           chapter: str,
-                          tracks: list[dict] | None = None) -> list[dict]:
+                          tracks: list[dict] | None = None,
+                          skip_chunks: set[int] | None = None) -> list[dict]:
     """Interleave unused wide location sheets (`sheet_*_final.jpg`) from
     `comic_render_plan_<chapter>.json` as short (~4.5s) establishing shots on
     single-slide narration segments when entering a new location.
@@ -853,6 +984,7 @@ def inject_location_broll(chunks: list[dict], chapter_dir: Path,
         {t["script_index"]: float(t["duration_s"]) for t in tracks}
         if tracks is not None else {}
     )
+    skip_set = set(skip_chunks or ())
     enriched: list[dict] = []
     last_sheet: str | None = None
     for c in chunks:
@@ -862,7 +994,8 @@ def inject_location_broll(chunks: list[dict], chapter_dir: Path,
         panels = [dict(p) for p in (c_copy.get("panels") or []) if isinstance(p, dict)]
         chunk_dur = dur_by_script.get(c_copy.get("script_index"))
         long_enough = chunk_dur is None or chunk_dur >= 18.0
-        if (c_copy.get("kind") == "narration"
+        if (c_copy.get("chunk") not in skip_set
+                and c_copy.get("kind") == "narration"
                 and long_enough
                 and len(slides) == 1
                 and len(images) == 1
@@ -1248,12 +1381,73 @@ def prepare_shot_inputs(chapter_dir: Path, shots: list[dict],
     return inputs, ""
 
 
+def load_variation_plan(chapter_dir: Path, chapter: str) -> dict | None:
+    """Load optional `variation_plan_<chapter>.json` with timed per-chunk cues."""
+    path = chapter_dir / f"variation_plan_{chapter}.json"
+    if not path.is_file():
+        return None
+    try:
+        body = json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return None
+    if not isinstance(body, dict) or not isinstance(body.get("chunks"), list):
+        return None
+    return body
+
+
+def _planned_chunk_map(variation_plan: dict | None) -> dict[int, dict]:
+    if not isinstance(variation_plan, dict):
+        return {}
+    out: dict[int, dict] = {}
+    for pc in variation_plan.get("chunks") or []:
+        if isinstance(pc, dict) and pc.get("chunk") is not None and pc.get("cues"):
+            try:
+                out[int(pc["chunk"])] = pc
+            except (TypeError, ValueError):
+                pass
+    return out
+
+
+def _resolve_planned_cue_image(
+    chapter_dir: Path,
+    slide: int,
+    slot: int,
+    *,
+    skip_flagged: bool = True,
+    prev_image: str = "",
+) -> tuple[str | None, str | None, str]:
+    """Resolve `(actual_image_rel, planned_image_rel_if_substituted, fallback_reason)`."""
+    hero_rel = f"studio_images/slide_{slide:02d}_final.jpg"
+    hero_ok = (chapter_dir / hero_rel).is_file()
+    if slot <= 0:
+        return (hero_rel if hero_ok else None), None, ""
+
+    wanted_rel = f"studio_images/slide_{slide:02d}_var_{slot:02d}.jpg"
+    wanted_name = Path(wanted_rel).name
+    flagged = _flagged_variations(chapter_dir, slide) if skip_flagged else set()
+    if (chapter_dir / wanted_rel).is_file() and wanted_name not in flagged:
+        return wanted_rel, None, ""
+
+    reason = "flagged" if wanted_name in flagged else "missing"
+    avail = find_slide_variations(chapter_dir, slide, skip_flagged=skip_flagged, interleave=False)
+    for cand in avail:
+        if cand != prev_image:
+            return cand, wanted_rel, reason
+    if avail:
+        return avail[0], wanted_rel, reason
+    if hero_ok:
+        return hero_rel, wanted_rel, reason
+    return None, wanted_rel, reason
+
+
 def plan_segments(chunks: list, tracks: list[dict], chapter_dir: Path,
                   skip_missing: bool = False,
                   use_video_clips: bool = True,
                   use_variations: bool = True,
                   min_variation_s: float = MIN_VARIATION_SHOT_S,
-                  skip_flagged_variations: bool = True
+                  skip_flagged_variations: bool = True,
+                  lang: str = "",
+                  variation_plan: dict | None = None
                   ) -> tuple[list[dict] | None, list[str]]:
     """Expand mapping chunks into per-image screen segments. Returns (segs, errs).
 
@@ -1264,12 +1458,36 @@ def plan_segments(chunks: list, tracks: list[dict], chapter_dir: Path,
     When ``use_video_clips`` is True and a matching ``studio_videos/slide_XX.mp4``
     exists, ``video`` is attached so the builder loops the video instead of
     generating synthetic motion on the still.
-    Otherwise, when ``use_variations`` is True and sliced multi-angle stills
-    (``studio_images/slide_XX_var_01.jpg``..``var_08.jpg``) exist, the slide's
-    hold duration is split smoothly across the hero plus variations (capped so
-    each angle holds at least ``min_variation_s`` seconds).
+    Otherwise, when ``use_variations`` is True:
+      1. If ``variation_plan`` provides timed cues for the chunk, FFmpeg follows
+         those exact audio-synced image + start/end cues (reconciled to the
+         exact probed WAV duration with graceful fallback if a planned variation
+         is missing or flagged).
+      2. Else if sliced multi-angle stills (`slide_XX_var_01..08.jpg`) exist,
+         the slide's hold duration splits evenly across hero + variations.
     """
     by_script = {t["script_index"]: t for t in tracks}
+    planned_by_chunk = _planned_chunk_map(variation_plan) if use_variations else {}
+    # Chapter-wide slide metadata lookup so discussion flashback cues resolve narration titles/prompts.
+    chapter_panels_by_slide: dict[int, dict] = {}
+    if isinstance(variation_plan, dict):
+        for skey, srec in (variation_plan.get("slides") or {}).items():
+            if isinstance(srec, dict):
+                try:
+                    chapter_panels_by_slide[int(skey)] = {
+                        "slide": int(skey),
+                        "title": srec.get("title"),
+                        "type": srec.get("type"),
+                        "muse_prompt": None,
+                    }
+                except (TypeError, ValueError):
+                    pass
+    for ch in chunks:
+        for p in (ch.get("panels") or []):
+            if isinstance(p, dict) and isinstance(p.get("slide"), int):
+                sn_p = int(p["slide"])
+                if sn_p not in chapter_panels_by_slide or not chapter_panels_by_slide[sn_p].get("muse_prompt"):
+                    chapter_panels_by_slide[sn_p] = p
     segments: list[dict] = []
     errs: list[str] = []
     cursor = 0.0
@@ -1295,10 +1513,117 @@ def plan_segments(chunks: list, tracks: list[dict], chapter_dir: Path,
         panel_list = [p for p in (chunk.get("panels") or [])
                       if isinstance(p, dict)]
         by_image = {p.get("image"): p for p in panel_list}
+        by_slide = {
+            int(p["slide"]): p for p in panel_list
+            if isinstance(p.get("slide"), int)
+        }
         panels = [by_image.get(n) or
                   (panel_list[i] if i < len(panel_list)
                    and panel_list[i].get("image") == n else None)
                   for i, n in enumerate(names)]
+
+        # Audio-contextual timed cues from variation_plan_<chapter>.json
+        c_num = chunk.get("chunk")
+        plan_chunk = planned_by_chunk.get(int(c_num)) if c_num is not None else None
+        has_loop_clip = False
+        if plan_chunk and use_video_clips:
+            for name, p in zip(names, panels):
+                p_slide = (p or {}).get("slide")
+                if not isinstance(p_slide, int):
+                    m = re.search(r"slide_(\d+)_final\.jpg$", name or "")
+                    p_slide = int(m.group(1)) if m else None
+                if (p or {}).get("type") != "establishing" and find_slide_video(chapter_dir, name, p_slide):
+                    has_loop_clip = True
+                    break
+
+        if plan_chunk and not has_loop_clip:
+            raw_cues = [c for c in (plan_chunk.get("cues") or []) if isinstance(c, dict)]
+            resolved_cues: list[tuple[dict, str, str | None, str, float]] = []
+            prev_img = segments[-1]["image"] if segments else ""
+            for cue in raw_cues:
+                try:
+                    c_slide = int(cue.get("slide"))
+                    c_slot = int(cue.get("slot", 0))
+                except (TypeError, ValueError):
+                    continue
+                img_rel, planned_orig, fb_reason = _resolve_planned_cue_image(
+                    chapter_dir,
+                    c_slide,
+                    c_slot,
+                    skip_flagged=skip_flagged_variations,
+                    prev_image=prev_img,
+                )
+                if not img_rel:
+                    continue
+                raw_w = 0.0
+                lt = cue.get(lang) if lang in ("en", "hi") else None
+                if isinstance(lt, dict) and isinstance(lt.get("duration_s"), (int, float)) and lt["duration_s"] > 0:
+                    raw_w = float(lt["duration_s"])
+                elif isinstance(cue.get("share"), (int, float)) and cue["share"] > 0:
+                    raw_w = float(cue["share"]) * float(track["duration_s"])
+                elif isinstance(cue.get("en"), dict) and isinstance(cue["en"].get("duration_s"), (int, float)) and cue["en"]["duration_s"] > 0:
+                    raw_w = float(cue["en"]["duration_s"])
+                else:
+                    raw_w = 1.0
+                resolved_cues.append((cue, img_rel, planned_orig, fb_reason, raw_w))
+                prev_img = img_rel
+
+            if resolved_cues:
+                tot_w = sum(r[4] for r in resolved_cues) or float(len(resolved_cues))
+                track_dur = float(track["duration_s"])
+                durs_acc: list[float] = []
+                sub_cursor = round(cursor, 3)
+                for idx_c, (cue, img_rel, planned_orig, fb_reason, raw_w) in enumerate(resolved_cues):
+                    if idx_c == len(resolved_cues) - 1:
+                        c_dur = round(track_dur - sum(durs_acc), 3)
+                    else:
+                        c_dur = round(track_dur * raw_w / tot_w, 3)
+                    c_dur = max(0.05, c_dur)
+                    durs_acc.append(c_dur)
+                    c_end = round(sub_cursor + c_dur, 3)
+                    c_slide = int(cue["slide"])
+                    c_slot = int(cue.get("slot", 0))
+                    chunk_assigned = {int(x) for x in (chunk.get("slides") or [])}
+                    is_fb = bool(cue.get("is_flashback")) or (
+                        str(chunk.get("kind") or "").lower() == "discussion"
+                        and bool(chunk_assigned)
+                        and c_slide not in chunk_assigned
+                    )
+                    p_meta = by_slide.get(c_slide) or chapter_panels_by_slide.get(c_slide) or {}
+                    seg_row = {
+                        "image": img_rel,
+                        "slide": c_slide,
+                        "chunk": c_num,
+                        "kind": chunk.get("kind"),
+                        "script_index": s,
+                        "audio_file": track["file"],
+                        "duration_s": c_dur,
+                        "start_s": round(sub_cursor, 3),
+                        "end_s": c_end,
+                        "title": p_meta.get("title"),
+                        "muse_prompt": p_meta.get("muse_prompt"),
+                        "variation": c_slot,
+                        "variations_total": len(resolved_cues),
+                        "cue_source": "variation_plan",
+                    }
+                    if is_fb:
+                        seg_row["is_flashback"] = True
+                    if p_meta.get("type"):
+                        seg_row["type"] = p_meta.get("type")
+                    if cue.get("beat_text_en"):
+                        seg_row["beat_text_en"] = cue["beat_text_en"]
+                    if cue.get("reason"):
+                        seg_row["reason"] = cue["reason"]
+                    if cue.get("camera_move"):
+                        seg_row["camera_move"] = cue["camera_move"]
+                    if planned_orig:
+                        seg_row["planned_image"] = planned_orig
+                        seg_row["fallback_reason"] = fb_reason
+                    segments.append(seg_row)
+                    sub_cursor = c_end
+                cursor = round(cursor + track_dur, 3)
+                continue
+
         weights = []
         for p in panels:
             w = (p or {}).get("share")
@@ -1384,12 +1709,26 @@ def _append_visual_input(cmd: list[str], item: Path | tuple[Path, bool, float]) 
     cmd += ["-i", str(item)]
 
 
+def _needs_music_stream_loop(params: dict | None, need_dur: float) -> bool:
+    """Return True when ffmpeg input should carry `-stream_loop -1`."""
+    if not params:
+        return True
+    if params.get("seamless"):
+        return False
+    clip_dur = float(params.get("clip_dur") or 0.0)
+    if clip_dur > 0.0 and clip_dur >= need_dur:
+        return False
+    return True
+
+
 def build_ffmpeg_cmd(image_paths: list[Path | tuple[Path, bool, float]],
                      audio_paths: list[Path],
                      filter_graph: str, out_path: Path, fps: int,
                      music_path: Path | None = None,
                      audio_label: str = "aout",
-                     music_loop_input: bool = True) -> list[str]:
+                     music_loop_input: bool = True,
+                     reflection_music_path: Path | None = None,
+                     reflection_music_loop_input: bool = True) -> list[str]:
     cmd = ["ffmpeg", "-y"]
     for item in image_paths:
         _append_visual_input(cmd, item)
@@ -1400,6 +1739,11 @@ def build_ffmpeg_cmd(image_paths: list[Path | tuple[Path, bool, float]],
             cmd += ["-vn", "-stream_loop", "-1", "-i", str(music_path)]
         else:
             cmd += ["-vn", "-i", str(music_path)]
+        if reflection_music_path is not None:
+            if reflection_music_loop_input:
+                cmd += ["-vn", "-stream_loop", "-1", "-i", str(reflection_music_path)]
+            else:
+                cmd += ["-vn", "-i", str(reflection_music_path)]
     return cmd + [
         "-filter_complex", filter_graph,
         "-map", "[vout]", "-map", f"[{audio_label}]",
@@ -1411,6 +1755,83 @@ def build_ffmpeg_cmd(image_paths: list[Path | tuple[Path, bool, float]],
         "-movflags", "+faststart",
         str(out_path),
     ]
+
+
+def resolve_reflection_music(
+    primary_music_path: Path | None,
+    primary_mood: str,
+    *,
+    music_mood_arg: str = "",
+    reflection_music: str = "",
+    reflection_mood: str = "",
+    reflection_crossfade: bool = True,
+    beds_dir: Path | None = None,
+) -> tuple[Path | None, str, str]:
+    """Locate the reflection bed for Narration -> Discussion crossfade.
+
+    Explicit `--reflection-music` or `--reflection-mood` always applies when
+    enabled. Otherwise, when `--music-mood` is active and the primary mood is
+    not already `reflection_calm`, auto-picks `reflection_calm` from `beds_dir`.
+    """
+    if primary_music_path is None or not reflection_crossfade:
+        return None, "", ""
+    if reflection_music:
+        p = Path(reflection_music)
+        if not p.is_absolute():
+            from muse_client import PROJECT_ROOT  # noqa: E402
+            p = PROJECT_ROOT / p
+        if not p.is_file():
+            return None, "", f"reflection music file not found: {reflection_music}"
+        if p.resolve() == primary_music_path.resolve():
+            return None, "", ""
+        return p, "", ""
+    if reflection_mood:
+        import generate_music_lyria as gml  # noqa: E402
+        rp, rm, rerr = gml.resolve_mood_track(reflection_mood, beds_dir=beds_dir)
+        if rerr:
+            return None, rm, rerr
+        if rp is not None and rp.resolve() == primary_music_path.resolve():
+            return None, "", ""
+        return rp, rm, ""
+    if music_mood_arg and (primary_mood or "").split(" ", 1)[0].strip().lower() != MUSIC_REFLECTION_MOOD:
+        import generate_music_lyria as gml  # noqa: E402
+        rp = gml.find_existing_mood_file(MUSIC_REFLECTION_MOOD, beds_dir)
+        if rp is not None and rp.resolve() != primary_music_path.resolve():
+            return rp, MUSIC_REFLECTION_MOOD, ""
+    return None, "", ""
+
+
+def _post_build_artifacts(
+    myth_root: Path,
+    chapter_dir: Path,
+    chapter: str,
+    langs: tuple[str, ...],
+    *,
+    export_subtitles: bool = True,
+    refresh_metadata: bool = True,
+) -> None:
+    """Emit pause-snapped `.srt` captions and refresh YouTube chapter copy ($0)."""
+    if not (chapter_dir / f"script_{chapter}.json").is_file():
+        return
+    if export_subtitles:
+        try:
+            import variation_plan_stage as _vps  # noqa: E402
+            srt_res = _vps.export_chapter_subtitles(chapter_dir, chapter, langs=langs)
+            done = [
+                f"{v['file']} ({v['cues']} cues)"
+                for v in srt_res.values()
+                if isinstance(v, dict) and v.get("file")
+            ]
+            if done:
+                print(f"subtitles: wrote {', '.join(done)}", flush=True)
+        except Exception as exc:
+            print(f"! subtitles export skipped: {exc}", file=sys.stderr)
+    if refresh_metadata:
+        try:
+            import metadata_stage as _ms  # noqa: E402
+            _ms.write_metadata(myth_root, chapter)
+        except (SystemExit, Exception) as exc:
+            print(f"! metadata refresh skipped: {exc}", file=sys.stderr)
 
 
 def resolve_music(
@@ -1487,6 +1908,10 @@ def build_one(myth_root: Path, chapter: str, lang: str, motion: str,
               fps: int, dry_run: bool, skip_missing: bool,
               music: str = "", music_db: float = -14.0,
               music_mood: str = "", music_beds_dir: Path | None = None,
+              reflection_music: str = "", reflection_mood: str = "",
+              reflection_crossfade: bool = True,
+              music_xfade_s: float = MUSIC_MOOD_XFADE_S,
+              duck_music: bool = True,
               segments_spec: str = "", grain: int = GRAIN_DEFAULT,
               normalize_audio: bool = True,
               use_video_clips: bool = True,
@@ -1494,7 +1919,10 @@ def build_one(myth_root: Path, chapter: str, lang: str, motion: str,
               clip_loop_fade: float = CLIP_LOOP_FADE_DEFAULT_S,
               use_variations: bool = True,
               min_variation_s: float = MIN_VARIATION_SHOT_S,
-              skip_flagged_variations: bool = True) -> int:
+              skip_flagged_variations: bool = True,
+              use_variation_plan: bool = True,
+              export_subtitles: bool = True,
+              refresh_metadata: bool = True) -> int:
     chapter_dir = assert_inside(myth_root, Path("outputs") / chapter)
     if not chapter_dir.is_dir():
         print(f"! video: no chapter dir {chapter_dir}", file=sys.stderr)
@@ -1509,6 +1937,18 @@ def build_one(myth_root: Path, chapter: str, lang: str, motion: str,
     if music_err:
         print(f"! video [{lang}]: {music_err}", file=sys.stderr)
         return 2
+    refl_music_path, refl_mood, refl_err = resolve_reflection_music(
+        music_path,
+        resolved_mood,
+        music_mood_arg=music_mood,
+        reflection_music=reflection_music,
+        reflection_mood=reflection_mood,
+        reflection_crossfade=reflection_crossfade,
+        beds_dir=music_beds_dir,
+    )
+    if refl_err:
+        print(f"! video [{lang}]: {refl_err}", file=sys.stderr)
+        return 2
     chunks, err = load_mapping(chapter_dir, chapter)
     if chunks is None:
         print(f"! video: {err}", file=sys.stderr)
@@ -1518,8 +1958,16 @@ def build_one(myth_root: Path, chapter: str, lang: str, motion: str,
         for e in errs:
             print(f"! video [{lang}]: {e}", file=sys.stderr)
         return 2
+    variation_plan = (
+        load_variation_plan(chapter_dir, chapter)
+        if (use_variations and use_variation_plan)
+        else None
+    )
+    planned_chunk_ids = set(_planned_chunk_map(variation_plan).keys()) if variation_plan else set()
     if motion == "cinematic":
-        chunks = inject_location_broll(chunks, chapter_dir, chapter, tracks=tracks)
+        chunks = inject_location_broll(
+            chunks, chapter_dir, chapter, tracks=tracks, skip_chunks=planned_chunk_ids
+        )
     if segments_spec:
         try:
             chunks, tracks = filter_chunks_and_tracks(chunks, tracks, segments_spec)
@@ -1535,7 +1983,9 @@ def build_one(myth_root: Path, chapter: str, lang: str, motion: str,
                                    use_video_clips=use_video_clips,
                                    use_variations=use_variations,
                                    min_variation_s=min_variation_s,
-                                   skip_flagged_variations=skip_flagged_variations)
+                                   skip_flagged_variations=skip_flagged_variations,
+                                   lang=lang,
+                                   variation_plan=variation_plan)
     if segments is None:
         for e in errs:
             print(f"! video [{lang}]: {e}", file=sys.stderr)
@@ -1560,20 +2010,44 @@ def build_one(myth_root: Path, chapter: str, lang: str, motion: str,
     gparts = [vpart, build_audio_chain(len(shots), len(tracks), vdur, "aout",
                                        normalize=normalize_audio)]
     mparams: dict | None = None
+    refl_params: dict | None = None
+    active_refl_path: Path | None = None
+    disc_split_s: float | None = None
+    actual_music_xf_s = 0.0
+    narr_need_dur = vdur
+    refl_need_dur = 0.0
     if music_path is not None:
-        mparams = _music_bed_params(music_path, vdur, music_db, dry_run)
-        gparts += [music_bed_chain(len(shots) + len(tracks), vdur, music_db,
-                                   "mbed",
-                                   clip_dur=mparams["clip_dur"],
-                                   loop_fade_s=mparams["loop_fade_s"],
-                                   gain_offset_db=mparams["gain_offset_db"]),
-                   mix_chain("aout", "mbed", "mix")]
+        midx = len(shots) + len(tracks)
+        disc_split_s = find_discussion_start_s(segments) if refl_music_path is not None else None
+        if refl_music_path is not None and disc_split_s is not None:
+            active_refl_path = refl_music_path
+            xf_est = round(max(0.5, min(float(music_xfade_s), disc_split_s * 0.45, (vdur - disc_split_s) * 0.45)), 3)
+            narr_need_dur = round(disc_split_s + xf_est / 2.0, 3)
+            refl_need_dur = round((vdur - disc_split_s) + xf_est / 2.0, 3)
+            mparams = _music_bed_params(music_path, narr_need_dur, music_db, dry_run)
+            refl_params = _music_bed_params(active_refl_path, refl_need_dur, music_db, dry_run)
+            dual_bed, actual_music_xf_s = dual_mood_music_chain(
+                midx, midx + 1, vdur, disc_split_s, music_db, "mbed",
+                narr_params=mparams, refl_params=refl_params, xfade_s=music_xfade_s,
+            )
+            gparts += [dual_bed, mix_chain("aout", "mbed", "mix", duck=duck_music)]
+        else:
+            mparams = _music_bed_params(music_path, vdur, music_db, dry_run)
+            gparts += [music_bed_chain(midx, vdur, music_db,
+                                       "mbed",
+                                       clip_dur=mparams["clip_dur"],
+                                       loop_fade_s=mparams["loop_fade_s"],
+                                       gain_offset_db=mparams["gain_offset_db"]),
+                       mix_chain("aout", "mbed", "mix", duck=duck_music)]
         audio_label = "mix"
     graph = ";".join(gparts)
     suffix = "_preview" if segments_spec else ""
     out_path = chapter_dir / f"video_{chapter}_{lang}{suffix}.mp4"
     video_clips_used = sum(1 for s in shots if s.get("video"))
     variations_used = sum(1 for s in shots if int(s.get("variation") or 0) > 0)
+    planned_cues_used = sum(1 for s in segments if s.get("cue_source") == "variation_plan")
+    planned_cues_fallback = sum(1 for s in segments if s.get("cue_source") == "variation_plan" and s.get("planned_image"))
+    flashback_cues_used = sum(1 for s in segments if s.get("is_flashback"))
     entry = {
         "lang": lang, "motion": motion, "transition": transition,
         "fade_s": fade,
@@ -1581,6 +2055,10 @@ def build_one(myth_root: Path, chapter: str, lang: str, motion: str,
         "segments": shots, "segment_count": len(shots),
         "video_clips_used": video_clips_used,
         "variations_used": variations_used,
+        "variation_plan_used": planned_cues_used > 0,
+        "planned_cues_used": planned_cues_used,
+        "planned_cues_fallback": planned_cues_fallback,
+        "flashback_cues_used": flashback_cues_used,
         "audio_total_s": round(sum(s["duration_s"] for s in segments), 3),
         "video_total_s": round(vdur, 3),
         "video_file": out_path.name, "dry_run": dry_run,
@@ -1589,7 +2067,7 @@ def build_one(myth_root: Path, chapter: str, lang: str, motion: str,
         entry["clip_loop"] = clip_loop
         entry["clip_loop_fade_s"] = clip_loop_fade if clip_loop == "xfade" else 0.0
     if music_path is not None:
-        m_info: dict = {"file": str(music_path), "db": music_db}
+        m_info: dict = {"file": str(music_path), "db": music_db, "sidechain_duck": bool(duck_music)}
         if resolved_mood:
             m_info["mood"] = resolved_mood
         if mparams is not None:
@@ -1598,11 +2076,33 @@ def build_one(myth_root: Path, chapter: str, lang: str, motion: str,
                 m_info["effective_db"] = mparams["effective_db"]
             if mparams["seamless"]:
                 m_info["seamless_loop_fade_s"] = mparams["loop_fade_s"]
+        if active_refl_path is not None and disc_split_s is not None:
+            r_info: dict = {
+                "file": str(active_refl_path),
+                "crossfade_at_s": disc_split_s,
+                "crossfade_s": actual_music_xf_s,
+            }
+            if refl_mood:
+                r_info["mood"] = refl_mood
+            if refl_params is not None:
+                if refl_params["input_lufs"] is not None:
+                    r_info["input_lufs"] = refl_params["input_lufs"]
+                    r_info["effective_db"] = refl_params["effective_db"]
+                if refl_params["seamless"]:
+                    r_info["seamless_loop_fade_s"] = refl_params["loop_fade_s"]
+            m_info["reflection_bed"] = r_info
         entry["music"] = m_info
     if dry_run:
         clip_note = f" ({video_clips_used} looping video clips)" if video_clips_used else ""
+        plan_note = (
+            f", variation_plan={planned_cues_used} cues"
+            + (f" ({flashback_cues_used} flashbacks)" if flashback_cues_used else "")
+            + (f" ({planned_cues_fallback} fallback)" if planned_cues_fallback else "")
+            if planned_cues_used > 0
+            else ""
+        )
         print(f"video [{lang}]: dry-run plan {len(shots)} shots{clip_note} "
-              f"over {len(segments)} segments, {vdur:.1f}s, no ffmpeg call")
+              f"over {len(segments)} segments{plan_note}, {vdur:.1f}s, no ffmpeg call")
     else:
         if shutil.which("ffmpeg") is None:
             print("! video: ffmpeg not found on PATH", file=sys.stderr)
@@ -1620,7 +2120,9 @@ def build_one(myth_root: Path, chapter: str, lang: str, motion: str,
             [chapter_dir / t["file"] for t in tracks],
             graph, tmp_out, fps, music_path=music_path,
             audio_label=audio_label,
-            music_loop_input=not (mparams and mparams["seamless"]))
+            music_loop_input=_needs_music_stream_loop(mparams, narr_need_dur),
+            reflection_music_path=active_refl_path,
+            reflection_music_loop_input=_needs_music_stream_loop(refl_params, refl_need_dur))
         entry["ffmpeg_cmd"] = cmd[:-1] + [str(out_path)]
         clip_note = f", {video_clips_used} video clips/{clip_loop}" if video_clips_used else ""
         print(f"video [{lang}]: rendering {len(shots)} shots "
@@ -1641,6 +2143,12 @@ def build_one(myth_root: Path, chapter: str, lang: str, motion: str,
         print(f"video [{lang}]: {len(shots)} shots over "
               f"{len(segments)} segments, {vdur:.1f}s -> {out_path.name}")
     write_manifest_entry(chapter_dir, chapter, f"{lang}{suffix}", entry)
+    if not dry_run and not segments_spec:
+        _post_build_artifacts(
+            myth_root, chapter_dir, chapter, (lang,),
+            export_subtitles=export_subtitles,
+            refresh_metadata=refresh_metadata,
+        )
     return 0
 
 
@@ -1676,6 +2184,10 @@ def build_dual(myth_root: Path, chapter: str, motion: str, transition: str,
                dry_run: bool, skip_missing: bool,
                music: str = "", music_db: float = -14.0,
                music_mood: str = "", music_beds_dir: Path | None = None,
+               reflection_music: str = "", reflection_mood: str = "",
+               reflection_crossfade: bool = True,
+               music_xfade_s: float = MUSIC_MOOD_XFADE_S,
+               duck_music: bool = True,
                segments_spec: str = "", grain: int = GRAIN_DEFAULT,
                normalize_audio: bool = True,
                use_video_clips: bool = True,
@@ -1683,7 +2195,10 @@ def build_dual(myth_root: Path, chapter: str, motion: str, transition: str,
                clip_loop_fade: float = CLIP_LOOP_FADE_DEFAULT_S,
                use_variations: bool = True,
                min_variation_s: float = MIN_VARIATION_SHOT_S,
-               skip_flagged_variations: bool = True) -> int:
+               skip_flagged_variations: bool = True,
+               use_variation_plan: bool = True,
+               export_subtitles: bool = True,
+               refresh_metadata: bool = True) -> int:
     """One MP4 carrying both narration tracks (eng + hin), same length.
 
     The picture is cut to the longer track; the shorter is padded with
@@ -1706,6 +2221,18 @@ def build_dual(myth_root: Path, chapter: str, motion: str, transition: str,
     if music_err:
         print(f"! video [dual]: {music_err}", file=sys.stderr)
         return 2
+    refl_music_path, refl_mood, refl_err = resolve_reflection_music(
+        music_path,
+        resolved_mood,
+        music_mood_arg=music_mood,
+        reflection_music=reflection_music,
+        reflection_mood=reflection_mood,
+        reflection_crossfade=reflection_crossfade,
+        beds_dir=music_beds_dir,
+    )
+    if refl_err:
+        print(f"! video [dual]: {refl_err}", file=sys.stderr)
+        return 2
     chunks, err = load_mapping(chapter_dir, chapter)
     if chunks is None:
         print(f"! video: {err}", file=sys.stderr)
@@ -1716,6 +2243,12 @@ def build_dual(myth_root: Path, chapter: str, motion: str, transition: str,
         for e in (errs if tracks_en is None else errs_hi):
             print(f"! video [dual]: {e}", file=sys.stderr)
         return 2
+    variation_plan = (
+        load_variation_plan(chapter_dir, chapter)
+        if (use_variations and use_variation_plan)
+        else None
+    )
+    planned_chunk_ids = set(_planned_chunk_map(variation_plan).keys()) if variation_plan else set()
     if motion == "cinematic":
         base_tracks = (
             tracks_en
@@ -1724,7 +2257,8 @@ def build_dual(myth_root: Path, chapter: str, motion: str, transition: str,
             else tracks_hi
         )
         chunks = inject_location_broll(chunks, chapter_dir, chapter,
-                                       tracks=base_tracks)
+                                       tracks=base_tracks,
+                                       skip_chunks=planned_chunk_ids)
     if segments_spec:
         try:
             _, tracks_hi = filter_chunks_and_tracks(chunks, tracks_hi, segments_spec)
@@ -1741,13 +2275,17 @@ def build_dual(myth_root: Path, chapter: str, motion: str, transition: str,
                                   use_video_clips=use_video_clips,
                                   use_variations=use_variations,
                                   min_variation_s=min_variation_s,
-                                  skip_flagged_variations=skip_flagged_variations)
+                                  skip_flagged_variations=skip_flagged_variations,
+                                  lang="en",
+                                  variation_plan=variation_plan)
     segs_hi, errs_hi = plan_segments(chunks, tracks_hi, chapter_dir,
                                      skip_missing=skip_missing,
                                      use_video_clips=use_video_clips,
                                      use_variations=use_variations,
                                      min_variation_s=min_variation_s,
-                                     skip_flagged_variations=skip_flagged_variations)
+                                     skip_flagged_variations=skip_flagged_variations,
+                                     lang="hi",
+                                     variation_plan=variation_plan)
     if segs_en is None or segs_hi is None:
         for e in (errs if segs_en is None else errs_hi):
             print(f"! video [dual]: {e}", file=sys.stderr)
@@ -1781,16 +2319,54 @@ def build_dual(myth_root: Path, chapter: str, motion: str, transition: str,
               build_audio_chain(n, me, vdur, "aen", normalize=normalize_audio),
               build_audio_chain(n + me, mh, vdur, "ahi", normalize=normalize_audio)]
     mparams_dual: dict | None = None
+    refl_params_dual: dict | None = None
+    active_refl_dual: Path | None = None
+    disc_split_dual: float | None = None
+    actual_dual_xf_s = 0.0
+    narr_need_dual = vdur
+    refl_need_dual = 0.0
     if music_path is not None:
         midx = n + me + mh
-        mparams_dual = _music_bed_params(music_path, vdur, music_db, dry_run)
-        gparts += [music_bed_chain(midx, vdur, music_db, "mbed",
-                                   clip_dur=mparams_dual["clip_dur"],
-                                   loop_fade_s=mparams_dual["loop_fade_s"],
-                                   gain_offset_db=mparams_dual["gain_offset_db"]),
-                   "[mbed]asplit[m1][m2]",
-                   mix_chain("aen", "m1", "xen"),
-                   mix_chain("ahi", "m2", "xhi")]
+        disc_en_s = find_discussion_start_s(segs_en) if refl_music_path is not None else None
+        disc_hi_s = find_discussion_start_s(segs_hi) if refl_music_path is not None else None
+        disc_split_dual = disc_en_s if base_lang == "en" else disc_hi_s
+        if refl_music_path is not None and disc_en_s is not None and disc_hi_s is not None:
+            active_refl_dual = refl_music_path
+            ridx = midx + 1
+            narr_need_dual = max(disc_en_s, disc_hi_s) + float(music_xfade_s) / 2.0
+            refl_need_dual = max(vdur - disc_en_s, vdur - disc_hi_s) + float(music_xfade_s) / 2.0
+            mparams_dual = _music_bed_params(music_path, narr_need_dual, music_db, dry_run)
+            refl_params_dual = _music_bed_params(active_refl_dual, refl_need_dual, music_db, dry_run)
+            bed_en, xf_en = dual_mood_music_chain(
+                midx, ridx, vdur, disc_en_s, music_db, "m1",
+                narr_params=mparams_dual, refl_params=refl_params_dual,
+                xfade_s=music_xfade_s,
+                narr_input_spec="[mn_en]", refl_input_spec="[mr_en]",
+            )
+            bed_hi, _ = dual_mood_music_chain(
+                midx, ridx, vdur, disc_hi_s, music_db, "m2",
+                narr_params=mparams_dual, refl_params=refl_params_dual,
+                xfade_s=music_xfade_s,
+                narr_input_spec="[mn_hi]", refl_input_spec="[mr_hi]",
+            )
+            actual_dual_xf_s = xf_en
+            gparts += [
+                f"[{midx}:a]asplit=2[mn_en][mn_hi]",
+                f"[{ridx}:a]asplit=2[mr_en][mr_hi]",
+                bed_en,
+                bed_hi,
+                mix_chain("aen", "m1", "xen", duck=duck_music),
+                mix_chain("ahi", "m2", "xhi", duck=duck_music),
+            ]
+        else:
+            mparams_dual = _music_bed_params(music_path, vdur, music_db, dry_run)
+            gparts += [music_bed_chain(midx, vdur, music_db, "mbed",
+                                       clip_dur=mparams_dual["clip_dur"],
+                                       loop_fade_s=mparams_dual["loop_fade_s"],
+                                       gain_offset_db=mparams_dual["gain_offset_db"]),
+                       "[mbed]asplit[m1][m2]",
+                       mix_chain("aen", "m1", "xen", duck=duck_music),
+                       mix_chain("ahi", "m2", "xhi", duck=duck_music)]
         nen_m, nhi_m, nen_w, nhi_w = "xen_m", "xhi_m", "xen_w", "xhi_w"
         gparts += [f"[xen]asplit[{nen_m}][{nen_w}]",
                    f"[xhi]asplit[{nhi_m}][{nhi_w}]"]
@@ -1804,12 +2380,14 @@ def build_dual(myth_root: Path, chapter: str, motion: str, transition: str,
     track_hi = chapter_dir / f"audio_track_{chapter}_hi{suffix}.wav"
     video_clips_used = sum(1 for s in shots if s.get("video"))
     variations_used = sum(1 for s in shots if int(s.get("variation") or 0) > 0)
+    flashback_cues_used = sum(1 for s in base_segs if s.get("is_flashback"))
     entry = {
         "motion": motion, "transition": transition, "fade_s": fade,
         "fps": fps, "size": [width, height], "base_lang": base_lang,
         "segments": shots, "segment_count": n,
         "video_clips_used": video_clips_used,
         "variations_used": variations_used,
+        "flashback_cues_used": flashback_cues_used,
         "en_total_s": tot_en, "hi_total_s": tot_hi,
         "video_total_s": round(vdur, 3),
         "video_file": out_path.name,
@@ -1820,7 +2398,7 @@ def build_dual(myth_root: Path, chapter: str, motion: str, transition: str,
         entry["clip_loop"] = clip_loop
         entry["clip_loop_fade_s"] = clip_loop_fade if clip_loop == "xfade" else 0.0
     if music_path is not None:
-        m_info: dict = {"file": str(music_path), "db": music_db}
+        m_info: dict = {"file": str(music_path), "db": music_db, "sidechain_duck": bool(duck_music)}
         if resolved_mood:
             m_info["mood"] = resolved_mood
         if mparams_dual is not None:
@@ -1829,6 +2407,21 @@ def build_dual(myth_root: Path, chapter: str, motion: str, transition: str,
                 m_info["effective_db"] = mparams_dual["effective_db"]
             if mparams_dual["seamless"]:
                 m_info["seamless_loop_fade_s"] = mparams_dual["loop_fade_s"]
+        if active_refl_dual is not None and disc_split_dual is not None:
+            r_info: dict = {
+                "file": str(active_refl_dual),
+                "crossfade_at_s": disc_split_dual,
+                "crossfade_s": actual_dual_xf_s,
+            }
+            if refl_mood:
+                r_info["mood"] = refl_mood
+            if refl_params_dual is not None:
+                if refl_params_dual["input_lufs"] is not None:
+                    r_info["input_lufs"] = refl_params_dual["input_lufs"]
+                    r_info["effective_db"] = refl_params_dual["effective_db"]
+                if refl_params_dual["seamless"]:
+                    r_info["seamless_loop_fade_s"] = refl_params_dual["loop_fade_s"]
+            m_info["reflection_bed"] = r_info
         entry["music"] = m_info
     if dry_run:
         print(f"video [dual]: base {base_lang} (en {tot_en:.1f}s / "
@@ -1853,10 +2446,15 @@ def build_dual(myth_root: Path, chapter: str, motion: str, transition: str,
         for t in tracks_en + tracks_hi:
             cmd += ["-i", str(chapter_dir / t["file"])]
         if music_path is not None:
-            if mparams_dual and mparams_dual["seamless"]:
-                cmd += ["-vn", "-i", str(music_path)]
-            else:
+            if _needs_music_stream_loop(mparams_dual, narr_need_dual):
                 cmd += ["-vn", "-stream_loop", "-1", "-i", str(music_path)]
+            else:
+                cmd += ["-vn", "-i", str(music_path)]
+            if active_refl_dual is not None:
+                if _needs_music_stream_loop(refl_params_dual, refl_need_dual):
+                    cmd += ["-vn", "-stream_loop", "-1", "-i", str(active_refl_dual)]
+                else:
+                    cmd += ["-vn", "-i", str(active_refl_dual)]
         cmd += ["-filter_complex", graph,
                 "-map", "[vout]", "-map", f"[{nen_m}]", "-map", f"[{nhi_m}]",
                 "-metadata:s:a:0", "language=eng",
@@ -1900,6 +2498,12 @@ def build_dual(myth_root: Path, chapter: str, motion: str, transition: str,
         print(f"video [dual]: base {base_lang}, {n} shots, {vdur:.1f}s -> "
               f"{out_path.name} (+ full-length en/hi WAVs)")
     write_manifest_entry(chapter_dir, chapter, f"dual{suffix}", entry)
+    if not dry_run and not segments_spec:
+        _post_build_artifacts(
+            myth_root, chapter_dir, chapter, ("en", "hi"),
+            export_subtitles=export_subtitles,
+            refresh_metadata=refresh_metadata,
+        )
     return 0
 
 
@@ -1939,6 +2543,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--no-variations", action="store_true",
                     help="ignore sliced studio_images/slide_XX_var_*.jpg multi-angle "
                          "variations and hold only slide_XX_final.jpg")
+    ap.add_argument("--no-variation-plan", action="store_true",
+                    help="ignore variation_plan_<chapter>.json timed cues and fall back "
+                         "to uniform Pack A/B variation cycling")
     ap.add_argument("--include-flagged-variations", action="store_true",
                     help="keep variations flagged as near-duplicates in variations_audit.json")
     ap.add_argument("--min-variation-s", type=float, default=MIN_VARIATION_SHOT_S,
@@ -1972,6 +2579,23 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--music-db", type=float, default=-14.0,
                     help="bed level in dB below full scale (default -14: "
                          "audible in silence, well under speech)")
+    ap.add_argument("--no-duck-music", action="store_true",
+                    help="disable FFmpeg sidechaincompress music ducking under speech")
+    ap.add_argument("--reflection-music", default="",
+                    help="explicit background music file to crossfade into when Discussion begins")
+    ap.add_argument("--reflection-mood", default="",
+                    help="explicit Lyria mood preset for Discussion crossfade "
+                         "(default: auto reflection_calm when --music-mood is set)")
+    ap.add_argument("--no-reflection-crossfade", action="store_true",
+                    help="keep the narrative music bed flat across Discussion instead of "
+                         "crossfading into reflection_calm")
+    ap.add_argument("--music-xfade-s", type=float, default=MUSIC_MOOD_XFADE_S,
+                    help=f"audio crossfade seconds between narrative and reflection beds "
+                         f"(default {MUSIC_MOOD_XFADE_S})")
+    ap.add_argument("--no-subtitles", action="store_true",
+                    help="skip auto-exporting pause-snapped subtitles_<ch>_<lang>.srt after live build")
+    ap.add_argument("--no-refresh-metadata", action="store_true",
+                    help="skip refreshing upload_metadata_<ch>.json / upload_copy_<ch>.txt after live build")
     ap.add_argument("--segments", default="",
                     help="optional 1-based segment range/list (e.g. '1-2') "
                          "to render a fast preview MP4")
@@ -2000,11 +2624,20 @@ def main(argv: list[str] | None = None) -> int:
         print(f"bad --min-variation-s {args.min_variation_s} (expected 0.5..60)",
               file=sys.stderr)
         return 2
+    if args.music_xfade_s < 0.5 or args.music_xfade_s > 15.0:
+        print(f"bad --music-xfade-s {args.music_xfade_s} (expected 0.5..15)",
+              file=sys.stderr)
+        return 2
     width, height = parse_size(args.size)
     norm = not args.no_loudnorm
     use_clips = not args.no_video_clips
     use_vars = not args.no_variations
+    use_vplan = not args.no_variation_plan
     skip_flagged = not args.include_flagged_variations
+    duck_music = not args.no_duck_music
+    refl_xfade = not args.no_reflection_crossfade
+    export_srt = not args.no_subtitles
+    refresh_meta = not args.no_refresh_metadata
     beds_dir = Path(args.music_beds_dir) if args.music_beds_dir else None
     if args.dual:
         return build_dual(myth_root, args.chapter, motion=args.motion,
@@ -2015,6 +2648,11 @@ def main(argv: list[str] | None = None) -> int:
                           music=args.music, music_db=args.music_db,
                           music_mood=args.music_mood,
                           music_beds_dir=beds_dir,
+                          reflection_music=args.reflection_music,
+                          reflection_mood=args.reflection_mood,
+                          reflection_crossfade=refl_xfade,
+                          music_xfade_s=args.music_xfade_s,
+                          duck_music=duck_music,
                           segments_spec=args.segments, grain=args.grain,
                           normalize_audio=norm,
                           use_video_clips=use_clips,
@@ -2022,7 +2660,10 @@ def main(argv: list[str] | None = None) -> int:
                           clip_loop_fade=args.clip_loop_fade,
                           use_variations=use_vars,
                           min_variation_s=args.min_variation_s,
-                          skip_flagged_variations=skip_flagged)
+                          skip_flagged_variations=skip_flagged,
+                          use_variation_plan=use_vplan,
+                          export_subtitles=export_srt,
+                          refresh_metadata=refresh_meta)
     langs = ("en", "hi") if args.lang == "both" else (args.lang,)
     return build(myth_root, args.chapter, list(langs), motion=args.motion,
                  transition=args.transition, fade_s=args.xfade_s,
@@ -2031,6 +2672,11 @@ def main(argv: list[str] | None = None) -> int:
                  music=args.music, music_db=args.music_db,
                  music_mood=args.music_mood,
                  music_beds_dir=beds_dir,
+                 reflection_music=args.reflection_music,
+                 reflection_mood=args.reflection_mood,
+                 reflection_crossfade=refl_xfade,
+                 music_xfade_s=args.music_xfade_s,
+                 duck_music=duck_music,
                  segments_spec=args.segments, grain=args.grain,
                  normalize_audio=norm,
                  use_video_clips=use_clips,
@@ -2038,7 +2684,10 @@ def main(argv: list[str] | None = None) -> int:
                  clip_loop_fade=args.clip_loop_fade,
                  use_variations=use_vars,
                  min_variation_s=args.min_variation_s,
-                 skip_flagged_variations=skip_flagged)
+                 skip_flagged_variations=skip_flagged,
+                 use_variation_plan=use_vplan,
+                 export_subtitles=export_srt,
+                 refresh_metadata=refresh_meta)
 
 
 if __name__ == "__main__":

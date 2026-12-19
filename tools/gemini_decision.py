@@ -484,13 +484,54 @@ def _load_slide_prompt_map(images_dir: Path) -> dict[int, str]:
     return out
 
 
-def build_variation_qa_questions(filename: str, *, has_scene_prompt: bool = False) -> dict[str, dict]:
+def _load_variation_slot_map(images_dir: Path) -> dict[tuple[int, int], dict]:
+    """Load `{(slide, slot): slot_dict}` from `variation_plan_<chapter>.json` if present."""
+    ch_dir = Path(images_dir).resolve().parent
+    ch = ch_dir.name
+    vp_path = ch_dir / f"variation_plan_{ch}.json"
+    if not vp_path.is_file():
+        return {}
+    try:
+        plan = json.loads(vp_path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return {}
+    slides_map = plan.get("slides") if isinstance(plan, dict) else None
+    if not isinstance(slides_map, dict):
+        return {}
+    out: dict[tuple[int, int], dict] = {}
+    for skey, srec in slides_map.items():
+        if not isinstance(srec, dict):
+            continue
+        try:
+            snum = int(srec.get("slide") if srec.get("slide") is not None else skey)
+        except (TypeError, ValueError):
+            continue
+        for sl in srec.get("slots") or []:
+            if isinstance(sl, dict) and sl.get("slot") is not None:
+                try:
+                    out[(snum, int(sl["slot"]))] = sl
+                except (TypeError, ValueError):
+                    pass
+    return out
+
+
+def build_variation_qa_questions(
+    filename: str,
+    *,
+    has_scene_prompt: bool = False,
+    is_detail_or_broll: bool | None = None,
+) -> dict[str, dict]:
     """Return the 6 independent P0 defect `noul` checks for one variation tile."""
-    is_detail_slot = bool(re.search(r"_var_04\.", str(filename)))
+    is_detail_slot = (
+        bool(is_detail_or_broll)
+        if is_detail_or_broll is not None
+        else bool(re.search(r"_var_04\.", str(filename)))
+    )
     drift_extra = (
-        "NOTE: Slot 4 is an intentional tight prop/hands/detail insert, so showing only hands, a prop, "
-        "or a character cropped midway by the frame border is NORMAL and NOT character drift. Flag YES only "
-        "if a visible person/garment/headgear clearly contradicts the HERO or duplicates a character."
+        "NOTE: This variation slot is an intentional tight prop/hands/detail insert or environmental cutaway, "
+        "so showing only hands, a prop, an in-scene setting motif, or a character cropped midway by the frame "
+        "border is NORMAL and NOT character drift. Flag YES only if a visible person/garment/headgear clearly "
+        "contradicts the HERO, duplicates a character, or clones the HERO's exact wide view with characters erased."
         if is_detail_slot
         else (
             "Flag YES if a visible character has the wrong gender, age, beard, skin tone, sari/garment color, "
@@ -627,10 +668,17 @@ def evaluate_variation(
     model: str = DEFAULT_DECISION_MODEL,
     resolution: str = "medium",
     scene_prompt: str = "",
+    slot_info: dict | None = None,
     rule_thresholds: dict[str, tuple[float, float]] | None = None,
 ) -> dict:
     """Evaluate one Hero + Variation pair with `gemini-decision-2`."""
-    slot_hint = variation_slot_role(variation_path.name)
+    is_detail_broll: bool | None = None
+    if isinstance(slot_info, dict) and str(slot_info.get("prompt") or "").strip():
+        import variation_plan_stage as _vps
+        slot_hint = _vps.compose_tile_prompt_role(slot_info)
+        is_detail_broll = _vps.is_detail_or_broll_slot(slot_info)
+    else:
+        slot_hint = variation_slot_role(variation_path.name)
     sp = (scene_prompt or "").strip()
     inp: list[dict] = [
         text_part(
@@ -653,7 +701,11 @@ def evaluate_variation(
         text_part(f"Image 2 - VARIATION ({variation_path.name}):"),
         image_part(variation_path, resolution=resolution),
     ])
-    questions = build_variation_qa_questions(variation_path.name, has_scene_prompt=bool(sp))
+    questions = build_variation_qa_questions(
+        variation_path.name,
+        has_scene_prompt=bool(sp),
+        is_detail_or_broll=is_detail_broll,
+    )
     t0 = time.monotonic()
     resp = decide(
         input_data=inp,
@@ -943,6 +995,7 @@ def qa_chapter_variations(
     slides_map = audit.get("slides") or {}
     wanted = {str(s) for s in slides} if slides else None
     slide_prompts = _load_slide_prompt_map(images)
+    var_slot_map = _load_variation_slot_map(images)
 
     tasks: list[tuple[int, Path, Path]] = []
     heroes_to_check: list[tuple[int, Path]] = []
@@ -982,6 +1035,7 @@ def qa_chapter_variations(
             "variations_planned": len(tasks),
             "heroes_planned": len(heroes_to_check),
             "scene_prompts_loaded": len(slide_prompts),
+            "variation_plan_slots_loaded": len(var_slot_map),
             "est_input_tokens": est_tokens,
             "est_usd": est_usd,
         }
@@ -1030,6 +1084,10 @@ def qa_chapter_variations(
 
     # Phase 2: evaluate unflagged variations whose heroes passed (or all when stop_on_hero_flags=False).
     if active_tasks:
+        def _slot_for(snum_i: int, vpath: Path) -> dict | None:
+            m = re.search(r"_var_(\d+)\.", vpath.name)
+            return var_slot_map.get((snum_i, int(m.group(1)))) if m else None
+
         with ThreadPoolExecutor(max_workers=max(1, int(workers))) as ex:
             vfuts = {
                 ex.submit(
@@ -1041,6 +1099,7 @@ def qa_chapter_variations(
                     model=resolved_model,
                     resolution=resolution,
                     scene_prompt=slide_prompts.get(snum, ""),
+                    slot_info=_slot_for(snum, vp),
                     rule_thresholds=rule_thresholds,
                 ): (snum, vp.name)
                 for snum, hp, vp in active_tasks

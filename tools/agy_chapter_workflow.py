@@ -51,6 +51,7 @@ import gemini_decision as decision_qa  # noqa: E402
 import metadata_stage as metadata  # noqa: E402
 import muse_client as mc  # noqa: E402
 import podcast_stage as podcast  # noqa: E402
+import variation_plan_stage as varplan  # noqa: E402
 
 
 # --- Args & configuration -----------------------------------------------------
@@ -65,7 +66,19 @@ WITH_HINDI = bool(cfg.get("with_hindi", True))
 SEMANTIC_AVMAP = bool(cfg.get("semantic_avmap", False))
 WITH_FLOW_VIDEO = bool(cfg.get("with_flow_video", False))
 FLOW_SEGMENTS = str(cfg.get("flow_segments") or "").strip()
+WITH_VARIATION_PLAN = bool(cfg.get("with_variation_plan", False))
+VARIATION_BATCH = max(1, int(cfg.get("variation_batch", 3)))
+VARIATION_TIER = str(cfg.get("variation_tier") or "creator").strip().lower()
+if VARIATION_TIER not in ("creator", "judge", "fast"):
+    VARIATION_TIER = "creator"
+VARIATION_ADAPTIVE_GRIDS = bool(cfg.get("variation_adaptive_grids", True))
+VARIATION_MAX_GRIDS = max(1, min(2, int(cfg.get("variation_max_grids", 2))))
+VARIATION_MIN_SHOT_S = float(cfg.get("variation_min_shot_s", varplan.DEFAULT_MIN_SHOT_S))
+VARIATION_SNAP_PAUSES = bool(cfg.get("variation_snap_pauses", True))
+VARIATION_REQUIRE_AUDIO = bool(cfg.get("variation_require_audio", True))
 REDO_PODCAST = bool(cfg.get("redo_podcast", False))
+REDO_DISCUSSION = bool(cfg.get("redo_discussion", False))
+TIGHTEN_EXISTING_DISCUSSION = bool(cfg.get("tighten_existing_discussion", True))
 REDO_COMIC = bool(cfg.get("redo_comic", False))
 SHEETS_FIRST = bool(cfg.get("sheets_first", False))
 PREV_RECAP = str(cfg.get("prev_recap") or "")
@@ -85,7 +98,11 @@ DECISION_NARRATION_QA = bool(cfg.get("decision_narration_qa", True))
 DECISION_NARRATION_FIRST = bool(cfg.get("decision_narration_first", True))
 DECISION_MODEL = str(cfg.get("decision_model") or "").strip() or None
 DECISION_STRICT_REVIEW = bool(cfg.get("decision_strict_review", False))
-STAGES = H.parse_stages(cfg.get("stages", "all"), with_flow_video=WITH_FLOW_VIDEO)
+STAGES = H.parse_stages(
+    cfg.get("stages", "all"),
+    with_flow_video=WITH_FLOW_VIDEO,
+    with_variation_plan=WITH_VARIATION_PLAN,
+)
 
 PROMPTS_DIR = ROOT / "prompts"
 SOURCE_MYTH_ROOT = mc.resolve_mythology_root(MYTHOLOGY)
@@ -237,6 +254,7 @@ async def run_podcast_phase(
     *,
     source_content: str = "",
     recap_text: str = "",
+    expected_count: int | None = None,
 ) -> tuple[list[dict], str, bool]:
     phase_hdr = (
         "PHASE: NARRATION - apply Rubric A only.\n\n"
@@ -250,6 +268,11 @@ async def run_podcast_phase(
 
     while True:
         role_gen = f"Podcast {kind} writer (try {attempt + 1})"
+        count_note = (
+            f" Output EXACTLY {expected_count} segments in the same order and theme alignment."
+            if expected_count is not None
+            else ""
+        )
         prompt_gen = H.wrap_prompt(
             gen_prompt,
             user_context + critique,
@@ -257,12 +280,12 @@ async def run_podcast_phase(
                 "Pass the segments array inside `{segments: [...]}` to `finish`. "
                 "Every segment MUST have `character`='Kavya', `voice`='Hindi (Female)', "
                 "non-empty `text` (Hindi) and `text_en` (English), both ending with the "
-                "EXACT same trailing emotion tag."
+                "EXACT same trailing emotion tag." + count_note
             ),
         )
         res = await run_agent(prompt_gen, H.SEGMENTS_SCHEMA, role_gen, tier="creator")
         segs = res.get("segments") if isinstance(res, dict) else []
-        problems = podcast.validate_segments(segs, kind)
+        problems = podcast.validate_segments(segs, kind, expected_count=expected_count)
         if problems:
             log(f"[podcast:{kind}] validation failed try {attempt + 1}: {problems[:4]}")
             if attempt >= MAX_QA_LOOPS:
@@ -372,8 +395,8 @@ async def run_podcast_phase(
 if "podcast" in STAGES:
     phase("Stage 1: Podcast (Narration & Reflection)")
     script_path = CHAPTER_DIR / f"script_{CHAPTER}.json"
-    if script_path.is_file() and not REDO_PODCAST:
-        log(f"[podcast] {script_path.name} exists, skipping (set redo_podcast=true to rebuild)")
+    if script_path.is_file() and not REDO_PODCAST and not REDO_DISCUSSION:
+        log(f"[podcast] {script_path.name} exists, skipping (set redo_podcast=true or redo_discussion=true to rebuild)")
         STATS["stages_skipped"].append("podcast")
     else:
         source_content = mc.load_chapter_content(WORK_ROOT, CHAPTER)
@@ -394,42 +417,59 @@ if "podcast" in STAGES:
             f"{source_content}"
         )
 
-        adopted_narr = (
-            None if REDO_PODCAST else H.podcast_narration_approved(CHAPTER_DIR, CHAPTER)
-        )
-        if adopted_narr is not None:
-            narration = adopted_narr
-            qa1 = (CHAPTER_DIR / f"narration_qa_{CHAPTER}.md").read_text(encoding="utf-8")
+        if REDO_DISCUSSION and not REDO_PODCAST:
+            narr_path = CHAPTER_DIR / f"narration_{CHAPTER}.json"
+            if not narr_path.is_file():
+                raise RuntimeError(
+                    f"redo_discussion requires existing {narr_path.name} (run full podcast stage first)"
+                )
+            narration = json.loads(narr_path.read_text(encoding="utf-8"))
+            narr_probs = podcast.validate_segments(narration, "narration")
+            if narr_probs:
+                raise RuntimeError(
+                    f"redo_discussion: existing {narr_path.name} failed validation: {narr_probs[0]}"
+                )
+            qa1_path = CHAPTER_DIR / f"narration_qa_{CHAPTER}.md"
+            qa1 = qa1_path.read_text(encoding="utf-8") if qa1_path.is_file() else "APPROVED"
             ok1 = True
-            log(f"[podcast] adopted saved approved narration ({len(narration)} segs)")
-            if DECISION_NARRATION_QA:
-                dec_path = CHAPTER_DIR / f"narration_decision_qa_{CHAPTER}.json"
-                if dec_path.is_file():
-                    try:
-                        STATS["narration_decision"] = _compact_narration_decision(
-                            json.loads(dec_path.read_text(encoding="utf-8"))
-                        )
-                    except (json.JSONDecodeError, OSError):
-                        pass
-                else:
-                    dec = run_narration_decision_gate(source_content, narration, recap_text)
-                    if dec is not None:
-                        log(
-                            f"[podcast:narration] adopted decision faithfulness: "
-                            f"band={dec['band']} core_meaning={dec['core_meaning_prob']:.3f} "
-                            f"confirmed={dec['core_meaning_confirmed']}"
-                        )
+            log(f"[podcast] redo_discussion: locked existing narration ({len(narration)} segs untouched)")
         else:
-            narration, qa1, ok1 = await run_podcast_phase(
-                "narration",
-                agent1_prompt,
-                reviewer_prompt,
-                narr_ctx,
-                source_content=source_content,
-                recap_text=recap_text,
+            adopted_narr = (
+                None if REDO_PODCAST else H.podcast_narration_approved(CHAPTER_DIR, CHAPTER)
             )
-            _atomic_write_json(CHAPTER_DIR / f"narration_{CHAPTER}.json", narration)
-            _atomic_write_text(CHAPTER_DIR / f"narration_qa_{CHAPTER}.md", qa1 + "\n")
+            if adopted_narr is not None:
+                narration = adopted_narr
+                qa1 = (CHAPTER_DIR / f"narration_qa_{CHAPTER}.md").read_text(encoding="utf-8")
+                ok1 = True
+                log(f"[podcast] adopted saved approved narration ({len(narration)} segs)")
+                if DECISION_NARRATION_QA:
+                    dec_path = CHAPTER_DIR / f"narration_decision_qa_{CHAPTER}.json"
+                    if dec_path.is_file():
+                        try:
+                            STATS["narration_decision"] = _compact_narration_decision(
+                                json.loads(dec_path.read_text(encoding="utf-8"))
+                            )
+                        except (json.JSONDecodeError, OSError):
+                            pass
+                    else:
+                        dec = run_narration_decision_gate(source_content, narration, recap_text)
+                        if dec is not None:
+                            log(
+                                f"[podcast:narration] adopted decision faithfulness: "
+                                f"band={dec['band']} core_meaning={dec['core_meaning_prob']:.3f} "
+                                f"confirmed={dec['core_meaning_confirmed']}"
+                            )
+            else:
+                narration, qa1, ok1 = await run_podcast_phase(
+                    "narration",
+                    agent1_prompt,
+                    reviewer_prompt,
+                    narr_ctx,
+                    source_content=source_content,
+                    recap_text=recap_text,
+                )
+                _atomic_write_json(CHAPTER_DIR / f"narration_{CHAPTER}.json", narration)
+                _atomic_write_text(CHAPTER_DIR / f"narration_qa_{CHAPTER}.md", qa1 + "\n")
 
         disc_ctx = (
             "ORIGINAL CHAPTER (for grounding):\n"
@@ -437,19 +477,59 @@ if "podcast" in STAGES:
             + "\n\nNARRATION SCRIPT (reflect on THIS story):\n"
             + json.dumps(narration, ensure_ascii=False)
         )
+        expected_disc_count = None
+        old_disc_count = 0
+        old_disc_avg = 0.0
+        existing_disc_path = CHAPTER_DIR / f"discussion_{CHAPTER}.json"
+        if REDO_DISCUSSION and existing_disc_path.is_file():
+            try:
+                existing_disc = json.loads(existing_disc_path.read_text(encoding="utf-8"))
+                if isinstance(existing_disc, list) and existing_disc:
+                    old_disc_count = len(existing_disc)
+                    old_w = [podcast.count_words(s.get("text", "")) for s in existing_disc]
+                    old_disc_avg = round(sum(old_w) / len(old_w), 1) if old_w else 0.0
+                    if TIGHTEN_EXISTING_DISCUSSION:
+                        expected_disc_count = old_disc_count
+                        themes = podcast.load_insight_slide_themes(CHAPTER_DIR, CHAPTER)
+                        disc_ctx += podcast.build_discussion_tighten_context(existing_disc, themes)
+                        log(
+                            f"[podcast:reflection] tightening {expected_disc_count} existing passages "
+                            f"in-place (was avg {old_disc_avg}w HI -> target 90-130w HI)"
+                        )
+            except (json.JSONDecodeError, OSError):
+                expected_disc_count = None
+
         discussion, qa2, ok2 = await run_podcast_phase(
-            "reflection", agent3_prompt, reviewer_prompt, disc_ctx
+            "reflection",
+            agent3_prompt,
+            reviewer_prompt,
+            disc_ctx,
+            expected_count=expected_disc_count,
         )
         _atomic_write_json(CHAPTER_DIR / f"discussion_{CHAPTER}.json", discussion)
         _atomic_write_text(CHAPTER_DIR / f"discussion_qa_{CHAPTER}.md", qa2 + "\n")
 
         script = (narration or []) + (discussion or [])
         _atomic_write_json(script_path, script)
+        pruned_wavs = podcast.prune_stale_audio_chunks(CHAPTER_DIR, len(script)) if REDO_DISCUSSION else []
 
         n_words = [podcast.count_words(s.get("text", "")) for s in (narration or [])]
         d_words = [podcast.count_words(s.get("text", "")) for s in (discussion or [])]
         n_avg = round(sum(n_words) / len(n_words), 1) if n_words else 0
         d_avg = round(sum(d_words) / len(d_words), 1) if d_words else 0
+        if REDO_DISCUSSION:
+            next_tts = podcast.discussion_tts_command(
+                MYTHOLOGY, CHAPTER, len(narration or []), len(script), two_host=True
+            )
+            STATS["redo_discussion"] = {
+                "tighten_in_place": bool(expected_disc_count is not None),
+                "old_count": old_disc_count,
+                "new_count": len(discussion or []),
+                "old_avg_words_hi": old_disc_avg,
+                "new_avg_words_hi": d_avg,
+                "pruned_wavs": pruned_wavs,
+                "next_tts_command": next_tts,
+            }
         log(
             f"[podcast] done: narration={len(narration)} segs (avg {n_avg}w HI), "
             f"discussion={len(discussion)} segs (avg {d_avg}w HI), total={len(script)}"
@@ -1055,7 +1135,10 @@ if "comic" in STAGES:
                 f"`--facts-json`, then re-run this workflow to generate panel prompts with "
                 f"100% locked sheet facts."
             )
-            STAGES = [s for s in STAGES if s not in ("avmap", "metadata", "flow_video")]
+            STAGES = [
+                s for s in STAGES
+                if s not in ("avmap", "metadata", "flow_video", "variation_plan")
+            ]
         else:
             async def _dispatch_fh(tag: str):
                 return await (_run_stage_f() if tag == "F" else _run_stage_h())
@@ -1103,7 +1186,23 @@ if "comic" in STAGES:
 # ==============================================================================
 if "avmap" in STAGES:
     phase("Stage 4: AV Mapping")
-    if not SEMANTIC_AVMAP:
+    _av_existing_p = CHAPTER_DIR / f"av_mapping_{CHAPTER}.json"
+    _sc_p_av = CHAPTER_DIR / f"script_{CHAPTER}.json"
+    _use_enrich_only = False
+    if REDO_DISCUSSION and _av_existing_p.is_file() and _sc_p_av.is_file():
+        try:
+            _old_av = json.loads(_av_existing_p.read_text(encoding="utf-8"))
+            _cur_sc = json.loads(_sc_p_av.read_text(encoding="utf-8"))
+            if isinstance(_old_av, dict) and len(_old_av.get("chunks") or []) == len(_cur_sc):
+                _use_enrich_only = True
+        except (json.JSONDecodeError, OSError):
+            _use_enrich_only = False
+    if _use_enrich_only:
+        rc = avmap.av_map(WORK_ROOT, CHAPTER, enrich_only=True, prompts_dir=PROMPTS_DIR)
+        if rc != 0:
+            raise RuntimeError(f"av_map_stage --enrich-only failed with rc={rc}")
+        log("[avmap] preserved existing slide assignments via enrich_only (redo_discussion)")
+    elif not SEMANTIC_AVMAP:
         rc = avmap.av_map(WORK_ROOT, CHAPTER, semantic=False, prompts_dir=PROMPTS_DIR)
         if rc != 0:
             raise RuntimeError(f"av_map_stage failed with rc={rc}")
@@ -1280,6 +1379,134 @@ if "flow_video" in STAGES:
     _atomic_write_text(CHAPTER_DIR / f"flow_video_sheet_{CHAPTER}.html", flowvid.render_html(plan))
     log(f"[flow_video] wrote {len(directed_segments)} segments -> {total_clips} clips")
     STATS["stages_completed"].append("flow_video")
+
+
+# ==============================================================================
+# STAGE 7 (Post-Audio): AUDIO-CONTEXTUAL VARIATION DIRECTOR + TIMED CUE SHEET
+# ==============================================================================
+if "variation_plan" in STAGES:
+    phase("Stage 7: Audio-Contextual Variation Director")
+    av_path = CHAPTER_DIR / f"av_mapping_{CHAPTER}.json"
+    sc_path = CHAPTER_DIR / f"script_{CHAPTER}.json"
+    if not (av_path.is_file() and sc_path.is_file()):
+        raise RuntimeError("variation_plan requires av_mapping and script JSONs")
+    av_data = json.loads(av_path.read_text(encoding="utf-8"))
+    script_data = json.loads(sc_path.read_text(encoding="utf-8"))
+    slide_meta_map = varplan.load_slide_metadata(CHAPTER_DIR, CHAPTER)
+    groups, audio_info = varplan.build_planning_groups(
+        av_data,
+        script_data,
+        slide_meta_map,
+        CHAPTER_DIR,
+        adaptive_grids=VARIATION_ADAPTIVE_GRIDS,
+        max_grids=VARIATION_MAX_GRIDS,
+        require_audio=VARIATION_REQUIRE_AUDIO,
+    )
+    dir_prompt = comic.load_prompt(PROMPTS_DIR, "variation_director.md")
+    batches = [
+        groups[i:i + VARIATION_BATCH]
+        for i in range(0, len(groups), VARIATION_BATCH)
+    ]
+
+    async def _direct_variation_batch(batch_pair):
+        bidx, batch_groups = batch_pair
+        payload = varplan.group_agent_payload(batch_groups)
+        fb_note = (
+            " For any discussion chunk >= 30s, intercut 1-2 already-rendered narration slides "
+            "from `flashback_candidates` (`is_flashback: true`, 5-8s each) during the exact "
+            "spoken sentences referencing those earlier events, opening and closing on Kavya's "
+            "assigned insight slide."
+            if payload.get("flashback_candidates")
+            else ""
+        )
+        raw_groups = None
+        for try_n in range(1, 3):
+            try:
+                res = await run_agent(
+                    H.wrap_prompt(
+                        dir_prompt,
+                        "PLANNING GROUPS TO DIRECT (JSON):\n"
+                        + json.dumps(payload, ensure_ascii=False),
+                        extra_notes=(
+                            "Return `{groups: [{group_id, slides: [...], chunks: [...]}, ...]}` "
+                            "via `finish`. Preserve every group_id, slide number, and chunk number."
+                            + fb_note
+                        ),
+                    ),
+                    H.VARIATION_PLAN_BATCH_SCHEMA,
+                    role=f"Variation director batch {bidx}/{len(batches)} (try {try_n})",
+                    tier=VARIATION_TIER,
+                )
+                if isinstance(res, dict) and isinstance(res.get("groups"), list):
+                    raw_groups = res["groups"]
+                    break
+            except Exception as exc:
+                log(f"[variation_plan] batch {bidx} try {try_n} error: {exc}")
+        by_gid = {
+            g.get("group_id"): g
+            for g in (raw_groups or [])
+            if isinstance(g, dict) and g.get("group_id") is not None
+        }
+        out_pairs = []
+        for gm in batch_groups:
+            repaired, warns = varplan.validate_and_repair_group(
+                by_gid.get(gm["group_id"]),
+                gm,
+                min_shot_s=VARIATION_MIN_SHOT_S,
+                snap_pauses=VARIATION_SNAP_PAUSES,
+            )
+            out_pairs.append((repaired, warns))
+        return out_pairs
+
+    batch_results = await parallel(
+        list(enumerate(batches, 1)), _direct_variation_batch
+    )
+    directed_groups: list[dict] = []
+    all_var_warnings: list[str] = []
+    for pair_list in batch_results:
+        for grp_out, g_warns in pair_list:
+            directed_groups.append(grp_out)
+            all_var_warnings.extend(g_warns)
+
+    tier_model = (
+        CREATOR_MODEL if VARIATION_TIER == "creator"
+        else JUDGE_MODEL if VARIATION_TIER == "judge"
+        else FAST_MODEL
+    )
+    vplan = varplan.assemble_chapter_plan(
+        CHAPTER,
+        f"antigravity-variation-director-v1 ({VARIATION_TIER}:{tier_model})",
+        directed_groups,
+        audio_info,
+        warnings=all_var_warnings,
+    )
+    vp_json, vp_md = varplan.write_variation_plan(CHAPTER_DIR, CHAPTER, vplan)
+    srt_res = varplan.export_chapter_subtitles(CHAPTER_DIR, CHAPTER)
+    try:
+        metadata.write_metadata(WORK_ROOT, CHAPTER)
+    except SystemExit:
+        pass
+    STATS["variation_plan"] = {
+        "json": vp_json.name,
+        "markdown": vp_md.name,
+        **vplan["summary"],
+        "en_wavs_probed": audio_info["en_wavs_probed"],
+        "hi_wavs_probed": audio_info["hi_wavs_probed"],
+        "subtitles": srt_res,
+    }
+    srt_note = ", ".join(
+        f"{lg}={v.get('cues', 0)} cues"
+        for lg, v in srt_res.items()
+        if int(v.get("cues") or 0) > 0
+    )
+    log(
+        f"[variation_plan] wrote {vp_json.name} + {vp_md.name}: "
+        f"{vplan['summary']['slides_planned']} slides, {vplan['summary']['total_grids']} grids "
+        f"({vplan['summary']['total_variation_slots']} slots), {vplan['summary']['total_cues']} timed cues "
+        f"(flashbacks={vplan['summary'].get('flashback_cues', 0)}), "
+        f"srt=[{srt_note or 'none'}], warnings={vplan['summary']['warnings_count']}"
+    )
+    STATS["stages_completed"].append("variation_plan")
 
 
 # ==============================================================================

@@ -4473,6 +4473,705 @@ def main() -> int:
           and "error:" in _bman3["chunks"][1]["en"]["status"],
           (_brc1, _bt_jobs, _brc_rerun, _brc_nw, _brc_col_pending, _brc_col_done, _brc_partial))
 
+    # --- Audio-contextual variation plan stage + batch/QA/build_video integration ---
+    import array as _vp_array
+    import math as _vp_math
+    import wave as _vp_wave
+    import agy_helpers as _vp_ah
+    import build_video as _vp_bv
+    import gemini_decision as _vp_gd
+    import gemini_image_batch as _vp_gib
+    import variation_plan_stage as _vps
+
+    def _write_speech_wav(path: Path, total_s: float, pause_windows: list[tuple[float, float]], sr: int = 8000):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        n = int(round(total_s * sr))
+        buf = _vp_array.array("h", [0] * n)
+        for i in range(n):
+            t = i / float(sr)
+            in_pause = any(a <= t <= b for a, b in pause_windows)
+            buf[i] = 0 if in_pause else int(12000 * _vp_math.sin(2 * _vp_math.pi * 220 * t))
+        with _vp_wave.open(str(path), "wb") as wf:
+            wf.setnchannels(1)
+            wf.setsampwidth(2)
+            wf.setframerate(sr)
+            wf.writeframes(buf.tobytes())
+
+    with tempfile.TemporaryDirectory(prefix="mm_varplan_") as _vptd:
+        _vp_root = Path(_vptd) / "myth_vp"
+        _vp_ch = "Book_1_Bala_Kanda_Chapter_1"
+        _vp_dir = _vp_root / "outputs" / _vp_ch
+        _vp_imgs = _vp_dir / "studio_images"
+        _vp_imgs.mkdir(parents=True, exist_ok=True)
+        (_vp_root / "mythology.yaml").write_text("name: Ramayana\n", encoding="utf-8")
+
+        # 3 chunks over 3 slides: Chunks 1&2 share Slide 1 (multi-chunk slide);
+        # Chunk 3 spans Slides 2 & 3 (multi-slide chunk, non-50/50 narrative split).
+        _write_speech_wav(_vp_dir / "audio_en/chunk_001.wav", 18.0, [(5.8, 6.4), (11.7, 12.3)])
+        _write_speech_wav(_vp_dir / "audio_en/chunk_002.wav", 16.0, [(7.6, 8.2)])
+        _write_speech_wav(_vp_dir / "audio_en/chunk_003.wav", 32.0, [(9.5, 10.2), (19.6, 20.3)])
+        _write_speech_wav(_vp_dir / "audio_hi/chunk_001.wav", 19.0, [(6.1, 6.7), (12.4, 13.0)])
+        _write_speech_wav(_vp_dir / "audio_hi/chunk_002.wav", 17.5, [(8.3, 8.9)])
+        _write_speech_wav(_vp_dir / "audio_hi/chunk_003.wav", 34.0, [(10.1, 10.8), (21.0, 21.7)])
+
+        _vp_script = [
+            {
+                "character": "Kavya", "voice": "en",
+                "text_en": "Valmiki approached sage Narada in the quiet hermitage. He bowed respectfully before the fire altar. Then he asked who in the world was truly virtuous. <warm>",
+                "text": "वाल्मीकि शांत आश्रम में ऋषि नारद के पास पहुँचे। उन्होंने अग्नि वेदी के सामने प्रणाम किया। फिर पूछा कि संसार में सबसे गुणी कौन है। <warm>",
+            },
+            {
+                "character": "Kavya", "voice": "en",
+                "text_en": "Valmiki asked who had mastered anger and upheld duty. He listened intently for Narada's reply. <reflective>",
+                "text": "वाल्मीकि ने पूछा कि किसने क्रोध पर विजय पाई है। वे नारद के उत्तर की प्रतीक्षा करने लगे। <reflective>",
+            },
+            {
+                "character": "Kavya", "voice": "en",
+                "text_en": "In Ayodhya, Vasishtha urged Bharata to accept the throne, yet Bharata refused. He journeyed into Chitrakuta forest to plead with Rama. Rama declined the crown and handed Bharata his wooden sandals for the throne. <sad>",
+                "text": "अयोध्या में वशिष्ठ ने भरत से राजगद्दी संभालने को कहा, पर भरत ने मना कर दिया। वे चित्रकूट वन में राम को मनाने पहुँचे। राम ने मुकुट अस्वीकार किया और भरत को अपनी पादुकाएँ दीं। <sad>",
+            },
+        ]
+        _vp_av = {
+            "chapter": _vp_ch,
+            "chunks": [
+                {
+                    "chunk": 1, "kind": "narration", "script_index": 0,
+                    "slides": [1], "images": ["studio_images/slide_01_final.jpg"],
+                    "panels": [{"slide": 1, "image": "studio_images/slide_01_final.jpg", "title": "Valmiki & Narada", "share": 1.0}],
+                },
+                {
+                    "chunk": 2, "kind": "narration", "script_index": 1,
+                    "slides": [1], "images": ["studio_images/slide_01_final.jpg"],
+                    "panels": [{"slide": 1, "image": "studio_images/slide_01_final.jpg", "title": "Valmiki & Narada", "share": 1.0}],
+                },
+                {
+                    "chunk": 3, "kind": "narration", "script_index": 2,
+                    "slides": [2, 3],
+                    "images": ["studio_images/slide_02_final.jpg", "studio_images/slide_03_final.jpg"],
+                    "panels": [
+                        {"slide": 2, "image": "studio_images/slide_02_final.jpg", "title": "Ayodhya Refusal", "share": 0.5},
+                        {"slide": 3, "image": "studio_images/slide_03_final.jpg", "title": "Chitrakuta Sandals", "share": 0.5},
+                    ],
+                },
+            ],
+        }
+        _vp_rp = {
+            "chapter": _vp_ch,
+            "roster": [],
+            "slides": [
+                {
+                    "slide": 1, "title": "Valmiki & Narada", "type": "scene", "location": "Hermitage",
+                    "muse_prompt": "Valmiki and Narada speak beside a hermitage fire altar at dawn.",
+                    "subjects": [
+                        {"kind": "character", "name": "Valmiki", "ref": "Valmiki"},
+                        {"kind": "character", "name": "Narada", "ref": "Narada"},
+                        {"kind": "scene", "name": "Hermitage", "ref": "Hermitage"},
+                    ],
+                },
+                {
+                    "slide": 2, "title": "Ayodhya Refusal", "type": "scene", "location": "Ayodhya Pavilion",
+                    "muse_prompt": "Bharata declines the throne before sage Vasishtha in Ayodhya.",
+                    "subjects": [
+                        {"kind": "character", "name": "Bharata", "ref": "Bharata"},
+                        {"kind": "character", "name": "Vasishtha", "ref": "Vasishtha"},
+                    ],
+                },
+                {
+                    "slide": 3, "title": "Chitrakuta Sandals", "type": "scene", "location": "Chitrakuta Clearing",
+                    "muse_prompt": "Rama hands his wooden sandals to Bharata in a sunlit Chitrakuta clearing.",
+                    "subjects": [
+                        {"kind": "character", "name": "Rama", "ref": "Rama"},
+                        {"kind": "character", "name": "Bharata", "ref": "Bharata"},
+                    ],
+                },
+            ],
+        }
+        (_vp_dir / f"script_{_vp_ch}.json").write_text(json.dumps(_vp_script), encoding="utf-8")
+        (_vp_dir / f"av_mapping_{_vp_ch}.json").write_text(json.dumps(_vp_av), encoding="utf-8")
+        (_vp_dir / f"comic_render_plan_{_vp_ch}.json").write_text(json.dumps(_vp_rp), encoding="utf-8")
+        (_vp_dir / f"comic_storyboard_{_vp_ch}.json").write_text(json.dumps([
+            {"slide": s["slide"], "title": s["title"], "type": s["type"], "location": s["location"]}
+            for s in _vp_rp["slides"]
+        ]), encoding="utf-8")
+
+        # Create dummy valid hero + variation JPEGs on disk
+        from PIL import Image as _vp_Image
+        for _sn in (1, 2, 3):
+            _vp_Image.new("RGB", (64, 36), (120 + _sn * 20, 90, 60)).save(_vp_imgs / f"slide_{_sn:02d}_final.jpg")
+            for _vk in range(1, 9):
+                _vp_Image.new("RGB", (64, 36), (40 + _vk * 15, 80 + _sn * 20, 120)).save(_vp_imgs / f"slide_{_sn:02d}_var_{_vk:02d}.jpg")
+        # Flag slide_03_var_02.jpg in variations_audit.json so build_video fallback is verified
+        (_vp_imgs / "variations_audit.json").write_text(json.dumps({
+            "slides": {
+                "3": {
+                    "hero": "slide_03_final.jpg",
+                    "flagged": ["slide_03_var_02.jpg"],
+                    "kept": ["slide_03_var_01.jpg", "slide_03_var_03.jpg", "slide_03_var_04.jpg"],
+                    "variations": [
+                        {"file": "slide_03_var_01.jpg", "status": "pass"},
+                        {"file": "slide_03_var_02.jpg", "status": "visual_qa"},
+                    ],
+                }
+            }
+        }), encoding="utf-8")
+
+        # 1) Acoustic pause detection & beat snapping
+        _p_dur, _p_list = _vps.detect_wav_pauses(_vp_dir / "audio_en/chunk_001.wav")
+        _beats = _vps.build_acoustic_beats(_vp_script[0]["text_en"], _p_dur, _p_list)
+        _groups, _ainfo = _vps.build_planning_groups(
+            _vp_av, _vp_script, _vps.load_slide_metadata(_vp_dir, _vp_ch), _vp_dir, require_audio=True
+        )
+        # Group 1 = chunks [1,2] <-> slide [1] (36.5s -> 2 grids); Group 2 = chunk [3] <-> slides [2,3] (17s each -> 1 grid each!)
+        _raw_g1 = {
+            "group_id": 1,
+            "slides": [{
+                "slide": 1, "grid_count": 2,
+                "slots": [
+                    {
+                        "slot": k, "quadrant": _vps.QUADRANT_LABELS[(k - 1) % 4],
+                        "beat_anchor": f"Hermitage beat {k}",
+                        "shot_scale": "Tight Macro Detail Insert" if k == 2 else "Tight Head-and-Shoulders Close-Up",
+                        "subject_focus": "fire altar vessels" if k == 2 else "Valmiki",
+                        "is_detail_or_broll": (k == 2),
+                        "prompt": f"Contextual camera angle {k} inside the hermitage courtyard matching spoken narration beat {k} with locked lighting.",
+                    }
+                    for k in range(1, 9)
+                ],
+            }],
+            "chunks": [
+                {
+                    "chunk": 1,
+                    "cues": [
+                        {"slide": 1, "slot": 0, "start_s": 0.0, "end_s": 6.0, "beat_text_en": "Valmiki approached sage Narada.", "reason": "Establish hermitage", "camera_move": "push_in"},
+                        {"slide": 1, "slot": 2, "start_s": 6.0, "end_s": 12.1, "beat_text_en": "He bowed before the fire altar.", "reason": "Macro altar detail", "camera_move": "pan_right"},
+                        {"slide": 1, "slot": 1, "start_s": 12.1, "end_s": 18.0, "beat_text_en": "Then he asked who was virtuous.", "reason": "Valmiki earnest CU", "camera_move": "pull_out"},
+                    ],
+                },
+                {
+                    "chunk": 2,
+                    "cues": [
+                        {"slide": 1, "slot": 5, "start_s": 0.0, "end_s": 8.0, "beat_text_en": "Who had mastered anger?", "reason": "Heroic low-angle on Valmiki", "camera_move": "push_in"},
+                        {"slide": 1, "slot": 6, "start_s": 8.0, "end_s": 16.0, "beat_text_en": "He listened for Narada's reply.", "reason": "Overhead courtyard tension", "camera_move": "hold"},
+                    ],
+                },
+            ],
+        }
+        _raw_g2 = {
+            "group_id": 2,
+            "slides": [
+                {
+                    "slide": 2, "grid_count": 1,
+                    "slots": [
+                        {
+                            "slot": k, "quadrant": _vps.QUADRANT_LABELS[k - 1],
+                            "beat_anchor": f"Ayodhya refusal beat {k}",
+                            "shot_scale": "Tight Close-Up", "subject_focus": "Bharata",
+                            "is_detail_or_broll": False,
+                            "prompt": f"Contextual Ayodhya pavilion camera angle {k} focusing on Bharata refusing the royal throne.",
+                        }
+                        for k in range(1, 5)
+                    ],
+                },
+                {
+                    "slide": 3, "grid_count": 1,
+                    "slots": [
+                        {
+                            "slot": k, "quadrant": _vps.QUADRANT_LABELS[k - 1],
+                            "beat_anchor": f"Sandals beat {k}",
+                            "shot_scale": "Tight Macro Detail Insert" if k == 2 else "Over-the-Shoulder Medium Close-Up",
+                            "subject_focus": "Rama's wooden sandals" if k == 2 else "Rama and Bharata",
+                            "is_detail_or_broll": (k == 2),
+                            "prompt": f"Contextual Chitrakuta clearing camera angle {k} emphasizing Rama handing wooden sandals to Bharata.",
+                        }
+                        for k in range(1, 5)
+                    ],
+                },
+            ],
+            "chunks": [
+                {
+                    "chunk": 3,
+                    "cues": [
+                        {"slide": 99, "slot": 0, "start_s": 0.0, "end_s": 2.0, "beat_text_en": "bad slide", "reason": "should drop", "camera_move": "push_in"},
+                        {"slide": 2, "slot": 0, "start_s": 0.0, "end_s": 5.0, "beat_text_en": "Vasishtha urged Bharata.", "reason": "Ayodhya establish", "camera_move": "push_in"},
+                        {"slide": 2, "slot": 1, "start_s": 5.0, "end_s": 10.0, "beat_text_en": "Yet Bharata refused.", "reason": "Bharata firm refusal", "camera_move": "pan_left"},
+                        {"slide": 3, "slot": 0, "start_s": 10.0, "end_s": 20.0, "beat_text_en": "He journeyed to Chitrakuta.", "reason": "Chitrakuta establish", "camera_move": "push_in"},
+                        {"slide": 3, "slot": 2, "start_s": 20.0, "end_s": 32.0, "beat_text_en": "Rama handed Bharata his sandals.", "reason": "Sandals macro insert", "camera_move": "pull_out"},
+                    ],
+                }
+            ],
+        }
+        _rep_g1, _w1 = _vps.validate_and_repair_group(_raw_g1, _groups[0])
+        _rep_g2, _w2 = _vps.validate_and_repair_group(_raw_g2, _groups[1])
+        _plan = _vps.assemble_chapter_plan(_vp_ch, "selftest-director-v1", [_rep_g1, _rep_g2], _ainfo, warnings=_w1 + _w2)
+        _vp_jp, _vp_mp = _vps.write_variation_plan(_vp_dir, _vp_ch, _plan)
+        _vp_files_ok = _vp_jp.is_file() and _vp_mp.is_file()
+        _valid_ok, _valid_errs = _vps.validate_existing_plan(_vp_dir, _vp_ch)
+
+        # 2) gemini_image_batch uses adaptive grid counts (2 + 1 + 1 = 4 grids) & contextual grid + tile prompts
+        _vp_targets = _vp_gib.resolve_batch_targets(
+            _vp_root / "outputs", _vp_ch, variations_all=True,
+            explicit_variation_grids=False, use_variation_plan=True,
+        )
+        _vp_items, _vp_fatals, _ = _vp_gib.build_batch_plan(
+            _vp_root / "outputs", _vp_ch, _vp_targets,
+            count=1, model="gemini-nano-banana-3", image_size="2K", use_variation_plan=True,
+        )
+        _vp_tile_items, _vp_tile_fatals, _ = _vp_gib.build_batch_plan(
+            _vp_root / "outputs", _vp_ch,
+            [{"kind": "variation_tile", "slide": 3, "var_index": 2, "file": "slide_03_var_02.jpg", "defect_rules": ["text_leak"]}],
+            count=1, model="gemini-nano-banana-3", image_size="1K", use_variation_plan=True,
+        )
+        _vp_ignored_targets = _vp_gib.resolve_batch_targets(
+            _vp_root / "outputs", _vp_ch, variations_all=True,
+            explicit_variation_grids=False, use_variation_plan=False,
+        )
+
+        # 3) gemini_decision reads contextual slots & treats slot 2 detail insert properly
+        _vp_slot_map = _vp_gd._load_variation_slot_map(_vp_imgs)
+        _vp_qs_det = _vp_gd.build_variation_qa_questions("slide_01_var_02.jpg", is_detail_or_broll=True)
+        _vp_qa_dry = _vp_gd.qa_chapter_variations(_vp_imgs, check_heroes=False, dry_run=True)
+
+        # 4) build_video consumes timed EN/HI cues, respects exact durations, & falls back on flagged slide_03_var_02.jpg
+        _bv_rc_en = _vp_bv.build_one(
+            _vp_root, _vp_ch, "en", "cinematic", "xfade", 0.5, 1920, 1080, 30,
+            dry_run=True, skip_missing=False, use_video_clips=False, use_variations=True,
+            use_variation_plan=True,
+        )
+        _bv_rc_hi = _vp_bv.build_one(
+            _vp_root, _vp_ch, "hi", "cinematic", "xfade", 0.5, 1920, 1080, 30,
+            dry_run=True, skip_missing=False, use_video_clips=False, use_variations=True,
+            use_variation_plan=True,
+        )
+        _bv_man = json.loads((_vp_dir / f"video_manifest_{_vp_ch}.json").read_text(encoding="utf-8"))
+        _en_entry = _bv_man["videos"]["en"]
+        _hi_entry = _bv_man["videos"]["hi"]
+        _c3_en_segs = [seg for seg in _en_entry["segments"] if seg.get("chunk") == 3]
+        _c3_s2_dur = sum(seg["duration_s"] for seg in _c3_en_segs if seg.get("slide") == 2)
+        _c3_s3_dur = sum(seg["duration_s"] for seg in _c3_en_segs if seg.get("slide") == 3)
+        _fallback_segs = [seg for seg in _c3_en_segs if seg.get("planned_image") == "studio_images/slide_03_var_02.jpg"]
+
+        # 5) resync_plan_audio adapts cleanly after a WAV length change
+        _write_speech_wav(_vp_dir / "audio_en/chunk_002.wav", 20.0, [(9.7, 10.3)])
+        _resynced, _rnotes = _vps.resync_plan_audio(_vp_dir, _vp_ch)
+
+        # 6) agy_helpers stage parsing preserves default 5 stages and supports variation_plan
+        _st_default = _vp_ah.parse_stages("all")
+        _st_vp_only = _vp_ah.parse_stages("variation_plan")
+        _st_vp_flag = _vp_ah.parse_stages("all", with_variation_plan=True)
+
+    check("audio-contextual variation plan aligns WAV pauses, feeds batch/QA/FFmpeg timed cues, handles fallback, and resyncs audio",
+          len(_p_list) == 2
+          and len(_beats) == 3 and _beats[0]["snapped_pause_s"] is not None
+          and len(_groups) == 2
+          and _groups[0]["chunk_nums"] == [1, 2] and _groups[0]["slide_nums"] == [1]
+          and _groups[1]["chunk_nums"] == [3] and _groups[1]["slide_nums"] == [2, 3]
+          and _valid_ok and not _valid_errs
+          and _vp_files_ok
+          and any("unassigned slide 99" in w for w in _w2)
+          and len(_vp_targets) == 4 and len(_vp_ignored_targets) == 6
+          and not _vp_fatals and all(it.get("prompt_source") == "variation_plan" for it in _vp_items)
+          and "wooden sandals" in _vp_tile_items[0]["prompt"] and not _vp_tile_fatals
+          and len(_vp_slot_map) == 16 and _vp_qa_dry["variation_plan_slots_loaded"] == 16
+          and "environmental cutaway" in _vp_qs_det["character_drift"]["instructions"]
+          and _bv_rc_en == 0 and _bv_rc_hi == 0
+          and _en_entry["variation_plan_used"] is True and _hi_entry["variation_plan_used"] is True
+          and abs(_en_entry["audio_total_s"] - 66.0) < 0.05
+          and abs(_hi_entry["audio_total_s"] - 70.5) < 0.05
+          and _c3_s2_dur < 13.0 and _c3_s3_dur > 19.0
+          and len(_fallback_segs) >= 1 and _fallback_segs[0]["fallback_reason"] == "flagged"
+          and _fallback_segs[0]["image"] != "studio_images/slide_03_var_02.jpg"
+          and abs(_resynced["chunks"][1]["duration_en_s"] - 20.0) < 0.01 and len(_rnotes) >= 1
+          and "variation_plan" not in _st_default and _st_vp_only == ["variation_plan"]
+          and "variation_plan" in _st_vp_flag,
+          (len(_p_list), _valid_ok, _valid_errs, len(_vp_targets), _c3_s2_dur, _c3_s3_dur, _en_entry.get("audio_total_s"), _hi_entry.get("audio_total_s")))
+
+    # --- 20. Retention upgrades: discussion flashbacks, pause-snapped SRT,
+    #     sidechain ducking + mood crossfade, YouTube chapters, 2-host banter ---
+    import build_video as _ret_bv
+    import generate_audio_gemini as _ret_gag
+    import generate_music_lyria as _ret_gml
+    import metadata_stage as _ret_meta
+    import podcast_stage as _ret_ps
+    import variation_plan_stage as _ret_vps
+
+    with tempfile.TemporaryDirectory(prefix="mm_retention_") as _rtd:
+        _rroot = Path(_rtd) / "myth_ret"
+        _rch = "Book_1_Bala_Kanda_Chapter_1"
+        _rdir = _rroot / "outputs" / _rch
+        _rimgs = _rdir / "studio_images"
+        _rbeds = Path(_rtd) / "beds"
+        _rimgs.mkdir(parents=True, exist_ok=True)
+        (_rroot / "sources").mkdir(exist_ok=True)
+        (_rroot / "entities").mkdir(exist_ok=True)
+        (_rroot / "mythology.yaml").write_text("name: Ramayana\n", encoding="utf-8")
+
+        # Create 2 distinct Lyria-like mood beds for narration -> reflection crossfade
+        _ret_gml.main(["--mood", "court_solemn,reflection_calm", "--out-dir", str(_rbeds), "--dry-run"])
+
+        # 3 chunks: Chunk 1 (Slide 1 narration, 20s), Chunk 2 (Slide 2 narration, 22s),
+        # Chunk 3 (Slide 3 discussion, 54s referencing Bharata & sandals from Slides 1 & 2)
+        _write_speech_wav(_rdir / "audio_en/chunk_001.wav", 20.0, [(6.2, 6.9), (13.0, 13.7)])
+        _write_speech_wav(_rdir / "audio_en/chunk_002.wav", 22.0, [(7.5, 8.2), (14.8, 15.5)])
+        _write_speech_wav(
+            _rdir / "audio_en/chunk_003.wav",
+            54.0,
+            [(8.0, 8.8), (18.5, 19.3), (28.0, 28.8), (38.0, 38.8), (46.0, 46.7)],
+        )
+        _write_speech_wav(_rdir / "audio_hi/chunk_001.wav", 21.0, [(6.5, 7.2), (13.6, 14.3)])
+        _write_speech_wav(_rdir / "audio_hi/chunk_002.wav", 23.0, [(7.8, 8.5), (15.4, 16.1)])
+        _write_speech_wav(
+            _rdir / "audio_hi/chunk_003.wav",
+            56.0,
+            [(8.4, 9.2), (19.2, 20.0), (29.0, 29.8), (39.5, 40.3), (47.5, 48.3)],
+        )
+
+        _ret_narr = [
+            {
+                "character": "Kavya", "voice": "Hindi (Female)",
+                "text_en": "In Ayodhya's royal palace, King Dasharatha's court urged Bharata to take the empty throne. Noble Bharata firmly refused to rule without Rama. <formal>",
+                "text": "अयोध्या के राजमहल में वसिष्ठ ने भरत से खाली सिंहासन संभालने को कहा। नेक भरत ने राम के बिना राज करने से साफ़ इनकार कर दिया। <formal>",
+            },
+            {
+                "character": "Kavya", "voice": "Hindi (Female)",
+                "text_en": "Bharata journeyed to Chitrakuta forest to plead with Rama beneath the trees. Rama handed Bharata his wooden sandals to place upon the throne. <sad>",
+                "text": "भरत चित्रकूट वन में राम को मनाने पहुँचे। राम ने भरत को अपनी पादुकाएँ दीं जिन्हें वे सिंहासन पर रख सकें। <sad>",
+            },
+        ]
+        _ret_disc = [
+            {
+                "character": "Kavya", "voice": "Hindi (Female)",
+                "text_en": (
+                    "Why did neither Rama nor Bharata want to claim the throne of Ayodhya? "
+                    "When Dasharatha passed away in Ayodhya's palace, Bharata refused the crown because duty meant stewardship rather than possession. "
+                    "Later in Chitrakuta forest, Rama gave his wooden sandals so the realm could be served without ego. "
+                    "In modern teams and families, leaders often cling tightly to titles and credit out of insecurity. "
+                    "Real authority grows when you guard a role like a temporary trust instead of private property. "
+                    "This week, try this: pick one responsibility you guard tightly and ask how a patient caretaker would share it. <formal>"
+                ),
+                "text": (
+                    "राम और भरत दोनों में से कोई भी अयोध्या की राजगद्दी क्यों नहीं लेना चाहता था? "
+                    "जब अयोध्या के राजमहल में दशरथ का निधन हुआ, तो भरत ने मुकुट अस्वीकार किया क्योंकि धर्म अधिकार नहीं, बल्कि अमानत है। "
+                    "फिर चित्रकूट वन में राम ने अपनी पादुकाएँ दीं ताकि राज्य बिना अहंकार के चल सके। "
+                    "आज के दफ़्तरों और परिवारों में लोग अक्सर पद और श्रेय को असुरक्षा के कारण जकड़कर रखते हैं। "
+                    "सच्चा नेतृत्व तब बढ़ता है जब आप ज़िम्मेदारी को निजी संपत्ति नहीं बल्कि कुछ समय की अमानत मानें। "
+                    "इस सप्ताह यह करके देखें: अपनी किसी एक ज़िम्मेदारी को चुनें और सोचें कि एक धैर्यवान रखवाला उसे कैसे बाँटेगा। <formal>"
+                ),
+            },
+        ]
+        _ret_script = _ret_narr + _ret_disc
+        (_rdir / f"narration_{_rch}.json").write_text(json.dumps(_ret_narr, ensure_ascii=False), encoding="utf-8")
+        (_rdir / f"discussion_{_rch}.json").write_text(json.dumps(_ret_disc, ensure_ascii=False), encoding="utf-8")
+        (_rdir / f"script_{_rch}.json").write_text(json.dumps(_ret_script, ensure_ascii=False), encoding="utf-8")
+
+        _ret_sb = [
+            {"slide": 1, "title": "Bharata Refuses the Crown", "type": "scene", "location": "Ayodhya Palace",
+             "characters": ["Bharata", "Dasharatha"], "on_slide_text": "Bharata refuses the empty throne in Ayodhya palace."},
+            {"slide": 2, "title": "Sandals at Chitrakuta", "type": "scene", "location": "Chitrakuta Forest",
+             "characters": ["Rama", "Bharata"], "on_slide_text": "Rama hands Bharata his wooden sandals in Chitrakuta forest."},
+            {"slide": 3, "title": "Caretaker, Not Owner", "type": "insight", "location": None,
+             "characters": ["Kavya"], "question": "Why did neither Rama nor Bharata want the throne?",
+             "on_slide_text": "Authority is a temporary trust, not a prize to hoard."},
+        ]
+        _ret_sbh = [
+            {"slide": 1, "title": "Bharata Refuses the Crown", "type": "scene",
+             "on_slide_text": "अयोध्या में भरत का राजगद्दी से इनकार।"},
+            {"slide": 2, "title": "Sandals at Chitrakuta", "type": "scene",
+             "on_slide_text": "चित्रकूट वन में राम की पादुकाएँ।"},
+            {"slide": 3, "title": "Caretaker, Not Owner", "type": "insight",
+             "question": "राम और भरत दोनों राजगद्दी क्यों नहीं लेना चाहते थे?",
+             "on_slide_text": "सच्चा अधिकार अमानत है।"},
+        ]
+        _ret_av = {
+            "chapter": _rch,
+            "chunks": [
+                {"chunk": 1, "kind": "narration", "script_index": 0, "slides": [1],
+                 "images": ["studio_images/slide_01_final.jpg"],
+                 "panels": [{"slide": 1, "image": "studio_images/slide_01_final.jpg", "title": "Bharata Refuses the Crown", "share": 1.0}]},
+                {"chunk": 2, "kind": "narration", "script_index": 1, "slides": [2],
+                 "images": ["studio_images/slide_02_final.jpg"],
+                 "panels": [{"slide": 2, "image": "studio_images/slide_02_final.jpg", "title": "Sandals at Chitrakuta", "share": 1.0}]},
+                {"chunk": 3, "kind": "discussion", "script_index": 2, "slides": [3],
+                 "images": ["studio_images/slide_03_final.jpg"],
+                 "panels": [{"slide": 3, "image": "studio_images/slide_03_final.jpg", "title": "Caretaker, Not Owner", "share": 1.0}]},
+            ],
+        }
+        (_rdir / f"comic_storyboard_{_rch}.json").write_text(json.dumps(_ret_sb, ensure_ascii=False), encoding="utf-8")
+        (_rdir / f"comic_storyboard_hindi_{_rch}.json").write_text(json.dumps(_ret_sbh, ensure_ascii=False), encoding="utf-8")
+        (_rdir / f"av_mapping_{_rch}.json").write_text(json.dumps(_ret_av, ensure_ascii=False), encoding="utf-8")
+
+        from PIL import Image as _ret_Image
+        for _sn in (1, 2, 3):
+            _ret_Image.new("RGB", (64, 36), (100 + _sn * 30, 80, 60)).save(_rimgs / f"slide_{_sn:02d}_final.jpg")
+            for _vk in range(1, 5):
+                _ret_Image.new("RGB", (64, 36), (50 + _vk * 20, 90, 110)).save(_rimgs / f"slide_{_sn:02d}_var_{_vk:02d}.jpg")
+
+        # 1) Flashback catalog, lexical callbacks, LLM validation, and $0 fallback/SRT CLI
+        _ret_rc = _ret_vps.main(["--mythology", str(_rroot), "--chapter", _rch, "--dry-run"])
+        _ret_plan = _ret_vps.load_variation_plan(_rdir, _rch)
+        _ret_disc_cues = _ret_plan["chunks"][2]["cues"]
+        _ret_fb_cues = [q for q in _ret_disc_cues if q.get("is_flashback")]
+        _ret_md = (_rdir / f"variation_plan_{_rch}.md").read_text(encoding="utf-8")
+
+        # Verify LLM group payload attaches flashback_candidates only for discussion groups
+        _rgroups, _ = _ret_vps.build_planning_groups(
+            _ret_av, _ret_script, _ret_vps.load_slide_metadata(_rdir, _rch), _rdir, require_audio=True
+        )
+        _payload_narr = _ret_vps.group_agent_payload([_rgroups[0]])
+        _payload_disc = _ret_vps.group_agent_payload([_rgroups[2]])
+
+        # Verify --inject-flashbacks adds callbacks to a plan that lacked them
+        _stripped_plan = json.loads(json.dumps(_ret_plan))
+        for _q in _stripped_plan["chunks"][2]["cues"]:
+            _q["slide"] = 3
+            _q["slot"] = 1
+            _q["image"] = "studio_images/slide_03_var_01.jpg"
+            _q.pop("is_flashback", None)
+        _stripped_plan["summary"]["flashback_cues"] = 0
+        _ret_vps.write_variation_plan(_rdir, _rch, _stripped_plan)
+        _inj_plan, _inj_added = _ret_vps.inject_flashbacks_into_plan(_rdir, _rch)
+
+        # 2) Pause-snapped SRT captions (EN + HI)
+        _srt_en_p = _ret_vps.subtitles_path(_rdir, _rch, "en")
+        _srt_hi_p = _ret_vps.subtitles_path(_rdir, _rch, "hi")
+        _srt_files_ok = _srt_en_p.is_file() and _srt_hi_p.is_file()
+        _srt_en_txt = _srt_en_p.read_text(encoding="utf-8") if _srt_en_p.is_file() else ""
+        _srt_hi_txt = _srt_hi_p.read_text(encoding="utf-8") if _srt_hi_p.is_file() else ""
+        _srt_ts_ok = (
+            _ret_vps.format_srt_timestamp(0.0) == "00:00:00,000"
+            and _ret_vps.format_srt_timestamp(3661.25) == "01:01:01,250"
+        )
+        _srt_blocks = [b for b in _srt_en_txt.strip().split("\n\n") if b.strip()]
+        _srt_max_lines_ok = all(len(b.splitlines()) <= 4 for b in _srt_blocks)  # num + ts + <=2 caption lines
+
+        # 3) build_video: flashback rendering, sidechain ducking, & narration->reflection mood crossfade
+        _rbv_en = _ret_bv.main([
+            "--mythology", str(_rroot), "--chapter", _rch,
+            "--lang", "en", "--motion", "cinematic", "--no-video-clips",
+            "--music-mood", "auto", "--music-beds-dir", str(_rbeds), "--dry-run",
+        ])
+        _rbv_hi = _ret_bv.main([
+            "--mythology", str(_rroot), "--chapter", _rch,
+            "--lang", "hi", "--motion", "cinematic", "--no-video-clips",
+            "--music-mood", "auto", "--music-beds-dir", str(_rbeds), "--dry-run",
+        ])
+        _rbv_dual = _ret_bv.main([
+            "--mythology", str(_rroot), "--chapter", _rch,
+            "--dual", "--motion", "cinematic", "--no-video-clips",
+            "--music-mood", "auto", "--music-beds-dir", str(_rbeds), "--dry-run",
+        ])
+        _rman = json.loads((_rdir / f"video_manifest_{_rch}.json").read_text(encoding="utf-8"))
+        _ren = _rman["videos"]["en"]
+        _rhi = _rman["videos"]["hi"]
+        _rdual = _rman["videos"]["dual"]
+        _ren_fb_segs = [s for s in _ren["segments"] if s.get("is_flashback")]
+        _duck_on = _ret_bv.mix_chain("aout", "mbed", "mix", duck=True)
+        _duck_off = _ret_bv.mix_chain("aout", "mbed", "mix", duck=False)
+        _dual_bed_str, _dual_xf = _ret_bv.dual_mood_music_chain(
+            3, 4, 96.0, 42.0, -14.0, "mbed",
+            narr_params={"clip_dur": 0.0, "loop_fade_s": 0.0, "gain_offset_db": 0.0},
+            refl_params={"clip_dur": 0.0, "loop_fade_s": 0.0, "gain_offset_db": 0.0},
+            xfade_s=4.0,
+        )
+
+        # Real FFmpeg filtergraph smoke test (sidechaincompress + acrossfade) when ffmpeg is installed
+        import shutil as _ret_sh
+        import subprocess as _ret_sp
+        _ff_smoke_ok = True
+        if _ret_sh.which("ffmpeg") is not None:
+            _ff_out = Path(_rtd) / "duck_xfade_smoke.wav"
+            _ff_bed, _ = _ret_bv.dual_mood_music_chain(
+                1, 2, 8.0, 4.0, -14.0, "mbed",
+                narr_params={"clip_dur": 0.0, "loop_fade_s": 0.0, "gain_offset_db": 0.0},
+                refl_params={"clip_dur": 0.0, "loop_fade_s": 0.0, "gain_offset_db": 0.0},
+                xfade_s=1.5,
+            )
+            _ff_graph = ";".join([
+                _ret_bv.build_audio_chain(0, 1, 8.0, "aout", normalize=False),
+                _ff_bed,
+                _ret_bv.mix_chain("aout", "mbed", "mix", duck=True),
+            ])
+            _ff_proc = _ret_sp.run([
+                "ffmpeg", "-y", "-v", "error",
+                "-i", str(_rdir / "audio_en/chunk_001.wav"),
+                "-vn", "-stream_loop", "-1", "-i", str(_rbeds / "court_solemn.wav"),
+                "-vn", "-stream_loop", "-1", "-i", str(_rbeds / "reflection_calm.wav"),
+                "-filter_complex", _ff_graph,
+                "-map", "[mix]", "-c:a", "pcm_s16le", str(_ff_out),
+            ], capture_output=True, text=True)
+            _ff_smoke_ok = (_ff_proc.returncode == 0 and _ff_out.is_file() and _ff_out.stat().st_size > 1000)
+
+        # 4) Auto-generated YouTube chapter timestamps from video_manifest + clean story/reflection titles
+        _rmeta_rc, _ = _ret_meta.write_metadata(_rroot, _rch)
+        _rmeta = json.loads((_rdir / f"upload_metadata_{_rch}.json").read_text(encoding="utf-8"))
+        _rcopy = (_rdir / f"upload_copy_{_rch}.txt").read_text(encoding="utf-8")
+        _ych_en = _rmeta["youtube"]["uploads"]["en"]["chapters"]
+        _ych_hi = _rmeta["youtube"]["uploads"]["hi"]["chapters"]
+
+        # 5) Two-host discussion banter (4-turn split on long monologue, 2-turn on short, --two-host flag)
+        _banter_turns = _ret_gag.split_discussion_turns(
+            _ret_gag.clean_transcript(_ret_disc[0]["text_en"]), mode="banter"
+        )
+        _qa_only_turns = _ret_gag.split_discussion_turns(
+            _ret_gag.clean_transcript(_ret_disc[0]["text_en"]), mode="qa"
+        )
+        _multi_q_turns = _ret_gag.split_discussion_turns(
+            "Why leave the palace? Because duty outweighed comfort. And what did Bharata do? He placed the sandals on the throne.",
+            mode="banter",
+        )
+        _banter_verbatim = (
+            " ".join(t for _, t in (_banter_turns or []))
+            == _ret_gag.clean_transcript(_ret_disc[0]["text_en"])
+        )
+        _th_rc = _ret_gag.generate([
+            "--mythology", str(_rroot), "--chapter", _rch,
+            "--lang", "en", "--two-host", "--dry-run",
+        ])
+        _th_man = json.loads((_rdir / f"audio_manifest_{_rch}.json").read_text(encoding="utf-8"))
+        _th_disc_slot = _th_man["chunks"][2]["en"]
+
+    check("retention upgrades: discussion flashbacks, pause-snapped EN/HI SRTs, FFmpeg sidechain ducking + reflection_calm crossfade, YouTube chapters, and 4-turn two-host banter all work",
+          _ret_rc == 0
+          and len(_ret_fb_cues) >= 1
+          and not _ret_disc_cues[0].get("is_flashback") and not _ret_disc_cues[-1].get("is_flashback")
+          and "FLASHBACK" in _ret_md
+          and "flashback_candidates" not in _payload_narr and len(_payload_disc.get("flashback_candidates") or []) == 2
+          and _inj_added >= 1 and _inj_plan["summary"]["flashback_cues"] == _inj_added
+          and _srt_ts_ok and _srt_files_ok
+          and "<formal>" not in _srt_en_txt and "<sad>" not in _srt_en_txt
+          and "-->" in _srt_en_txt and "-->" in _srt_hi_txt and "अयोध्या" in _srt_hi_txt
+          and len(_srt_blocks) >= 5 and _srt_max_lines_ok
+          and _rbv_en == 0 and _rbv_hi == 0 and _rbv_dual == 0
+          and _ren["flashback_cues_used"] >= 1 and len(_ren_fb_segs) >= 1
+          and _ren_fb_segs[0]["title"] in ("Bharata Refuses the Crown", "Sandals at Chitrakuta")
+          and _ret_bv.shot_motion({"kind": "discussion", "is_flashback": True}, "kenburns") == "kenburns"
+          and "sidechaincompress=" in _duck_on and "sidechaincompress=" not in _duck_off
+          and "acrossfade=d=4.000:c1=qsin:c2=qsin" in _dual_bed_str and _dual_xf == 4.0
+          and _ren["music"]["sidechain_duck"] is True
+          and _ren["music"]["reflection_bed"]["mood"] == "reflection_calm"
+          and abs(_ren["music"]["reflection_bed"]["crossfade_at_s"] - 42.0) < 0.05
+          and _rdual["music"]["reflection_bed"]["mood"] == "reflection_calm"
+          and _ff_smoke_ok
+          and _rmeta_rc == 0
+          and _rmeta["assets"]["chapter_timing_source"] == {"en": "video_manifest", "hi": "video_manifest"}
+          and _rmeta["assets"]["subtitles_ready"] == {"en": True, "hi": True}
+          and len(_ych_en) == 3 and _ych_en[0] == {"start": "00:00", "title": "Bharata Refuses the Crown"}
+          and _ych_en[1] == {"start": "00:20", "title": "Sandals at Chitrakuta"}
+          and _ych_en[2] == {"start": "00:42", "title": "Reflection: Caretaker, Not Owner"}
+          and len(_ych_hi) == 3 and _ych_hi[2]["start"] == "00:44" and _ych_hi[2]["title"].startswith("चिंतन:")
+          and "00:42 Reflection: Caretaker, Not Owner" in _rcopy
+          and f"Subtitles: {_rmeta['assets']['chapter_dir']}/subtitles_{_rch}_en.srt" in _rcopy
+          and _banter_turns is not None and len(_banter_turns) == 4
+          and [r for r, _ in _banter_turns] == ["question", "answer", "cohost", "answer"]
+          and _banter_verbatim
+          and _qa_only_turns is not None and len(_qa_only_turns) == 2
+          and _multi_q_turns is not None and len(_multi_q_turns) == 4
+          and _th_rc == 0 and _th_man.get("discussion_voice") == "Puck"
+          and _th_disc_slot.get("mode") == "multi-speaker" and _th_disc_slot.get("turn_count") == 4
+          and _ret_ps.REFL_WORD_BUDGET == 130,
+          (_ret_rc, len(_ret_fb_cues), _inj_added, len(_srt_blocks), _rbv_en, _rbv_dual,
+           _ren.get("music"), _ff_smoke_ok, _ych_en, _ych_hi, _banter_turns, _th_disc_slot))
+
+    # --- 21. Redo-discussion tighten-in-place (locks narration, keeps 1:1 slides, prunes stale WAVs) ---
+    import podcast_stage as _rd_ps
+    with tempfile.TemporaryDirectory(prefix="mm_redodisc_") as _rdtd:
+        _rd_root = Path(_rdtd) / "myth_rd"
+        _rd_ch = "Book_1_Bala_Kanda_Chapter_1"
+        _rd_dir = _rd_root / "outputs" / _rd_ch
+        (_rd_root / "sources").mkdir(parents=True)
+        (_rd_root / "entities").mkdir(parents=True)
+        (_rd_dir / "audio_en").mkdir(parents=True)
+        (_rd_dir / "audio_hi").mkdir(parents=True)
+        (_rd_root / "mythology.yaml").write_text("name: Ramayana\n", encoding="utf-8")
+        (_rd_root / "sources" / "Book_1_Bala_Kanda_narrative.json").write_text(
+            json.dumps([{"index": 0, "title_clean": "Ch1", "narrative": "Valmiki asked Narada about Rama."}]),
+            encoding="utf-8",
+        )
+
+        # Refuses with rc=2 when narration_<ch>.json does not exist
+        _rd_miss_rc = _rd_ps.main([
+            "--mythology", str(_rd_root), "--chapter", _rd_ch, "--redo-discussion", "--dry-run",
+        ])
+
+        _locked_narr = [
+            {
+                "character": "Kavya", "voice": "Hindi (Female)",
+                "text": "मूल कथा का पहला भाग ज्यों का त्यों सुरक्षित है। <narrative>",
+                "text_en": "Original narration segment one stays strictly locked. <narrative>",
+            },
+            {
+                "character": "Kavya", "voice": "Hindi (Female)",
+                "text": "मूल कथा का दूसरा भाग भी सुरक्षित है। <formal>",
+                "text_en": "Original narration segment two stays strictly locked. <formal>",
+            },
+        ]
+        _old_disc = [
+            {
+                "character": "Kavya", "voice": "Hindi (Female)",
+                "text": f"पुराना चिंतन प्रश्न {k}? यह बहुत लंबा पुराना विवरण है। <formal>",
+                "text_en": f"Old reflection question {k}? This is a long old monologue. <formal>",
+            }
+            for k in (1, 2, 3)
+        ]
+        _narr_bytes_before = (json.dumps(_locked_narr, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+        (_rd_dir / f"narration_{_rd_ch}.json").write_bytes(_narr_bytes_before)
+        (_rd_dir / f"narration_qa_{_rd_ch}.md").write_text("APPROVED\n", encoding="utf-8")
+        (_rd_dir / f"discussion_{_rd_ch}.json").write_text(json.dumps(_old_disc, ensure_ascii=False), encoding="utf-8")
+        (_rd_dir / f"script_{_rd_ch}.json").write_text(json.dumps(_locked_narr + _old_disc, ensure_ascii=False), encoding="utf-8")
+        (_rd_dir / f"comic_storyboard_{_rd_ch}.json").write_text(
+            json.dumps([
+                {"slide": 1, "type": "scene", "title": "Opening"},
+                {"slide": 2, "type": "insight", "title": "Power Guided by Calm", "question": "Why calm?"},
+                {"slide": 3, "type": "insight", "title": "Caretaker, Not Owner", "question": "Why caretaker?"},
+                {"slide": 4, "type": "insight", "title": "Truth Over Image", "question": "Why truth?"},
+            ]),
+            encoding="utf-8",
+        )
+        # Create 5 chunk WAVs (2 narr + 3 disc)
+        for _ci in range(1, 6):
+            (_rd_dir / f"audio_en/chunk_{_ci:03d}.wav").write_bytes(b"WAV")
+            (_rd_dir / f"audio_hi/chunk_{_ci:03d}.wav").write_bytes(b"WAV")
+
+        _rd_themes = _rd_ps.load_insight_slide_themes(_rd_dir, _rd_ch)
+        _rd_ctx = _rd_ps.build_discussion_tighten_context(_old_disc, _rd_themes)
+        _rd_cnt_bad = _rd_ps.validate_segments(_old_disc[:2], "reflection", expected_count=3)
+        _rd_cnt_ok = _rd_ps.validate_segments(_old_disc, "reflection", expected_count=3)
+
+        # Tighten-in-place preserves exact N=3 discussion segments and never alters narration
+        _rd_tight_rc = _rd_ps.main([
+            "--mythology", str(_rd_root), "--chapter", _rd_ch, "--redo-discussion", "--dry-run",
+        ])
+        _narr_bytes_after = (_rd_dir / f"narration_{_rd_ch}.json").read_bytes()
+        _disc_after_tight = json.loads((_rd_dir / f"discussion_{_rd_ch}.json").read_text(encoding="utf-8"))
+        _script_after_tight = json.loads((_rd_dir / f"script_{_rd_ch}.json").read_text(encoding="utf-8"))
+        _wav5_kept = (_rd_dir / "audio_en/chunk_005.wav").is_file()
+
+        # Fresh-discussion allows count shrink (3 -> 1) and prunes orphan chunks 4 & 5
+        _rd_fresh_rc = _rd_ps.main([
+            "--mythology", str(_rd_root), "--chapter", _rd_ch,
+            "--redo-discussion", "--fresh-discussion", "--dry-run",
+        ])
+        _disc_after_fresh = json.loads((_rd_dir / f"discussion_{_rd_ch}.json").read_text(encoding="utf-8"))
+        _wav3_kept = (_rd_dir / "audio_en/chunk_003.wav").is_file()
+        _wav4_pruned = not (_rd_dir / "audio_en/chunk_004.wav").is_file() and not (_rd_dir / "audio_hi/chunk_004.wav").is_file()
+        _wav5_pruned = not (_rd_dir / "audio_en/chunk_005.wav").is_file() and not (_rd_dir / "audio_hi/chunk_005.wav").is_file()
+        _rd_tts_cmd = _rd_ps.discussion_tts_command("mythologies/ramayana_dutt_agy_bench", _rd_ch, 25, 30, two_host=True)
+        _wf_src = (Path(__file__).resolve().parent / "agy_chapter_workflow.py").read_text(encoding="utf-8")
+
+    check("redo-discussion locks narration byte-for-byte, tightens N passages in-place, prunes stale WAVs on fresh shrink, and wires workflow enrich_only",
+          _rd_miss_rc == 2
+          and len(_rd_themes) == 3
+          and "EXACTLY 3 reflection segments" in _rd_ctx and "Caretaker, Not Owner" in _rd_ctx
+          and len(_rd_cnt_bad) == 1 and not _rd_cnt_ok
+          and _rd_tight_rc == 0
+          and _narr_bytes_after == _narr_bytes_before
+          and len(_disc_after_tight) == 3 and len(_script_after_tight) == 5
+          and _wav5_kept
+          and _rd_fresh_rc == 0 and len(_disc_after_fresh) == 1
+          and _wav3_kept and _wav4_pruned and _wav5_pruned
+          and "--chunks 26-30 --two-host" in _rd_tts_cmd
+          and "REDO_DISCUSSION" in _wf_src and "enrich_only=True" in _wf_src,
+          (_rd_miss_rc, _rd_tight_rc, len(_disc_after_tight), _rd_fresh_rc, len(_disc_after_fresh), _wav4_pruned, _rd_tts_cmd))
+
     print(f"\n{len(FAILS)} failures" if FAILS else "\nSELFTEST PASS")
     return 1 if FAILS else 0
 

@@ -31,7 +31,7 @@ Kavya's commentary should:
 * ALWAYS land on a concrete real-world application: what should the listener DO, NOTICE, or DECIDE differently after hearing this?
 
 Important Rules:
-* WORD BUDGET: aim ~120-180 words per Hindi passage (opening question: 1-2 sentences; exploration: 3-5 sentences; takeaway landing: 1-2 sentences). The chapter's sharpest insight may run long; supporting reflections stay lean. Verbose where earned, tight everywhere else.
+* WORD BUDGET: aim ~90-130 words per Hindi passage (~35-50s spoken, avoiding 70-80s monologues): opening question (1 sharp sentence ending in `?`), exploration (2-3 tight sentences — you may include one crisp mid-passage follow-up question ending in `?` before the landing so two-host TTS can switch voices naturally), takeaway landing (1-2 concrete sentences). Tight and punchy everywhere; never drag a point out.
 * NO REDUNDANCY: never re-narrate plot the listener just heard — start from meaning, not summary. One example per movement. The takeaway must CONVERT the reflection into action, never restate it.
 * Generate 4-6 reflective segments.
 * NO SPOKEN LABELS (hard rule — TTS reads every word aloud): NEVER write the literals `प्रश्न:`, `विवेचना:`, `जीवन-सूत्र:`, `Question:`, `Reflection:`, `Takeaway:` — or any variant (`Sawaal:`, `Take-away:`, `Q:`, `A:`, numbered headings) — anywhere in `text` or `text_en`. No headings, no section markers, no meta-layout of any kind. The passage must sound like one person thinking aloud.

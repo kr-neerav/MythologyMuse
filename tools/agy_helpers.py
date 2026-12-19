@@ -28,7 +28,7 @@ import podcast_stage as podcast  # noqa: E402
 import studio_loop as sloop  # noqa: E402
 
 DEFAULT_STAGES = ("podcast", "bridge", "comic", "avmap", "metadata")
-ALL_KNOWN_STAGES = DEFAULT_STAGES + ("flow_video",)
+ALL_KNOWN_STAGES = DEFAULT_STAGES + ("flow_video", "variation_plan")
 
 _DEVANAGARI_RE = re.compile(r"[\u0900-\u097F]")
 
@@ -324,10 +324,107 @@ FLOW_VIDEO_BATCH_SCHEMA = {
     "required": ["segments"],
 }
 
+VARIATION_PLAN_BATCH_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "groups": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "group_id": {"type": "integer"},
+                    "slides": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "slide": {"type": "integer"},
+                                "grid_count": {"type": "integer"},
+                                "slots": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "slot": {"type": "integer"},
+                                            "quadrant": {"type": "string"},
+                                            "beat_anchor": {"type": "string"},
+                                            "shot_scale": {"type": "string"},
+                                            "subject_focus": {"type": "string"},
+                                            "is_detail_or_broll": {"type": "boolean"},
+                                            "prompt": {"type": "string"},
+                                        },
+                                        "required": [
+                                            "slot",
+                                            "quadrant",
+                                            "beat_anchor",
+                                            "shot_scale",
+                                            "subject_focus",
+                                            "is_detail_or_broll",
+                                            "prompt",
+                                        ],
+                                    },
+                                },
+                            },
+                            "required": ["slide", "grid_count", "slots"],
+                        },
+                    },
+                    "chunks": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "chunk": {"type": "integer"},
+                                "cues": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "slide": {"type": "integer"},
+                                            "slot": {"type": "integer"},
+                                            "is_flashback": {"type": "boolean"},
+                                            "start_s": {"type": "number"},
+                                            "end_s": {"type": "number"},
+                                            "beat_text_en": {"type": "string"},
+                                            "reason": {"type": "string"},
+                                            "camera_move": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "push_in",
+                                                    "pull_out",
+                                                    "pan_left",
+                                                    "pan_right",
+                                                    "hold",
+                                                ],
+                                            },
+                                        },
+                                        "required": [
+                                            "slide",
+                                            "slot",
+                                            "start_s",
+                                            "end_s",
+                                            "beat_text_en",
+                                            "reason",
+                                            "camera_move",
+                                        ],
+                                    },
+                                },
+                            },
+                            "required": ["chunk", "cues"],
+                        },
+                    },
+                },
+                "required": ["group_id", "slides", "chunks"],
+            },
+        },
+    },
+    "required": ["groups"],
+}
+
 
 # --- Pure stage helpers -------------------------------------------------------
 def parse_stages(spec: str | list[str] | None,
-                 with_flow_video: bool = False) -> list[str]:
+                 with_flow_video: bool = False,
+                 with_variation_plan: bool = False) -> list[str]:
     """Resolve stage selection into an ordered list of stage keys."""
     if not spec or spec == "all":
         selected = list(DEFAULT_STAGES)
@@ -349,6 +446,8 @@ def parse_stages(spec: str | list[str] | None,
                 )
     if with_flow_video and "flow_video" not in selected:
         selected.append("flow_video")
+    if with_variation_plan and "variation_plan" not in selected:
+        selected.append("variation_plan")
     return selected
 
 

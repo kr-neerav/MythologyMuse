@@ -592,6 +592,7 @@ def build_variation_tile_prompt(
     defect_rules: list[str] | None = None,
     closest_ref: str = "",
     attempt: int = 1,
+    custom_role: str = "",
     extra: str = "",
 ) -> str:
     """Build a single-tile 16:9 variation redo prompt anchored to a finalized hero slide.
@@ -640,11 +641,20 @@ def build_variation_tile_prompt(
         8: "Tight backlit silhouette/rim-lit architectural or canopy detail (torana, spire, flame, river reflection, or carved motif filling >=65% of frame).",
     }
     rules_list = list(defect_rules or [])
+    custom_clean = str(custom_role or "").strip()
     if int(attempt) >= 2 and "near_duplicate" in rules_list:
-        role_desc = alt_slot_roles.get(
+        alt_desc = alt_slot_roles.get(
             int(var_index),
             "Radically relocated cinematic camera angle (tight close-up, steep overhead, or pure 90-degree profile) distinct from the hero and prior variations.",
         )
+        if custom_clean:
+            role_desc = (
+                f"{alt_desc} Keep the audio-contextual story focus: {custom_clean}"
+            )
+        else:
+            role_desc = alt_desc
+    elif custom_clean:
+        role_desc = custom_clean
     else:
         role_desc = slot_roles.get(int(var_index), "Distinct cinematic multi-angle camera shot of the exact same hero moment.")
 
@@ -1567,12 +1577,74 @@ def audit_batch_plan(images: Path, items: list[dict]) -> list[str]:
     return warnings
 
 
+def _load_variation_plan_specs(
+    outputs: Path, chapter: str
+) -> tuple[dict[int, dict[int, str]], dict[int, dict[int, dict]], dict[int, int]]:
+    """Read optional `variation_plan_<chapter>.json` into per-slide grids, slots, and counts."""
+    vp_path = Path(outputs) / chapter / f"variation_plan_{chapter}.json"
+    if not vp_path.is_file():
+        return {}, {}, {}
+    try:
+        raw = json.loads(vp_path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return {}, {}, {}
+    slides_map = raw.get("slides") if isinstance(raw, dict) else None
+    if not isinstance(slides_map, dict):
+        return {}, {}, {}
+    grid_prompts: dict[int, dict[int, str]] = {}
+    slots_by_slide: dict[int, dict[int, dict]] = {}
+    grid_counts: dict[int, int] = {}
+    for skey, srec in slides_map.items():
+        if not isinstance(srec, dict):
+            continue
+        try:
+            snum = int(srec.get("slide") if srec.get("slide") is not None else skey)
+        except (TypeError, ValueError):
+            continue
+        gp = srec.get("grid_prompts")
+        if isinstance(gp, dict) and gp:
+            gmap: dict[int, str] = {}
+            for gk, gv in gp.items():
+                try:
+                    gi = int(gk)
+                except (TypeError, ValueError):
+                    continue
+                txt = str(gv or "").strip()
+                if txt:
+                    gmap[gi] = txt
+            if gmap:
+                grid_prompts[snum] = gmap
+        slots = srec.get("slots")
+        if isinstance(slots, list) and slots:
+            smap: dict[int, dict] = {}
+            for sl in slots:
+                if isinstance(sl, dict) and sl.get("slot") is not None:
+                    try:
+                        smap[int(sl["slot"])] = sl
+                    except (TypeError, ValueError):
+                        pass
+            if smap:
+                slots_by_slide[snum] = smap
+        gc = srec.get("grid_count")
+        if gc is not None:
+            try:
+                gci = int(gc)
+                if 1 <= gci <= 4:
+                    grid_counts[snum] = gci
+            except (TypeError, ValueError):
+                pass
+        elif snum in grid_prompts:
+            grid_counts[snum] = max(grid_prompts[snum].keys())
+    return grid_prompts, slots_by_slide, grid_counts
+
+
 def plan_audit_regen_targets(
     images: Path,
     audit_report: dict,
     *,
     slides: list[int] | None = None,
     variation_grids: int = DEFAULT_VARIATION_GRIDS,
+    slide_grid_counts: dict[int, int] | None = None,
     max_rounds: int = DEFAULT_MAX_ROUNDS,
 ) -> tuple[list[dict], list[str]]:
     """Build targeted regeneration items for all audit-failed variations.
@@ -1622,6 +1694,7 @@ def plan_audit_regen_targets(
             gidx = ((vidx - 1) // 4) + 1
             by_grid.setdefault(gidx, []).append({**vr, "_vidx": vidx, "_file": fn})
 
+        slide_max_grids = int((slide_grid_counts or {}).get(snum, variation_grids))
         for gidx in sorted(by_grid.keys()):
             fails = by_grid[gidx]
             has_missing_div = any(
@@ -1629,7 +1702,7 @@ def plan_audit_regen_targets(
                 or "layout_missing_divider" in (f.get("issues") or [])
                 for f in fails
             )
-            if has_missing_div and 1 <= gidx <= int(variation_grids):
+            if has_missing_div and 1 <= gidx <= slide_max_grids:
                 gtk = _target_key("variation_grid", snum, None, gidx)
                 if _under_cap(gtk):
                     targets.append({"kind": "variation_grid", "slide": snum, "grid_index": gidx})
@@ -1680,6 +1753,8 @@ def resolve_batch_targets(
     variations_redo_flagged: bool = False,
     variations_redo_audit_failed: bool = False,
     variation_grids: int = DEFAULT_VARIATION_GRIDS,
+    explicit_variation_grids: bool = False,
+    use_variation_plan: bool = True,
     max_rounds: int = DEFAULT_MAX_ROUNDS,
 ) -> list[dict]:
     """Resolve CLI target selectors into studio target dicts.
@@ -1737,6 +1812,9 @@ def resolve_batch_targets(
             "--variations-redo-audit-failed"
         )
     b = bundle_mod.chapter_bundle(outputs, chapter)
+    vp_grid_counts: dict[int, int] = {}
+    if use_variation_plan and not explicit_variation_grids:
+        _, _, vp_grid_counts = _load_variation_plan_specs(outputs, chapter)
     if variations_redo_audit_failed:
         images = ig.images_dir(outputs, chapter)
         audit_path = images / VARIATIONS_AUDIT_FILE
@@ -1754,6 +1832,7 @@ def resolve_batch_targets(
             images,
             audit_report,
             variation_grids=variation_grids,
+            slide_grid_counts=vp_grid_counts or None,
             max_rounds=max_rounds,
         )
         return regen_targets
@@ -1830,9 +1909,10 @@ def resolve_batch_targets(
                     continue
                 kept_set = set(srec.get("kept") or [])
                 # Target only weak grids (<3 passing slices out of 4); fallback to weakest grid.
+                s_grids = int(vp_grid_counts.get(snum, variation_grids))
                 grid_kept = [
                     (g, sum(1 for fn in variation_slice_filenames(snum, g) if fn in kept_set))
-                    for g in range(1, int(variation_grids) + 1)
+                    for g in range(1, s_grids + 1)
                 ]
                 weak = [g for g, cnt in grid_kept if cnt < 3]
                 if not weak:
@@ -1843,7 +1923,8 @@ def resolve_batch_targets(
             return out_under
         out: list[dict] = []
         for snum in slide_nums:
-            for g in range(1, int(variation_grids) + 1):
+            s_grids = int(vp_grid_counts.get(snum, variation_grids))
+            for g in range(1, s_grids + 1):
                 if variations_missing:
                     slices = variation_slice_filenames(snum, g)
                     if all((images / fn).is_file() for fn in slices):
@@ -1960,6 +2041,7 @@ def build_batch_plan(
     edit_note: str = "",
     edit_specs: dict[str, dict] | None = None,
     variation_specs: dict[int, dict[int, str]] | None = None,
+    use_variation_plan: bool = True,
 ) -> tuple[list[dict], list[str], dict[str, Path]]:
     """Resolve, prescan, and plan all batch items before any upload or spend.
 
@@ -2018,6 +2100,10 @@ def build_batch_plan(
 
     plan_prompts: dict[int, str] = {}
     plan_variation_grids: dict[int, dict[int, str]] = {}
+    vp_variation_grids: dict[int, dict[int, str]] = {}
+    vp_variation_slots: dict[int, dict[int, dict]] = {}
+    if use_variation_plan:
+        vp_variation_grids, vp_variation_slots, _ = _load_variation_plan_specs(outputs, chapter)
     rp_path = Path(outputs) / chapter / f"comic_render_plan_{chapter}.json"
     if rp_path.is_file():
         try:
@@ -2086,12 +2172,20 @@ def build_batch_plan(
             next_round = spent + 1
             defect_rules = list(target.get("defect_rules") or [])
             closest_ref = str(target.get("closest_ref") or "")
+            custom_role = ""
+            prompt_source = "default"
+            slot_obj = (vp_variation_slots.get(snum) or {}).get(vidx)
+            if isinstance(slot_obj, dict) and str(slot_obj.get("prompt") or "").strip():
+                import variation_plan_stage as _vps
+                custom_role = _vps.compose_tile_prompt_role(slot_obj)
+                prompt_source = "variation_plan"
             sent_text = build_variation_tile_prompt(
                 s_entry,
                 vidx,
                 defect_rules=defect_rules,
                 closest_ref=closest_ref,
                 attempt=next_round,
+                custom_role=custom_role,
                 extra=extra,
             )
             unique_refs[str(hero_resolved)] = hero_resolved
@@ -2105,6 +2199,7 @@ def build_batch_plan(
                 "sheet_ref": None,
                 "var_index": vidx,
                 "defect_rules": defect_rules,
+                "prompt_source": prompt_source,
                 "aspect": "16:9",
                 "model": model,
                 "image_size": tile_image_size or image_size,
@@ -2146,10 +2241,16 @@ def build_batch_plan(
                 continue
             next_round = spent + 1
             custom_p = ""
+            prompt_source = "default"
             if variation_specs and snum in variation_specs and gidx in variation_specs[snum]:
                 custom_p = variation_specs[snum][gidx]
+                prompt_source = "variations_json"
+            elif snum in vp_variation_grids and gidx in vp_variation_grids[snum]:
+                custom_p = vp_variation_grids[snum][gidx]
+                prompt_source = "variation_plan"
             elif snum in plan_variation_grids and gidx in plan_variation_grids[snum]:
                 custom_p = plan_variation_grids[snum][gidx]
+                prompt_source = "render_plan"
             sent_text = build_variation_grid_prompt(
                 s_entry,
                 gidx,
@@ -2166,6 +2267,7 @@ def build_batch_plan(
                 "slide": snum,
                 "sheet_ref": None,
                 "grid_index": gidx,
+                "prompt_source": prompt_source,
                 "aspect": "16:9",
                 "model": model,
                 "image_size": grid_image_size or image_size,
@@ -2714,6 +2816,7 @@ def ensure_variation_audit_pass_rate(
     max_rounds: int = DEFAULT_MAX_ROUNDS,
     extra: str = "",
     variation_specs: dict[int, dict[int, str]] | None = None,
+    use_variation_plan: bool = True,
     poll_s: int = 15,
     submit_and_collect_fn=None,
 ) -> tuple[bool, dict, dict]:
@@ -2739,6 +2842,10 @@ def ensure_variation_audit_pass_rate(
     stopped_reason = ""
     skipped_capped_all: list[str] = []
 
+    vp_grid_counts: dict[int, int] = {}
+    if use_variation_plan:
+        _, _, vp_grid_counts = _load_variation_plan_specs(outputs, chapter)
+
     for r_idx in range(1, max(0, int(max_regen_rounds)) + 1):
         if total == 0 or (kept / total) >= float(min_pass_rate):
             break
@@ -2747,6 +2854,7 @@ def ensure_variation_audit_pass_rate(
             audit_rep,
             slides=slides,
             variation_grids=variation_grids,
+            slide_grid_counts=vp_grid_counts or None,
             max_rounds=max_rounds,
         )
         skipped_capped_all = skipped_capped
@@ -2765,6 +2873,7 @@ def ensure_variation_audit_pass_rate(
             extra=extra,
             max_rounds=max_rounds,
             variation_specs=variation_specs,
+            use_variation_plan=use_variation_plan,
         )
         if r_fatals or not r_items:
             regen_rounds.append({
@@ -2876,6 +2985,9 @@ def cmd_submit(args) -> int:
             file=sys.stderr,
         )
         return 2
+    explicit_vgrids = args.variation_grids is not None
+    eff_vgrids = int(args.variation_grids) if explicit_vgrids else DEFAULT_VARIATION_GRIDS
+    use_vplan = not bool(getattr(args, "ignore_variation_plan", False))
     try:
         _, outputs = server_mod.resolve_mythology(args.mythology)
         targets = resolve_batch_targets(
@@ -2893,7 +3005,9 @@ def cmd_submit(args) -> int:
             redo_variations=args.redo_variations,
             variations_redo_flagged=args.variations_redo_flagged,
             variations_redo_audit_failed=args.variations_redo_audit_failed,
-            variation_grids=args.variation_grids,
+            variation_grids=eff_vgrids,
+            explicit_variation_grids=explicit_vgrids,
+            use_variation_plan=use_vplan,
             max_rounds=args.max_rounds,
         )
     except ValueError as e:
@@ -2999,6 +3113,7 @@ def cmd_submit(args) -> int:
         edit_note=args.edit_note,
         edit_specs=edit_specs,
         variation_specs=variation_specs,
+        use_variation_plan=use_vplan,
     )
     warnings = audit_batch_plan(images, items)
     inferred_round = args.round or max((int(it.get("round") or 1) for it in items), default=1)
@@ -3030,12 +3145,15 @@ def cmd_submit(args) -> int:
         "live": bool(args.live),
     }
     if has_variation_grids and not has_variation_tiles:
-        summary["variation_grids_per_slide"] = args.variation_grids
+        summary["variation_grids_per_slide"] = eff_vgrids
         summary["expected_sliced_variations"] = len(items) * 4
-        summary["total_images_per_slide"] = 1 + args.variation_grids * 4
+        summary["total_images_per_slide"] = 1 + eff_vgrids * 4
     if is_variation_batch:
         summary["min_audit_pass_rate"] = args.min_audit_pass_rate
         summary["max_audit_regen_rounds"] = args.max_audit_regen_rounds
+        vplan_items = sum(1 for it in items if it.get("prompt_source") == "variation_plan")
+        summary["variation_plan_items"] = vplan_items
+        summary["variation_plan_used"] = vplan_items > 0
     if args.edit_from:
         summary["edit_from"] = args.edit_from
         if args.edit_note:
@@ -3109,10 +3227,11 @@ def cmd_submit(args) -> int:
             slides=scope_slides,
             min_pass_rate=args.min_audit_pass_rate,
             max_regen_rounds=args.max_audit_regen_rounds,
-            variation_grids=args.variation_grids,
+            variation_grids=eff_vgrids,
             max_rounds=args.max_rounds,
             extra=args.extra,
             variation_specs=variation_specs,
+            use_variation_plan=use_vplan,
             poll_s=args.poll_s,
         )
         report["variation_audit"] = {
@@ -3506,8 +3625,10 @@ def main(argv=None) -> int:
                        help=f"minimum variation audit pass rate enforced after --live --wait (default: {DEFAULT_MIN_VARIATION_PASS_RATE:.2f}; 0 disables)")
     p_sub.add_argument("--max-audit-regen-rounds", type=int, default=DEFAULT_MAX_AUDIT_REGEN_ROUNDS,
                        help=f"max automatic regeneration batches when audit pass rate is below --min-audit-pass-rate (default: {DEFAULT_MAX_AUDIT_REGEN_ROUNDS})")
-    p_sub.add_argument("--variation-grids", type=int, default=DEFAULT_VARIATION_GRIDS,
-                       help=f"number of 2x2 grids per slide in variation mode (default: {DEFAULT_VARIATION_GRIDS} -> {1 + DEFAULT_VARIATION_GRIDS * 4} images/slide)")
+    p_sub.add_argument("--variation-grids", type=int, default=None,
+                       help=f"override number of 2x2 grids per slide in variation mode (default: adaptive from variation_plan if present, else {DEFAULT_VARIATION_GRIDS})")
+    p_sub.add_argument("--ignore-variation-plan", action="store_true",
+                       help="ignore variation_plan_<chapter>.json and use generic Pack A/B prompts + fixed grid count")
     p_sub.add_argument("--variations-json", default=None,
                        help="optional JSON path or inline JSON mapping slide -> [grid1_prompt, grid2_prompt] to override default Pack A/B angles")
     p_sub.add_argument("--count", type=int, default=None,
