@@ -8,23 +8,35 @@
  "episode": 4,
  "kind": "chapter",
  "assets": {
+  "chapter_dir": "mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_4",
   "video_en": "video_Book_1_Bala_Kanda_Chapter_4_en.mp4",
   "video_hi": "video_Book_1_Bala_Kanda_Chapter_4_hi.mp4",
   "audio_en": "audio_track_Book_1_Bala_Kanda_Chapter_4_en.wav",
   "audio_hi": "audio_track_Book_1_Bala_Kanda_Chapter_4_hi.wav",
-  "duration_s": 659.5,
-  "duration_en_s": 648.4,
-  "duration_hi_s": 659.5,
-  "durations_timed": true
+  "subtitles_en": "subtitles_Book_1_Bala_Kanda_Chapter_4_en.srt",
+  "subtitles_hi": "subtitles_Book_1_Bala_Kanda_Chapter_4_hi.srt",
+  "subtitles_ready": {
+   "en": true,
+   "hi": true
+  },
+  "duration_s": 575.1,
+  "duration_en_s": 575.1,
+  "duration_hi_s": 552.9,
+  "durations_timed": true,
+  "chapter_timing_source": {
+   "en": "video_manifest",
+   "hi": "video_manifest"
+  }
  },
  "youtube": {
   "strategy": "Two separate monolingual uploads per chapter (one file = one language).",
   "uploads": {
    "en": {
     "upload_file": "video_Book_1_Bala_Kanda_Chapter_4_en.mp4",
+    "subtitles_file": "subtitles_Book_1_Bala_Kanda_Chapter_4_en.srt",
     "language": "en",
     "title": "Book1 - Chapter 4 - Kush and Lav Learn the Vedas, Then Sing Rama (English)",
-    "description": "Valmiki first wakes Kush and Lav to the meaning of the Vedas, then gives them the sweet Rama tale they will sing in Rama's own court.\n\nNarrated by Kavya • 14 segments • Each episode has two parts: Kavya narrates the tale, then pauses for reflective questions that connect it to today's decisions and relationships. Told in simple Hindi with a full English rendering.\nSource: Based on Manmatha Nath Dutt's prose Ramayana (Valmiki text via Project Gutenberg); structure, order and completeness kept, language simplified.\n\nThis video is the English telling; the Hindi telling is a separate upload on this channel.\n\nChapters:\n00:00 Previously, we heard how the celestial sage…\n00:33 Once Rama had obtained his kingdom, the…\n01:08 Just as Valmiki was pondering this, two…\n01:44 Kusha and Lava were extraordinary artists. Graceful…\n02:22 In truth, these blameless princes were born…\n02:53 One day, these pious brothers, bearing every…\n03:30 Moved with delight, the ascetics showered the…\n04:14 Praised wherever they went, the two singers…\n04:52 At Rama's command, Kusha and Lava began…\n05:33 Once Rama had obtained his kingdom and…\n06:41 Even after clearly spotting royal marks on…\n07:38 Why did Maharishi Valmiki have young hermitage…\n08:43 What was it in Kusha and Lava's…\n09:45 Why did the sages describe this poem…\n\n#रामायण #Ramayana #BalaKanda #Kavya",
+    "description": "Valmiki first wakes Kush and Lav to the meaning of the Vedas, then gives them the sweet Rama tale they will sing in Rama's own court.\n\nNarrated by Kavya • 14 segments • Each episode has two parts: Kavya narrates the tale, then pauses for reflective questions that connect it to today's decisions and relationships. Told in simple Hindi with a full English rendering.\nSource: Based on Manmatha Nath Dutt's prose Ramayana (Valmiki text via Project Gutenberg); structure, order and completeness kept, language simplified.\n\nThis video is the English telling; the Hindi telling is a separate upload on this channel.\n\nChapters:\n00:00 Meditation by the Tamasa\n00:33 Twenty-Four Thousand Verses\n00:51 Two Young Brothers\n01:08 Learning the Sacred Epic\n01:25 Music and Many Feelings\n01:44 Voices Before the Wise\n02:22 Sages Moved to Tears\n02:37 Simple Forest Gifts\n02:53 Blessing for Future Poets\n03:12 Spotted on an Ayodhya Street\n03:30 Welcomed to the Palace\n04:14 Rama Addresses His Brothers\n04:34 Soaring Like a Veena\n04:52 Royal Marks Under Bark\n05:17 Living History in Marga Style\n05:33 Reflection: Tone Carries Truth\n06:22 Reflection: Pride Clouds Recognition\n07:13 Reflection: Voices Outside Power\n07:58 Reflection: Real Care Gives Real Help\n08:48 Reflection: Open Soil for Future Poets\n\n#रामायण #Ramayana #BalaKanda #Kavya",
     "tags": [
      "ramayana",
      "ramayan",
@@ -48,68 +60,93 @@
     "chapters": [
      {
       "start": "00:00",
-      "title": "Previously, we heard how the celestial sage…"
+      "title": "Meditation by the Tamasa"
      },
      {
       "start": "00:33",
-      "title": "Once Rama had obtained his kingdom, the…"
+      "title": "Twenty-Four Thousand Verses"
+     },
+     {
+      "start": "00:51",
+      "title": "Two Young Brothers"
      },
      {
       "start": "01:08",
-      "title": "Just as Valmiki was pondering this, two…"
+      "title": "Learning the Sacred Epic"
+     },
+     {
+      "start": "01:25",
+      "title": "Music and Many Feelings"
      },
      {
       "start": "01:44",
-      "title": "Kusha and Lava were extraordinary artists. Graceful…"
+      "title": "Voices Before the Wise"
      },
      {
       "start": "02:22",
-      "title": "In truth, these blameless princes were born…"
+      "title": "Sages Moved to Tears"
+     },
+     {
+      "start": "02:37",
+      "title": "Simple Forest Gifts"
      },
      {
       "start": "02:53",
-      "title": "One day, these pious brothers, bearing every…"
+      "title": "Blessing for Future Poets"
+     },
+     {
+      "start": "03:12",
+      "title": "Spotted on an Ayodhya Street"
      },
      {
       "start": "03:30",
-      "title": "Moved with delight, the ascetics showered the…"
+      "title": "Welcomed to the Palace"
      },
      {
       "start": "04:14",
-      "title": "Praised wherever they went, the two singers…"
+      "title": "Rama Addresses His Brothers"
+     },
+     {
+      "start": "04:34",
+      "title": "Soaring Like a Veena"
      },
      {
       "start": "04:52",
-      "title": "At Rama's command, Kusha and Lava began…"
+      "title": "Royal Marks Under Bark"
+     },
+     {
+      "start": "05:17",
+      "title": "Living History in Marga Style"
      },
      {
       "start": "05:33",
-      "title": "Once Rama had obtained his kingdom and…"
+      "title": "Reflection: Tone Carries Truth"
      },
      {
-      "start": "06:41",
-      "title": "Even after clearly spotting royal marks on…"
+      "start": "06:22",
+      "title": "Reflection: Pride Clouds Recognition"
      },
      {
-      "start": "07:38",
-      "title": "Why did Maharishi Valmiki have young hermitage…"
+      "start": "07:13",
+      "title": "Reflection: Voices Outside Power"
      },
      {
-      "start": "08:43",
-      "title": "What was it in Kusha and Lava's…"
+      "start": "07:58",
+      "title": "Reflection: Real Care Gives Real Help"
      },
      {
-      "start": "09:45",
-      "title": "Why did the sages describe this poem…"
+      "start": "08:48",
+      "title": "Reflection: Open Soil for Future Poets"
      }
     ],
-    "captions": "Upload English subtitles from english_narration_<ch>.txt once timed files exist."
+    "captions": "Upload timed English SRT captions: mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_4/subtitles_Book_1_Bala_Kanda_Chapter_4_en.srt"
    },
    "hi": {
     "upload_file": "video_Book_1_Bala_Kanda_Chapter_4_hi.mp4",
+    "subtitles_file": "subtitles_Book_1_Bala_Kanda_Chapter_4_hi.srt",
     "language": "hi",
     "title": "Book1 - Chapter 4 - Kush and Lav Learn the Vedas, Then Sing Rama (Hindi)",
-    "description": "वाल्मीकि पहले कुश-लव को वेदों के अर्थ से जगाते हैं, फिर मधुर राम-कथा सौंपते हैं जिसे वे राम के ही दरबार में गाएँगे।\n\nकथा: काव्या • 14 खंड • हर कड़ी दो भागों में: पहले काव्या कथा सुनाती हैं, फिर ठहरकर चिंतन-प्रश्नों पर विचार होता है जो कथा को आज के निर्णयों और संबंधों से जोड़ते हैं। सरल-आधुनिक हिंदी में, हर पंक्ति के सहज अंग्रेज़ी रूप के साथ।\nस्रोत: आधार: मनमथा नाथ दत्त का गद्य-रामायण (प्रोजेक्ट गुटेनबर्ग के वाल्मीकि-पाठ पर); मूल संरचना, क्रम और पूर्णता ज्यों की त्यों, भाषा सरल-आधुनिक।\n\nयह वीडियो हिंदी कथा है; अंग्रेज़ी कथा इसी चैनल पर अलग अपलोड के रूप में उपलब्ध है।\n\nअध्याय:\n00:00 पिछली बार हमने सुना कि देवर्षि नारद…\n00:31 जब श्रीराम ने अपना राज्य प्राप्त कर…\n01:02 जब वाल्मीकि यही सोच रहे थे, तभी…\n01:40 कुश और लव की कला अद्भुत थी।…\n02:18 सच्चाई यह थी कि ये निष्कलंक राजकुमार…\n02:49 एक दिन, हर शुभ लक्षण से युक्त…\n03:25 मुनियों ने प्रसन्न होकर इन भाइयों को…\n04:04 हर जगह प्रशंसा पाते हुए एक दिन…\n04:46 राम के आदेश पर कुश और लव…\n05:23 अयोध्या का राज्य मिलने के बाद जब…\n06:29 तपस्वी वेश में खड़े कुश और लव…\n07:31 सीता के जीवन और भविष्य की घटनाओं…\n08:44 आखिर कुश और लव के गायन में…\n09:54 जिस काव्य को मुनियों ने कान और…\n\n#रामायण #Ramayana #BalaKanda #Kavya",
+    "description": "वाल्मीकि पहले कुश-लव को वेदों के अर्थ से जगाते हैं, फिर मधुर राम-कथा सौंपते हैं जिसे वे राम के ही दरबार में गाएँगे।\n\nकथा: काव्या • 14 खंड • हर कड़ी दो भागों में: पहले काव्या कथा सुनाती हैं, फिर ठहरकर चिंतन-प्रश्नों पर विचार होता है जो कथा को आज के निर्णयों और संबंधों से जोड़ते हैं। सरल-आधुनिक हिंदी में, हर पंक्ति के सहज अंग्रेज़ी रूप के साथ।\nस्रोत: आधार: मनमथा नाथ दत्त का गद्य-रामायण (प्रोजेक्ट गुटेनबर्ग के वाल्मीकि-पाठ पर); मूल संरचना, क्रम और पूर्णता ज्यों की त्यों, भाषा सरल-आधुनिक।\n\nयह वीडियो हिंदी कथा है; अंग्रेज़ी कथा इसी चैनल पर अलग अपलोड के रूप में उपलब्ध है।\n\nअध्याय:\n00:00 यह महान कथा सुनकर महर्षि वाल्मीकि पवित्र तमसा...\n00:31 राम को राज्य मिलने के बाद वाल्मीकि उनकी...\n00:47 वाल्मीकि यह सोच ही रहे होते हैं कि...\n01:02 कुश और लव वेदों की पढ़ाई पहले ही...\n01:20 कुश और लव नृत्य, नाटक और गायन के...\n01:40 असल में वे राम के ही बेटे थे...\n02:18 एक दिन कुश और लव शुद्ध मन वाले...\n02:33 खुशी से भरे वन के ऋषि कुश और...\n02:49 कुश और लव को 'स्वस्ति' और लंबी उम्र...\n03:07 जहाँ भी गाते, वहीं प्रशंसा पाते हुए कुश...\n03:25 राम कुश और लव को अयोध्या के राजमहल...\n04:04 लक्ष्मण, भरत और शत्रुघ्न, आज मेरे स्वर्ण सिंहासन...\n04:26 राम की आज्ञा पाकर कुश और लव राजसभा...\n04:46 सब लोग कुश और लव को ध्यान से देखो!\n05:08 राम की इच्छा का पालन करते हुए कुश...\n05:23 चिंतन: चौबीस हज़ार श्लोक रचने के बाद वाल्मीकि को इस बात...\n06:07 चिंतन: शरीर पर राजसी लक्षण देखने के बाद भी राम ने...\n06:52 चिंतन: वाल्मीकि ने दरबारी कवियों पर भरोसा करने के बजाय आश्रम...\n07:36 चिंतन: कुश और लव के गायन में ऐसा क्या था जिसने...\n08:28 चिंतन: ऋषियों ने महाकाव्य को अंतिम मानकर बंद करने के बजाय...\n\n#रामायण #Ramayana #BalaKanda #Kavya",
     "tags": [
      "ramayana",
      "ramayan",
@@ -133,62 +170,86 @@
     "chapters": [
      {
       "start": "00:00",
-      "title": "पिछली बार हमने सुना कि देवर्षि नारद…"
+      "title": "यह महान कथा सुनकर महर्षि वाल्मीकि पवित्र तमसा..."
      },
      {
       "start": "00:31",
-      "title": "जब श्रीराम ने अपना राज्य प्राप्त कर…"
+      "title": "राम को राज्य मिलने के बाद वाल्मीकि उनकी..."
+     },
+     {
+      "start": "00:47",
+      "title": "वाल्मीकि यह सोच ही रहे होते हैं कि..."
      },
      {
       "start": "01:02",
-      "title": "जब वाल्मीकि यही सोच रहे थे, तभी…"
+      "title": "कुश और लव वेदों की पढ़ाई पहले ही..."
+     },
+     {
+      "start": "01:20",
+      "title": "कुश और लव नृत्य, नाटक और गायन के..."
      },
      {
       "start": "01:40",
-      "title": "कुश और लव की कला अद्भुत थी।…"
+      "title": "असल में वे राम के ही बेटे थे..."
      },
      {
       "start": "02:18",
-      "title": "सच्चाई यह थी कि ये निष्कलंक राजकुमार…"
+      "title": "एक दिन कुश और लव शुद्ध मन वाले..."
+     },
+     {
+      "start": "02:33",
+      "title": "खुशी से भरे वन के ऋषि कुश और..."
      },
      {
       "start": "02:49",
-      "title": "एक दिन, हर शुभ लक्षण से युक्त…"
+      "title": "कुश और लव को 'स्वस्ति' और लंबी उम्र..."
+     },
+     {
+      "start": "03:07",
+      "title": "जहाँ भी गाते, वहीं प्रशंसा पाते हुए कुश..."
      },
      {
       "start": "03:25",
-      "title": "मुनियों ने प्रसन्न होकर इन भाइयों को…"
+      "title": "राम कुश और लव को अयोध्या के राजमहल..."
      },
      {
       "start": "04:04",
-      "title": "हर जगह प्रशंसा पाते हुए एक दिन…"
+      "title": "लक्ष्मण, भरत और शत्रुघ्न, आज मेरे स्वर्ण सिंहासन..."
+     },
+     {
+      "start": "04:26",
+      "title": "राम की आज्ञा पाकर कुश और लव राजसभा..."
      },
      {
       "start": "04:46",
-      "title": "राम के आदेश पर कुश और लव…"
+      "title": "सब लोग कुश और लव को ध्यान से देखो!"
+     },
+     {
+      "start": "05:08",
+      "title": "राम की इच्छा का पालन करते हुए कुश..."
      },
      {
       "start": "05:23",
-      "title": "अयोध्या का राज्य मिलने के बाद जब…"
+      "title": "चिंतन: चौबीस हज़ार श्लोक रचने के बाद वाल्मीकि को इस बात..."
      },
      {
-      "start": "06:29",
-      "title": "तपस्वी वेश में खड़े कुश और लव…"
+      "start": "06:07",
+      "title": "चिंतन: शरीर पर राजसी लक्षण देखने के बाद भी राम ने..."
      },
      {
-      "start": "07:31",
-      "title": "सीता के जीवन और भविष्य की घटनाओं…"
+      "start": "06:52",
+      "title": "चिंतन: वाल्मीकि ने दरबारी कवियों पर भरोसा करने के बजाय आश्रम..."
      },
      {
-      "start": "08:44",
-      "title": "आखिर कुश और लव के गायन में…"
+      "start": "07:36",
+      "title": "चिंतन: कुश और लव के गायन में ऐसा क्या था जिसने..."
      },
      {
-      "start": "09:54",
-      "title": "जिस काव्य को मुनियों ने कान और…"
+      "start": "08:28",
+      "title": "चिंतन: ऋषियों ने महाकाव्य को अंतिम मानकर बंद करने के बजाय..."
      }
     ],
-    "captions": "Upload Hindi subtitles from hindi_narration_<ch>.txt once timed files exist."
+    "captions": "Upload timed Hindi SRT captions: mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_4/subtitles_Book_1_Bala_Kanda_Chapter_4_hi.srt"
    }
   }
  },
@@ -226,13 +287,13 @@
  "limits_check": {
   "youtube_title_chars": 74,
   "youtube_title_ok": true,
-  "youtube_description_chars": 1349,
+  "youtube_description_chars": 1321,
   "youtube_description_ok": true,
   "youtube_tags_chars": 227,
   "youtube_tags_ok": true,
   "youtube_hi_title_chars": 72,
   "youtube_hi_title_ok": true,
-  "youtube_hi_description_chars": 1162,
+  "youtube_hi_description_chars": 1607,
   "youtube_hi_description_ok": true
  }
 }

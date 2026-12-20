@@ -8,23 +8,35 @@
  "episode": 3,
  "kind": "chapter",
  "assets": {
+  "chapter_dir": "mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_3",
   "video_en": "video_Book_1_Bala_Kanda_Chapter_3_en.mp4",
   "video_hi": "video_Book_1_Bala_Kanda_Chapter_3_hi.mp4",
   "audio_en": "audio_track_Book_1_Bala_Kanda_Chapter_3_en.wav",
   "audio_hi": "audio_track_Book_1_Bala_Kanda_Chapter_3_hi.wav",
-  "duration_s": 866.5,
-  "duration_en_s": 852.6,
-  "duration_hi_s": 866.5,
-  "durations_timed": true
+  "subtitles_en": "subtitles_Book_1_Bala_Kanda_Chapter_3_en.srt",
+  "subtitles_hi": "subtitles_Book_1_Bala_Kanda_Chapter_3_hi.srt",
+  "subtitles_ready": {
+   "en": true,
+   "hi": true
+  },
+  "duration_s": 752.7,
+  "duration_en_s": 752.7,
+  "duration_hi_s": 747.0,
+  "durations_timed": true,
+  "chapter_timing_source": {
+   "en": "video_manifest",
+   "hi": "video_manifest"
+  }
  },
  "youtube": {
   "strategy": "Two separate monolingual uploads per chapter (one file = one language).",
   "uploads": {
    "en": {
     "upload_file": "video_Book_1_Bala_Kanda_Chapter_3_en.mp4",
+    "subtitles_file": "subtitles_Book_1_Bala_Kanda_Chapter_3_en.srt",
     "language": "en",
     "title": "Book1 - Chapter 3 - Seeing the Tale in Yoga — Facing East (English)",
-    "description": "What Narada told, Valmiki now beholds: seated facing east, he sees the whole tale in yoga — and honestly keeps even Sita's renunciation after victory.\n\nNarrated by Kavya • 24 segments • Each episode has two parts: Kavya narrates the tale, then pauses for reflective questions that connect it to today's decisions and relationships. Told in simple Hindi with a full English rendering.\nSource: Based on Manmatha Nath Dutt's prose Ramayana (Valmiki text via Project Gutenberg); structure, order and completeness kept, language simplified.\n\nThis video is the English telling; the Hindi telling is a separate upload on this channel.\n\nChapters:\n00:00 Last time, we heard how the divine…\n00:32 To do this, Valmiki sat facing east…\n01:03 He also saw all that Rama, firm…\n01:41 Valmiki's work recounts Shri Rama's birth, his…\n02:11 Next, the story describes the noble qualities…\n02:39 Next come the tidings of the lord…\n03:01 Right there in Chitrakuta, Bharata arrives and…\n03:21 Moving onward, Rama goes to the Dandaka…\n03:50 Next come the story of Shurpanakha and…\n04:17 Next, Rama encounters Kabandha, a headless demon,…\n04:46 Next comes the encounter between Vali and…\n05:08 Next, the anger of Rama, the lion…\n05:27 Next, Jambavan discovers a cave, and the…\n05:58 After this, Hanuman catches sight of Lanka…\n06:25 Then the demonesses roar, and Trijata dreams…\n06:53 Next, Hanuman leaps back across the ocean…\n07:17 After this, Rama meets with Vibhishana, and…\n07:46 Now Rama returns toward Ayodhya. Along the…\n08:06 Yet Valmiki's story does not stop there.…\n08:29 When the divine sage Narada had already…\n09:46 Modern storytelling guards its ending like a…\n10:47 While mapping out this vast epic, why…\n11:53 When we recall Lanka, we usually picture…\n13:02 At the very end of this chapter,…\n\n#रामायण #Ramayana #BalaKanda #Kavya",
+    "description": "What Narada told, Valmiki now beholds: seated facing east, he sees the whole tale in yoga — and honestly keeps even Sita's renunciation after victory.\n\nNarrated by Kavya • 24 segments • Each episode has two parts: Kavya narrates the tale, then pauses for reflective questions that connect it to today's decisions and relationships. Told in simple Hindi with a full English rendering.\nSource: Based on Manmatha Nath Dutt's prose Ramayana (Valmiki text via Project Gutenberg); structure, order and completeness kept, language simplified.\n\nThis video is the English telling; the Hindi telling is a separate upload on this channel.\n\nChapters:\n00:00 Valmiki Reaches the Tamasa\n00:32 Vision Like an Amla\n01:03 Vishwamitra and Sita's Bow\n01:41 Kaikeyi Halts the Crown\n01:56 Crossing the Ganga\n02:11 Bharadwaja Guides the Exiles\n02:39 Bharata Claims the Sandals\n03:01 Agastya's Bow in Dandaka\n03:13 Shurpanakha Sparks War\n03:50 Rama Mourns with Jatayu\n04:17 Shabari at Lake Pampa\n04:33 Hanuman and Sugriva's Vow\n04:46 Vali Falls and Tara Weeps\n05:08 Rama's Ring for Hanuman\n05:27 Sampati Points Across the Sea\n05:41 Hanuman's Leap Over the Ocean\n05:58 Calm Watch in Ravana's Palace\n06:25 Ring and Gem in Ashoka Grove\n06:53 Hanuman Burns Lanka\n07:17 The Fall of Ravana\n07:46 Sita Freed and Vibhishana Crowned\n08:06 Homecoming and Coronation\n08:17 The Unwritten Final Book\n08:29 Reflection: Seeing Past Secondhand Talk\n09:21 Reflection: Watching Dharma Under Pressure\n10:06 Reflection: Keeping Every Tear on the Ledger\n10:52 Reflection: Composure Inside Hostile Ground\n11:42 Reflection: Tomorrow Seeded in Today's Habits\n\n#रामायण #Ramayana #BalaKanda #Kavya",
     "tags": [
      "ramayana",
      "ramayan",
@@ -48,108 +60,125 @@
     "chapters": [
      {
       "start": "00:00",
-      "title": "Last time, we heard how the divine…"
+      "title": "Valmiki Reaches the Tamasa"
      },
      {
       "start": "00:32",
-      "title": "To do this, Valmiki sat facing east…"
+      "title": "Vision Like an Amla"
      },
      {
       "start": "01:03",
-      "title": "He also saw all that Rama, firm…"
+      "title": "Vishwamitra and Sita's Bow"
      },
      {
       "start": "01:41",
-      "title": "Valmiki's work recounts Shri Rama's birth, his…"
+      "title": "Kaikeyi Halts the Crown"
+     },
+     {
+      "start": "01:56",
+      "title": "Crossing the Ganga"
      },
      {
       "start": "02:11",
-      "title": "Next, the story describes the noble qualities…"
+      "title": "Bharadwaja Guides the Exiles"
      },
      {
       "start": "02:39",
-      "title": "Next come the tidings of the lord…"
+      "title": "Bharata Claims the Sandals"
      },
      {
       "start": "03:01",
-      "title": "Right there in Chitrakuta, Bharata arrives and…"
+      "title": "Agastya's Bow in Dandaka"
      },
      {
-      "start": "03:21",
-      "title": "Moving onward, Rama goes to the Dandaka…"
+      "start": "03:13",
+      "title": "Shurpanakha Sparks War"
      },
      {
       "start": "03:50",
-      "title": "Next come the story of Shurpanakha and…"
+      "title": "Rama Mourns with Jatayu"
      },
      {
       "start": "04:17",
-      "title": "Next, Rama encounters Kabandha, a headless demon,…"
+      "title": "Shabari at Lake Pampa"
+     },
+     {
+      "start": "04:33",
+      "title": "Hanuman and Sugriva's Vow"
      },
      {
       "start": "04:46",
-      "title": "Next comes the encounter between Vali and…"
+      "title": "Vali Falls and Tara Weeps"
      },
      {
       "start": "05:08",
-      "title": "Next, the anger of Rama, the lion…"
+      "title": "Rama's Ring for Hanuman"
      },
      {
       "start": "05:27",
-      "title": "Next, Jambavan discovers a cave, and the…"
+      "title": "Sampati Points Across the Sea"
+     },
+     {
+      "start": "05:41",
+      "title": "Hanuman's Leap Over the Ocean"
      },
      {
       "start": "05:58",
-      "title": "After this, Hanuman catches sight of Lanka…"
+      "title": "Calm Watch in Ravana's Palace"
      },
      {
       "start": "06:25",
-      "title": "Then the demonesses roar, and Trijata dreams…"
+      "title": "Ring and Gem in Ashoka Grove"
      },
      {
       "start": "06:53",
-      "title": "Next, Hanuman leaps back across the ocean…"
+      "title": "Hanuman Burns Lanka"
      },
      {
       "start": "07:17",
-      "title": "After this, Rama meets with Vibhishana, and…"
+      "title": "The Fall of Ravana"
      },
      {
       "start": "07:46",
-      "title": "Now Rama returns toward Ayodhya. Along the…"
+      "title": "Sita Freed and Vibhishana Crowned"
      },
      {
       "start": "08:06",
-      "title": "Yet Valmiki's story does not stop there.…"
+      "title": "Homecoming and Coronation"
+     },
+     {
+      "start": "08:17",
+      "title": "The Unwritten Final Book"
      },
      {
       "start": "08:29",
-      "title": "When the divine sage Narada had already…"
+      "title": "Reflection: Seeing Past Secondhand Talk"
      },
      {
-      "start": "09:46",
-      "title": "Modern storytelling guards its ending like a…"
+      "start": "09:21",
+      "title": "Reflection: Watching Dharma Under Pressure"
      },
      {
-      "start": "10:47",
-      "title": "While mapping out this vast epic, why…"
+      "start": "10:06",
+      "title": "Reflection: Keeping Every Tear on the Ledger"
      },
      {
-      "start": "11:53",
-      "title": "When we recall Lanka, we usually picture…"
+      "start": "10:52",
+      "title": "Reflection: Composure Inside Hostile Ground"
      },
      {
-      "start": "13:02",
-      "title": "At the very end of this chapter,…"
+      "start": "11:42",
+      "title": "Reflection: Tomorrow Seeded in Today's Habits"
      }
     ],
-    "captions": "Upload English subtitles from english_narration_<ch>.txt once timed files exist."
+    "captions": "Upload timed English SRT captions: mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_3/subtitles_Book_1_Bala_Kanda_Chapter_3_en.srt"
    },
    "hi": {
     "upload_file": "video_Book_1_Bala_Kanda_Chapter_3_hi.mp4",
+    "subtitles_file": "subtitles_Book_1_Bala_Kanda_Chapter_3_hi.srt",
     "language": "hi",
     "title": "Book1 - Chapter 3 - Seeing the Tale in Yoga — Facing East (Hindi)",
-    "description": "नारद ने जो सुनाया, वाल्मीकि उसे योग में देखते हैं — पूर्व दिशा में बैठकर संपूर्ण कथा का दर्शन; विजय के बाद सीता-त्याग सहित सत्य ज्यों का त्यों।\n\nकथा: काव्या • 24 खंड • हर कड़ी दो भागों में: पहले काव्या कथा सुनाती हैं, फिर ठहरकर चिंतन-प्रश्नों पर विचार होता है जो कथा को आज के निर्णयों और संबंधों से जोड़ते हैं। सरल-आधुनिक हिंदी में, हर पंक्ति के सहज अंग्रेज़ी रूप के साथ।\nस्रोत: आधार: मनमथा नाथ दत्त का गद्य-रामायण (प्रोजेक्ट गुटेनबर्ग के वाल्मीकि-पाठ पर); मूल संरचना, क्रम और पूर्णता ज्यों की त्यों, भाषा सरल-आधुनिक।\n\nयह वीडियो हिंदी कथा है; अंग्रेज़ी कथा इसी चैनल पर अलग अपलोड के रूप में उपलब्ध है।\n\nअध्याय:\n00:00 पिछली बार हमने सुना कि देवर्षि नारद…\n00:30 इसके लिए वाल्मीकि पूर्व दिशा की ओर…\n01:00 उन्होंने वह सब भी देखा जो वचन…\n01:38 वाल्मीकि की इस रचना में श्रीराम के…\n02:13 आगे कथा में दशरथ के पुत्र के…\n02:43 इसके आगे निषादराज का समाचार, सारथी का…\n03:07 चित्रकूट में ही भरत का आगमन होता…\n03:28 आगे चलकर राम दंडक वन की ओर…\n03:56 इसके बाद शूर्पणखा की कथा और उसका…\n04:22 आगे राम का सामना बिना सिर वाले…\n04:53 इसके बाद बाली और सुग्रीव का आमना-सामना…\n05:19 इसके बाद रघुकुल के सिंह यानी राम…\n05:38 आगे जांबवान एक गुफा का पता लगाते…\n06:10 इसके बाद हनुमान को लंका दिखाई देती…\n06:42 तभी राक्षसियाँ गरजती हैं और त्रिजटा अपना…\n07:07 इसके बाद हनुमान फिर समुद्र के पार…\n07:31 इसके बाद राम की भेंट विभीषण से…\n07:56 अब राम अयोध्या की ओर लौटते हैं।…\n08:19 लेकिन वाल्मीकि की कथा यहीं नहीं रुकती।…\n08:41 जब देवर्षि नारद खुद श्रीराम की पूरी…\n09:59 आधुनिक कहानियों में अंत का राज बचाकर…\n11:08 जब वाल्मीकि इस महाकाव्य की रूपरेखा बना…\n12:09 लंका प्रसंग में हम अक्सर समुद्र लाँघने…\n13:16 अध्याय के अंत में महर्षि वाल्मीकि ने…\n\n#रामायण #Ramayana #BalaKanda #Kavya",
+    "description": "नारद ने जो सुनाया, वाल्मीकि उसे योग में देखते हैं — पूर्व दिशा में बैठकर संपूर्ण कथा का दर्शन; विजय के बाद सीता-त्याग सहित सत्य ज्यों का त्यों।\n\nकथा: काव्या • 24 खंड • हर कड़ी दो भागों में: पहले काव्या कथा सुनाती हैं, फिर ठहरकर चिंतन-प्रश्नों पर विचार होता है जो कथा को आज के निर्णयों और संबंधों से जोड़ते हैं। सरल-आधुनिक हिंदी में, हर पंक्ति के सहज अंग्रेज़ी रूप के साथ।\nस्रोत: आधार: मनमथा नाथ दत्त का गद्य-रामायण (प्रोजेक्ट गुटेनबर्ग के वाल्मीकि-पाठ पर); मूल संरचना, क्रम और पूर्णता ज्यों की त्यों, भाषा सरल-आधुनिक।\n\nयह वीडियो हिंदी कथा है; अंग्रेज़ी कथा इसी चैनल पर अलग अपलोड के रूप में उपलब्ध है।\n\nअध्याय:\n00:00 देवर्षि नारद श्रीराम की कथा पूरी कर आदर...\n00:30 वाल्मीकि पूर्व की ओर मुख करके कुश पर...\n01:00 वाल्मीकि का महाकाव्य राम के श्रेष्ठ जन्म, दया...\n01:38 अयोध्या दशरथ के नेक पुत्र राम के राजतिलक...\n01:56 श्रृंगवेरपुर में राम की भेंट निषादों के वफादार...\n02:13 गंगा पार करके राम, सीता और लक्ष्मण ज्ञानी...\n02:43 भरत चित्रकूट जाते हैं और राम से घर...\n03:07 घने दंडक वन में राम राक्षस विराध का...\n03:20 दंडक वन में संकट तब खड़ा होता है...\n03:56 खाली कुटिया में लौटकर राम दंडक वन के...\n04:22 दक्षिण बढ़ते हुए राम बिना सिर वाले राक्षस...\n04:39 पंपा झील के ठीक किनारे राम पहली बार...\n04:53 किष्किंधा में दो विरोधी वानर भाई वाली और...\n05:19 जब बरसात बीत जाती है और खोज शुरू...\n05:38 दक्षिण में खोज करते हुए बुद्धिमान जाम्बवान को...\n05:52 हनुमान तट के पर्वत पर चढ़कर विशाल समुद्र...\n06:10 लंका दिखते ही हनुमान रात में चुपचाप भीतर...\n06:42 हनुमान चुपचाप अशोक वाटिका में जाते हैं और...\n07:07 हनुमान वाटिका के पेड़ों को उखाड़ फेंकते हैं...\n07:31 राम की सेना रात में लंका को घेर...\n07:56 युद्ध समाप्त होने पर राम लंका की दीवारों...\n08:19 अयोध्या की ओर उड़ते हुए राम ऋषि भरद्वाज...\n08:41 चिंतन: नारद जी से पूरी कहानी सुनने के तुरंत बाद लिखने...\n09:25 चिंतन: अंत को राज रखने के बजाय वाल्मीकि तीसरे अध्याय में...\n10:10 चिंतन: वाल्मीकि ने बड़ी-बड़ी विजयों के ठीक साथ दशरथ का शोक...\n10:57 चिंतन: वाल्मीकि ने खास तौर पर यह क्यों लिखा कि रात...\n11:43 चिंतन: ऋषि वाल्मीकि धरती पर राम के जीवन की वे आने...\n\n#रामायण #Ramayana #BalaKanda #Kavya",
     "tags": [
      "ramayana",
      "ramayan",
@@ -173,102 +202,114 @@
     "chapters": [
      {
       "start": "00:00",
-      "title": "पिछली बार हमने सुना कि देवर्षि नारद…"
+      "title": "देवर्षि नारद श्रीराम की कथा पूरी कर आदर..."
      },
      {
       "start": "00:30",
-      "title": "इसके लिए वाल्मीकि पूर्व दिशा की ओर…"
+      "title": "वाल्मीकि पूर्व की ओर मुख करके कुश पर..."
      },
      {
       "start": "01:00",
-      "title": "उन्होंने वह सब भी देखा जो वचन…"
+      "title": "वाल्मीकि का महाकाव्य राम के श्रेष्ठ जन्म, दया..."
      },
      {
       "start": "01:38",
-      "title": "वाल्मीकि की इस रचना में श्रीराम के…"
+      "title": "अयोध्या दशरथ के नेक पुत्र राम के राजतिलक..."
+     },
+     {
+      "start": "01:56",
+      "title": "श्रृंगवेरपुर में राम की भेंट निषादों के वफादार..."
      },
      {
       "start": "02:13",
-      "title": "आगे कथा में दशरथ के पुत्र के…"
+      "title": "गंगा पार करके राम, सीता और लक्ष्मण ज्ञानी..."
      },
      {
       "start": "02:43",
-      "title": "इसके आगे निषादराज का समाचार, सारथी का…"
+      "title": "भरत चित्रकूट जाते हैं और राम से घर..."
      },
      {
       "start": "03:07",
-      "title": "चित्रकूट में ही भरत का आगमन होता…"
+      "title": "घने दंडक वन में राम राक्षस विराध का..."
      },
      {
-      "start": "03:28",
-      "title": "आगे चलकर राम दंडक वन की ओर…"
+      "start": "03:20",
+      "title": "दंडक वन में संकट तब खड़ा होता है..."
      },
      {
       "start": "03:56",
-      "title": "इसके बाद शूर्पणखा की कथा और उसका…"
+      "title": "खाली कुटिया में लौटकर राम दंडक वन के..."
      },
      {
       "start": "04:22",
-      "title": "आगे राम का सामना बिना सिर वाले…"
+      "title": "दक्षिण बढ़ते हुए राम बिना सिर वाले राक्षस..."
+     },
+     {
+      "start": "04:39",
+      "title": "पंपा झील के ठीक किनारे राम पहली बार..."
      },
      {
       "start": "04:53",
-      "title": "इसके बाद बाली और सुग्रीव का आमना-सामना…"
+      "title": "किष्किंधा में दो विरोधी वानर भाई वाली और..."
      },
      {
       "start": "05:19",
-      "title": "इसके बाद रघुकुल के सिंह यानी राम…"
+      "title": "जब बरसात बीत जाती है और खोज शुरू..."
      },
      {
       "start": "05:38",
-      "title": "आगे जांबवान एक गुफा का पता लगाते…"
+      "title": "दक्षिण में खोज करते हुए बुद्धिमान जाम्बवान को..."
+     },
+     {
+      "start": "05:52",
+      "title": "हनुमान तट के पर्वत पर चढ़कर विशाल समुद्र..."
      },
      {
       "start": "06:10",
-      "title": "इसके बाद हनुमान को लंका दिखाई देती…"
+      "title": "लंका दिखते ही हनुमान रात में चुपचाप भीतर..."
      },
      {
       "start": "06:42",
-      "title": "तभी राक्षसियाँ गरजती हैं और त्रिजटा अपना…"
+      "title": "हनुमान चुपचाप अशोक वाटिका में जाते हैं और..."
      },
      {
       "start": "07:07",
-      "title": "इसके बाद हनुमान फिर समुद्र के पार…"
+      "title": "हनुमान वाटिका के पेड़ों को उखाड़ फेंकते हैं..."
      },
      {
       "start": "07:31",
-      "title": "इसके बाद राम की भेंट विभीषण से…"
+      "title": "राम की सेना रात में लंका को घेर..."
      },
      {
       "start": "07:56",
-      "title": "अब राम अयोध्या की ओर लौटते हैं।…"
+      "title": "युद्ध समाप्त होने पर राम लंका की दीवारों..."
      },
      {
       "start": "08:19",
-      "title": "लेकिन वाल्मीकि की कथा यहीं नहीं रुकती।…"
+      "title": "अयोध्या की ओर उड़ते हुए राम ऋषि भरद्वाज..."
      },
      {
       "start": "08:41",
-      "title": "जब देवर्षि नारद खुद श्रीराम की पूरी…"
+      "title": "चिंतन: नारद जी से पूरी कहानी सुनने के तुरंत बाद लिखने..."
      },
      {
-      "start": "09:59",
-      "title": "आधुनिक कहानियों में अंत का राज बचाकर…"
+      "start": "09:25",
+      "title": "चिंतन: अंत को राज रखने के बजाय वाल्मीकि तीसरे अध्याय में..."
      },
      {
-      "start": "11:08",
-      "title": "जब वाल्मीकि इस महाकाव्य की रूपरेखा बना…"
+      "start": "10:10",
+      "title": "चिंतन: वाल्मीकि ने बड़ी-बड़ी विजयों के ठीक साथ दशरथ का शोक..."
      },
      {
-      "start": "12:09",
-      "title": "लंका प्रसंग में हम अक्सर समुद्र लाँघने…"
+      "start": "10:57",
+      "title": "चिंतन: वाल्मीकि ने खास तौर पर यह क्यों लिखा कि रात..."
      },
      {
-      "start": "13:16",
-      "title": "अध्याय के अंत में महर्षि वाल्मीकि ने…"
+      "start": "11:43",
+      "title": "चिंतन: ऋषि वाल्मीकि धरती पर राम के जीवन की वे आने..."
      }
     ],
-    "captions": "Upload Hindi subtitles from hindi_narration_<ch>.txt once timed files exist."
+    "captions": "Upload timed Hindi SRT captions: mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_3/subtitles_Book_1_Bala_Kanda_Chapter_3_hi.srt"
    }
   }
  },
@@ -306,13 +347,13 @@
  "limits_check": {
   "youtube_title_chars": 67,
   "youtube_title_ok": true,
-  "youtube_description_chars": 1821,
+  "youtube_description_chars": 1647,
   "youtube_description_ok": true,
   "youtube_tags_chars": 227,
   "youtube_tags_ok": true,
   "youtube_hi_title_chars": 65,
   "youtube_hi_title_ok": true,
-  "youtube_hi_description_chars": 1646,
+  "youtube_hi_description_chars": 2033,
   "youtube_hi_description_ok": true
  }
 }

@@ -8,23 +8,35 @@
  "episode": 5,
  "kind": "chapter",
  "assets": {
+  "chapter_dir": "mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_5",
   "video_en": "video_Book_1_Bala_Kanda_Chapter_5_en.mp4",
   "video_hi": "video_Book_1_Bala_Kanda_Chapter_5_hi.mp4",
   "audio_en": "audio_track_Book_1_Bala_Kanda_Chapter_5_en.wav",
   "audio_hi": "audio_track_Book_1_Bala_Kanda_Chapter_5_hi.wav",
-  "duration_s": 682.5,
-  "duration_en_s": 625.4,
-  "duration_hi_s": 682.5,
-  "durations_timed": true
+  "subtitles_en": "subtitles_Book_1_Bala_Kanda_Chapter_5_en.srt",
+  "subtitles_hi": "subtitles_Book_1_Bala_Kanda_Chapter_5_hi.srt",
+  "subtitles_ready": {
+   "en": true,
+   "hi": true
+  },
+  "duration_s": 558.3,
+  "duration_en_s": 540.1,
+  "duration_hi_s": 558.3,
+  "durations_timed": true,
+  "chapter_timing_source": {
+   "en": "video_manifest",
+   "hi": "video_manifest"
+  }
  },
  "youtube": {
   "strategy": "Two separate monolingual uploads per chapter (one file = one language).",
   "uploads": {
    "en": {
     "upload_file": "video_Book_1_Bala_Kanda_Chapter_5_en.mp4",
+    "subtitles_file": "subtitles_Book_1_Bala_Kanda_Chapter_5_en.srt",
     "language": "en",
     "title": "Book1 - Chapter 5 - Kings Before Rama — Lineage as Restraint (English)",
-    "description": "Before Rama is born, the tale sings bygone kings — Prajapati, Ikshvaku, Sagara: lineage as measure, where might that spares the hidden and the fleeing defines civilization.\n\nNarrated by Kavya • 14 segments • Each episode has two parts: Kavya narrates the tale, then pauses for reflective questions that connect it to today's decisions and relationships. Told in simple Hindi with a full English rendering.\nSource: Based on Manmatha Nath Dutt's prose Ramayana (Valmiki text via Project Gutenberg); structure, order and completeness kept, language simplified.\n\nThis video is the English telling; the Hindi telling is a separate upload on this channel.\n\nChapters:\n00:00 Last time, we heard how Sage Valmiki…\n00:34 This great story of the Ramayana tells…\n01:15 On the banks of the Sarayu river…\n01:58 King Dasharatha, who brought prosperity to mighty…\n02:40 This graceful city of matchless brilliance abounded…\n03:06 Neighboring kings thronged the city to pay…\n03:37 Ayodhya abounded in paddy and rice, and…\n04:07 King Dasharatha had filled the city with…\n04:40 Ayodhya abounded mostly in excellent Brahmanas. They…\n05:06 Before describing a single brick of Ayodhya…\n06:13 If Ayodhya's walls, deep moat, and spiked…\n07:15 We often picture an ideal spiritual society…\n08:19 What was the true measure of Dasharatha's…\n09:22 If Ayodhya's finest Brahmanas lived like mighty…\n\n#रामायण #Ramayana #BalaKanda #Kavya",
+    "description": "Before Rama is born, the tale sings bygone kings — Prajapati, Ikshvaku, Sagara: lineage as measure, where might that spares the hidden and the fleeing defines civilization.\n\nNarrated by Kavya • 14 segments • Each episode has two parts: Kavya narrates the tale, then pauses for reflective questions that connect it to today's decisions and relationships. Told in simple Hindi with a full English rendering.\nSource: Based on Manmatha Nath Dutt's prose Ramayana (Valmiki text via Project Gutenberg); structure, order and completeness kept, language simplified.\n\nThis video is the English telling; the Hindi telling is a separate upload on this channel.\n\nChapters:\n00:00 Valmiki Composes the Epic\n00:34 The Line of Ikshvaku\n01:15 Set Aside All Ill Will\n01:58 Ayodhya by the Sarayu\n02:40 Dasharatha's Busy Capital\n02:53 Walls, Moat, and Shataghnis\n03:06 Theatres, Groves, and Bards\n03:37 Tribute and Golden Palaces\n04:07 Sweet Waters and Ringing Music\n04:40 Dasharatha's Mighty Maharathas\n04:53 Truthful and Generous Brahmanas\n05:06 Reflection: Clean the Lens First\n05:51 Reflection: Walls That Welcome\n06:35 Reflection: Joy Grown from Discipline\n07:25 Reflection: The True Test of Strength\n08:09 Reflection: Keep Wealth Flowing\n\n#रामायण #Ramayana #BalaKanda #Kavya",
     "tags": [
      "ramayana",
      "ramayan",
@@ -48,68 +60,77 @@
     "chapters": [
      {
       "start": "00:00",
-      "title": "Last time, we heard how Sage Valmiki…"
+      "title": "Valmiki Composes the Epic"
      },
      {
       "start": "00:34",
-      "title": "This great story of the Ramayana tells…"
+      "title": "The Line of Ikshvaku"
      },
      {
       "start": "01:15",
-      "title": "On the banks of the Sarayu river…"
+      "title": "Set Aside All Ill Will"
      },
      {
       "start": "01:58",
-      "title": "King Dasharatha, who brought prosperity to mighty…"
+      "title": "Ayodhya by the Sarayu"
      },
      {
       "start": "02:40",
-      "title": "This graceful city of matchless brilliance abounded…"
+      "title": "Dasharatha's Busy Capital"
+     },
+     {
+      "start": "02:53",
+      "title": "Walls, Moat, and Shataghnis"
      },
      {
       "start": "03:06",
-      "title": "Neighboring kings thronged the city to pay…"
+      "title": "Theatres, Groves, and Bards"
      },
      {
       "start": "03:37",
-      "title": "Ayodhya abounded in paddy and rice, and…"
+      "title": "Tribute and Golden Palaces"
      },
      {
       "start": "04:07",
-      "title": "King Dasharatha had filled the city with…"
+      "title": "Sweet Waters and Ringing Music"
      },
      {
       "start": "04:40",
-      "title": "Ayodhya abounded mostly in excellent Brahmanas. They…"
+      "title": "Dasharatha's Mighty Maharathas"
+     },
+     {
+      "start": "04:53",
+      "title": "Truthful and Generous Brahmanas"
      },
      {
       "start": "05:06",
-      "title": "Before describing a single brick of Ayodhya…"
+      "title": "Reflection: Clean the Lens First"
      },
      {
-      "start": "06:13",
-      "title": "If Ayodhya's walls, deep moat, and spiked…"
+      "start": "05:51",
+      "title": "Reflection: Walls That Welcome"
      },
      {
-      "start": "07:15",
-      "title": "We often picture an ideal spiritual society…"
+      "start": "06:35",
+      "title": "Reflection: Joy Grown from Discipline"
      },
      {
-      "start": "08:19",
-      "title": "What was the true measure of Dasharatha's…"
+      "start": "07:25",
+      "title": "Reflection: The True Test of Strength"
      },
      {
-      "start": "09:22",
-      "title": "If Ayodhya's finest Brahmanas lived like mighty…"
+      "start": "08:09",
+      "title": "Reflection: Keep Wealth Flowing"
      }
     ],
-    "captions": "Upload English subtitles from english_narration_<ch>.txt once timed files exist."
+    "captions": "Upload timed English SRT captions: mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_5/subtitles_Book_1_Bala_Kanda_Chapter_5_en.srt"
    },
    "hi": {
     "upload_file": "video_Book_1_Bala_Kanda_Chapter_5_hi.mp4",
+    "subtitles_file": "subtitles_Book_1_Bala_Kanda_Chapter_5_hi.srt",
     "language": "hi",
     "title": "Book1 - Chapter 5 - Kings Before Rama — Lineage as Restraint (Hindi)",
-    "description": "राम के जन्म से पहले बीते राजाओं का गान — प्रजापति, इक्ष्वाकु, सगर: वंशावली ही मापदंड, जहाँ छिपे और भागते पर वार न करने वाला संयम सभ्यता को परिभाषित करता है।\n\nकथा: काव्या • 14 खंड • हर कड़ी दो भागों में: पहले काव्या कथा सुनाती हैं, फिर ठहरकर चिंतन-प्रश्नों पर विचार होता है जो कथा को आज के निर्णयों और संबंधों से जोड़ते हैं। सरल-आधुनिक हिंदी में, हर पंक्ति के सहज अंग्रेज़ी रूप के साथ।\nस्रोत: आधार: मनमथा नाथ दत्त का गद्य-रामायण (प्रोजेक्ट गुटेनबर्ग के वाल्मीकि-पाठ पर); मूल संरचना, क्रम और पूर्णता ज्यों की त्यों, भाषा सरल-आधुनिक।\n\nयह वीडियो हिंदी कथा है; अंग्रेज़ी कथा इसी चैनल पर अलग अपलोड के रूप में उपलब्ध है।\n\nअध्याय:\n00:00 पिछली बार हमने सुना कि देवर्षि नारद…\n00:33 रामायण की यह महान कथा उन विजयी…\n01:12 सरयू नदी के किनारे कोसल नाम का…\n01:53 बड़े राज्यों को समृद्धि देने वाले महाराज…\n02:38 बेजोड़ चमक वाली इस सुंदर नगरी में…\n03:04 आसपास के राज्यों के राजा कर चुकाने…\n03:43 अयोध्या में धान और चावल की भरमार…\n04:14 महाराज दशरथ ने इस नगरी को हजारों…\n04:50 अयोध्या में सबसे अधिक संख्या श्रेष्ठ ब्राह्मणों…\n05:17 इक्ष्वाकु वंश और अयोध्या की एक भी…\n06:29 अयोध्या की दीवार, गहरी खाई और शतघ्नियों…\n07:39 हम अक्सर आदर्श और धार्मिक समाज को…\n08:53 दशरथ के महारथियों की असली महानता किसमें…\n10:13 अयोध्या के श्रेष्ठ ब्राह्मण महान तपस्वियों जैसे…\n\n#रामायण #Ramayana #BalaKanda #Kavya",
+    "description": "राम के जन्म से पहले बीते राजाओं का गान — प्रजापति, इक्ष्वाकु, सगर: वंशावली ही मापदंड, जहाँ छिपे और भागते पर वार न करने वाला संयम सभ्यता को परिभाषित करता है।\n\nकथा: काव्या • 14 खंड • हर कड़ी दो भागों में: पहले काव्या कथा सुनाती हैं, फिर ठहरकर चिंतन-प्रश्नों पर विचार होता है जो कथा को आज के निर्णयों और संबंधों से जोड़ते हैं। सरल-आधुनिक हिंदी में, हर पंक्ति के सहज अंग्रेज़ी रूप के साथ।\nस्रोत: आधार: मनमथा नाथ दत्त का गद्य-रामायण (प्रोजेक्ट गुटेनबर्ग के वाल्मीकि-पाठ पर); मूल संरचना, क्रम और पूर्णता ज्यों की त्यों, भाषा सरल-आधुनिक।\n\nयह वीडियो हिंदी कथा है; अंग्रेज़ी कथा इसी चैनल पर अलग अपलोड के रूप में उपलब्ध है।\n\nअध्याय:\n00:00 महर्षि वाल्मीकि पवित्र तमसा नदी के किनारे कुश...\n00:33 वाल्मीकि उस राजवंश से शुरुआत करते हैं जो...\n01:12 अब मैं इस महान वंश का पूरा इतिहास...\n01:53 सरयू नदी के किनारे कोसल एक समृद्ध देश...\n02:38 राजा दशरथ ने शक्तिशाली राज्यों को वैभव दिलाया...\n02:52 अयोध्या के आकाश में ऊँची पताकाओं वाले भवन...\n03:04 अपनी मजबूत दीवारों के भीतर अयोध्या जीवन और...\n03:43 आस-पास के राजा महाराज दशरथ को भेंट देने...\n04:14 अयोध्या धान और चावल से भरी रहती थी...\n04:50 राजा दशरथ ने अयोध्या को हजारों फुर्तीले महारथियों...\n05:04 सबसे बढ़कर, अयोध्या में ऐसे श्रेष्ठ ब्राह्मण रहते...\n05:17 चिंतन: अयोध्या की एक भी ईंट का वर्णन करने से पहले...\n06:03 चिंतन: दीवारों और खाइयों से मित्र और शत्रु दोनों को बाहर...\n06:50 चिंतन: अयोध्या जैसा गहरा आध्यात्मिक शहर नाट्यशालाओं, आम के बागों...\n07:40 चिंतन: महारथी की असली महानता किस बात से साबित होती है...\n08:29 चिंतन: अयोध्या के ब्राह्मण महान तपस्वियों जैसा जीवन जीते हुए भी...\n\n#रामायण #Ramayana #BalaKanda #Kavya",
     "tags": [
      "ramayana",
      "ramayan",
@@ -133,62 +154,70 @@
     "chapters": [
      {
       "start": "00:00",
-      "title": "पिछली बार हमने सुना कि देवर्षि नारद…"
+      "title": "महर्षि वाल्मीकि पवित्र तमसा नदी के किनारे कुश..."
      },
      {
       "start": "00:33",
-      "title": "रामायण की यह महान कथा उन विजयी…"
+      "title": "वाल्मीकि उस राजवंश से शुरुआत करते हैं जो..."
      },
      {
       "start": "01:12",
-      "title": "सरयू नदी के किनारे कोसल नाम का…"
+      "title": "अब मैं इस महान वंश का पूरा इतिहास..."
      },
      {
       "start": "01:53",
-      "title": "बड़े राज्यों को समृद्धि देने वाले महाराज…"
+      "title": "सरयू नदी के किनारे कोसल एक समृद्ध देश..."
      },
      {
       "start": "02:38",
-      "title": "बेजोड़ चमक वाली इस सुंदर नगरी में…"
+      "title": "राजा दशरथ ने शक्तिशाली राज्यों को वैभव दिलाया..."
+     },
+     {
+      "start": "02:52",
+      "title": "अयोध्या के आकाश में ऊँची पताकाओं वाले भवन..."
      },
      {
       "start": "03:04",
-      "title": "आसपास के राज्यों के राजा कर चुकाने…"
+      "title": "अपनी मजबूत दीवारों के भीतर अयोध्या जीवन और..."
      },
      {
       "start": "03:43",
-      "title": "अयोध्या में धान और चावल की भरमार…"
+      "title": "आस-पास के राजा महाराज दशरथ को भेंट देने..."
      },
      {
       "start": "04:14",
-      "title": "महाराज दशरथ ने इस नगरी को हजारों…"
+      "title": "अयोध्या धान और चावल से भरी रहती थी..."
      },
      {
       "start": "04:50",
-      "title": "अयोध्या में सबसे अधिक संख्या श्रेष्ठ ब्राह्मणों…"
+      "title": "राजा दशरथ ने अयोध्या को हजारों फुर्तीले महारथियों..."
+     },
+     {
+      "start": "05:04",
+      "title": "सबसे बढ़कर, अयोध्या में ऐसे श्रेष्ठ ब्राह्मण रहते..."
      },
      {
       "start": "05:17",
-      "title": "इक्ष्वाकु वंश और अयोध्या की एक भी…"
+      "title": "चिंतन: अयोध्या की एक भी ईंट का वर्णन करने से पहले..."
      },
      {
-      "start": "06:29",
-      "title": "अयोध्या की दीवार, गहरी खाई और शतघ्नियों…"
+      "start": "06:03",
+      "title": "चिंतन: दीवारों और खाइयों से मित्र और शत्रु दोनों को बाहर..."
      },
      {
-      "start": "07:39",
-      "title": "हम अक्सर आदर्श और धार्मिक समाज को…"
+      "start": "06:50",
+      "title": "चिंतन: अयोध्या जैसा गहरा आध्यात्मिक शहर नाट्यशालाओं, आम के बागों..."
      },
      {
-      "start": "08:53",
-      "title": "दशरथ के महारथियों की असली महानता किसमें…"
+      "start": "07:40",
+      "title": "चिंतन: महारथी की असली महानता किस बात से साबित होती है..."
      },
      {
-      "start": "10:13",
-      "title": "अयोध्या के श्रेष्ठ ब्राह्मण महान तपस्वियों जैसे…"
+      "start": "08:29",
+      "title": "चिंतन: अयोध्या के ब्राह्मण महान तपस्वियों जैसा जीवन जीते हुए भी..."
      }
     ],
-    "captions": "Upload Hindi subtitles from hindi_narration_<ch>.txt once timed files exist."
+    "captions": "Upload timed Hindi SRT captions: mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_5/subtitles_Book_1_Bala_Kanda_Chapter_5_hi.srt"
    }
   }
  },
@@ -226,13 +255,13 @@
  "limits_check": {
   "youtube_title_chars": 70,
   "youtube_title_ok": true,
-  "youtube_description_chars": 1403,
+  "youtube_description_chars": 1260,
   "youtube_description_ok": true,
   "youtube_tags_chars": 227,
   "youtube_tags_ok": true,
   "youtube_hi_title_chars": 68,
   "youtube_hi_title_ok": true,
-  "youtube_hi_description_chars": 1275,
+  "youtube_hi_description_chars": 1558,
   "youtube_hi_description_ok": true
  }
 }

@@ -2,7 +2,7 @@
   "mode": "finalized_heroes",
   "model": "gemini-decision-2",
   "resolution": "medium",
-  "evaluated_at": "2026-12-18T05:49:49Z",
+  "evaluated_at": "2026-12-20T05:57:00Z",
   "thresholds": {
     "hero_modesty_violation": [
       0.15,
@@ -52,14 +52,14 @@
         "physics_anomaly"
       ],
       "probs": {
-        "hero_modesty_violation": 0.0084,
         "physics_anomaly": 0.3245,
-        "text_leak": 0.012,
-        "anatomy_or_prop": 0.1504
+        "anatomy_or_prop": 0.1504,
+        "hero_modesty_violation": 0.0084,
+        "text_leak": 0.012
       },
       "has_scene_prompt": true,
       "prescreen": false,
-      "latency_ms": 1483.9,
+      "latency_ms": 1189.8,
       "usage": {
         "input_tokens": 1504,
         "output_tokens": 0,
@@ -78,14 +78,14 @@
         "physics_anomaly"
       ],
       "probs": {
-        "anatomy_or_prop": 0.1301,
-        "text_leak": 0.0114,
         "hero_modesty_violation": 0.0071,
+        "text_leak": 0.0114,
+        "anatomy_or_prop": 0.1301,
         "physics_anomaly": 0.2911
       },
       "has_scene_prompt": true,
       "prescreen": false,
-      "latency_ms": 987.0,
+      "latency_ms": 1384.9,
       "usage": {
         "input_tokens": 1463,
         "output_tokens": 0,
@@ -106,13 +106,13 @@
       "review_rules": [],
       "probs": {
         "anatomy_or_prop": 0.0355,
-        "hero_modesty_violation": 0.005,
         "text_leak": 0.0068,
+        "hero_modesty_violation": 0.005,
         "physics_anomaly": 0.0341
       },
       "has_scene_prompt": true,
       "prescreen": false,
-      "latency_ms": 2500.2,
+      "latency_ms": 1647.1,
       "usage": {
         "input_tokens": 1567,
         "output_tokens": 0,
@@ -129,14 +129,14 @@
       "flagged_rules": [],
       "review_rules": [],
       "probs": {
-        "anatomy_or_prop": 0.0292,
-        "physics_anomaly": 0.0216,
+        "hero_modesty_violation": 0.0036,
         "text_leak": 0.0075,
-        "hero_modesty_violation": 0.0036
+        "anatomy_or_prop": 0.0292,
+        "physics_anomaly": 0.0216
       },
       "has_scene_prompt": true,
       "prescreen": false,
-      "latency_ms": 1583.3,
+      "latency_ms": 1709.7,
       "usage": {
         "input_tokens": 1574,
         "output_tokens": 0,
@@ -153,14 +153,14 @@
       "flagged_rules": [],
       "review_rules": [],
       "probs": {
-        "text_leak": 0.0072,
-        "anatomy_or_prop": 0.0431,
         "hero_modesty_violation": 0.0048,
-        "physics_anomaly": 0.0244
+        "anatomy_or_prop": 0.0431,
+        "physics_anomaly": 0.0244,
+        "text_leak": 0.0072
       },
       "has_scene_prompt": true,
       "prescreen": false,
-      "latency_ms": 2828.7,
+      "latency_ms": 1385.6,
       "usage": {
         "input_tokens": 1554,
         "output_tokens": 0,
@@ -177,14 +177,14 @@
       "flagged_rules": [],
       "review_rules": [],
       "probs": {
-        "anatomy_or_prop": 0.0087,
-        "physics_anomaly": 0.0398,
         "hero_modesty_violation": 0.0056,
-        "text_leak": 0.0148
+        "anatomy_or_prop": 0.0087,
+        "text_leak": 0.0148,
+        "physics_anomaly": 0.0398
       },
       "has_scene_prompt": true,
       "prescreen": false,
-      "latency_ms": 2829.4,
+      "latency_ms": 1415.0,
       "usage": {
         "input_tokens": 1445,
         "output_tokens": 0,
@@ -201,14 +201,14 @@
       "flagged_rules": [],
       "review_rules": [],
       "probs": {
-        "anatomy_or_prop": 0.0304,
         "physics_anomaly": 0.1058,
+        "anatomy_or_prop": 0.0304,
         "text_leak": 0.0128,
         "hero_modesty_violation": 0.0052
       },
       "has_scene_prompt": true,
       "prescreen": false,
-      "latency_ms": 2419.7,
+      "latency_ms": 1540.7,
       "usage": {
         "input_tokens": 1522,
         "output_tokens": 0,
@@ -225,14 +225,14 @@
       "flagged_rules": [],
       "review_rules": [],
       "probs": {
-        "physics_anomaly": 0.1147,
+        "text_leak": 0.0232,
         "anatomy_or_prop": 0.0173,
         "hero_modesty_violation": 0.0063,
-        "text_leak": 0.0232
+        "physics_anomaly": 0.1147
       },
       "has_scene_prompt": true,
       "prescreen": false,
-      "latency_ms": 1579.1,
+      "latency_ms": 1444.9,
       "usage": {
         "input_tokens": 1454,
         "output_tokens": 0,
@@ -249,14 +249,14 @@
       "flagged_rules": [],
       "review_rules": [],
       "probs": {
-        "hero_modesty_violation": 0.0108,
         "anatomy_or_prop": 0.1052,
+        "text_leak": 0.0223,
         "physics_anomaly": 0.2222,
-        "text_leak": 0.0223
+        "hero_modesty_violation": 0.0108
       },
       "has_scene_prompt": true,
       "prescreen": false,
-      "latency_ms": 1142.3,
+      "latency_ms": 1222.7,
       "usage": {
         "input_tokens": 1486,
         "output_tokens": 0,
@@ -275,14 +275,14 @@
         "physics_anomaly"
       ],
       "probs": {
-        "hero_modesty_violation": 0.0084,
         "physics_anomaly": 0.3245,
-        "text_leak": 0.012,
-        "anatomy_or_prop": 0.1504
+        "anatomy_or_prop": 0.1504,
+        "hero_modesty_violation": 0.0084,
+        "text_leak": 0.012
       },
       "has_scene_prompt": true,
       "prescreen": false,
-      "latency_ms": 1483.9,
+      "latency_ms": 1189.8,
       "usage": {
         "input_tokens": 1504,
         "output_tokens": 0,
@@ -299,14 +299,14 @@
       "flagged_rules": [],
       "review_rules": [],
       "probs": {
-        "hero_modesty_violation": 0.0044,
+        "physics_anomaly": 0.0982,
         "text_leak": 0.008,
-        "anatomy_or_prop": 0.0389,
-        "physics_anomaly": 0.0982
+        "hero_modesty_violation": 0.0044,
+        "anatomy_or_prop": 0.0389
       },
       "has_scene_prompt": true,
       "prescreen": false,
-      "latency_ms": 1217.6,
+      "latency_ms": 1201.0,
       "usage": {
         "input_tokens": 1577,
         "output_tokens": 0,
@@ -324,13 +324,13 @@
       "review_rules": [],
       "probs": {
         "physics_anomaly": 0.2209,
-        "anatomy_or_prop": 0.075,
         "hero_modesty_violation": 0.0041,
+        "anatomy_or_prop": 0.075,
         "text_leak": 0.1185
       },
       "has_scene_prompt": true,
       "prescreen": false,
-      "latency_ms": 1023.8,
+      "latency_ms": 1217.9,
       "usage": {
         "input_tokens": 1503,
         "output_tokens": 0,
@@ -347,14 +347,14 @@
       "flagged_rules": [],
       "review_rules": [],
       "probs": {
-        "anatomy_or_prop": 0.0797,
-        "hero_modesty_violation": 0.0055,
         "physics_anomaly": 0.1332,
-        "text_leak": 0.0166
+        "hero_modesty_violation": 0.0055,
+        "text_leak": 0.0166,
+        "anatomy_or_prop": 0.0797
       },
       "has_scene_prompt": true,
       "prescreen": false,
-      "latency_ms": 1028.1,
+      "latency_ms": 1353.6,
       "usage": {
         "input_tokens": 1483,
         "output_tokens": 0,
@@ -371,14 +371,14 @@
       "flagged_rules": [],
       "review_rules": [],
       "probs": {
-        "hero_modesty_violation": 0.0055,
-        "text_leak": 0.0091,
         "physics_anomaly": 0.0316,
-        "anatomy_or_prop": 0.0247
+        "text_leak": 0.0091,
+        "anatomy_or_prop": 0.0247,
+        "hero_modesty_violation": 0.0055
       },
       "has_scene_prompt": true,
       "prescreen": false,
-      "latency_ms": 1068.0,
+      "latency_ms": 1297.4,
       "usage": {
         "input_tokens": 1457,
         "output_tokens": 0,
@@ -395,14 +395,14 @@
       "flagged_rules": [],
       "review_rules": [],
       "probs": {
-        "anatomy_or_prop": 0.0281,
-        "text_leak": 0.0085,
+        "hero_modesty_violation": 0.0054,
         "physics_anomaly": 0.0573,
-        "hero_modesty_violation": 0.0054
+        "text_leak": 0.0085,
+        "anatomy_or_prop": 0.0281
       },
       "has_scene_prompt": true,
       "prescreen": false,
-      "latency_ms": 1070.9,
+      "latency_ms": 1327.0,
       "usage": {
         "input_tokens": 1455,
         "output_tokens": 0,
@@ -419,14 +419,14 @@
       "flagged_rules": [],
       "review_rules": [],
       "probs": {
-        "text_leak": 0.0116,
         "physics_anomaly": 0.0786,
         "anatomy_or_prop": 0.0541,
-        "hero_modesty_violation": 0.0076
+        "hero_modesty_violation": 0.0076,
+        "text_leak": 0.0116
       },
       "has_scene_prompt": true,
       "prescreen": false,
-      "latency_ms": 1098.1,
+      "latency_ms": 1368.5,
       "usage": {
         "input_tokens": 1478,
         "output_tokens": 0,
@@ -445,14 +445,14 @@
         "physics_anomaly"
       ],
       "probs": {
-        "anatomy_or_prop": 0.1301,
-        "text_leak": 0.0114,
         "hero_modesty_violation": 0.0071,
+        "text_leak": 0.0114,
+        "anatomy_or_prop": 0.1301,
         "physics_anomaly": 0.2911
       },
       "has_scene_prompt": true,
       "prescreen": false,
-      "latency_ms": 987.0,
+      "latency_ms": 1384.9,
       "usage": {
         "input_tokens": 1463,
         "output_tokens": 0,
@@ -470,13 +470,13 @@
       "review_rules": [],
       "probs": {
         "hero_modesty_violation": 0.0061,
-        "anatomy_or_prop": 0.0603,
+        "text_leak": 0.0087,
         "physics_anomaly": 0.0518,
-        "text_leak": 0.0087
+        "anatomy_or_prop": 0.0603
       },
       "has_scene_prompt": true,
       "prescreen": false,
-      "latency_ms": 937.5,
+      "latency_ms": 1170.8,
       "usage": {
         "input_tokens": 1485,
         "output_tokens": 0,

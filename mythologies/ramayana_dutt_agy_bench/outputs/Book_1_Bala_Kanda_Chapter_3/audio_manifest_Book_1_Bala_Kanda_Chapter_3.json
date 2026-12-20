@@ -516,142 +516,260 @@
   {
    "index": 20,
    "en": {
-    "chars": 1056,
+    "chars": 712,
     "file": "audio_en/chunk_020.wav",
     "emotion": "clear",
+    "mode": "multi-speaker",
+    "model": "gemini-3.8-flash-tts",
+    "voices": {
+     "Questioner": "Puck",
+     "Kavya": "Leda"
+    },
+    "turn_count": 4,
+    "discussion_mode": "banter",
     "status": "ok",
-    "source": "synthesized",
+    "source": "batch",
     "live": true,
-    "hash": "cf4805e2acf8e4c4",
-    "bytes": 3715272,
-    "duration_s": 77.4,
-    "style": "calm, steady mythological storytelling narration, crisp, clear, and attentive"
+    "hash": "41aa4c14019ca634",
+    "bytes": 2522522,
+    "duration_s": 52.55,
+    "batch_name": "batches/pwwdyfk2o0jxln5me12g40cave6wnrjiq6dh",
+    "style": "banter:4t|curious, engaged podcast co-host asking a thoughtful question|thoughtful, conversational podcast co-host connecting the insight to modern life|warm, reflective mythological insight and commentary, crisp, clear, and attentive",
+    "warnings": [
+     "short_trail_silence:0.018s"
+    ]
    },
    "hi": {
-    "chars": 864,
+    "chars": 585,
     "file": "audio_hi/chunk_020.wav",
     "emotion": "clear",
+    "mode": "multi-speaker",
+    "model": "gemini-3.8-flash-tts",
+    "voices": {
+     "Questioner": "Puck",
+     "Kavya": "Leda"
+    },
+    "turn_count": 4,
+    "discussion_mode": "banter",
     "status": "ok",
-    "source": "synthesized",
+    "source": "batch",
     "live": true,
-    "hash": "e8dc06f525a558aa",
-    "bytes": 3719122,
-    "duration_s": 77.48,
-    "style": "calm, steady mythological storytelling narration, crisp, clear, and attentive"
+    "hash": "0475326399f5449e",
+    "bytes": 2109114,
+    "duration_s": 43.94,
+    "batch_name": "batches/pwwdyfk2o0jxln5me12g40cave6wnrjiq6dh",
+    "style": "banter:4t|curious, engaged podcast co-host asking a thoughtful question|thoughtful, conversational podcast co-host connecting the insight to modern life|warm, reflective mythological insight and commentary, crisp, clear, and attentive",
+    "warnings": [
+     "short_trail_silence:0.001s"
+    ]
    }
   },
   {
    "index": 21,
    "en": {
-    "chars": 863,
+    "chars": 711,
     "file": "audio_en/chunk_021.wav",
     "emotion": "narrative",
-    "status": "ok",
-    "source": "synthesized",
-    "live": true,
-    "hash": "6e954654fb98669c",
-    "bytes": 2920842,
-    "duration_s": 60.85,
-    "warnings": [
-     "short_trail_silence:0.020s"
-    ]
-   },
-   "hi": {
-    "chars": 735,
-    "file": "audio_hi/chunk_021.wav",
-    "emotion": "narrative",
+    "mode": "multi-speaker",
+    "model": "gemini-3.8-flash-tts",
+    "voices": {
+     "Questioner": "Puck",
+     "Kavya": "Leda"
+    },
+    "turn_count": 4,
+    "discussion_mode": "banter",
     "status": "ok",
     "source": "batch",
     "live": true,
-    "hash": "9852f081b2095bf8",
-    "bytes": 3313660,
-    "duration_s": 69.03,
-    "batch_name": "batches/xphpfr96lj1dutxcj8b3h2ffb106hzwf17zl",
+    "hash": "5eb270e8bed12a5b",
+    "bytes": 2153322,
+    "duration_s": 44.86,
+    "batch_name": "batches/pwwdyfk2o0jxln5me12g40cave6wnrjiq6dh",
+    "style": "banter:4t|curious, engaged podcast co-host asking a thoughtful question|thoughtful, conversational podcast co-host connecting the insight to modern life|warm, reflective mythological insight and commentary",
     "warnings": [
-     "short_trail_silence:0.006s"
+     "short_trail_silence:0.010s"
+    ]
+   },
+   "hi": {
+    "chars": 613,
+    "file": "audio_hi/chunk_021.wav",
+    "emotion": "narrative",
+    "mode": "multi-speaker",
+    "model": "gemini-3.8-flash-tts",
+    "voices": {
+     "Questioner": "Puck",
+     "Kavya": "Leda"
+    },
+    "turn_count": 4,
+    "discussion_mode": "banter",
+    "status": "ok",
+    "source": "batch",
+    "live": true,
+    "hash": "a931f99510fc45c9",
+    "bytes": 2154322,
+    "duration_s": 44.88,
+    "batch_name": "batches/pwwdyfk2o0jxln5me12g40cave6wnrjiq6dh",
+    "style": "banter:4t|curious, engaged podcast co-host asking a thoughtful question|thoughtful, conversational podcast co-host connecting the insight to modern life|warm, reflective mythological insight and commentary",
+    "warnings": [
+     "short_trail_silence:0.009s"
     ]
    }
   },
   {
    "index": 22,
    "en": {
-    "chars": 845,
+    "chars": 662,
     "file": "audio_en/chunk_022.wav",
     "emotion": "sad",
+    "mode": "multi-speaker",
+    "model": "gemini-3.8-flash-tts",
+    "voices": {
+     "Questioner": "Puck",
+     "Kavya": "Leda"
+    },
+    "turn_count": 4,
+    "discussion_mode": "banter",
     "status": "ok",
-    "source": "synthesized",
+    "source": "batch",
     "live": true,
-    "hash": "81b93901e4a0bdfa",
-    "bytes": 3166122,
-    "duration_s": 65.96,
-    "style": "calm, steady mythological storytelling narration, somber, gentle, and compassionate"
+    "hash": "d8025f3bd1d3af9c",
+    "bytes": 2208658,
+    "duration_s": 46.01,
+    "batch_name": "batches/pwwdyfk2o0jxln5me12g40cave6wnrjiq6dh",
+    "style": "banter:4t|curious, engaged podcast co-host asking a thoughtful question|thoughtful, conversational podcast co-host connecting the insight to modern life|warm, reflective mythological insight and commentary, somber, gentle, and compassionate",
+    "warnings": [
+     "short_trail_silence:0.007s"
+    ]
    },
    "hi": {
-    "chars": 762,
+    "chars": 583,
     "file": "audio_hi/chunk_022.wav",
     "emotion": "sad",
+    "mode": "multi-speaker",
+    "model": "gemini-3.8-flash-tts",
+    "voices": {
+     "Questioner": "Puck",
+     "Kavya": "Leda"
+    },
+    "turn_count": 4,
+    "discussion_mode": "banter",
     "status": "ok",
-    "source": "synthesized",
+    "source": "batch",
     "live": true,
-    "hash": "66d5636049f8898a",
-    "bytes": 2935766,
-    "duration_s": 61.16,
-    "style": "calm, steady mythological storytelling narration, somber, gentle, and compassionate"
+    "hash": "d6dbcf942bd50f4f",
+    "bytes": 2232614,
+    "duration_s": 46.51,
+    "batch_name": "batches/pwwdyfk2o0jxln5me12g40cave6wnrjiq6dh",
+    "style": "banter:4t|curious, engaged podcast co-host asking a thoughtful question|thoughtful, conversational podcast co-host connecting the insight to modern life|warm, reflective mythological insight and commentary, somber, gentle, and compassionate",
+    "warnings": [
+     "short_trail_silence:0.008s"
+    ]
    }
   },
   {
    "index": 23,
    "en": {
-    "chars": 963,
+    "chars": 739,
     "file": "audio_en/chunk_023.wav",
     "emotion": "clear",
+    "mode": "multi-speaker",
+    "model": "gemini-3.8-flash-tts",
+    "voices": {
+     "Questioner": "Puck",
+     "Kavya": "Leda"
+    },
+    "turn_count": 4,
+    "discussion_mode": "banter",
     "status": "ok",
-    "source": "synthesized",
+    "source": "batch",
     "live": true,
-    "hash": "b04656482e2a2dba",
-    "bytes": 3312944,
-    "duration_s": 69.02,
-    "style": "calm, steady mythological storytelling narration, crisp, clear, and attentive"
+    "hash": "0b6a4299892405ec",
+    "bytes": 2412508,
+    "duration_s": 50.26,
+    "batch_name": "batches/pwwdyfk2o0jxln5me12g40cave6wnrjiq6dh",
+    "style": "banter:4t|curious, engaged podcast co-host asking a thoughtful question|thoughtful, conversational podcast co-host connecting the insight to modern life|warm, reflective mythological insight and commentary, crisp, clear, and attentive",
+    "warnings": [
+     "short_trail_silence:0.020s"
+    ]
    },
    "hi": {
-    "chars": 826,
+    "chars": 629,
     "file": "audio_hi/chunk_023.wav",
     "emotion": "clear",
+    "mode": "multi-speaker",
+    "model": "gemini-3.8-flash-tts",
+    "voices": {
+     "Questioner": "Puck",
+     "Kavya": "Leda"
+    },
+    "turn_count": 4,
+    "discussion_mode": "banter",
     "status": "ok",
-    "source": "synthesized",
+    "source": "batch",
     "live": true,
-    "hash": "89e3fbcb0ddfa0b3",
-    "bytes": 3216124,
-    "duration_s": 67.0,
-    "style": "calm, steady mythological storytelling narration, crisp, clear, and attentive"
+    "hash": "f995cb6badc700b5",
+    "bytes": 2241722,
+    "duration_s": 46.7,
+    "batch_name": "batches/pwwdyfk2o0jxln5me12g40cave6wnrjiq6dh",
+    "style": "banter:4t|curious, engaged podcast co-host asking a thoughtful question|thoughtful, conversational podcast co-host connecting the insight to modern life|warm, reflective mythological insight and commentary, crisp, clear, and attentive",
+    "warnings": [
+     "short_trail_silence:0.048s"
+    ]
    }
   },
   {
    "index": 24,
    "en": {
-    "chars": 918,
+    "chars": 750,
     "file": "audio_en/chunk_024.wav",
     "emotion": "formal",
+    "mode": "multi-speaker",
+    "model": "gemini-3.8-flash-tts",
+    "voices": {
+     "Questioner": "Puck",
+     "Kavya": "Leda"
+    },
+    "turn_count": 4,
+    "discussion_mode": "banter",
     "status": "ok",
-    "source": "synthesized",
+    "source": "batch",
     "live": true,
-    "hash": "007bcdbb19944942",
-    "bytes": 3395970,
-    "duration_s": 70.75,
-    "style": "calm, steady mythological storytelling narration, measured, contemplative, and reflective"
+    "hash": "81069198de9a7aef",
+    "bytes": 2419290,
+    "duration_s": 50.4,
+    "batch_name": "batches/pwwdyfk2o0jxln5me12g40cave6wnrjiq6dh",
+    "style": "banter:4t|curious, engaged podcast co-host asking a thoughtful question|thoughtful, conversational podcast co-host connecting the insight to modern life|warm, reflective mythological insight and commentary, measured, contemplative, and reflective",
+    "warnings": [
+     "short_trail_silence:0.009s"
+    ]
    },
    "hi": {
-    "chars": 770,
+    "chars": 604,
     "file": "audio_hi/chunk_024.wav",
     "emotion": "formal",
+    "mode": "multi-speaker",
+    "model": "gemini-3.8-flash-tts",
+    "voices": {
+     "Questioner": "Puck",
+     "Kavya": "Leda"
+    },
+    "turn_count": 4,
+    "discussion_mode": "banter",
     "status": "ok",
-    "source": "synthesized",
+    "source": "batch",
     "live": true,
-    "hash": "a7d5d295c7f01c44",
-    "bytes": 3386532,
-    "duration_s": 70.55,
-    "style": "calm, steady mythological storytelling narration, measured, contemplative, and reflective"
+    "hash": "7f23af826f5ac0fd",
+    "bytes": 2094248,
+    "duration_s": 43.63,
+    "batch_name": "batches/pwwdyfk2o0jxln5me12g40cave6wnrjiq6dh",
+    "style": "banter:4t|curious, engaged podcast co-host asking a thoughtful question|thoughtful, conversational podcast co-host connecting the insight to modern life|warm, reflective mythological insight and commentary, measured, contemplative, and reflective",
+    "warnings": [
+     "short_trail_silence:0.041s"
+    ]
    }
   }
- ]
+ ],
+ "discussion_voice": "Puck",
+ "discussion_model": "gemini-3.8-flash-tts",
+ "discussion_mode": "banter"
 }
