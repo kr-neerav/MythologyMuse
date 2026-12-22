@@ -1,0 +1,472 @@
+{
+  "mode": "finalized_heroes",
+  "model": "gemini-decision-2",
+  "resolution": "medium",
+  "evaluated_at": "2026-12-21T15:05:29Z",
+  "thresholds": {
+    "hero_modesty_violation": [
+      0.15,
+      0.65
+    ],
+    "physics_anomaly": [
+      0.25,
+      0.7
+    ],
+    "text_leak": [
+      0.25,
+      0.75
+    ],
+    "anatomy_or_prop": [
+      0.3,
+      0.8
+    ]
+  },
+  "summary": {
+    "heroes_checked": 18,
+    "passed": 18,
+    "review": 0,
+    "flagged": 0,
+    "errors": 0,
+    "total_input_tokens": 27482,
+    "est_usd": 0.002748
+  },
+  "focus_hints": {},
+  "redo_commands": {},
+  "flagged": [],
+  "review": [],
+  "errors": [],
+  "all_results": [
+    {
+      "hero": "slide_01_final.jpg",
+      "band": "pass",
+      "prob": 0.052,
+      "max_prob": 0.052,
+      "max_rule": "physics_anomaly",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "anatomy_or_prop": 0.032,
+        "hero_modesty_violation": 0.0043,
+        "physics_anomaly": 0.052,
+        "text_leak": 0.0082
+      },
+      "has_scene_prompt": true,
+      "prescreen": false,
+      "latency_ms": 1684.1,
+      "usage": {
+        "input_tokens": 1622,
+        "output_tokens": 0,
+        "est_usd": 0.000162
+      },
+      "slide": 1
+    },
+    {
+      "hero": "slide_02_final.jpg",
+      "band": "pass",
+      "prob": 0.0945,
+      "max_prob": 0.0945,
+      "max_rule": "physics_anomaly",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "anatomy_or_prop": 0.0343,
+        "text_leak": 0.0088,
+        "physics_anomaly": 0.0945,
+        "hero_modesty_violation": 0.0041
+      },
+      "has_scene_prompt": true,
+      "prescreen": false,
+      "latency_ms": 1664.1,
+      "usage": {
+        "input_tokens": 1529,
+        "output_tokens": 0,
+        "est_usd": 0.000153
+      },
+      "slide": 2
+    },
+    {
+      "hero": "slide_03_final.jpg",
+      "band": "pass",
+      "prob": 0.1858,
+      "max_prob": 0.1858,
+      "max_rule": "physics_anomaly",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "physics_anomaly": 0.1858,
+        "hero_modesty_violation": 0.0039,
+        "anatomy_or_prop": 0.0871,
+        "text_leak": 0.0101
+      },
+      "has_scene_prompt": true,
+      "prescreen": false,
+      "latency_ms": 1743.6,
+      "usage": {
+        "input_tokens": 1679,
+        "output_tokens": 0,
+        "est_usd": 0.000168
+      },
+      "slide": 3
+    },
+    {
+      "hero": "slide_04_final.jpg",
+      "band": "pass",
+      "prob": 0.0541,
+      "max_prob": 0.0541,
+      "max_rule": "physics_anomaly",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "text_leak": 0.0079,
+        "hero_modesty_violation": 0.0043,
+        "anatomy_or_prop": 0.0413,
+        "physics_anomaly": 0.0541
+      },
+      "has_scene_prompt": true,
+      "prescreen": false,
+      "latency_ms": 1854.1,
+      "usage": {
+        "input_tokens": 1555,
+        "output_tokens": 0,
+        "est_usd": 0.000156
+      },
+      "slide": 4
+    },
+    {
+      "hero": "slide_05_final.jpg",
+      "band": "pass",
+      "prob": 0.0623,
+      "max_prob": 0.0623,
+      "max_rule": "physics_anomaly",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "anatomy_or_prop": 0.0403,
+        "hero_modesty_violation": 0.0049,
+        "text_leak": 0.0096,
+        "physics_anomaly": 0.0623
+      },
+      "has_scene_prompt": true,
+      "prescreen": false,
+      "latency_ms": 2042.9,
+      "usage": {
+        "input_tokens": 1535,
+        "output_tokens": 0,
+        "est_usd": 0.000153
+      },
+      "slide": 5
+    },
+    {
+      "hero": "slide_06_final.jpg",
+      "band": "pass",
+      "prob": 0.093,
+      "max_prob": 0.093,
+      "max_rule": "physics_anomaly",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "physics_anomaly": 0.093,
+        "hero_modesty_violation": 0.0046,
+        "text_leak": 0.0101,
+        "anatomy_or_prop": 0.0401
+      },
+      "has_scene_prompt": true,
+      "prescreen": false,
+      "latency_ms": 1825.8,
+      "usage": {
+        "input_tokens": 1510,
+        "output_tokens": 0,
+        "est_usd": 0.000151
+      },
+      "slide": 6
+    },
+    {
+      "hero": "slide_07_final.jpg",
+      "band": "pass",
+      "prob": 0.0568,
+      "max_prob": 0.0568,
+      "max_rule": "physics_anomaly",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "anatomy_or_prop": 0.0386,
+        "text_leak": 0.0101,
+        "hero_modesty_violation": 0.0048,
+        "physics_anomaly": 0.0568
+      },
+      "has_scene_prompt": true,
+      "prescreen": false,
+      "latency_ms": 1317.2,
+      "usage": {
+        "input_tokens": 1527,
+        "output_tokens": 0,
+        "est_usd": 0.000153
+      },
+      "slide": 7
+    },
+    {
+      "hero": "slide_08_final.jpg",
+      "band": "pass",
+      "prob": 0.0644,
+      "max_prob": 0.0644,
+      "max_rule": "physics_anomaly",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "text_leak": 0.0101,
+        "hero_modesty_violation": 0.0055,
+        "anatomy_or_prop": 0.0404,
+        "physics_anomaly": 0.0644
+      },
+      "has_scene_prompt": true,
+      "prescreen": false,
+      "latency_ms": 1552.6,
+      "usage": {
+        "input_tokens": 1535,
+        "output_tokens": 0,
+        "est_usd": 0.000153
+      },
+      "slide": 8
+    },
+    {
+      "hero": "slide_09_final.jpg",
+      "band": "pass",
+      "prob": 0.1011,
+      "max_prob": 0.1011,
+      "max_rule": "physics_anomaly",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "text_leak": 0.0087,
+        "anatomy_or_prop": 0.0761,
+        "hero_modesty_violation": 0.0052,
+        "physics_anomaly": 0.1011
+      },
+      "has_scene_prompt": true,
+      "prescreen": false,
+      "latency_ms": 1501.4,
+      "usage": {
+        "input_tokens": 1517,
+        "output_tokens": 0,
+        "est_usd": 0.000152
+      },
+      "slide": 9
+    },
+    {
+      "hero": "slide_10_final.jpg",
+      "band": "pass",
+      "prob": 0.1127,
+      "max_prob": 0.1127,
+      "max_rule": "physics_anomaly",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "text_leak": 0.012,
+        "physics_anomaly": 0.1127,
+        "anatomy_or_prop": 0.0514,
+        "hero_modesty_violation": 0.0049
+      },
+      "has_scene_prompt": true,
+      "prescreen": false,
+      "latency_ms": 1489.3,
+      "usage": {
+        "input_tokens": 1542,
+        "output_tokens": 0,
+        "est_usd": 0.000154
+      },
+      "slide": 10
+    },
+    {
+      "hero": "slide_11_final.jpg",
+      "band": "pass",
+      "prob": 0.0967,
+      "max_prob": 0.0967,
+      "max_rule": "physics_anomaly",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "hero_modesty_violation": 0.0055,
+        "physics_anomaly": 0.0967,
+        "text_leak": 0.0104,
+        "anatomy_or_prop": 0.0728
+      },
+      "has_scene_prompt": true,
+      "prescreen": false,
+      "latency_ms": 1804.4,
+      "usage": {
+        "input_tokens": 1531,
+        "output_tokens": 0,
+        "est_usd": 0.000153
+      },
+      "slide": 11
+    },
+    {
+      "hero": "slide_12_final.jpg",
+      "band": "pass",
+      "prob": 0.1328,
+      "max_prob": 0.1328,
+      "max_rule": "physics_anomaly",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "text_leak": 0.0082,
+        "hero_modesty_violation": 0.0043,
+        "physics_anomaly": 0.1328,
+        "anatomy_or_prop": 0.0422
+      },
+      "has_scene_prompt": true,
+      "prescreen": false,
+      "latency_ms": 1319.3,
+      "usage": {
+        "input_tokens": 1534,
+        "output_tokens": 0,
+        "est_usd": 0.000153
+      },
+      "slide": 12
+    },
+    {
+      "hero": "slide_13_final.jpg",
+      "band": "pass",
+      "prob": 0.0737,
+      "max_prob": 0.0737,
+      "max_rule": "physics_anomaly",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "text_leak": 0.0097,
+        "hero_modesty_violation": 0.005,
+        "anatomy_or_prop": 0.0403,
+        "physics_anomaly": 0.0737
+      },
+      "has_scene_prompt": true,
+      "prescreen": false,
+      "latency_ms": 1298.7,
+      "usage": {
+        "input_tokens": 1539,
+        "output_tokens": 0,
+        "est_usd": 0.000154
+      },
+      "slide": 13
+    },
+    {
+      "hero": "slide_14_final.jpg",
+      "band": "pass",
+      "prob": 0.0776,
+      "max_prob": 0.0776,
+      "max_rule": "text_leak",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "hero_modesty_violation": 0.0093,
+        "anatomy_or_prop": 0.064,
+        "physics_anomaly": 0.0428,
+        "text_leak": 0.0776
+      },
+      "has_scene_prompt": true,
+      "prescreen": false,
+      "latency_ms": 1668.9,
+      "usage": {
+        "input_tokens": 1447,
+        "output_tokens": 0,
+        "est_usd": 0.000145
+      },
+      "slide": 14
+    },
+    {
+      "hero": "slide_15_final.jpg",
+      "band": "pass",
+      "prob": 0.1523,
+      "max_prob": 0.1523,
+      "max_rule": "physics_anomaly",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "text_leak": 0.0116,
+        "anatomy_or_prop": 0.0899,
+        "hero_modesty_violation": 0.0078,
+        "physics_anomaly": 0.1523
+      },
+      "has_scene_prompt": true,
+      "prescreen": false,
+      "latency_ms": 1165.7,
+      "usage": {
+        "input_tokens": 1438,
+        "output_tokens": 0,
+        "est_usd": 0.000144
+      },
+      "slide": 15
+    },
+    {
+      "hero": "slide_16_final.jpg",
+      "band": "pass",
+      "prob": 0.0292,
+      "max_prob": 0.0292,
+      "max_rule": "physics_anomaly",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "text_leak": 0.01,
+        "physics_anomaly": 0.0292,
+        "anatomy_or_prop": 0.0218,
+        "hero_modesty_violation": 0.0067
+      },
+      "has_scene_prompt": true,
+      "prescreen": false,
+      "latency_ms": 1284.3,
+      "usage": {
+        "input_tokens": 1465,
+        "output_tokens": 0,
+        "est_usd": 0.000147
+      },
+      "slide": 16
+    },
+    {
+      "hero": "slide_17_final.jpg",
+      "band": "pass",
+      "prob": 0.0589,
+      "max_prob": 0.0589,
+      "max_rule": "physics_anomaly",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "physics_anomaly": 0.0589,
+        "anatomy_or_prop": 0.0249,
+        "text_leak": 0.0089,
+        "hero_modesty_violation": 0.0067
+      },
+      "has_scene_prompt": true,
+      "prescreen": false,
+      "latency_ms": 1586.7,
+      "usage": {
+        "input_tokens": 1483,
+        "output_tokens": 0,
+        "est_usd": 0.000148
+      },
+      "slide": 17
+    },
+    {
+      "hero": "slide_18_final.jpg",
+      "band": "pass",
+      "prob": 0.0345,
+      "max_prob": 0.0345,
+      "max_rule": "physics_anomaly",
+      "flagged_rules": [],
+      "review_rules": [],
+      "probs": {
+        "text_leak": 0.0075,
+        "physics_anomaly": 0.0345,
+        "hero_modesty_violation": 0.0065,
+        "anatomy_or_prop": 0.0172
+      },
+      "has_scene_prompt": true,
+      "prescreen": false,
+      "latency_ms": 1187.0,
+      "usage": {
+        "input_tokens": 1494,
+        "output_tokens": 0,
+        "est_usd": 0.000149
+      },
+      "slide": 18
+    }
+  ]
+}
