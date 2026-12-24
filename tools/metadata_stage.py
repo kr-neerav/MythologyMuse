@@ -50,6 +50,7 @@ from muse_client import assert_inside, resolve_mythology_root  # noqa: E402
 YT_TITLE_MAX = 100
 YT_DESC_MAX = 5000
 YT_TAGS_MAX = 500
+YT_SHORT_MAX_S = 180.0
 
 SERIES_EN = "Mythic Tales and Today's Truth"
 SERIES_HI = "पौराणिक कथाएँ और आज का सच"
@@ -57,6 +58,13 @@ NARRATOR = "Kavya"
 CATEGORY = "Education"
 PLAYLIST_EN = "Ramayana — Mythic Tales and Today's Truth (Hindi + English)"
 PLAYLIST_HI = "रामायण — पौराणिक कथाएँ और आज का सच (हिंदी + English)"
+PLAYLIST_SHORTS_EN = "Ramayana Shorts — Mythic Tales and Today's Truth (English)"
+PLAYLIST_SHORTS_HI = "रामायण शॉर्ट्स — पौराणिक कथाएँ और आज का सच (हिंदी)"
+SHORTS_BASE_TAGS = [
+    "shorts", "youtube shorts", "ramayana shorts", "ramayana", "ramayan",
+    "valmiki ramayana", "dharma", "life lessons", "indian philosophy",
+    "hindu mythology", "kavya narration", "mythic tales and todays truth",
+]
 MUSIC_CREDIT = (
     'Background music: "Meditation Impromptu 01" by Kevin MacLeod '
     "(incompetech.com) — Licensed under CC-BY 4.0: "
@@ -281,9 +289,11 @@ def _load_slide_chapter_labels(chapter_dir: Path, chapter: str) -> dict[int, dic
                     "type": str(row.get("type") or "scene").strip().lower(),
                     "title_en": str(row.get("title") or "").strip(),
                     "question_en": str(row.get("question") or "").strip(),
+                    "answer_en": str(row.get("answer") or "").strip(),
                     "text_en": str(row.get("on_slide_text") or "").strip(),
                     "title_hi": "",
                     "question_hi": "",
+                    "answer_hi": "",
                     "text_hi": "",
                 }
     sbh = _load_json_opt(chapter_dir / f"comic_storyboard_hindi_{chapter}.json")
@@ -298,12 +308,15 @@ def _load_slide_chapter_labels(chapter_dir: Path, chapter: str) -> dict[int, dic
                     "type": str(row.get("type") or "scene").strip().lower(),
                     "title_en": str(row.get("title") or "").strip(),
                     "question_en": "",
+                    "answer_en": "",
                     "text_en": "",
                     "title_hi": "",
                     "question_hi": "",
+                    "answer_hi": "",
                     "text_hi": "",
                 })
                 cur["question_hi"] = str(row.get("question") or "").strip()
+                cur["answer_hi"] = str(row.get("answer") or "").strip()
                 cur["text_hi"] = str(row.get("on_slide_text") or "").strip()
     vp = _load_json_opt(chapter_dir / f"variation_plan_{chapter}.json")
     if isinstance(vp, dict) and isinstance(vp.get("slides"), dict):
@@ -744,6 +757,349 @@ def _rel_chapter_dir(myth_root: Path, chapter: str) -> str:
         return f"mythologies/{Path(myth_root).name}/outputs/{chapter}"
 
 
+def _strip_tags_clean(text: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"\s*<[^>]+>\s*", " ", text or "")).strip()
+
+
+def _extract_first_question(text: str) -> str:
+    clean = _strip_tags_clean(text)
+    if not clean:
+        return ""
+    qpos = clean.find("?")
+    if qpos != -1:
+        return clean[: qpos + 1].strip()
+    return re.split(r"(?<=[.!।])\s+", clean, maxsplit=1)[0].strip()
+
+
+def _extract_takeaway_snippet(text: str, max_chars: int = 240) -> str:
+    clean = _strip_tags_clean(text)
+    if not clean:
+        return ""
+    sents = [s.strip() for s in re.split(r"(?<=[.!?।])\s+", clean) if s.strip()]
+    if len(sents) >= 2:
+        cand = " ".join(sents[-2:])
+        if len(cand) <= max_chars:
+            return cand
+        cand = sents[-1]
+        if len(cand) <= max_chars:
+            return cand
+    if len(clean) <= max_chars:
+        return clean
+    return clean[: max_chars - 3].rsplit(" ", 1)[0].rstrip(",;:-—") + "..."
+
+
+def _fit_short_title(
+    hook: str,
+    suffix: str,
+    max_len: int = YT_TITLE_MAX,
+    *,
+    short_suffix: str = " #Shorts",
+) -> str:
+    """Build `<hook><suffix>` guaranteed <= YT_TITLE_MAX without awkward mid-clause cuts.
+
+    If `<hook><suffix>` overflows, tries `<hook><short_suffix>` first so complete
+    questions stay intact before falling back to a clean word-boundary ellipsis.
+    """
+    hook_c = re.sub(r"\s+", " ", (hook or "")).strip().strip('"\'“”‘’')
+    if not hook_c:
+        return suffix.lstrip(" |-—")[:max_len]
+    if len(hook_c) + len(suffix) <= max_len:
+        return f"{hook_c}{suffix}"
+    if short_suffix and len(hook_c) + len(short_suffix) <= max_len:
+        return f"{hook_c}{short_suffix}"
+    active_suffix = short_suffix if (short_suffix and len(short_suffix) < len(suffix)) else suffix
+    budget = max(12, max_len - len(active_suffix) - 1)
+    words = hook_c.split(" ")
+    kept: list[str] = []
+    for w in words:
+        trial = " ".join(kept + [w])
+        if kept and len(trial) > budget:
+            break
+        kept.append(w)
+    # Avoid ending on dangling Hindi/English connectors when truncating.
+    dangling = {"के", "की", "का", "में", "से", "को", "पर", "और", "या", "तो", "the", "a", "an", "of", "to", "in", "for", "and", "or"}
+    while len(kept) > 3 and kept[-1].rstrip(",;:-—?").lower() in dangling:
+        kept.pop()
+    trimmed = " ".join(kept).rstrip(",;:-— ")
+    if not trimmed:
+        trimmed = hook_c[:budget].rstrip()
+    if len(trimmed) < len(hook_c) and not trimmed.endswith(("?", "!", ".", "।", "…")):
+        trimmed += "…"
+    return f"{trimmed}{active_suffix}"[:max_len]
+
+
+def _discover_discussions(
+    chapter_dir: Path,
+    chapter: str,
+    script: list[dict],
+    slide_labels: dict[int, dict],
+) -> list[dict]:
+    """Identify every discussion segment in chapter order (1..K) with slide metadata."""
+    n_seg = len(script)
+    rows: list[dict] = []
+
+    av = _load_json_opt(chapter_dir / f"av_mapping_{chapter}.json")
+    if isinstance(av, dict) and isinstance(av.get("chunks"), list):
+        disc_chunks = [
+            c for c in av["chunks"]
+            if isinstance(c, dict) and str(c.get("kind") or "").strip().lower() == "discussion"
+        ]
+        disc_chunks.sort(key=lambda c: int(c.get("script_index", int(c.get("chunk", 1)) - 1)))
+        for idx, c in enumerate(disc_chunks, 1):
+            si = int(c.get("script_index", int(c.get("chunk", idx)) - 1))
+            ch_num = int(c.get("chunk") or (si + 1))
+            slides = [int(s) for s in (c.get("slides") or []) if isinstance(s, int)]
+            sn = slides[0] if slides else None
+            rows.append({
+                "discussion_index": idx,
+                "chunk": ch_num,
+                "script_index": si,
+                "slide": sn,
+            })
+
+    if not rows:
+        narr = _load_json_opt(chapter_dir / f"narration_{chapter}.json")
+        disc = _load_json_opt(chapter_dir / f"discussion_{chapter}.json")
+        if isinstance(narr, list) and isinstance(disc, list) and disc:
+            start_si = len(narr)
+            insight_slides = sorted(
+                sn for sn, sl in slide_labels.items() if sl.get("type") == "insight"
+            )
+            for idx in range(1, len(disc) + 1):
+                si = start_si + idx - 1
+                if si >= n_seg:
+                    break
+                sn = insight_slides[idx - 1] if idx - 1 < len(insight_slides) else None
+                rows.append({
+                    "discussion_index": idx,
+                    "chunk": si + 1,
+                    "script_index": si,
+                    "slide": sn,
+                })
+
+    vman = _load_json_opt(chapter_dir / f"video_manifest_{chapter}.json")
+    shorts_man = vman.get("shorts") if isinstance(vman, dict) and isinstance(vman.get("shorts"), dict) else {}
+    aman = _load_json_opt(chapter_dir / f"audio_manifest_{chapter}.json")
+    am_chunks = aman.get("chunks") if isinstance(aman, dict) and isinstance(aman.get("chunks"), list) else []
+
+    for r in rows:
+        si = r["script_index"]
+        seg = script[si] if 0 <= si < n_seg else {}
+        sl = slide_labels.get(r["slide"]) if r["slide"] is not None else None
+        r["title_en"] = (sl or {}).get("title_en") or _clean_caption_snippet(
+            _extract_first_question(seg.get("text_en", "")), max_chars=58, max_words=9
+        )
+        r["question_en"] = (sl or {}).get("question_en") or _extract_first_question(seg.get("text_en", ""))
+        r["answer_en"] = (sl or {}).get("answer_en") or _extract_takeaway_snippet(seg.get("text_en", ""), 260)
+        r["question_hi"] = (sl or {}).get("question_hi") or _extract_first_question(seg.get("text", ""))
+        r["answer_hi"] = (sl or {}).get("answer_hi") or _extract_takeaway_snippet(seg.get("text", ""), 260)
+        r["text_en"] = _strip_tags_clean(seg.get("text_en", ""))
+        r["text_hi"] = _strip_tags_clean(seg.get("text", ""))
+
+        for lang in ("en", "hi"):
+            dur: float | None = None
+            uses_macleod = False
+            entries = shorts_man.get(lang) if isinstance(shorts_man.get(lang), list) else []
+            for ent in entries:
+                if isinstance(ent, dict) and int(ent.get("discussion_index") or 0) == r["discussion_index"]:
+                    dval = ent.get("video_total_s") or ent.get("audio_total_s")
+                    if isinstance(dval, (int, float)) and dval > 0:
+                        dur = round(float(dval), 2)
+                    music = ent.get("music") if isinstance(ent.get("music"), dict) else {}
+                    if "meditation_impromptu_01" in str(music.get("file", "")).lower():
+                        uses_macleod = True
+                    break
+            if dur is None and 0 <= si < len(am_chunks):
+                slot = am_chunks[si].get(lang) if isinstance(am_chunks[si], dict) else None
+                if isinstance(slot, dict) and isinstance(slot.get("duration_s"), (int, float)) and slot["duration_s"] > 0:
+                    dur = round(float(slot["duration_s"]), 2)
+            r[f"duration_{lang}_s"] = dur
+            r[f"macleod_{lang}"] = uses_macleod
+
+    return rows
+
+
+def _build_shorts_tags(season: int, kind: str, lang: str) -> list[str]:
+    tags = list(SHORTS_BASE_TAGS)
+    if lang == "hi":
+        tags += ["ramayan katha", "ramayana hindi", "ram katha hindi", "hindi shorts"]
+    else:
+        tags += ["ramayana english", "indian mythology podcast"]
+    if season == 1:
+        tags += ["bala kanda", "ayodhya"]
+    if kind == "intro":
+        tags.append("ramayana introduction")
+    out: list[str] = []
+    seen: set[str] = set()
+    for t in tags:
+        tl = t.lower().strip()
+        if not tl or tl in seen:
+            continue
+        cand = ",".join(out + [t])
+        if len(cand) > YT_TAGS_MAX:
+            break
+        seen.add(tl)
+        out.append(t)
+    return out
+
+
+def _build_youtube_shorts(
+    myth_root: Path,
+    chapter_dir: Path,
+    chapter: str,
+    script: list[dict],
+    season: int,
+    episode: int,
+    kind: str,
+    slide_labels: dict[int, dict],
+    yt_title_en: str,
+    yt_title_hi: str,
+    rel_dir: str,
+) -> tuple[dict, dict]:
+    """Build YouTube Shorts upload metadata for every discussion chunk (EN + HI)."""
+    discussions = _discover_discussions(chapter_dir, chapter, script, slide_labels)
+    total = len(discussions)
+    if kind == "intro":
+        ep_tag_en = "Ramayana Intro"
+        ep_tag_hi = "रामायण परिचय"
+        ch_hashtag = "Introduction"
+    else:
+        ep_tag_en = f"Ramayana B{season} Ch {episode}"
+        ep_tag_hi = f"रामायण अध्याय {episode}"
+        ch_hashtag = "BalaKanda" if season == 1 else f"Book{season}"
+
+    hashtags_en = f"#Shorts #Ramayana #{ch_hashtag} #Dharma #LifeLessons #Kavya"
+    hashtags_hi = f"#Shorts #रामायण #Ramayana #{ch_hashtag} #Dharma #Kavya"
+    tags_en = _build_shorts_tags(season, kind, "en")
+    tags_hi = _build_shorts_tags(season, kind, "hi")
+
+    shorts_en: list[dict] = []
+    shorts_hi: list[dict] = []
+    all_ok = True
+
+    for d in discussions:
+        d_idx = d["discussion_index"]
+        for lang in ("en", "hi"):
+            vid_rel = f"shorts/short_{chapter}_disc_{d_idx:02d}_{lang}.mp4"
+            srt_rel = f"shorts/short_{chapter}_disc_{d_idx:02d}_{lang}.srt"
+            vid_ready = (chapter_dir / vid_rel).is_file()
+            srt_ready = (chapter_dir / srt_rel).is_file()
+            dur_s = d[f"duration_{lang}_s"]
+            dur_ok = True if dur_s is None else (dur_s <= YT_SHORT_MAX_S)
+
+            if lang == "en":
+                hook = d["title_en"] or d["question_en"] or f"Reflection {d_idx}"
+                title = _fit_short_title(hook, f" | {ep_tag_en} #Shorts")
+                desc_lines = [
+                    d["question_en"] or hook,
+                    "",
+                    d["answer_en"] or _extract_takeaway_snippet(d["text_en"], 260),
+                    "",
+                    f"Full episode ({yt_title_en}) on this channel.",
+                    f"Narrated by {NARRATOR} • {SERIES_EN}",
+                    f"Source: {SOURCE_CREDIT_EN}",
+                ]
+                if d["macleod_en"]:
+                    desc_lines += ["", MUSIC_CREDIT]
+                desc_lines += ["", hashtags_en]
+                desc = "\n".join(desc_lines)
+                tags = tags_en
+                playlist = PLAYLIST_SHORTS_EN
+                related_video = yt_title_en
+                captions = (
+                    f"Burned-in captions included; optional SRT upload: {rel_dir}/{srt_rel}"
+                    if srt_ready
+                    else f"Build Shorts + SRT via: python3 tools/build_video.py "
+                         f"--mythology {Path(myth_root).name} --chapter {chapter} --shorts-only"
+                )
+            else:
+                hook_hi = d["question_hi"] or d["title_en"] or f"चिंतन {d_idx}"
+                title = _fit_short_title(hook_hi, f" | {ep_tag_hi} #Shorts")
+                desc_lines = [
+                    d["question_hi"] or hook_hi,
+                    "",
+                    d["answer_hi"] or _extract_takeaway_snippet(d["text_hi"], 260),
+                    "",
+                    f"पूरा अध्याय ({yt_title_hi}) इसी चैनल पर देखें।",
+                    f"कथा: काव्या • {SERIES_HI}",
+                    f"स्रोत: {SOURCE_CREDIT_HI}",
+                ]
+                if d["macleod_hi"]:
+                    desc_lines += ["", MUSIC_CREDIT]
+                desc_lines += ["", hashtags_hi]
+                desc = "\n".join(desc_lines)
+                tags = tags_hi
+                playlist = PLAYLIST_SHORTS_HI
+                related_video = yt_title_hi
+                captions = (
+                    f"वीडियो में हिंदी कैप्शन शामिल हैं; वैकल्पिक SRT अपलोड: {rel_dir}/{srt_rel}"
+                    if srt_ready
+                    else f"Build Shorts + SRT via: python3 tools/build_video.py "
+                         f"--mythology {Path(myth_root).name} --chapter {chapter} --shorts-only"
+                )
+
+            item_limits = {
+                "title_chars": len(title),
+                "title_ok": len(title) <= YT_TITLE_MAX,
+                "description_chars": len(desc),
+                "description_ok": len(desc) <= YT_DESC_MAX,
+                "tags_chars": len(",".join(tags)),
+                "tags_ok": len(",".join(tags)) <= YT_TAGS_MAX,
+                "duration_ok": dur_ok,
+            }
+            if not (
+                item_limits["title_ok"]
+                and item_limits["description_ok"]
+                and item_limits["tags_ok"]
+                and item_limits["duration_ok"]
+            ):
+                all_ok = False
+
+            entry = {
+                "discussion_index": d_idx,
+                "total_discussions": total,
+                "chunk": d["chunk"],
+                "script_index": d["script_index"],
+                "slide": d["slide"],
+                "upload_file": vid_rel,
+                "subtitles_file": srt_rel,
+                "video_ready": vid_ready,
+                "subtitles_ready": srt_ready,
+                "language": lang,
+                "duration_s": dur_s,
+                "max_duration_s": YT_SHORT_MAX_S,
+                "title": title,
+                "hook_question": d["question_en"] if lang == "en" else d["question_hi"],
+                "description": desc,
+                "tags": tags,
+                "category": CATEGORY,
+                "playlist": playlist,
+                "related_video": related_video,
+                "audience": "general — not made for kids",
+                "captions": captions,
+                "limits": item_limits,
+            }
+            if lang == "en":
+                shorts_en.append(entry)
+            else:
+                shorts_hi.append(entry)
+
+    section = {
+        "strategy": (
+            "One vertical 9:16 YouTube Short per discussion reflection, "
+            "separately for English and Hindi (linked back to the full episode)."
+        ),
+        "count_per_lang": total,
+        "en": shorts_en,
+        "hi": shorts_hi,
+    }
+    limits_extra = {
+        "youtube_shorts_count": total * 2,
+        "youtube_shorts_ok": all_ok,
+    }
+    return section, limits_extra
+
+
 def build_metadata(myth_root: Path, chapter: str) -> dict:
     chapter_dir = assert_inside(myth_root, Path("outputs") / chapter)
     script_path = chapter_dir / f"script_{chapter}.json"
@@ -890,6 +1246,12 @@ def build_metadata(myth_root: Path, chapter: str) -> dict:
              f"(writes {srt_hi_name})"
     )
 
+    shorts_section, shorts_limits = _build_youtube_shorts(
+        myth_root, chapter_dir, chapter, script, season, episode, kind,
+        slide_labels, yt_title, yt_title_hi, rel_dir,
+    )
+    limits.update(shorts_limits)
+
     return {
         "chapter": chapter,
         "series": {"title_en": SERIES_EN, "title_hi": SERIES_HI},
@@ -905,6 +1267,10 @@ def build_metadata(myth_root: Path, chapter: str) -> dict:
             "subtitles_en": srt_en_name,
             "subtitles_hi": srt_hi_name,
             "subtitles_ready": {"en": srt_en_ready, "hi": srt_hi_ready},
+            "shorts_dir": "shorts",
+            "shorts_count_per_lang": shorts_section["count_per_lang"],
+            "shorts_en": [s["upload_file"] for s in shorts_section["en"]],
+            "shorts_hi": [s["upload_file"] for s in shorts_section["hi"]],
             "duration_s": duration_s,
             "duration_en_s": duration_en_s,
             "duration_hi_s": duration_hi_s,
@@ -944,6 +1310,7 @@ def build_metadata(myth_root: Path, chapter: str) -> dict:
                     "captions": captions_hi,
                 },
             },
+            "shorts": shorts_section,
         },
         "spotify": {
             "strategy": ("Two monolingual episodes in ONE show (one file = "
@@ -975,12 +1342,61 @@ def build_metadata(myth_root: Path, chapter: str) -> dict:
     }
 
 
+def _format_shorts_copy_blocks(meta: dict) -> list[str]:
+    """Render paste-ready YouTube Shorts upload blocks (EN + HI)."""
+    chapter = meta["chapter"]
+    rel_dir = (meta.get("assets") or {}).get("chapter_dir") or f"mythologies/ramayana_dutt/outputs/{chapter}"
+    shorts = (meta.get("youtube") or {}).get("shorts") or {}
+    out: list[str] = []
+    for lang, label in (("en", "YOUTUBE SHORT — ENGLISH"), ("hi", "YOUTUBE SHORT — HINDI")):
+        items = shorts.get(lang) or []
+        total = len(items)
+        for item in items:
+            d_idx = item["discussion_index"]
+            dur_str = f"{item['duration_s']:.1f}s" if isinstance(item.get("duration_s"), (int, float)) else "untimed"
+            out += [
+                "=" * 64,
+                f"{label} ({d_idx}/{total}) — Chunk {item['chunk']} / Slide {item.get('slide') or '-'} ({dur_str})",
+                f"File: {rel_dir}/{item['upload_file']}",
+                f"Subtitles: {rel_dir}/{item['subtitles_file']}",
+                f"Category: {item['category']} | Audience: {item['audience']} "
+                f"| Language: {'English' if lang == 'en' else 'Hindi'}",
+                f"Playlist: {item['playlist']}",
+                f"Related Video (Shorts link): {item['related_video']}",
+                "=" * 64,
+                "TITLE:", item["title"], "",
+                "DESCRIPTION:", item["description"], "",
+                "TAGS (comma-separated):", ", ".join(item["tags"]), "",
+                "CAPTIONS:", item["captions"], "",
+            ]
+    return out
+
+
+def build_shorts_upload_copy(meta: dict) -> str:
+    """Standalone paste-ready upload copy for all discussion YouTube Shorts."""
+    chapter = meta["chapter"]
+    shorts = (meta.get("youtube") or {}).get("shorts") or {}
+    cnt = int(shorts.get("count_per_lang") or 0)
+    out = [
+        f"YOUTUBE SHORTS UPLOAD COPY — {chapter} — paste from this file, not from chat.",
+        f"{cnt} discussion Short(s) per language ({cnt * 2} total uploads: EN + HI, vertical 9:16 1080x1920).",
+        "",
+    ]
+    if cnt == 0:
+        out.append("No discussion segments found for this chapter.")
+        return "\n".join(out) + "\n"
+    out.extend(_format_shorts_copy_blocks(meta))
+    return "\n".join(out)
+
+
 def build_upload_copy(meta: dict) -> str:
     """Paste-ready upload copy rendered from a built metadata dict."""
     chapter = meta["chapter"]
     rel_dir = (meta.get("assets") or {}).get("chapter_dir") or f"mythologies/ramayana_dutt/outputs/{chapter}"
+    shorts_cnt = int(((meta.get("youtube") or {}).get("shorts") or {}).get("count_per_lang") or 0)
+    shorts_note = f" + {shorts_cnt * 2} YouTube Shorts (EN + HI discussions)" if shorts_cnt > 0 else ""
     out = [f"UPLOAD COPY — {chapter} — paste from this file, not from chat.",
-           "Two separate YouTube uploads (EN + HI) plus two Spotify episodes.",
+           f"Two separate YouTube uploads (EN + HI) plus two Spotify episodes{shorts_note}.",
            ""]
     for lang, label in (("en", "YOUTUBE — ENGLISH"), ("hi", "YOUTUBE — HINDI")):
         up = meta["youtube"]["uploads"][lang]
@@ -1006,6 +1422,8 @@ def build_upload_copy(meta: dict) -> str:
                 f"{ep['language']}, type {ep['episode_type']}, "
                 f"explicit {ep['explicit']}.",
                 f"Artwork: {ep['artwork']}", ""]
+    if shorts_cnt > 0:
+        out.extend(_format_shorts_copy_blocks(meta))
     return "\n".join(out)
 
 
@@ -1017,6 +1435,10 @@ def write_metadata(myth_root: Path, chapter: str) -> tuple[int, Path]:
                    encoding="utf-8")
     copy_path = chapter_dir / f"upload_copy_{chapter}.txt"
     copy_path.write_text(build_upload_copy(meta), encoding="utf-8")
+    shorts_cnt = int(((meta.get("youtube") or {}).get("shorts") or {}).get("count_per_lang") or 0)
+    shorts_copy_path = chapter_dir / f"upload_copy_shorts_{chapter}.txt"
+    if shorts_cnt > 0:
+        shorts_copy_path.write_text(build_shorts_upload_copy(meta), encoding="utf-8")
     bad = [k for k, v in meta["limits_check"].items() if k.endswith("_ok") and not v]
     if bad:
         print(f"metadata limits FAILED ({', '.join(bad)}); file kept: {out}",
@@ -1024,6 +1446,8 @@ def write_metadata(myth_root: Path, chapter: str) -> tuple[int, Path]:
         return 1, out
     print(f"wrote {out}")
     print(f"wrote {copy_path}")
+    if shorts_cnt > 0:
+        print(f"wrote {shorts_copy_path}")
     return 0, out
 
 

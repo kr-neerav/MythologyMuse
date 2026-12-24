@@ -95,7 +95,7 @@ Exit codes on every stage:
 | `comic_render_plan_<ch>.json` | comic | render handoff: roster (sheet prompts + response-id slots) + per-slide turns (`muse_prompt`, subjects, cookbook size) |
 | `comic_progress_<ch>.json` | comic | resume manifest: live flag + completed board/flow/Hindi counts + Layer-A verdict |
 | `comic_hindi_partial_<ch>.json` | comic | translated `{slide, fields}` items so far (removed once H completes) |
-| `upload_metadata_<ch>.json` / `upload_copy_<ch>.txt` | metadata | copy-paste upload copy: two separate YouTube uploads (`video_<ch>_en.mp4` + `video_<ch>_hi.mp4`, each with its own title, description, playlist, timestamp chapters) + two Spotify episodes (`hi`/`en`, same season/episode, `[Hindi]`/`[English]` suffixes); the `.txt` is the same copy rendered paste-ready. Per-language durations feed timestamp chapters only when the audio manifest covers every script segment, else untimed |
+| `upload_metadata_<ch>.json` / `upload_copy_<ch>.txt` / `upload_copy_shorts_<ch>.txt` | metadata | copy-paste upload copy: two separate YouTube uploads (`video_<ch>_en.mp4` + `video_<ch>_hi.mp4`, each with its own title, description, playlist, timestamp chapters) + EN/HI YouTube Shorts metadata for every discussion (`shorts/short_<ch>_disc_NN_<lang>.mp4`, hook title with `#Shorts`, description, tags, Shorts playlist, related long-form video) + two Spotify episodes (`hi`/`en`). Per-language durations feed timestamp chapters only when the audio manifest covers every script segment, else untimed |
 
 ## Comic failure forensics (`comic_debug_<ch>.jsonl`)
 
@@ -187,8 +187,9 @@ python3 tools/gemini_decision.py audit-all --mythology mythologies/ramayana_dutt
 python3 tools/gemini_image_batch.py variation-sheets --mythology mythologies/ramayana_dutt_agy_bench --chapter <id>
 # Manual skip override only (default workflow redoes flagged items rather than dropping them):
 python3 tools/gemini_image_batch.py flag-variations --mythology mythologies/ramayana_dutt_agy_bench --chapter <id> --files slide_04_var_02.jpg --reason "visual_qa: manual skip"
-# Build EN + HI videos from hero + variations (pass --no-video-clips if studio_videos/ Flow loops exist):
+# Build EN + HI videos + vertical 9:16 discussion YouTube Shorts from hero + variations (pass --no-video-clips if studio_videos/ Flow loops exist; pass --shorts-only to render only Shorts, or --no-shorts to skip):
 python3 tools/build_video.py --mythology mythologies/ramayana_dutt_agy_bench --chapter <id> --lang both --motion cinematic --transition xfade --fps 30 --no-video-clips --music-mood auto
+python3 tools/build_video.py --mythology mythologies/ramayana_dutt_agy_bench --chapter <id> --lang both --motion cinematic --transition xfade --fps 30 --no-video-clips --music-mood auto --shorts-only
 ```
 
 Omit `--wait` to submit asynchronously and collect later via `python3 tools/gemini_image_batch.py collect --chapter <id> --wait`. Both `tools/loop_batch.py` and `tools/studio_loop.py` also default to 50%-off Gemini Batch API; pass `--realtime` only as an explicit full-price synchronous escape hatch.
@@ -202,7 +203,8 @@ Legacy Muse Image (`IMAGE_PROVIDER=meta`, model `muse-image-1.0`, Responses API,
 | `comic_storyboard_hindi_<ch>.json` | comic | Hindi on-panel text, structure verbatim |
 | `comic_eval_<ch>.json` | comic | verdict + Layer A verdicts + counts |
 | `video_<ch>_<lang>.mp4` | video | assembled video: Ken Burns stills cut to the TTS track |
-| `video_manifest_<ch>.json` | video | per-lang segments, motion, durations, ffmpeg command; every segment/shot is a cue-sheet row (`slide`, `start_s`/`end_s`, `muse_prompt`, `title`) |
+| `shorts/short_<ch>_disc_<NN>_<lang>.mp4` / `.srt` | video (shorts) | vertical 9:16 (`1080x1920`) YouTube Shorts built from every discussion chunk (blurred backdrop + animated art window + hook header + burned-in pause-snapped captions + ducked `reflection_calm` music bed + standalone `.srt`) |
+| `video_manifest_<ch>.json` | video | per-lang segments, motion, durations, ffmpeg command (`videos` + `shorts`); every segment/shot is a cue-sheet row (`slide`, `start_s`/`end_s`, `muse_prompt`, `title`) |
 
 The per-mythology `entities/entity_repository.json` grows live chapter by
 chapter (E dedups, P appends with `first_seen`). Dry runs never mutate it.

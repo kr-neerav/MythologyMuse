@@ -8,23 +8,47 @@
  "episode": 0,
  "kind": "intro",
  "assets": {
+  "chapter_dir": "mythologies/ramayana_dutt_agy_bench/outputs/Book_0_Introduction",
   "video_en": "video_Book_0_Introduction_en.mp4",
   "video_hi": "video_Book_0_Introduction_hi.mp4",
   "audio_en": "audio_track_Book_0_Introduction_en.wav",
   "audio_hi": "audio_track_Book_0_Introduction_hi.wav",
+  "subtitles_en": "subtitles_Book_0_Introduction_en.srt",
+  "subtitles_hi": "subtitles_Book_0_Introduction_hi.srt",
+  "subtitles_ready": {
+   "en": false,
+   "hi": false
+  },
+  "shorts_dir": "shorts",
+  "shorts_count_per_lang": 3,
+  "shorts_en": [
+   "shorts/short_Book_0_Introduction_disc_01_en.mp4",
+   "shorts/short_Book_0_Introduction_disc_02_en.mp4",
+   "shorts/short_Book_0_Introduction_disc_03_en.mp4"
+  ],
+  "shorts_hi": [
+   "shorts/short_Book_0_Introduction_disc_01_hi.mp4",
+   "shorts/short_Book_0_Introduction_disc_02_hi.mp4",
+   "shorts/short_Book_0_Introduction_disc_03_hi.mp4"
+  ],
   "duration_s": 493.0,
   "duration_en_s": 461.1,
   "duration_hi_s": 493.0,
-  "durations_timed": true
+  "durations_timed": true,
+  "chapter_timing_source": {
+   "en": "video_manifest",
+   "hi": "video_manifest"
+  }
  },
  "youtube": {
   "strategy": "Two separate monolingual uploads per chapter (one file = one language).",
   "uploads": {
    "en": {
     "upload_file": "video_Book_0_Introduction_en.mp4",
+    "subtitles_file": "subtitles_Book_0_Introduction_en.srt",
     "language": "en",
     "title": "Introduction - Intro — Beginning the Ramayana Journey (English)",
-    "description": "Kavya opens the journey: what the Ramayana is, why Dutt's translation grounds every episode, how each tale pairs story with reflection, and how first-time listeners should begin.\n\nNarrated by Kavya • 11 segments • Each episode has two parts: Kavya narrates the tale, then pauses for reflective questions that connect it to today's decisions and relationships. Told in simple Hindi with a full English rendering.\nSource: Based on Manmatha Nath Dutt's prose Ramayana (Valmiki text via Project Gutenberg); structure, order and completeness kept, language simplified.\n\nThis video is the English telling; the Hindi telling is a separate upload on this channel.\n\nChapters:\n00:00 Hello friends, and a warm welcome to…\n00:28 So what is the Valmiki Ramayana, really?…\n01:07 As we tell this story, our first…\n01:40 Every episode follows a two-part format. In…\n02:12 This show is designed so the whole…\n02:39 Before we begin, there is one structural…\n03:11 This journey goes far beyond entertainment. Rama's…\n03:43 Now it is time to take our…\n04:11 Why didn't we simply tell Valmiki's epic…\n05:18 If you are listening to the Ramayana…\n06:26 Why did Valmiki reveal the summary of…\n\n#रामायण #Ramayana #Introduction #Kavya",
+    "description": "Kavya opens the journey: what the Ramayana is, why Dutt's translation grounds every episode, how each tale pairs story with reflection, and how first-time listeners should begin.\n\nNarrated by Kavya • 11 segments • Each episode has two parts: Kavya narrates the tale, then pauses for reflective questions that connect it to today's decisions and relationships. Told in simple Hindi with a full English rendering.\nSource: Based on Manmatha Nath Dutt's prose Ramayana (Valmiki text via Project Gutenberg); structure, order and completeness kept, language simplified.\n\nThis video is the English telling; the Hindi telling is a separate upload on this channel.\n\nChapters:\n00:00 A Living Mirror\n00:28 Seven Books of Dharma\n01:07 True to the Source\n01:40 Story First, Then Reflection\n02:12 Made for Every Generation\n02:39 Valmiki's Opening Map\n03:11 Real Lenses for Daily Life\n03:43 Across the Threshold to Chapter 1\n04:11 Reflection: Why Pause to Reflect?\n05:18 Reflection: Mirror, Not a Pedestal\n06:26 Reflection: See the Whole Map First\n\n#रामायण #Ramayana #Introduction #Kavya",
     "tags": [
      "ramayana",
      "ramayan",
@@ -48,56 +72,57 @@
     "chapters": [
      {
       "start": "00:00",
-      "title": "Hello friends, and a warm welcome to…"
+      "title": "A Living Mirror"
      },
      {
       "start": "00:28",
-      "title": "So what is the Valmiki Ramayana, really?…"
+      "title": "Seven Books of Dharma"
      },
      {
       "start": "01:07",
-      "title": "As we tell this story, our first…"
+      "title": "True to the Source"
      },
      {
       "start": "01:40",
-      "title": "Every episode follows a two-part format. In…"
+      "title": "Story First, Then Reflection"
      },
      {
       "start": "02:12",
-      "title": "This show is designed so the whole…"
+      "title": "Made for Every Generation"
      },
      {
       "start": "02:39",
-      "title": "Before we begin, there is one structural…"
+      "title": "Valmiki's Opening Map"
      },
      {
       "start": "03:11",
-      "title": "This journey goes far beyond entertainment. Rama's…"
+      "title": "Real Lenses for Daily Life"
      },
      {
       "start": "03:43",
-      "title": "Now it is time to take our…"
+      "title": "Across the Threshold to Chapter 1"
      },
      {
       "start": "04:11",
-      "title": "Why didn't we simply tell Valmiki's epic…"
+      "title": "Reflection: Why Pause to Reflect?"
      },
      {
       "start": "05:18",
-      "title": "If you are listening to the Ramayana…"
+      "title": "Reflection: Mirror, Not a Pedestal"
      },
      {
       "start": "06:26",
-      "title": "Why did Valmiki reveal the summary of…"
+      "title": "Reflection: See the Whole Map First"
      }
     ],
-    "captions": "Upload English subtitles from english_narration_<ch>.txt once timed files exist."
+    "captions": "Generate timed SRT captions via: python3 tools/variation_plan_stage.py --mythology ramayana_dutt_agy_bench --chapter Book_0_Introduction --export-srt (writes subtitles_Book_0_Introduction_en.srt)"
    },
    "hi": {
     "upload_file": "video_Book_0_Introduction_hi.mp4",
+    "subtitles_file": "subtitles_Book_0_Introduction_hi.srt",
     "language": "hi",
     "title": "Introduction - Intro — Beginning the Ramayana Journey (Hindi)",
-    "description": "काव्या यात्रा का शुभारंभ करती हैं: रामायण क्या है, हर कड़ी दत्त के अनुवाद पर क्यों टिकी है, हर कथा के साथ चिंतन-प्रश्न क्यों हैं, और पहली बार सुनने वाला श्रोता शुरुआत कैसे करे।\n\nकथा: काव्या • 11 खंड • हर कड़ी दो भागों में: पहले काव्या कथा सुनाती हैं, फिर ठहरकर चिंतन-प्रश्नों पर विचार होता है जो कथा को आज के निर्णयों और संबंधों से जोड़ते हैं। सरल-आधुनिक हिंदी में, हर पंक्ति के सहज अंग्रेज़ी रूप के साथ।\nस्रोत: आधार: मनमथा नाथ दत्त का गद्य-रामायण (प्रोजेक्ट गुटेनबर्ग के वाल्मीकि-पाठ पर); मूल संरचना, क्रम और पूर्णता ज्यों की त्यों, भाषा सरल-आधुनिक।\n\nयह वीडियो हिंदी कथा है; अंग्रेज़ी कथा इसी चैनल पर अलग अपलोड के रूप में उपलब्ध है।\n\nअध्याय:\n00:00 नमस्ते दोस्तों, 'पौराणिक कथाएं और आज का…\n00:32 तो आखिर वाल्मीकि रामायण है क्या? यह…\n01:13 कहानी सुनाते हुए हमारी पहली जिम्मेदारी सच्चाई…\n01:48 हर एपिसोड दो हिस्सों में बंटा होगा।…\n02:23 इस शो को इस तरह बनाया गया…\n02:55 शुरुआत करने से पहले एक जरूरी बात…\n03:28 यह सफर केवल मनोरंजन तक सीमित नहीं…\n04:03 और अब वक्त है पहला कदम बढ़ाने…\n04:34 हमने वाल्मीकि की इस महागाथा को केवल…\n05:43 अगर आप पहली बार रामायण सुन रहे…\n06:58 वाल्मीकि ने बाल कांड के शुरुआती अध्यायों…\n\n#रामायण #Ramayana #Introduction #Kavya",
+    "description": "काव्या यात्रा का शुभारंभ करती हैं: रामायण क्या है, हर कड़ी दत्त के अनुवाद पर क्यों टिकी है, हर कथा के साथ चिंतन-प्रश्न क्यों हैं, और पहली बार सुनने वाला श्रोता शुरुआत कैसे करे।\n\nकथा: काव्या • 11 खंड • हर कड़ी दो भागों में: पहले काव्या कथा सुनाती हैं, फिर ठहरकर चिंतन-प्रश्नों पर विचार होता है जो कथा को आज के निर्णयों और संबंधों से जोड़ते हैं। सरल-आधुनिक हिंदी में, हर पंक्ति के सहज अंग्रेज़ी रूप के साथ।\nस्रोत: आधार: मनमथा नाथ दत्त का गद्य-रामायण (प्रोजेक्ट गुटेनबर्ग के वाल्मीकि-पाठ पर); मूल संरचना, क्रम और पूर्णता ज्यों की त्यों, भाषा सरल-आधुनिक।\n\nयह वीडियो हिंदी कथा है; अंग्रेज़ी कथा इसी चैनल पर अलग अपलोड के रूप में उपलब्ध है।\n\nअध्याय:\n00:00 काव्या प्यारी मुस्कान के साथ श्रोताओं का 'पौराणिक...\n00:32 काव्या रामायण के सात कांडों की झलक दिखाती है।\n01:13 काव्या हर कड़ी के पीछे का मूल स्रोत...\n01:48 काव्या बताती है कि हर कड़ी दो हिस्सों में बंटी है।\n02:23 काव्या बच्चों, माता-पिता और बड़ों को साथ बैठकर...\n02:55 शुरू करने से पहले काव्या एक जरूरी बात बताती हैं।\n03:28 काव्या याद दिलाती हैं कि यह यात्रा सिर्फ...\n04:03 काव्या आगे बढ़कर बालकांड के पहले अध्याय का...\n04:34 चिंतन: पूरी कहानी सीधे सुना देने के बजाय हर अध्याय के...\n05:43 चिंतन: राम, सीता और हनुमान को ऊंचे आसन पर बैठाकर सिर्फ...\n06:58 चिंतन: वाल्मीकि ने अंत को गुप्त रखने के बजाय बालकांड की...\n\n#रामायण #Ramayana #Introduction #Kavya",
     "tags": [
      "ramayana",
      "ramayan",
@@ -121,51 +146,353 @@
     "chapters": [
      {
       "start": "00:00",
-      "title": "नमस्ते दोस्तों, 'पौराणिक कथाएं और आज का…"
+      "title": "काव्या प्यारी मुस्कान के साथ श्रोताओं का 'पौराणिक..."
      },
      {
       "start": "00:32",
-      "title": "तो आखिर वाल्मीकि रामायण है क्या? यह…"
+      "title": "काव्या रामायण के सात कांडों की झलक दिखाती है।"
      },
      {
       "start": "01:13",
-      "title": "कहानी सुनाते हुए हमारी पहली जिम्मेदारी सच्चाई…"
+      "title": "काव्या हर कड़ी के पीछे का मूल स्रोत..."
      },
      {
       "start": "01:48",
-      "title": "हर एपिसोड दो हिस्सों में बंटा होगा।…"
+      "title": "काव्या बताती है कि हर कड़ी दो हिस्सों में बंटी है।"
      },
      {
       "start": "02:23",
-      "title": "इस शो को इस तरह बनाया गया…"
+      "title": "काव्या बच्चों, माता-पिता और बड़ों को साथ बैठकर..."
      },
      {
       "start": "02:55",
-      "title": "शुरुआत करने से पहले एक जरूरी बात…"
+      "title": "शुरू करने से पहले काव्या एक जरूरी बात बताती हैं।"
      },
      {
       "start": "03:28",
-      "title": "यह सफर केवल मनोरंजन तक सीमित नहीं…"
+      "title": "काव्या याद दिलाती हैं कि यह यात्रा सिर्फ..."
      },
      {
       "start": "04:03",
-      "title": "और अब वक्त है पहला कदम बढ़ाने…"
+      "title": "काव्या आगे बढ़कर बालकांड के पहले अध्याय का..."
      },
      {
       "start": "04:34",
-      "title": "हमने वाल्मीकि की इस महागाथा को केवल…"
+      "title": "चिंतन: पूरी कहानी सीधे सुना देने के बजाय हर अध्याय के..."
      },
      {
       "start": "05:43",
-      "title": "अगर आप पहली बार रामायण सुन रहे…"
+      "title": "चिंतन: राम, सीता और हनुमान को ऊंचे आसन पर बैठाकर सिर्फ..."
      },
      {
       "start": "06:58",
-      "title": "वाल्मीकि ने बाल कांड के शुरुआती अध्यायों…"
+      "title": "चिंतन: वाल्मीकि ने अंत को गुप्त रखने के बजाय बालकांड की..."
      }
     ],
-    "captions": "Upload Hindi subtitles from hindi_narration_<ch>.txt once timed files exist."
+    "captions": "Generate timed SRT captions via: python3 tools/variation_plan_stage.py --mythology ramayana_dutt_agy_bench --chapter Book_0_Introduction --export-srt (writes subtitles_Book_0_Introduction_hi.srt)"
    }
+  },
+  "shorts": {
+   "strategy": "One vertical 9:16 YouTube Short per discussion reflection, separately for English and Hindi (linked back to the full episode).",
+   "count_per_lang": 3,
+   "en": [
+    {
+     "discussion_index": 1,
+     "total_discussions": 3,
+     "chunk": 9,
+     "script_index": 8,
+     "slide": 9,
+     "upload_file": "shorts/short_Book_0_Introduction_disc_01_en.mp4",
+     "subtitles_file": "shorts/short_Book_0_Introduction_disc_01_en.srt",
+     "video_ready": true,
+     "subtitles_ready": true,
+     "language": "en",
+     "duration_s": 66.33,
+     "max_duration_s": 180.0,
+     "title": "Why Pause to Reflect? | Ramayana Intro #Shorts",
+     "hook_question": "Why pause after every chapter to ask hard questions instead of just telling the story straight through?",
+     "description": "Why pause after every chapter to ask hard questions instead of just telling the story straight through?\n\nFirst, when we only listen and rush on, a story stays mere entertainment: we cheer the hero, dislike the villain, and return to our old habits. Second, Indian wisdom teaches that hearing ('shravana') stays unfinished without deep thinking ('manana'), leaving Rama's restraint or Bharata's trust trapped in ancient Ayodhya instead of touching our office stress and family friction. Third, that quiet pause pulls the lesson into today, so when a moment moves you, stopping for two minutes to write one honest line about a choice you face turns hearing into change.\n\nFull episode (Introduction - Intro — Beginning the Ramayana Journey (English)) on this channel.\nNarrated by Kavya • Mythic Tales and Today's Truth\nSource: Based on Manmatha Nath Dutt's prose Ramayana (Valmiki text via Project Gutenberg); structure, order and completeness kept, language simplified.\n\n#Shorts #Ramayana #Introduction #Dharma #LifeLessons #Kavya",
+     "tags": [
+      "shorts",
+      "youtube shorts",
+      "ramayana shorts",
+      "ramayana",
+      "ramayan",
+      "valmiki ramayana",
+      "dharma",
+      "life lessons",
+      "indian philosophy",
+      "hindu mythology",
+      "kavya narration",
+      "mythic tales and todays truth",
+      "ramayana english",
+      "indian mythology podcast",
+      "ramayana introduction"
+     ],
+     "category": "Education",
+     "playlist": "Ramayana Shorts — Mythic Tales and Today's Truth (English)",
+     "related_video": "Introduction - Intro — Beginning the Ramayana Journey (English)",
+     "audience": "general — not made for kids",
+     "captions": "Burned-in captions included; optional SRT upload: mythologies/ramayana_dutt_agy_bench/outputs/Book_0_Introduction/shorts/short_Book_0_Introduction_disc_01_en.srt",
+     "limits": {
+      "title_chars": 46,
+      "title_ok": true,
+      "description_chars": 1028,
+      "description_ok": true,
+      "tags_chars": 235,
+      "tags_ok": true,
+      "duration_ok": true
+     }
+    },
+    {
+     "discussion_index": 2,
+     "total_discussions": 3,
+     "chunk": 10,
+     "script_index": 9,
+     "slide": 10,
+     "upload_file": "shorts/short_Book_0_Introduction_disc_02_en.mp4",
+     "subtitles_file": "shorts/short_Book_0_Introduction_disc_02_en.srt",
+     "video_ready": true,
+     "subtitles_ready": true,
+     "language": "en",
+     "duration_s": 68.73,
+     "max_duration_s": 180.0,
+     "title": "Mirror, Not a Pedestal | Ramayana Intro #Shorts",
+     "hook_question": "What is the hidden danger of putting Rama, Sita, and Hanuman on a high pedestal only to worship them?",
+     "description": "What is the hidden danger of putting Rama, Sita, and Hanuman on a high pedestal only to worship them?\n\nFirst, heavy praise can become a polite excuse to avoid changing, because calling them distant, flawless deities lets us assume their courage and dignity are beyond our reach. Second, Valmiki himself avoids that trap: in Chapter 1, he asks Narada not about a heavenly god, but about a human being on earth living by truth, kindness, and restraint. Third, seeing Rama hold steady under grief turns him from a stone statue into a mirror of our own potential, so drop empty praise for someone you admire, spot one real habit of calm or honesty they practice, and live it this week.\n\nFull episode (Introduction - Intro — Beginning the Ramayana Journey (English)) on this channel.\nNarrated by Kavya • Mythic Tales and Today's Truth\nSource: Based on Manmatha Nath Dutt's prose Ramayana (Valmiki text via Project Gutenberg); structure, order and completeness kept, language simplified.\n\n#Shorts #Ramayana #Introduction #Dharma #LifeLessons #Kavya",
+     "tags": [
+      "shorts",
+      "youtube shorts",
+      "ramayana shorts",
+      "ramayana",
+      "ramayan",
+      "valmiki ramayana",
+      "dharma",
+      "life lessons",
+      "indian philosophy",
+      "hindu mythology",
+      "kavya narration",
+      "mythic tales and todays truth",
+      "ramayana english",
+      "indian mythology podcast",
+      "ramayana introduction"
+     ],
+     "category": "Education",
+     "playlist": "Ramayana Shorts — Mythic Tales and Today's Truth (English)",
+     "related_video": "Introduction - Intro — Beginning the Ramayana Journey (English)",
+     "audience": "general — not made for kids",
+     "captions": "Burned-in captions included; optional SRT upload: mythologies/ramayana_dutt_agy_bench/outputs/Book_0_Introduction/shorts/short_Book_0_Introduction_disc_02_en.srt",
+     "limits": {
+      "title_chars": 47,
+      "title_ok": true,
+      "description_chars": 1042,
+      "description_ok": true,
+      "tags_chars": 235,
+      "tags_ok": true,
+      "duration_ok": true
+     }
+    },
+    {
+     "discussion_index": 3,
+     "total_discussions": 3,
+     "chunk": 11,
+     "script_index": 10,
+     "slide": 11,
+     "upload_file": "shorts/short_Book_0_Introduction_disc_03_en.mp4",
+     "subtitles_file": "shorts/short_Book_0_Introduction_disc_03_en.srt",
+     "video_ready": true,
+     "subtitles_ready": true,
+     "language": "en",
+     "duration_s": 74.6,
+     "max_duration_s": 180.0,
+     "title": "See the Whole Map First | Ramayana Intro #Shorts",
+     "hook_question": "Why did Valmiki reveal Rama's entire life summary at the start of Bala Kanda instead of keeping the ending a secret?",
+     "description": "Why did Valmiki reveal Rama's entire life summary at the start of Bala Kanda instead of keeping the ending a secret?\n\nFirst, modern tales hook us on suspense and guessing what comes next, whereas Valmiki frees us from cheap curiosity right away. Second, laying out the whole map shifts our attention from 'what happened' to 'how it was lived through', so knowing exile and victory lie ahead lets us notice the patience inside every small step. Third, remembering the wide horizon keeps small daily setbacks from breaking us; write down your one-year goal for five minutes tomorrow morning, and check that page whenever a delay makes you restless to ask if this detour truly changes your destination.\n\nFull episode (Introduction - Intro — Beginning the Ramayana Journey (English)) on this channel.\nNarrated by Kavya • Mythic Tales and Today's Truth\nSource: Based on Manmatha Nath Dutt's prose Ramayana (Valmiki text via Project Gutenberg); structure, order and completeness kept, language simplified.\n\n#Shorts #Ramayana #Introduction #Dharma #LifeLessons #Kavya",
+     "tags": [
+      "shorts",
+      "youtube shorts",
+      "ramayana shorts",
+      "ramayana",
+      "ramayan",
+      "valmiki ramayana",
+      "dharma",
+      "life lessons",
+      "indian philosophy",
+      "hindu mythology",
+      "kavya narration",
+      "mythic tales and todays truth",
+      "ramayana english",
+      "indian mythology podcast",
+      "ramayana introduction"
+     ],
+     "category": "Education",
+     "playlist": "Ramayana Shorts — Mythic Tales and Today's Truth (English)",
+     "related_video": "Introduction - Intro — Beginning the Ramayana Journey (English)",
+     "audience": "general — not made for kids",
+     "captions": "Burned-in captions included; optional SRT upload: mythologies/ramayana_dutt_agy_bench/outputs/Book_0_Introduction/shorts/short_Book_0_Introduction_disc_03_en.srt",
+     "limits": {
+      "title_chars": 48,
+      "title_ok": true,
+      "description_chars": 1060,
+      "description_ok": true,
+      "tags_chars": 235,
+      "tags_ok": true,
+      "duration_ok": true
+     }
+    }
+   ],
+   "hi": [
+    {
+     "discussion_index": 1,
+     "total_discussions": 3,
+     "chunk": 9,
+     "script_index": 8,
+     "slide": 9,
+     "upload_file": "shorts/short_Book_0_Introduction_disc_01_hi.mp4",
+     "subtitles_file": "shorts/short_Book_0_Introduction_disc_01_hi.srt",
+     "video_ready": true,
+     "subtitles_ready": true,
+     "language": "hi",
+     "duration_s": 68.43,
+     "max_duration_s": 180.0,
+     "title": "पूरी कहानी सीधे सुना देने के बजाय हर अध्याय के बाद रुककर कठिन सवाल पूछना क्यों जरूरी है? #Shorts",
+     "hook_question": "पूरी कहानी सीधे सुना देने के बजाय हर अध्याय के बाद रुककर कठिन सवाल पूछना क्यों जरूरी है?",
+     "description": "पूरी कहानी सीधे सुना देने के बजाय हर अध्याय के बाद रुककर कठिन सवाल पूछना क्यों जरूरी है?\n\nपहली बात, जब हम सिर्फ सुनकर आगे बढ़ जाते हैं, तो कहानी महज मनोरंजन बनकर रह जाती है: हम नायक की वाहवाही करते हैं, खलनायक को नापसंद करते हैं, और फिर अपनी पुरानी आदतों में लौट जाते हैं। दूसरी बात, भारतीय ज्ञान परंपरा सिखाती है कि गहरे 'मनन' के बिना केवल 'श्रवण' अधूरा रहता है, जिससे राम का संयम या भरत की निष्ठा प्राचीन अयोध्या में ही कैद रह जाती है और हमारे दफ्तर के तनाव या परिवार के झगड़ों तक नहीं पहुंच पाती। तीसरी बात, वह शांत ठहराव उस सीख को आज के जीवन में उतारता है, इसलिए जब कोई बात आपके दिल को छुए, तो दो मिनट रुककर अपने किसी फैसले के बारे में एक सच्ची पंक्ति लिख लेना सुनने को बदलाव में बदल देता है।\n\nपूरा अध्याय (Introduction - Intro — Beginning the Ramayana Journey (Hindi)) इसी चैनल पर देखें।\nकथा: काव्या • पौराणिक कथाएँ और आज का सच\nस्रोत: आधार: मनमथा नाथ दत्त का गद्य-रामायण (प्रोजेक्ट गुटेनबर्ग के वाल्मीकि-पाठ पर); मूल संरचना, क्रम और पूर्णता ज्यों की त्यों, भाषा सरल-आधुनिक।\n\n#Shorts #रामायण #Ramayana #Introduction #Dharma #Kavya",
+     "tags": [
+      "shorts",
+      "youtube shorts",
+      "ramayana shorts",
+      "ramayana",
+      "ramayan",
+      "valmiki ramayana",
+      "dharma",
+      "life lessons",
+      "indian philosophy",
+      "hindu mythology",
+      "kavya narration",
+      "mythic tales and todays truth",
+      "ramayan katha",
+      "ramayana hindi",
+      "ram katha hindi",
+      "hindi shorts",
+      "ramayana introduction"
+     ],
+     "category": "Education",
+     "playlist": "रामायण शॉर्ट्स — पौराणिक कथाएँ और आज का सच (हिंदी)",
+     "related_video": "Introduction - Intro — Beginning the Ramayana Journey (Hindi)",
+     "audience": "general — not made for kids",
+     "captions": "वीडियो में हिंदी कैप्शन शामिल हैं; वैकल्पिक SRT अपलोड: mythologies/ramayana_dutt_agy_bench/outputs/Book_0_Introduction/shorts/short_Book_0_Introduction_disc_01_hi.srt",
+     "limits": {
+      "title_chars": 96,
+      "title_ok": true,
+      "description_chars": 1034,
+      "description_ok": true,
+      "tags_chars": 251,
+      "tags_ok": true,
+      "duration_ok": true
+     }
+    },
+    {
+     "discussion_index": 2,
+     "total_discussions": 3,
+     "chunk": 10,
+     "script_index": 9,
+     "slide": 10,
+     "upload_file": "shorts/short_Book_0_Introduction_disc_02_hi.mp4",
+     "subtitles_file": "shorts/short_Book_0_Introduction_disc_02_hi.srt",
+     "video_ready": true,
+     "subtitles_ready": true,
+     "language": "hi",
+     "duration_s": 75.43,
+     "max_duration_s": 180.0,
+     "title": "राम, सीता और हनुमान को ऊंचे आसन पर बैठाकर सिर्फ उनकी पूजा करने में क्या छिपा खतरा है? #Shorts",
+     "hook_question": "राम, सीता और हनुमान को ऊंचे आसन पर बैठाकर सिर्फ उनकी पूजा करने में क्या छिपा खतरा है?",
+     "description": "राम, सीता और हनुमान को ऊंचे आसन पर बैठाकर सिर्फ उनकी पूजा करने में क्या छिपा खतरा है?\n\nपहली बात, बहुत ज्यादा प्रशंसा खुद को बदलने से बचने का एक सभ्य बहाना बन सकती है, क्योंकि उन्हें दूर के दोषरहित देवता मान लेने से हमें लगता है कि उनका साहस और गरिमा हमारी पहुंच से बाहर हैं। दूसरी बात, खुद वाल्मीकि भी इस जाल से बचते हैं: पहले अध्याय में वे नारद से किसी स्वर्ग के देवता के बारे में नहीं, बल्कि धरती पर सत्य, दया और संयम से जीने वाले एक इंसान के बारे में पूछते हैं। तीसरी बात, दुख में भी राम को अडिग देखना उन्हें पत्थर की मूर्ति से बदलकर हमारी अपनी क्षमता का आईना बना देता है, इसलिए आप जिसका सम्मान करते हैं उनकी खोखली तारीफ छोड़ें, उनके शांत स्वभाव या ईमानदारी की कोई एक सच्ची आदत पहचानें, और इस हफ्ते उसे अपने जीवन में उतारें।\n\nपूरा अध्याय (Introduction - Intro — Beginning the Ramayana Journey (Hindi)) इसी चैनल पर देखें।\nकथा: काव्या • पौराणिक कथाएँ और आज का सच\nस्रोत: आधार: मनमथा नाथ दत्त का गद्य-रामायण (प्रोजेक्ट गुटेनबर्ग के वाल्मीकि-पाठ पर); मूल संरचना, क्रम और पूर्णता ज्यों की त्यों, भाषा सरल-आधुनिक।\n\n#Shorts #रामायण #Ramayana #Introduction #Dharma #Kavya",
+     "tags": [
+      "shorts",
+      "youtube shorts",
+      "ramayana shorts",
+      "ramayana",
+      "ramayan",
+      "valmiki ramayana",
+      "dharma",
+      "life lessons",
+      "indian philosophy",
+      "hindu mythology",
+      "kavya narration",
+      "mythic tales and todays truth",
+      "ramayan katha",
+      "ramayana hindi",
+      "ram katha hindi",
+      "hindi shorts",
+      "ramayana introduction"
+     ],
+     "category": "Education",
+     "playlist": "रामायण शॉर्ट्स — पौराणिक कथाएँ और आज का सच (हिंदी)",
+     "related_video": "Introduction - Intro — Beginning the Ramayana Journey (Hindi)",
+     "audience": "general — not made for kids",
+     "captions": "वीडियो में हिंदी कैप्शन शामिल हैं; वैकल्पिक SRT अपलोड: mythologies/ramayana_dutt_agy_bench/outputs/Book_0_Introduction/shorts/short_Book_0_Introduction_disc_02_hi.srt",
+     "limits": {
+      "title_chars": 93,
+      "title_ok": true,
+      "description_chars": 1065,
+      "description_ok": true,
+      "tags_chars": 251,
+      "tags_ok": true,
+      "duration_ok": true
+     }
+    },
+    {
+     "discussion_index": 3,
+     "total_discussions": 3,
+     "chunk": 11,
+     "script_index": 10,
+     "slide": 11,
+     "upload_file": "shorts/short_Book_0_Introduction_disc_03_hi.mp4",
+     "subtitles_file": "shorts/short_Book_0_Introduction_disc_03_hi.srt",
+     "video_ready": true,
+     "subtitles_ready": true,
+     "language": "hi",
+     "duration_s": 74.83,
+     "max_duration_s": 180.0,
+     "title": "वाल्मीकि ने अंत को गुप्त रखने के बजाय बालकांड की शुरुआत में ही राम के पूरे जीवन का सार… #Shorts",
+     "hook_question": "वाल्मीकि ने अंत को गुप्त रखने के बजाय बालकांड की शुरुआत में ही राम के पूरे जीवन का सार क्यों बता दिया?",
+     "description": "वाल्मीकि ने अंत को गुप्त रखने के बजाय बालकांड की शुरुआत में ही राम के पूरे जीवन का सार क्यों बता दिया?\n\nपहली बात, आज की कहानियाँ हमें रहस्य और 'आगे क्या होगा' के अनुमान से बाँधे रखती हैं, जबकि वाल्मीकि हमें सस्ती उत्सुकता से तुरंत मुक्त कर देते हैं। दूसरी बात, पूरा नक्शा सामने रख देने से हमारा ध्यान 'क्या हुआ' से हटकर 'कैसे जिया गया' पर चला जाता है, इसलिए आगे वनवास और विजय आने की बात जानकर हम हर छोटे कदम में छिपा धैर्य देख पाते हैं। तीसरी बात, बड़ी तस्वीर याद रखने से रोज़मर्रा की छोटी रुकावटें हमें तोड़ नहीं पातीं; कल सुबह पाँच मिनट में अपना एक साल का लक्ष्य लिखें, और जब भी कोई देरी आपको बेचैन करे, उस पन्ने को देखकर खुद से पूछें कि क्या यह मोड़ सचमुच आपकी मंज़िल बदल देता है।\n\nपूरा अध्याय (Introduction - Intro — Beginning the Ramayana Journey (Hindi)) इसी चैनल पर देखें।\nकथा: काव्या • पौराणिक कथाएँ और आज का सच\nस्रोत: आधार: मनमथा नाथ दत्त का गद्य-रामायण (प्रोजेक्ट गुटेनबर्ग के वाल्मीकि-पाठ पर); मूल संरचना, क्रम और पूर्णता ज्यों की त्यों, भाषा सरल-आधुनिक।\n\n#Shorts #रामायण #Ramayana #Introduction #Dharma #Kavya",
+     "tags": [
+      "shorts",
+      "youtube shorts",
+      "ramayana shorts",
+      "ramayana",
+      "ramayan",
+      "valmiki ramayana",
+      "dharma",
+      "life lessons",
+      "indian philosophy",
+      "hindu mythology",
+      "kavya narration",
+      "mythic tales and todays truth",
+      "ramayan katha",
+      "ramayana hindi",
+      "ram katha hindi",
+      "hindi shorts",
+      "ramayana introduction"
+     ],
+     "category": "Education",
+     "playlist": "रामायण शॉर्ट्स — पौराणिक कथाएँ और आज का सच (हिंदी)",
+     "related_video": "Introduction - Intro — Beginning the Ramayana Journey (Hindi)",
+     "audience": "general — not made for kids",
+     "captions": "वीडियो में हिंदी कैप्शन शामिल हैं; वैकल्पिक SRT अपलोड: mythologies/ramayana_dutt_agy_bench/outputs/Book_0_Introduction/shorts/short_Book_0_Introduction_disc_03_hi.srt",
+     "limits": {
+      "title_chars": 95,
+      "title_ok": true,
+      "description_chars": 1021,
+      "description_ok": true,
+      "tags_chars": 251,
+      "tags_ok": true,
+      "duration_ok": true
+     }
+    }
+   ]
   }
  },
  "spotify": {
@@ -202,13 +529,15 @@
  "limits_check": {
   "youtube_title_chars": 63,
   "youtube_title_ok": true,
-  "youtube_description_chars": 1208,
+  "youtube_description_chars": 1072,
   "youtube_description_ok": true,
   "youtube_tags_chars": 241,
   "youtube_tags_ok": true,
   "youtube_hi_title_chars": 61,
   "youtube_hi_title_ok": true,
-  "youtube_hi_description_chars": 1148,
-  "youtube_hi_description_ok": true
+  "youtube_hi_description_chars": 1300,
+  "youtube_hi_description_ok": true,
+  "youtube_shorts_count": 6,
+  "youtube_shorts_ok": true
  }
 }

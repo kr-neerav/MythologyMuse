@@ -5172,6 +5172,153 @@ def main() -> int:
           and "REDO_DISCUSSION" in _wf_src and "enrich_only=True" in _wf_src,
           (_rd_miss_rc, _rd_tight_rc, len(_disc_after_tight), _rd_fresh_rc, len(_disc_after_fresh), _wav4_pruned, _rd_tts_cmd))
 
+    # --- Discussion YouTube Shorts (9:16 vertical builder + per-short SRT + upload metadata) ---
+    import build_video as _sh_bv
+    import metadata_stage as _sh_meta
+    import variation_plan_stage as _sh_vps
+    import shutil as _sh_sh
+    import struct as _sh_struct
+    import subprocess as _sh_sp
+    import wave as _sh_wave
+
+    with tempfile.TemporaryDirectory(prefix="mm_shorts_") as _shtd:
+        _shroot = Path(_shtd) / "myth_sh"
+        (_shroot / "sources").mkdir(parents=True)
+        (_shroot / "entities").mkdir(parents=True)
+        (_shroot / "mythology.yaml").write_text("name: test\n", encoding="utf-8")
+        _shch = "Book_0_Introduction"
+        _shdir = _shroot / "outputs" / _shch
+        (_shdir / "audio_en").mkdir(parents=True)
+        (_shdir / "audio_hi").mkdir(parents=True)
+        (_shdir / "studio_images").mkdir(parents=True)
+        _shbeds = Path(_shtd) / "beds"
+        _shbeds.mkdir(parents=True)
+
+        def _mk_wav(p: Path, sec: float) -> None:
+            sr = 24000
+            n = int(sr * sec)
+            with _sh_wave.open(str(p), "wb") as wf:
+                wf.setnchannels(1)
+                wf.setsampwidth(2)
+                wf.setframerate(sr)
+                wf.writeframes(_sh_struct.pack(f"<{n}h", *([500] * n)))
+
+        from PIL import Image as _ShImg
+        for _sn in (1, 2, 3):
+            _ShImg.new("RGB", (640, 360), (40 + _sn * 30, 30, 20)).save(
+                _shdir / f"studio_images/slide_{_sn:02d}_final.jpg"
+            )
+            _ShImg.new("RGB", (640, 360), (30, 50 + _sn * 20, 40)).save(
+                _shdir / f"studio_images/slide_{_sn:02d}_var_01.jpg"
+            )
+        for _ci, _dur in ((1, 3.0), (2, 4.0), (3, 4.5)):
+            _mk_wav(_shdir / f"audio_en/chunk_{_ci:03d}.wav", _dur)
+            _mk_wav(_shdir / f"audio_hi/chunk_{_ci:03d}.wav", _dur + 0.2)
+        _mk_wav(_shbeds / "reflection_calm.wav", 6.0)
+        _mk_wav(_shbeds / "devotional_yajna.wav", 6.0)
+
+        _sh_script = [
+            {"character": "Kavya", "voice": "Hindi (Female)",
+             "text": "नमस्ते दोस्तों। <narrative>",
+             "text_en": "Hello friends. <narrative>"},
+            {"character": "Kavya", "voice": "Hindi (Female)",
+             "text": "हर अध्याय के बाद रुककर चिंतन क्यों जरूरी है? ताकि कहानी आज के जीवन से जुड़े। <formal>",
+             "text_en": "Why pause after every chapter to reflect? So the story connects to daily life. <formal>"},
+            {"character": "Kavya", "voice": "Hindi (Female)",
+             "text": "पूजा से बड़ा आईना क्यों है? क्योंकि आदत बदलना ही असली सम्मान है। <formal>",
+             "text_en": "Why a mirror instead of a pedestal? Because real respect changes daily habits. <formal>"},
+        ]
+        (_shdir / f"script_{_shch}.json").write_text(json.dumps(_sh_script, ensure_ascii=False), encoding="utf-8")
+        (_shdir / f"comic_storyboard_{_shch}.json").write_text(json.dumps([
+            {"slide": 1, "type": "scene", "title": "Opening"},
+            {"slide": 2, "type": "insight", "title": "Why Pause to Reflect?",
+             "question": "Why pause after every chapter to reflect?",
+             "answer": "Because reflection turns hearing into daily change."},
+            {"slide": 3, "type": "insight", "title": "Mirror, Not a Pedestal",
+             "question": "Why a mirror instead of a pedestal?",
+             "answer": "Because admiring a habit means living it this week."},
+        ]), encoding="utf-8")
+        (_shdir / f"comic_storyboard_hindi_{_shch}.json").write_text(json.dumps([
+            {"slide": 1, "type": "scene", "title": "Opening"},
+            {"slide": 2, "type": "insight", "title": "Why Pause to Reflect?",
+             "question": "हर अध्याय के बाद रुककर चिंतन क्यों जरूरी है?",
+             "answer": "क्योंकि चिंतन सुनने को आज के बदलाव में बदल देता है।"},
+            {"slide": 3, "type": "insight", "title": "Mirror, Not a Pedestal",
+             "question": "ऊँचे आसन के बजाय आईना क्यों?",
+             "answer": "क्योंकि सच्चा सम्मान किसी अच्छी आदत को जीवन में उतारना है।"},
+        ], ensure_ascii=False), encoding="utf-8")
+        (_shdir / f"av_mapping_{_shch}.json").write_text(json.dumps({
+            "chapter": _shch,
+            "chunks": [
+                {"chunk": 1, "script_index": 0, "kind": "narration", "slides": [1],
+                 "images": ["studio_images/slide_01_final.jpg"],
+                 "panels": [{"slide": 1, "image": "studio_images/slide_01_final.jpg", "title": "Opening"}]},
+                {"chunk": 2, "script_index": 1, "kind": "discussion", "slides": [2],
+                 "images": ["studio_images/slide_02_final.jpg"],
+                 "panels": [{"slide": 2, "image": "studio_images/slide_02_final.jpg", "title": "Why Pause to Reflect?"}]},
+                {"chunk": 3, "script_index": 2, "kind": "discussion", "slides": [3],
+                 "images": ["studio_images/slide_03_final.jpg"],
+                 "panels": [{"slide": 3, "image": "studio_images/slide_03_final.jpg", "title": "Mirror, Not a Pedestal"}]},
+            ],
+        }), encoding="utf-8")
+
+        # 1) Per-chunk 0-based Short SRT export
+        _sh_srt_p, _sh_cues, _sh_srt_st = _sh_vps.export_short_subtitle(_shdir, _shch, "en", 1, 1)
+        _sh_srt_ok = (
+            _sh_srt_p is not None and _sh_srt_p.is_file()
+            and len(_sh_cues) >= 1 and _sh_cues[0]["start_s"] == 0.0
+            and "<formal>" not in _sh_srt_p.read_text(encoding="utf-8")
+        )
+
+        # 2) Dry-run --shorts-only plans both discussions for EN + HI with reflection_calm
+        _sh_dry_rc = _sh_bv.main([
+            "--mythology", str(_shroot), "--chapter", _shch,
+            "--lang", "both", "--motion", "cinematic", "--no-video-clips",
+            "--music-mood", "auto", "--music-beds-dir", str(_shbeds),
+            "--shorts-only", "--dry-run",
+        ])
+        _sh_man = json.loads((_shdir / f"video_manifest_{_shch}.json").read_text(encoding="utf-8"))
+        _sh_en_entries = (_sh_man.get("shorts") or {}).get("en") or []
+        _sh_hi_entries = (_sh_man.get("shorts") or {}).get("hi") or []
+
+        # 3) Live FFmpeg smoke render of 1 vertical 9:16 Short (if ffmpeg installed)
+        _sh_live_ok = True
+        if _sh_sh.which("ffmpeg") is not None:
+            _sh_live_rc = _sh_bv.main([
+                "--mythology", str(_shroot), "--chapter", _shch,
+                "--lang", "en", "--motion", "kenburns", "--fps", "15",
+                "--shorts-size", "360x640", "--shorts-discussions", "1",
+                "--no-video-clips", "--music-mood", "auto", "--music-beds-dir", str(_shbeds),
+                "--shorts-only",
+            ])
+            _sh_mp4 = _shdir / "shorts" / f"short_{_shch}_disc_01_en.mp4"
+            _sh_live_ok = (_sh_live_rc == 0 and _sh_mp4.is_file() and _sh_mp4.stat().st_size > 2000)
+
+        # 4) Metadata + standalone upload_copy_shorts_<ch>.txt
+        _sh_mrc, _ = _sh_meta.write_metadata(_shroot, _shch)
+        _sh_mobj = json.loads((_shdir / f"upload_metadata_{_shch}.json").read_text(encoding="utf-8"))
+        _sh_sc = _shdir / f"upload_copy_shorts_{_shch}.txt"
+        _sh_sc_txt = _sh_sc.read_text(encoding="utf-8") if _sh_sc.is_file() else ""
+        _sh_copy_txt = (_shdir / f"upload_copy_{_shch}.txt").read_text(encoding="utf-8")
+        _sh_yts = (_sh_mobj.get("youtube") or {}).get("shorts") or {}
+
+    check("discussion YouTube Shorts: per-short SRT, 9:16 card builder (dry-run + live FFmpeg), Shorts metadata, and upload_copy_shorts_<ch>.txt",
+          _sh_srt_ok
+          and _sh_dry_rc == 0 and len(_sh_en_entries) == 2 and len(_sh_hi_entries) == 2
+          and _sh_en_entries[0]["size"] == [1080, 1920]
+          and _sh_en_entries[0]["music"]["mood"] == "reflection_calm"
+          and _sh_live_ok
+          and _sh_mrc == 0
+          and _sh_yts.get("count_per_lang") == 2
+          and len(_sh_yts.get("en") or []) == 2 and len(_sh_yts.get("hi") or []) == 2
+          and all("#Shorts" in x["title"] and len(x["title"]) <= 100 for x in _sh_yts["en"] + _sh_yts["hi"])
+          and _sh_mobj["limits_check"]["youtube_shorts_ok"] is True
+          and "YOUTUBE SHORT — ENGLISH (1/2)" in _sh_sc_txt
+          and "YOUTUBE SHORT — HINDI (2/2)" in _sh_sc_txt
+          and "Related Video (Shorts link):" in _sh_sc_txt
+          and "YOUTUBE SHORT — ENGLISH (1/2)" in _sh_copy_txt,
+          (_sh_srt_ok, _sh_dry_rc, len(_sh_en_entries), len(_sh_hi_entries), _sh_live_ok, _sh_mrc))
+
     print(f"\n{len(FAILS)} failures" if FAILS else "\nSELFTEST PASS")
     return 1 if FAILS else 0
 

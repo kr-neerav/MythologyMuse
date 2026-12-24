@@ -2396,6 +2396,196 @@ def build_subtitles_for_lang(
     }
 
 
+def build_chunk_subtitle_cues(
+    clean_txt: str,
+    dur_s: float,
+    pauses: list[dict],
+    *,
+    max_line_chars: int = DEFAULT_SRT_MAX_LINE_CHARS,
+    max_lines: int = DEFAULT_SRT_MAX_LINES,
+    offset_s: float = 0.0,
+    prev_end_ms: int = 0,
+    start_cue_num: int = 1,
+) -> tuple[list[dict], int, int]:
+    """Build pause-snapped subtitle cue dicts for a single chunk.
+
+    Returns `(cues, pauses_snapped, next_prev_end_ms)`.
+    Each cue carries `index`, `start_s`, `end_s`, `start_ms`, `end_ms`, `text`.
+    """
+    clean = re.sub(r"\s+", " ", (clean_txt or "")).strip()
+    if not clean or dur_s <= 0.0:
+        return [], 0, prev_end_ms
+
+    max_cue_chars = max(20, int(max_line_chars) * max(1, int(max_lines)))
+    chunk_end_ms = int(round((offset_s + dur_s) * 1000.0))
+    beats = build_acoustic_beats(clean, dur_s, pauses)
+    cues: list[dict] = []
+    cue_num = start_cue_num - 1
+    pauses_snapped = 0
+
+    for beat in beats:
+        if beat.get("snapped_pause_s") is not None:
+            pauses_snapped += 1
+        b_start = float(beat["start_s"])
+        b_end = float(beat["end_s"])
+        sub_units = _split_caption_units(str(beat["text"]), max_cue_chars)
+        if not sub_units:
+            continue
+        if len(sub_units) == 1:
+            spans = [(b_start, b_end, sub_units[0])]
+        else:
+            tot_c = sum(max(1, len(u)) for u in sub_units)
+            spans = []
+            sub_cur = b_start
+            acc_c = 0
+            for ui, u in enumerate(sub_units):
+                if ui == len(sub_units) - 1:
+                    u_end = b_end
+                else:
+                    acc_c += max(1, len(u))
+                    est_t = b_start + (b_end - b_start) * (acc_c / float(tot_c))
+                    lo = sub_cur + 0.7
+                    hi = b_end - (len(sub_units) - 1 - ui) * 0.7
+                    if hi > lo:
+                        p_hit = _best_pause_near(est_t, pauses, window_s=0.6, lo_s=lo, hi_s=hi)
+                        if p_hit is not None:
+                            u_end = float(p_hit["mid_s"])
+                            pauses_snapped += 1
+                        else:
+                            u_end = min(max(est_t, lo), hi)
+                    else:
+                        u_end = min(max(est_t, sub_cur + 0.25), b_end - 0.1)
+                spans.append((sub_cur, u_end, u))
+                sub_cur = u_end
+
+        for s_rel, e_rel, u_txt in spans:
+            st_ms = max(prev_end_ms, int(round((offset_s + s_rel) * 1000.0)))
+            en_ms = min(chunk_end_ms, int(round((offset_s + e_rel) * 1000.0)))
+            if en_ms <= st_ms:
+                en_ms = min(chunk_end_ms, st_ms + 250)
+            if en_ms <= st_ms:
+                continue
+            cue_num += 1
+            wrapped = _wrap_caption_two_lines(u_txt, max_line_chars=max_line_chars)
+            cues.append({
+                "index": cue_num,
+                "start_ms": st_ms,
+                "end_ms": en_ms,
+                "start_s": round(st_ms / 1000.0, 3),
+                "end_s": round(en_ms / 1000.0, 3),
+                "text": wrapped,
+            })
+            prev_end_ms = en_ms
+
+    return cues, pauses_snapped, prev_end_ms
+
+
+def format_srt_from_cues(cues: list[dict]) -> str:
+    """Format cue dicts into SubRip `.srt` content."""
+    blocks = [
+        f"{c['index']}\n"
+        f"{format_srt_timestamp(c['start_ms'] / 1000.0)} --> "
+        f"{format_srt_timestamp(c['end_ms'] / 1000.0)}\n"
+        f"{c['text']}\n"
+        for c in cues
+    ]
+    return "\n".join(blocks)
+
+
+def build_subtitles_for_chunk(
+    chapter_dir: Path,
+    chapter: str,
+    lang: str,
+    script_index: int,
+    *,
+    max_line_chars: int = 30,
+    max_lines: int = DEFAULT_SRT_MAX_LINES,
+) -> tuple[str, list[dict], dict]:
+    """Generate 0-based pause-snapped `.srt` + structured cues for one chunk (e.g. a Short)."""
+    sc_p = chapter_dir / f"script_{chapter}.json"
+    if not sc_p.is_file():
+        return "", [], {"lang": lang, "cues": 0, "skipped": "missing_script"}
+    try:
+        script_data = json.loads(sc_p.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return "", [], {"lang": lang, "cues": 0, "skipped": "unreadable_script"}
+    if not isinstance(script_data, list) or not (0 <= script_index < len(script_data)):
+        return "", [], {"lang": lang, "cues": 0, "skipped": "bad_script_index"}
+
+    probed = probe_chunk_audio(chapter_dir, len(script_data))[lang]
+    pr = probed[script_index] if script_index < len(probed) else None
+    dur_s = float(pr["duration_s"]) if pr is not None else 0.0
+    pauses = list(pr["pauses"]) if pr is not None else []
+    if dur_s <= 0.0:
+        am_p = chapter_dir / f"audio_manifest_{chapter}.json"
+        if am_p.is_file():
+            try:
+                am = json.loads(am_p.read_text(encoding="utf-8"))
+                am_chunks = am.get("chunks") or []
+                if 0 <= script_index < len(am_chunks):
+                    slot = am_chunks[script_index].get(lang)
+                    if isinstance(slot, dict) and isinstance(slot.get("duration_s"), (int, float)):
+                        dur_s = float(slot["duration_s"])
+            except (json.JSONDecodeError, OSError, TypeError):
+                dur_s = 0.0
+    if dur_s <= 0.0:
+        return "", [], {"lang": lang, "cues": 0, "skipped": "no_audio"}
+
+    text_key = "text_en" if lang == "en" else "text"
+    seg = script_data[script_index] or {}
+    clean_txt = re.sub(r"\s+", " ", strip_emotion_tags(str(seg.get(text_key) or ""))).strip()
+    cues, pauses_snapped, _ = build_chunk_subtitle_cues(
+        clean_txt,
+        dur_s,
+        pauses,
+        max_line_chars=max_line_chars,
+        max_lines=max_lines,
+        offset_s=0.0,
+        prev_end_ms=0,
+        start_cue_num=1,
+    )
+    srt_text = format_srt_from_cues(cues)
+    return srt_text, cues, {
+        "lang": lang,
+        "script_index": script_index,
+        "cues": len(cues),
+        "duration_s": round(dur_s, 3),
+        "wav_probed": pr is not None,
+        "pauses_snapped": pauses_snapped,
+    }
+
+
+def short_subtitle_path(chapter_dir: Path, chapter: str, disc_index: int, lang: str) -> Path:
+    return chapter_dir / "shorts" / f"short_{chapter}_disc_{disc_index:02d}_{lang}.srt"
+
+
+def export_short_subtitle(
+    chapter_dir: Path,
+    chapter: str,
+    lang: str,
+    script_index: int,
+    disc_index: int,
+    *,
+    max_line_chars: int = 30,
+    max_lines: int = DEFAULT_SRT_MAX_LINES,
+) -> tuple[Path | None, list[dict], dict]:
+    """Write `shorts/short_<chapter>_disc_<NN>_<lang>.srt` for one discussion Short."""
+    srt_text, cues, stats = build_subtitles_for_chunk(
+        chapter_dir,
+        chapter,
+        lang,
+        script_index,
+        max_line_chars=max_line_chars,
+        max_lines=max_lines,
+    )
+    if srt_text and cues:
+        out_p = short_subtitle_path(chapter_dir, chapter, disc_index, lang)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        _atomic_write(out_p, srt_text)
+        return out_p, cues, {**stats, "file": f"shorts/{out_p.name}", "path": str(out_p)}
+    return None, cues, stats
+
+
 def export_chapter_subtitles(
     chapter_dir: Path,
     chapter: str,

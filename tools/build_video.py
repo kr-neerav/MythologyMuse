@@ -48,6 +48,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import uuid
 import wave
 from pathlib import Path
@@ -57,6 +58,9 @@ from muse_client import assert_inside, resolve_mythology_root  # noqa: E402
 
 FPS_DEFAULT = 30
 SIZE_DEFAULT = (1920, 1080)
+SHORTS_SIZE_DEFAULT = (1080, 1920)
+SHORTS_LAYOUTS = ("card", "crop")
+SHORTS_LAYOUT_DEFAULT = "card"
 XFADE_DEFAULT_S = 0.5
 # zoompan drifts smoothly only from an oversized plate (downsampled to --size).
 PLATE_W, PLATE_H = 3840, 2160
@@ -229,6 +233,13 @@ def video_segment_chain(width: int, height: int, fps: int,
     )
 
 
+def _plate_size(width: int, height: int) -> tuple[int, int]:
+    """Return an oversized 2x zoompan plate matching exact target aspect ratio."""
+    if width == 1920 and height == 1080:
+        return PLATE_W, PLATE_H
+    return max(320, (width * 2) & ~1), max(320, (height * 2) & ~1)
+
+
 def segment_chain(i: int, motion: str, duration_s: float,
                   width: int, height: int, fps: int,
                   n_frames: int | None = None,
@@ -246,10 +257,11 @@ def segment_chain(i: int, motion: str, duration_s: float,
         )
     z, x, y = kenburns_exprs(i, nf)
     grain_part = f",noise=alls={grain}:allf=t" if grain > 0 else ""
+    pw, ph = _plate_size(width, height)
     # NOTE: do NOT append a duplicate `,fps={fps}` after zoompan — in ffmpeg 8
     # that drops 1 frame per shot and starves downstream xfade joins.
     return (
-        f"{_scale_crop(PLATE_W, PLATE_H)},"
+        f"{_scale_crop(pw, ph)},"
         f"zoompan=z='{z}':x='{x}':y='{y}':"
         f"d={nf}:fps={fps}:s={width}x{height},"
         f"setsar=1,settb=1/{fps},format=yuv420p{grain_part}"
@@ -749,9 +761,10 @@ def cinematic_segment_chain(i: int, shot: dict, width: int,
         shot.get("type") or "",
         shot.get("camera_move") or "",
     )
+    pw, ph = _plate_size(width, height)
     # No duplicate `,fps={fps}` after zoompan (avoids 1-frame drop per shot).
     return (
-        f"{_scale_crop(PLATE_W, PLATE_H)},"
+        f"{_scale_crop(pw, ph)},"
         f"zoompan=z='{z}':x='{x}':y='{y}':"
         f"d={nf}:fps={fps}:s={width}x{height},"
         f"setsar=1,settb=1/{fps},format=yuv420p"
@@ -2172,11 +2185,951 @@ def write_manifest_entry(chapter_dir: Path, chapter: str,
             prev = {}
     videos = prev.get("videos", {}) if isinstance(prev, dict) else {}
     videos[key] = entry
+    body: dict = {"chapter": chapter, "videos": videos}
+    if isinstance(prev, dict) and isinstance(prev.get("shorts"), dict):
+        body["shorts"] = prev["shorts"]
     tmp = _unique_tmp(manifest_path)
-    tmp.write_text(json.dumps(
-        {"chapter": chapter, "videos": videos},
-        ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp.write_text(json.dumps(body, ensure_ascii=False, indent=2), encoding="utf-8")
     os.replace(tmp, manifest_path)
+
+
+def write_shorts_manifest_entry(chapter_dir: Path, chapter: str,
+                                lang: str, entries: list[dict]) -> None:
+    """Persist per-language YouTube Shorts manifest entries alongside `videos`."""
+    manifest_path = chapter_dir / f"video_manifest_{chapter}.json"
+    prev: dict = {}
+    if manifest_path.is_file():
+        try:
+            prev = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            prev = {}
+    videos = prev.get("videos", {}) if isinstance(prev, dict) else {}
+    shorts = dict(prev.get("shorts") or {}) if isinstance(prev, dict) else {}
+    existing = {
+        int(e.get("discussion_index") or 0): e
+        for e in (shorts.get(lang) or [])
+        if isinstance(e, dict) and e.get("discussion_index") is not None
+    }
+    for ent in entries:
+        existing[int(ent["discussion_index"])] = ent
+    shorts[lang] = [existing[k] for k in sorted(existing)]
+    body = {"chapter": chapter, "videos": videos, "shorts": shorts}
+    tmp = _unique_tmp(manifest_path)
+    tmp.write_text(json.dumps(body, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(tmp, manifest_path)
+
+
+# --- YouTube Shorts (9:16 vertical videos from every Discussion chunk) --------
+
+_SWIFT_OVERLAY_SCRIPT = r'''
+import Foundation
+import AppKit
+
+let args = CommandLine.arguments
+guard args.count >= 2 else { exit(2) }
+let specData = try Data(contentsOf: URL(fileURLWithPath: args[1]))
+let items = try JSONSerialization.jsonObject(with: specData) as! [[String: Any]]
+
+for item in items {
+    let outPath = item["path"] as! String
+    let w = item["width"] as! Int
+    let h = item["height"] as! Int
+    let rep = NSBitmapImageRep(
+        bitmapDataPlanes: nil, pixelsWide: w, pixelsHigh: h,
+        bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
+        isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
+    )!
+    rep.size = NSSize(width: w, height: h)
+    NSGraphicsContext.saveGraphicsState()
+    let ctx = NSGraphicsContext(bitmapImageRep: rep)!
+    NSGraphicsContext.current = ctx
+    ctx.shouldAntialias = true
+    NSColor.clear.setFill()
+    NSRect(x: 0, y: 0, width: w, height: h).fill()
+
+    if let rects = item["rects"] as? [[String: Any]] {
+        for r in rects {
+            let rx = r["x"] as? Double ?? 0.0
+            let ry = r["y"] as? Double ?? 0.0
+            let rw = r["w"] as? Double ?? 0.0
+            let rh = r["h"] as? Double ?? 0.0
+            let radius = r["radius"] as? Double ?? 0.0
+            let flippedY = Double(h) - ry - rh
+            let rect = NSRect(x: rx, y: flippedY, width: rw, height: rh)
+            let path = radius > 0
+                ? NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius)
+                : NSBezierPath(rect: rect)
+            if let fill = r["fill"] as? [Double], fill.count == 4 {
+                NSColor(calibratedRed: fill[0], green: fill[1], blue: fill[2], alpha: fill[3]).setFill()
+                path.fill()
+            }
+            if let stroke = r["stroke"] as? [Double], stroke.count == 4 {
+                NSColor(calibratedRed: stroke[0], green: stroke[1], blue: stroke[2], alpha: stroke[3]).setStroke()
+                path.lineWidth = CGFloat(r["line_width"] as? Double ?? 2.0)
+                path.stroke()
+            }
+        }
+    }
+
+    if let blocks = item["blocks"] as? [[String: Any]] {
+        for blk in blocks {
+            let text = blk["text"] as? String ?? ""
+            if text.isEmpty { continue }
+            let fontName = blk["font"] as? String ?? "HelveticaNeue-Bold"
+            let fontSize = CGFloat(blk["size"] as? Double ?? 44.0)
+            let font = NSFont(name: fontName, size: fontSize) ?? NSFont.boldSystemFont(ofSize: fontSize)
+            let col = blk["color"] as? [Double] ?? [1.0, 1.0, 1.0, 1.0]
+            let nsColor = NSColor(calibratedRed: col[0], green: col[1], blue: col[2], alpha: col[3])
+            let pstyle = NSMutableParagraphStyle()
+            pstyle.alignment = .center
+            pstyle.lineSpacing = CGFloat(blk["line_spacing"] as? Double ?? 8.0)
+            pstyle.lineBreakMode = .byWordWrapping
+            let shadow = NSShadow()
+            shadow.shadowColor = NSColor(calibratedRed: 0, green: 0, blue: 0, alpha: 0.82)
+            shadow.shadowOffset = NSSize(width: 0, height: -2)
+            shadow.shadowBlurRadius = 8
+            let attrs: [NSAttributedString.Key: Any] = [
+                .font: font,
+                .foregroundColor: nsColor,
+                .paragraphStyle: pstyle,
+                .shadow: shadow
+            ]
+            let bx = CGFloat(blk["x"] as? Double ?? 0.0)
+            let by = CGFloat(blk["y"] as? Double ?? 0.0)
+            let bw = CGFloat(blk["w"] as? Double ?? Double(w))
+            let bh = CGFloat(blk["h"] as? Double ?? Double(h))
+            let astr = NSAttributedString(string: text, attributes: attrs)
+            let measured = astr.boundingRect(
+                with: NSSize(width: bw, height: bh),
+                options: [.usesLineFragmentOrigin, .usesFontLeading]
+            )
+            let vcenter = blk["vcenter"] as? Bool ?? true
+            let drawH = min(bh, ceil(measured.height) + 8.0)
+            let topOffset = vcenter ? max(0.0, (bh - drawH) / 2.0) : 0.0
+            let flippedY = CGFloat(h) - (by + topOffset) - drawH
+            astr.draw(
+                with: NSRect(x: bx, y: flippedY, width: bw, height: drawH),
+                options: [.usesLineFragmentOrigin, .usesFontLeading]
+            )
+        }
+    }
+    NSGraphicsContext.restoreGraphicsState()
+    let png = rep.representation(using: .png, properties: [:])!
+    try png.write(to: URL(fileURLWithPath: outPath))
+}
+'''
+
+
+def discover_discussion_chunks(chunks: list[dict]) -> list[tuple[int, dict]]:
+    """Return `[(discussion_index_1based, chunk_dict), ...]` in chapter order."""
+    discs = [
+        c for c in chunks
+        if isinstance(c, dict) and str(c.get("kind") or "").strip().lower() == "discussion"
+    ]
+    discs.sort(key=lambda c: int(c.get("script_index", int(c.get("chunk", 1)) - 1)))
+    return list(enumerate(discs, 1))
+
+
+def parse_discussion_filter(spec: str, total: int) -> set[int]:
+    """Parse 1-based discussion index filter like '1' or '1-2,3'."""
+    if not spec or not spec.strip():
+        return set(range(1, total + 1))
+    picked: set[int] = set()
+    for part in spec.split(","):
+        part = part.strip()
+        if not part:
+            continue
+        if "-" in part:
+            lo_s, hi_s = part.split("-", 1)
+            try:
+                lo, hi = int(lo_s.strip()), int(hi_s.strip())
+            except ValueError:
+                raise ValueError(f"bad --shorts-discussions range {part!r} (expected N-M)")
+            if lo > hi:
+                lo, hi = hi, lo
+            for k in range(lo, hi + 1):
+                if 1 <= k <= total:
+                    picked.add(k)
+        else:
+            try:
+                k = int(part)
+            except ValueError:
+                raise ValueError(f"bad --shorts-discussions item {part!r} (expected integer)")
+            if 1 <= k <= total:
+                picked.add(k)
+    return picked
+
+
+def _short_card_geometry(width: int, height: int) -> dict[str, int]:
+    """Compute YouTube Shorts UI-safe vertical card layout coordinates."""
+    art_w = width & ~1
+    art_h = min(int(round(height * 0.44)), int(round(art_w * 2 / 3))) & ~1
+    art_y = int(round(height * 0.252)) & ~1
+    cap_y = (art_y + art_h + int(round(height * 0.02))) & ~1
+    cap_h = int(round(height * 0.145)) & ~1
+    return {
+        "art_w": art_w,
+        "art_h": art_h,
+        "art_y": art_y,
+        "cap_y": cap_y,
+        "cap_h": cap_h,
+    }
+
+
+def _short_header_copy(
+    chapter_dir: Path,
+    chapter: str,
+    lang: str,
+    disc_index: int,
+    chunk: dict,
+) -> tuple[str, str, str]:
+    """Return `(eyebrow, hook_title, footer_cta)` for a Short's overlay frame."""
+    import metadata_stage as _ms  # noqa: E402
+
+    season, episode, kind = _ms._chapter_numbers(chapter)
+    slide_labels = _ms._load_slide_chapter_labels(chapter_dir, chapter)
+    slides = [int(s) for s in (chunk.get("slides") or []) if isinstance(s, int)]
+    sn = slides[0] if slides else None
+    sl = slide_labels.get(sn) if sn is not None else None
+    sc_path = chapter_dir / f"script_{chapter}.json"
+    seg: dict = {}
+    if sc_path.is_file():
+        try:
+            sc_list = json.loads(sc_path.read_text(encoding="utf-8"))
+            si = int(chunk.get("script_index", int(chunk.get("chunk", 1)) - 1))
+            if isinstance(sc_list, list) and 0 <= si < len(sc_list):
+                seg = sc_list[si]
+        except (json.JSONDecodeError, OSError, ValueError):
+            seg = {}
+
+    if lang == "en":
+        ep_lbl = "INTRO" if kind == "intro" else f"BOOK {season} • CH {episode}"
+        eyebrow = f"RAMAYANA • {ep_lbl} • REFLECTION {disc_index}"
+        title = (sl or {}).get("title_en") or _ms._clean_caption_snippet(
+            _ms._extract_first_question(seg.get("text_en", "")), max_chars=56, max_words=9
+        )
+        if not title:
+            title = f"Reflection {disc_index}"
+        footer = "Full episode on channel  •  Mythic Tales & Today's Truth"
+        return eyebrow, title, footer
+
+    ep_lbl_hi = "परिचय" if kind == "intro" else f"अध्याय {episode}"
+    eyebrow_hi = f"रामायण • {ep_lbl_hi} • चिंतन {disc_index}"
+    raw_q_hi = (sl or {}).get("question_hi") or _ms._extract_first_question(seg.get("text", ""))
+    title_hi = _ms._clean_caption_snippet(raw_q_hi, max_chars=110, max_words=22)
+    if not title_hi:
+        title_hi = (sl or {}).get("title_en") or f"चिंतन {disc_index}"
+    footer_hi = "पूरा अध्याय चैनल पर देखें  •  पौराणिक कथाएँ और आज का सच"
+    return eyebrow_hi, title_hi, footer_hi
+
+
+def _build_overlay_specs(
+    work_dir: Path,
+    width: int,
+    height: int,
+    lang: str,
+    layout: str,
+    eyebrow: str,
+    title: str,
+    footer: str,
+    cues: list[dict],
+    burn_captions: bool,
+) -> tuple[list[dict], Path, list[tuple[Path, dict]], Path]:
+    """Build JSON spec for header overlay PNG + per-cue caption PNGs."""
+    geom = _short_card_geometry(width, height)
+    sx = width / 1080.0
+    sy = height / 1920.0
+    is_hi = lang == "hi"
+    font_bold = "KohinoorDevanagari-Bold" if is_hi else "HelveticaNeue-Bold"
+    font_semi = "KohinoorDevanagari-Semibold" if is_hi else "HelveticaNeue-Medium"
+
+    header_path = work_dir / "header_overlay.png"
+    rects: list[dict] = []
+    blocks: list[dict] = []
+
+    if layout == "card":
+        # Subtle warm-gold accent hairlines framing the 3:2 art window.
+        art_y = geom["art_y"]
+        art_h = geom["art_h"]
+        rects.append({
+            "x": 0.0, "y": float(art_y - 3), "w": float(width), "h": 3.0,
+            "fill": [0.90, 0.72, 0.36, 0.90],
+        })
+        rects.append({
+            "x": 0.0, "y": float(art_y + art_h), "w": float(width), "h": 3.0,
+            "fill": [0.90, 0.72, 0.36, 0.90],
+        })
+
+    # Top eyebrow badge (kept below YouTube Shorts top ~165px UI safe zone).
+    pill_w = min(width - 120.0 * sx, max(440.0 * sx, len(eyebrow) * 18.0 * sx + 72.0 * sx))
+    pill_x = (width - pill_w) / 2.0
+    pill_y = 172.0 * sy
+    pill_h = 56.0 * sy
+    rects.append({
+        "x": pill_x, "y": pill_y, "w": pill_w, "h": pill_h, "radius": 28.0 * sy,
+        "fill": [0.06, 0.05, 0.04, 0.76],
+        "stroke": [0.90, 0.72, 0.36, 0.85], "line_width": 2.0,
+    })
+    blocks.append({
+        "text": eyebrow,
+        "font": font_semi,
+        "size": (26.0 if is_hi else 23.0) * sx,
+        "color": [0.96, 0.83, 0.50, 1.0],
+        "x": pill_x + 16.0 * sx, "y": pill_y + 4.0 * sy,
+        "w": pill_w - 32.0 * sx, "h": pill_h - 8.0 * sy,
+        "line_spacing": 2.0, "vcenter": True,
+    })
+
+    # Bold hook title cleanly centered between eyebrow and art window.
+    if is_hi:
+        title_size = 44.0 if len(title) <= 44 else (38.0 if len(title) <= 72 else 34.0)
+    else:
+        title_size = 56.0 if len(title) <= 28 else (46.0 if len(title) <= 56 else 38.0)
+    blocks.append({
+        "text": title,
+        "font": font_bold,
+        "size": title_size * sx,
+        "color": [1.0, 0.98, 0.93, 1.0],
+        "x": 72.0 * sx, "y": 244.0 * sy,
+        "w": width - 144.0 * sx, "h": 218.0 * sy,
+        "line_spacing": 8.0 * sy, "vcenter": True,
+    })
+
+    # Bottom channel CTA above YouTube Shorts bottom ~330px UI chrome.
+    blocks.append({
+        "text": footer,
+        "font": font_semi,
+        "size": (24.0 if is_hi else 22.0) * sx,
+        "color": [0.94, 0.84, 0.62, 0.92],
+        "x": 64.0 * sx, "y": 1534.0 * sy,
+        "w": width - 196.0 * sx, "h": 48.0 * sy,
+        "line_spacing": 2.0, "vcenter": True,
+    })
+
+    specs: list[dict] = [{
+        "path": str(header_path),
+        "width": width,
+        "height": height,
+        "rects": rects,
+        "blocks": blocks,
+    }]
+
+    blank_path = work_dir / "cap_blank.png"
+    cue_items: list[tuple[Path, dict]] = []
+    if burn_captions and cues:
+        cap_h = geom["cap_h"]
+        specs.append({
+            "path": str(blank_path),
+            "width": width,
+            "height": cap_h,
+            "rects": [],
+            "blocks": [],
+        })
+        # Leave right-side ~148px safe margin for YouTube Shorts Like/Comment/Share buttons.
+        box_x = 54.0 * sx
+        box_w = width - 202.0 * sx
+        cap_font_sz = (40.0 if is_hi else 42.0) * sx
+        for idx, cue in enumerate(cues, 1):
+            cpath = work_dir / f"cap_{idx:04d}.png"
+            cue_items.append((cpath, cue))
+            specs.append({
+                "path": str(cpath),
+                "width": width,
+                "height": cap_h,
+                "rects": [{
+                    "x": box_x, "y": 18.0 * sy, "w": box_w, "h": cap_h - 36.0 * sy,
+                    "radius": 26.0 * sy,
+                    "fill": [0.05, 0.04, 0.03, 0.76],
+                    "stroke": [0.90, 0.72, 0.36, 0.35], "line_width": 1.5,
+                }],
+                "blocks": [{
+                    "text": cue["text"],
+                    "font": font_bold,
+                    "size": cap_font_sz,
+                    "color": [1.0, 0.98, 0.94, 1.0],
+                    "x": box_x + 28.0 * sx, "y": 26.0 * sy,
+                    "w": box_w - 56.0 * sx, "h": cap_h - 52.0 * sy,
+                    "line_spacing": 10.0 * sy, "vcenter": True,
+                }],
+            })
+
+    return specs, header_path, cue_items, blank_path
+
+
+def _render_overlays_pillow_fallback(specs: list[dict], lang: str) -> bool:
+    """Fallback PNG renderer via Pillow (used only if Swift CoreText is absent)."""
+    if lang == "hi":
+        # Avoid broken Devanagari conjuncts when libraqm/CoreText are unavailable.
+        return False
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+    except ImportError:
+        return False
+    for item in specs:
+        w, h = int(item["width"]), int(item["height"])
+        im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(im)
+        for r in item.get("rects") or []:
+            x0, y0 = float(r.get("x", 0)), float(r.get("y", 0))
+            x1, y1 = x0 + float(r.get("w", 0)), y0 + float(r.get("h", 0))
+            rad = float(r.get("radius", 0))
+            fill = tuple(int(round(c * 255)) for c in r["fill"]) if r.get("fill") else None
+            outline = tuple(int(round(c * 255)) for c in r["stroke"]) if r.get("stroke") else None
+            lw = int(round(float(r.get("line_width", 2))))
+            if rad > 0:
+                draw.rounded_rectangle((x0, y0, x1, y1), radius=rad, fill=fill, outline=outline, width=lw)
+            else:
+                draw.rectangle((x0, y0, x1, y1), fill=fill, outline=outline, width=lw)
+        for blk in item.get("blocks") or []:
+            txt = str(blk.get("text") or "").strip()
+            if not txt:
+                continue
+            sz = max(14, int(round(float(blk.get("size", 36)))))
+            font = ImageFont.load_default()
+            for fp in (
+                "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+                "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+            ):
+                if Path(fp).is_file():
+                    try:
+                        font = ImageFont.truetype(fp, sz)
+                        break
+                    except OSError:
+                        pass
+            col = tuple(int(round(c * 255)) for c in blk.get("color", [1, 1, 1, 1]))
+            bx, by = float(blk.get("x", 0)), float(blk.get("y", 0))
+            bw, bh = float(blk.get("w", w)), float(blk.get("h", h))
+            cx, cy = bx + bw / 2.0, by + bh / 2.0
+            draw.multiline_text((cx, cy), txt, font=font, fill=col, anchor="mm", align="center")
+        im.save(item["path"])
+    return True
+
+
+def _render_short_overlays(
+    work_dir: Path,
+    width: int,
+    height: int,
+    lang: str,
+    layout: str,
+    eyebrow: str,
+    title: str,
+    footer: str,
+    cues: list[dict],
+    vdur: float,
+    burn_captions: bool,
+) -> tuple[Path | None, Path | None]:
+    """Render header PNG + optional timed `ffconcat` caption stream in `work_dir`."""
+    specs, header_path, cue_items, blank_path = _build_overlay_specs(
+        work_dir, width, height, lang, layout, eyebrow, title, footer, cues, burn_captions
+    )
+    rendered = False
+    if shutil.which("swift") is not None:
+        sw_path = work_dir / "render_overlays.swift"
+        sp_path = work_dir / "overlay_specs.json"
+        sw_path.write_text(_SWIFT_OVERLAY_SCRIPT, encoding="utf-8")
+        sp_path.write_text(json.dumps(specs, ensure_ascii=False), encoding="utf-8")
+        proc = subprocess.run(
+            ["swift", str(sw_path), str(sp_path)],
+            capture_output=True, text=True, timeout=120,
+        )
+        if proc.returncode == 0 and header_path.is_file():
+            rendered = True
+    if not rendered:
+        rendered = _render_overlays_pillow_fallback(specs, lang)
+    if not rendered or not header_path.is_file():
+        return None, None
+
+    ffconcat_path: Path | None = None
+    if burn_captions and cue_items and blank_path.is_file():
+        entries: list[tuple[Path, float]] = []
+        cursor = 0.0
+        for cpath, cue in cue_items:
+            if not cpath.is_file():
+                continue
+            st = max(cursor, float(cue["start_s"]))
+            en = min(vdur, float(cue["end_s"]))
+            if en <= st:
+                continue
+            if st - cursor >= 0.02:
+                entries.append((blank_path, round(st - cursor, 3)))
+            entries.append((cpath, round(en - st, 3)))
+            cursor = en
+        if vdur - cursor >= 0.02 or not entries:
+            entries.append((blank_path, round(max(0.05, vdur - cursor), 3)))
+        lines = ["ffconcat version 1.0"]
+        for p, dur in entries:
+            esc = str(p.resolve()).replace("'", "'\\''")
+            lines.append(f"file '{esc}'")
+            lines.append(f"duration {dur:.3f}")
+        last_esc = str(entries[-1][0].resolve()).replace("'", "'\\''")
+        lines.append(f"file '{last_esc}'")
+        ffconcat_path = work_dir / "captions.ffconcat"
+        ffconcat_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    return header_path, ffconcat_path
+
+
+def build_short_video_chain(
+    shots: list[dict],
+    motion: str,
+    transition: str,
+    fade_s: float,
+    width: int,
+    height: int,
+    fps: int,
+    *,
+    layout: str = SHORTS_LAYOUT_DEFAULT,
+    dust_plate: Path | None = None,
+    grain: int = GRAIN_DEFAULT,
+    header_input_idx: int | None = None,
+    captions_input_idx: int | None = None,
+) -> tuple[str, float]:
+    """Build a vertical 9:16 YouTube Short filtergraph ending in `[vout]`."""
+    geom = _short_card_geometry(width, height)
+    art_w = geom["art_w"] if layout == "card" else width
+    art_h = geom["art_h"] if layout == "card" else height
+
+    if motion == "cinematic":
+        art_graph, vdur = build_cinematic_video_chain(
+            shots, transition, fade_s, art_w, art_h, fps,
+            dust_plate=dust_plate, grain=grain,
+        )
+    else:
+        seg_durs = [s["duration_s"] for s in shots]
+        motions = [shot_motion(s, motion) for s in shots]
+        art_graph, vdur = build_video_chain(
+            seg_durs, motions, transition, fade_s, art_w, art_h, fps, grain=grain
+        )
+
+    if not art_graph.endswith("[vout]"):
+        raise ValueError("unexpected inner video chain tail")
+    art_graph = art_graph[:-6] + "[vart]"
+    parts = [art_graph]
+
+    if layout == "card":
+        parts.append("[vart]split=2[vbg_src][vfg]")
+        parts.append(
+            f"[vbg_src]scale={width}:{height}:flags=lanczos:"
+            f"force_original_aspect_ratio=increase,"
+            f"crop={width}:{height}:(iw-ow)/2:(ih-oh)/2,"
+            f"gblur=sigma=28,eq=brightness=-0.26:saturation=0.88[vbg]"
+        )
+        parts.append(f"[vbg][vfg]overlay=0:{geom['art_y']}:shortest=1[vstage]")
+        cur = "[vstage]"
+    else:
+        cur = "[vart]"
+
+    if header_input_idx is not None:
+        parts.append(f"[{header_input_idx}:v]format=yuva420p[vhdr]")
+        parts.append(f"{cur}[vhdr]overlay=0:0:shortest=1:format=auto[vwithhdr]")
+        cur = "[vwithhdr]"
+
+    if captions_input_idx is not None:
+        parts.append(f"[{captions_input_idx}:v]fps={fps},format=yuva420p[vcap]")
+        parts.append(
+            f"{cur}[vcap]overlay=0:{geom['cap_y']}:shortest=1:format=auto[vwithcap]"
+        )
+        cur = "[vwithcap]"
+
+    parts.append(f"{cur}trim=0:{vdur:.6f},setpts=PTS-STARTPTS,{_bt709_vui()}[vout]")
+    return ";".join(parts), vdur
+
+
+def _resolve_short_music(
+    music: str,
+    *,
+    music_mood: str = "",
+    reflection_music: str = "",
+    reflection_mood: str = "",
+    chapter_dir: Path | None = None,
+    chapter: str = "",
+    beds_dir: Path | None = None,
+) -> tuple[Path | None, str, str]:
+    """Resolve the calm reflection bed for discussion YouTube Shorts."""
+    if reflection_music:
+        return resolve_music(reflection_music)
+    if reflection_mood:
+        return resolve_music("", music_mood=reflection_mood, chapter_dir=chapter_dir,
+                             chapter=chapter, beds_dir=beds_dir)
+    if music:
+        return resolve_music(music)
+    if music_mood:
+        import generate_music_lyria as gml  # noqa: E402
+        rp = gml.find_existing_mood_file(MUSIC_REFLECTION_MOOD, beds_dir)
+        if rp is not None:
+            return rp, MUSIC_REFLECTION_MOOD, ""
+        return resolve_music("", music_mood=music_mood, chapter_dir=chapter_dir,
+                             chapter=chapter, beds_dir=beds_dir)
+    return None, "", ""
+
+
+def build_shorts_for_lang(
+    myth_root: Path,
+    chapter: str,
+    lang: str,
+    *,
+    motion: str = "cinematic",
+    transition: str = "xfade",
+    fade_s: float = XFADE_DEFAULT_S,
+    width: int = SHORTS_SIZE_DEFAULT[0],
+    height: int = SHORTS_SIZE_DEFAULT[1],
+    fps: int = FPS_DEFAULT,
+    layout: str = SHORTS_LAYOUT_DEFAULT,
+    burn_captions: bool = True,
+    dry_run: bool = False,
+    skip_missing: bool = False,
+    music: str = "",
+    music_db: float = -14.0,
+    music_mood: str = "",
+    music_beds_dir: Path | None = None,
+    reflection_music: str = "",
+    reflection_mood: str = "",
+    duck_music: bool = True,
+    discussions_spec: str = "",
+    grain: int = GRAIN_DEFAULT,
+    normalize_audio: bool = True,
+    use_video_clips: bool = True,
+    clip_loop: str = CLIP_LOOP_DEFAULT,
+    clip_loop_fade: float = CLIP_LOOP_FADE_DEFAULT_S,
+    use_variations: bool = True,
+    min_variation_s: float = MIN_VARIATION_SHOT_S,
+    skip_flagged_variations: bool = True,
+    use_variation_plan: bool = True,
+) -> int:
+    """Render one vertical 9:16 YouTube Short per discussion chunk for `lang`."""
+    chapter_dir = assert_inside(myth_root, Path("outputs") / chapter)
+    if not chapter_dir.is_dir():
+        print(f"! shorts: no chapter dir {chapter_dir}", file=sys.stderr)
+        return 2
+    chunks, err = load_mapping(chapter_dir, chapter)
+    if chunks is None:
+        print(f"! shorts: {err}", file=sys.stderr)
+        return 2
+    disc_list = discover_discussion_chunks(chunks)
+    if not disc_list:
+        print(f"shorts [{lang}]: no discussion chunks in {chapter}; skipping")
+        return 0
+    try:
+        wanted_discs = parse_discussion_filter(discussions_spec, len(disc_list))
+    except ValueError as e:
+        print(f"! shorts [{lang}]: {e}", file=sys.stderr)
+        return 2
+    disc_list = [(d_idx, ch) for d_idx, ch in disc_list if d_idx in wanted_discs]
+    if not disc_list:
+        print(f"! shorts [{lang}]: --shorts-discussions {discussions_spec!r} matched no discussions",
+              file=sys.stderr)
+        return 2
+
+    tracks, errs = resolve_audio(chapter_dir, chapter, lang, len(chunks))
+    if tracks is None:
+        for e in errs:
+            print(f"! shorts [{lang}]: {e}", file=sys.stderr)
+        return 2
+    track_by_si = {t["script_index"]: t for t in tracks}
+
+    music_path, resolved_mood, music_err = _resolve_short_music(
+        music,
+        music_mood=music_mood,
+        reflection_music=reflection_music,
+        reflection_mood=reflection_mood,
+        chapter_dir=chapter_dir,
+        chapter=chapter,
+        beds_dir=music_beds_dir,
+    )
+    if music_err:
+        print(f"! shorts [{lang}]: {music_err}", file=sys.stderr)
+        return 2
+
+    variation_plan = (
+        load_variation_plan(chapter_dir, chapter)
+        if (use_variations and use_variation_plan)
+        else None
+    )
+    shorts_dir = chapter_dir / "shorts"
+    if not dry_run:
+        shorts_dir.mkdir(parents=True, exist_ok=True)
+        if shutil.which("ffmpeg") is None:
+            print("! shorts: ffmpeg not found on PATH", file=sys.stderr)
+            return 1
+
+    import variation_plan_stage as _vps  # noqa: E402
+    manifest_entries: list[dict] = []
+
+    for d_idx, disc_chunk in disc_list:
+        si = int(disc_chunk.get("script_index", int(disc_chunk.get("chunk", 1)) - 1))
+        track = track_by_si.get(si)
+        if track is None:
+            print(f"! shorts [{lang}] disc {d_idx}: missing audio for script_index {si}",
+                  file=sys.stderr)
+            return 2
+
+        segments, seg_errs = plan_segments(
+            [disc_chunk], [track], chapter_dir,
+            skip_missing=skip_missing,
+            use_video_clips=use_video_clips,
+            use_variations=use_variations,
+            min_variation_s=min_variation_s,
+            skip_flagged_variations=skip_flagged_variations,
+            lang=lang,
+            variation_plan=variation_plan,
+        )
+        if segments is None:
+            for e in seg_errs:
+                print(f"! shorts [{lang}] disc {d_idx}: {e}", file=sys.stderr)
+            return 2
+
+        if motion == "cinematic":
+            shots, fade = plan_shots_cinematic(segments, transition, fade_s, fps=fps)
+            shots = shot_timeline_cinematic(shots, transition, fade)
+        else:
+            shots, fade = plan_shots(segments, transition, fade_s, motion=motion, fps=fps)
+            shots = shot_timeline(shots, transition, fade)
+
+        out_name = f"short_{chapter}_disc_{d_idx:02d}_{lang}.mp4"
+        srt_name = f"short_{chapter}_disc_{d_idx:02d}_{lang}.srt"
+        out_path = shorts_dir / out_name
+        slides = [int(s) for s in (disc_chunk.get("slides") or []) if isinstance(s, int)]
+        primary_slide = slides[0] if slides else None
+        eyebrow, hook_title, footer_cta = _short_header_copy(
+            chapter_dir, chapter, lang, d_idx, disc_chunk
+        )
+
+        # Build / export pause-snapped per-Short SRT cues.
+        cues: list[dict] = []
+        srt_cues_count = 0
+        if (chapter_dir / f"script_{chapter}.json").is_file():
+            if dry_run:
+                _, cues, _ = _vps.build_subtitles_for_chunk(
+                    chapter_dir, chapter, lang, si, max_line_chars=30, max_lines=2
+                )
+                srt_cues_count = len(cues)
+            else:
+                _, cues, srt_stats = _vps.export_short_subtitle(
+                    chapter_dir, chapter, lang, si, d_idx, max_line_chars=30, max_lines=2
+                )
+                srt_cues_count = int(srt_stats.get("cues") or len(cues))
+
+        if dry_run:
+            vpart, vdur = build_short_video_chain(
+                shots, motion, transition, fade, width, height, fps,
+                layout=layout, dust_plate=None, grain=grain,
+            )
+            mparams = _music_bed_params(music_path, vdur, music_db, True) if music_path else None
+            print(
+                f"shorts [{lang}] {d_idx}/{len(disc_list)}: dry-run {len(shots)} shots, "
+                f"{vdur:.1f}s ({width}x{height} {layout}, cues={srt_cues_count}) -> shorts/{out_name}"
+            )
+            entry = {
+                "discussion_index": d_idx,
+                "chunk": disc_chunk.get("chunk"),
+                "script_index": si,
+                "slide": primary_slide,
+                "title": hook_title,
+                "lang": lang,
+                "motion": motion,
+                "transition": transition,
+                "fade_s": fade,
+                "fps": fps,
+                "size": [width, height],
+                "layout": layout,
+                "burned_captions": bool(burn_captions and cues),
+                "subtitle_cues": srt_cues_count,
+                "segments": shots,
+                "segment_count": len(shots),
+                "audio_total_s": round(sum(s["duration_s"] for s in segments), 3),
+                "video_total_s": round(vdur, 3),
+                "video_file": f"shorts/{out_name}",
+                "subtitles_file": f"shorts/{srt_name}",
+                "dry_run": True,
+            }
+            if music_path is not None:
+                m_info: dict = {"file": str(music_path), "db": music_db, "sidechain_duck": bool(duck_music)}
+                if resolved_mood:
+                    m_info["mood"] = resolved_mood
+                entry["music"] = m_info
+            manifest_entries.append(entry)
+            continue
+
+        # Live render
+        geom = _short_card_geometry(width, height)
+        prep_w = geom["art_w"] if layout == "card" else width
+        prep_h = geom["art_h"] if layout == "card" else height
+        shot_inputs, prep_err = prepare_shot_inputs(
+            chapter_dir, shots, prep_w, prep_h, fps,
+            clip_loop=clip_loop, loop_fade_s=clip_loop_fade,
+        )
+        if shot_inputs is None:
+            print(f"! shorts [{lang}] disc {d_idx}: {prep_err}", file=sys.stderr)
+            return 1
+
+        dust_plate = ensure_golden_dust_plate(chapter_dir) if motion == "cinematic" else None
+        est_vdur = round(sum(s["duration_s"] for s in segments), 3)
+
+        with tempfile.TemporaryDirectory(prefix="mm_short_ov_") as ov_td:
+            header_png, caps_ffconcat = _render_short_overlays(
+                Path(ov_td), width, height, lang, layout,
+                eyebrow, hook_title, footer_cta, cues, est_vdur,
+                burn_captions=burn_captions,
+            )
+            # Input order:
+            # 0..len(shots)-1 : visual shots
+            # audio_idx       : single discussion WAV
+            # music_idx (opt) : reflection music bed
+            # hdr_idx (opt)   : static RGBA header/frame PNG
+            # cap_idx (opt)   : ffconcat timed caption PNG stream
+            next_idx = len(shots)
+            audio_idx = next_idx
+            next_idx += 1
+            music_idx: int | None = None
+            if music_path is not None:
+                music_idx = next_idx
+                next_idx += 1
+            hdr_idx: int | None = None
+            if header_png is not None:
+                hdr_idx = next_idx
+                next_idx += 1
+            cap_idx: int | None = None
+            if caps_ffconcat is not None:
+                cap_idx = next_idx
+                next_idx += 1
+
+            vpart, vdur = build_short_video_chain(
+                shots, motion, transition, fade, width, height, fps,
+                layout=layout, dust_plate=dust_plate, grain=grain,
+                header_input_idx=hdr_idx, captions_input_idx=cap_idx,
+            )
+            gparts = [
+                vpart,
+                build_audio_chain(audio_idx, 1, vdur, "aout", normalize=normalize_audio),
+            ]
+            audio_label = "aout"
+            mparams: dict | None = None
+            if music_path is not None and music_idx is not None:
+                mparams = _music_bed_params(music_path, vdur, music_db, False)
+                gparts += [
+                    music_bed_chain(
+                        music_idx, vdur, music_db, "mbed",
+                        clip_dur=mparams["clip_dur"],
+                        loop_fade_s=mparams["loop_fade_s"],
+                        gain_offset_db=mparams["gain_offset_db"],
+                    ),
+                    mix_chain("aout", "mbed", "mix", duck=duck_music),
+                ]
+                audio_label = "mix"
+            graph = ";".join(gparts)
+
+            tmp_out = _unique_tmp(out_path)
+            cmd = ["ffmpeg", "-y"]
+            for item in shot_inputs:
+                _append_visual_input(cmd, item)
+            cmd += ["-i", str(chapter_dir / track["file"])]
+            if music_path is not None:
+                if _needs_music_stream_loop(mparams, vdur):
+                    cmd += ["-vn", "-stream_loop", "-1", "-i", str(music_path)]
+                else:
+                    cmd += ["-vn", "-i", str(music_path)]
+            if header_png is not None:
+                cmd += ["-loop", "1", "-t", f"{vdur + 1.0:.3f}", "-i", str(header_png)]
+            if caps_ffconcat is not None:
+                cmd += ["-f", "concat", "-safe", "0", "-i", str(caps_ffconcat)]
+            cmd += [
+                "-filter_complex", graph,
+                "-map", "[vout]", "-map", f"[{audio_label}]",
+                "-c:v", "libx264", "-preset", "medium", "-crf", "20",
+                "-r", str(fps), "-pix_fmt", "yuv420p",
+                "-colorspace", "bt709", "-color_primaries", "bt709",
+                "-color_trc", "bt709", "-color_range", "tv",
+                "-c:a", "aac", "-b:a", "192k",
+                "-movflags", "+faststart",
+                str(tmp_out),
+            ]
+            print(
+                f"shorts [{lang}] {d_idx}/{len(disc_list)}: rendering {len(shots)} shots "
+                f"({vdur:.1f}s, {width}x{height} {layout}, captions={'on' if cap_idx is not None else 'off'}) "
+                f"-> shorts/{out_name} ...",
+                flush=True,
+            )
+            try:
+                proc = subprocess.run(cmd, capture_output=True, text=True)
+            except BaseException:
+                tmp_out.unlink(missing_ok=True)
+                raise
+            if proc.returncode != 0 or not tmp_out.is_file():
+                tmp_out.unlink(missing_ok=True)
+                tail = (proc.stderr or "").strip().splitlines()[-25:]
+                for line in tail:
+                    print(f"! shorts ffmpeg: {line}", file=sys.stderr)
+                return 1
+            os.replace(tmp_out, out_path)
+            print(
+                f"shorts [{lang}] {d_idx}/{len(disc_list)}: {vdur:.1f}s -> shorts/{out_name}"
+            )
+
+        entry = {
+            "discussion_index": d_idx,
+            "chunk": disc_chunk.get("chunk"),
+            "script_index": si,
+            "slide": primary_slide,
+            "title": hook_title,
+            "lang": lang,
+            "motion": motion,
+            "transition": transition,
+            "fade_s": fade,
+            "fps": fps,
+            "size": [width, height],
+            "layout": layout,
+            "burned_captions": cap_idx is not None,
+            "subtitle_cues": srt_cues_count,
+            "segments": shots,
+            "segment_count": len(shots),
+            "audio_total_s": round(sum(s["duration_s"] for s in segments), 3),
+            "video_total_s": round(vdur, 3),
+            "video_file": f"shorts/{out_name}",
+            "subtitles_file": f"shorts/{srt_name}",
+            "dry_run": False,
+        }
+        if music_path is not None:
+            m_info = {"file": str(music_path), "db": music_db, "sidechain_duck": bool(duck_music)}
+            if resolved_mood:
+                m_info["mood"] = resolved_mood
+            if mparams is not None:
+                if mparams["input_lufs"] is not None:
+                    m_info["input_lufs"] = mparams["input_lufs"]
+                    m_info["effective_db"] = mparams["effective_db"]
+                if mparams["seamless"]:
+                    m_info["seamless_loop_fade_s"] = mparams["loop_fade_s"]
+            entry["music"] = m_info
+        manifest_entries.append(entry)
+
+    write_shorts_manifest_entry(chapter_dir, chapter, lang, manifest_entries)
+    return 0
+
+
+def build_shorts(
+    myth_root: Path,
+    chapter: str,
+    langs: list[str],
+    *,
+    refresh_metadata: bool = True,
+    dry_run: bool = False,
+    **kwargs,
+) -> int:
+    seen = {
+        build_shorts_for_lang(myth_root, chapter, lang, dry_run=dry_run, **kwargs)
+        for lang in langs
+    }
+    if 1 in seen:
+        return 1
+    if 2 in seen:
+        return 2
+    if not dry_run and refresh_metadata:
+        chapter_dir = assert_inside(myth_root, Path("outputs") / chapter)
+        _post_build_artifacts(
+            myth_root, chapter_dir, chapter, tuple(langs),
+            export_subtitles=False,
+            refresh_metadata=True,
+        )
+    return 0
 
 
 def build_dual(myth_root: Path, chapter: str, motion: str, transition: str,
@@ -2599,6 +3552,20 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--segments", default="",
                     help="optional 1-based segment range/list (e.g. '1-2') "
                          "to render a fast preview MP4")
+    ap.add_argument("--shorts-only", action="store_true",
+                    help="render ONLY vertical 9:16 YouTube Shorts from all discussion chunks "
+                         "(skips full-length chapter video)")
+    ap.add_argument("--no-shorts", action="store_true",
+                    help="skip rendering vertical YouTube Shorts from discussion chunks")
+    ap.add_argument("--shorts-size", default="1080x1920",
+                    help="vertical output WxH for YouTube Shorts (default 1080x1920)")
+    ap.add_argument("--shorts-layout", choices=SHORTS_LAYOUTS, default=SHORTS_LAYOUT_DEFAULT,
+                    help="card: blurred backdrop + full-width animated art + hook header + captions (default); "
+                         "crop: full-bleed 9:16 center crop")
+    ap.add_argument("--no-short-captions", action="store_true",
+                    help="disable burned-in timed captions on YouTube Shorts (still writes .srt files)")
+    ap.add_argument("--shorts-discussions", default="",
+                    help="optional 1-based discussion index filter for Shorts (e.g. '1' or '1-2')")
     args = ap.parse_args(argv)
     if not args.chapter:
         print("nothing to do: give --chapter", file=sys.stderr)
@@ -2629,6 +3596,7 @@ def main(argv: list[str] | None = None) -> int:
               file=sys.stderr)
         return 2
     width, height = parse_size(args.size)
+    short_w, short_h = parse_size(args.shorts_size)
     norm = not args.no_loudnorm
     use_clips = not args.no_video_clips
     use_vars = not args.no_variations
@@ -2638,56 +3606,98 @@ def main(argv: list[str] | None = None) -> int:
     refl_xfade = not args.no_reflection_crossfade
     export_srt = not args.no_subtitles
     refresh_meta = not args.no_refresh_metadata
+    burn_short_caps = not args.no_short_captions
     beds_dir = Path(args.music_beds_dir) if args.music_beds_dir else None
+    short_langs = ("en", "hi") if (args.dual or args.lang == "both") else (args.lang,)
+
+    shorts_kwargs = dict(
+        motion=args.motion,
+        transition=args.transition,
+        fade_s=args.xfade_s,
+        width=short_w,
+        height=short_h,
+        fps=args.fps,
+        layout=args.shorts_layout,
+        burn_captions=burn_short_caps,
+        dry_run=args.dry_run,
+        skip_missing=args.skip_missing,
+        music=args.music,
+        music_db=args.music_db,
+        music_mood=args.music_mood,
+        music_beds_dir=beds_dir,
+        reflection_music=args.reflection_music,
+        reflection_mood=args.reflection_mood,
+        duck_music=duck_music,
+        discussions_spec=args.shorts_discussions,
+        grain=args.grain,
+        normalize_audio=norm,
+        use_video_clips=use_clips,
+        clip_loop=args.clip_loop,
+        clip_loop_fade=args.clip_loop_fade,
+        use_variations=use_vars,
+        min_variation_s=args.min_variation_s,
+        skip_flagged_variations=skip_flagged,
+        use_variation_plan=use_vplan,
+        refresh_metadata=refresh_meta,
+    )
+    if args.shorts_only:
+        return build_shorts(myth_root, args.chapter, list(short_langs), **shorts_kwargs)
+
     if args.dual:
-        return build_dual(myth_root, args.chapter, motion=args.motion,
-                          transition=args.transition, fade_s=args.xfade_s,
-                          width=width, height=height, fps=args.fps,
-                          dry_run=args.dry_run,
-                          skip_missing=args.skip_missing,
-                          music=args.music, music_db=args.music_db,
-                          music_mood=args.music_mood,
-                          music_beds_dir=beds_dir,
-                          reflection_music=args.reflection_music,
-                          reflection_mood=args.reflection_mood,
-                          reflection_crossfade=refl_xfade,
-                          music_xfade_s=args.music_xfade_s,
-                          duck_music=duck_music,
-                          segments_spec=args.segments, grain=args.grain,
-                          normalize_audio=norm,
-                          use_video_clips=use_clips,
-                          clip_loop=args.clip_loop,
-                          clip_loop_fade=args.clip_loop_fade,
-                          use_variations=use_vars,
-                          min_variation_s=args.min_variation_s,
-                          skip_flagged_variations=skip_flagged,
-                          use_variation_plan=use_vplan,
-                          export_subtitles=export_srt,
-                          refresh_metadata=refresh_meta)
-    langs = ("en", "hi") if args.lang == "both" else (args.lang,)
-    return build(myth_root, args.chapter, list(langs), motion=args.motion,
-                 transition=args.transition, fade_s=args.xfade_s,
-                 width=width, height=height, fps=args.fps,
-                 dry_run=args.dry_run, skip_missing=args.skip_missing,
-                 music=args.music, music_db=args.music_db,
-                 music_mood=args.music_mood,
-                 music_beds_dir=beds_dir,
-                 reflection_music=args.reflection_music,
-                 reflection_mood=args.reflection_mood,
-                 reflection_crossfade=refl_xfade,
-                 music_xfade_s=args.music_xfade_s,
-                 duck_music=duck_music,
-                 segments_spec=args.segments, grain=args.grain,
-                 normalize_audio=norm,
-                 use_video_clips=use_clips,
-                 clip_loop=args.clip_loop,
-                 clip_loop_fade=args.clip_loop_fade,
-                 use_variations=use_vars,
-                 min_variation_s=args.min_variation_s,
-                 skip_flagged_variations=skip_flagged,
-                 use_variation_plan=use_vplan,
-                 export_subtitles=export_srt,
-                 refresh_metadata=refresh_meta)
+        rc = build_dual(myth_root, args.chapter, motion=args.motion,
+                        transition=args.transition, fade_s=args.xfade_s,
+                        width=width, height=height, fps=args.fps,
+                        dry_run=args.dry_run,
+                        skip_missing=args.skip_missing,
+                        music=args.music, music_db=args.music_db,
+                        music_mood=args.music_mood,
+                        music_beds_dir=beds_dir,
+                        reflection_music=args.reflection_music,
+                        reflection_mood=args.reflection_mood,
+                        reflection_crossfade=refl_xfade,
+                        music_xfade_s=args.music_xfade_s,
+                        duck_music=duck_music,
+                        segments_spec=args.segments, grain=args.grain,
+                        normalize_audio=norm,
+                        use_video_clips=use_clips,
+                        clip_loop=args.clip_loop,
+                        clip_loop_fade=args.clip_loop_fade,
+                        use_variations=use_vars,
+                        min_variation_s=args.min_variation_s,
+                        skip_flagged_variations=skip_flagged,
+                        use_variation_plan=use_vplan,
+                        export_subtitles=export_srt,
+                        refresh_metadata=refresh_meta)
+    else:
+        langs = ("en", "hi") if args.lang == "both" else (args.lang,)
+        rc = build(myth_root, args.chapter, list(langs), motion=args.motion,
+                   transition=args.transition, fade_s=args.xfade_s,
+                   width=width, height=height, fps=args.fps,
+                   dry_run=args.dry_run, skip_missing=args.skip_missing,
+                   music=args.music, music_db=args.music_db,
+                   music_mood=args.music_mood,
+                   music_beds_dir=beds_dir,
+                   reflection_music=args.reflection_music,
+                   reflection_mood=args.reflection_mood,
+                   reflection_crossfade=refl_xfade,
+                   music_xfade_s=args.music_xfade_s,
+                   duck_music=duck_music,
+                   segments_spec=args.segments, grain=args.grain,
+                   normalize_audio=norm,
+                   use_video_clips=use_clips,
+                   clip_loop=args.clip_loop,
+                   clip_loop_fade=args.clip_loop_fade,
+                   use_variations=use_vars,
+                   min_variation_s=args.min_variation_s,
+                   skip_flagged_variations=skip_flagged,
+                   use_variation_plan=use_vplan,
+                   export_subtitles=export_srt,
+                   refresh_metadata=refresh_meta)
+    if rc != 0:
+        return rc
+    if not args.no_shorts and not args.segments:
+        return build_shorts(myth_root, args.chapter, list(short_langs), **shorts_kwargs)
+    return 0
 
 
 if __name__ == "__main__":

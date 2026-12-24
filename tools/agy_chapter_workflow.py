@@ -1274,13 +1274,20 @@ if "avmap" in STAGES:
 
 
 # ==============================================================================
-# STAGE 5: METADATA (Deterministic YouTube + Spotify copy)
+# STAGE 5: METADATA (Deterministic YouTube + YouTube Shorts + Spotify copy)
 # ==============================================================================
 if "metadata" in STAGES:
     phase("Stage 5: Upload Metadata (Deterministic)")
     rc, meta_path = metadata.write_metadata(WORK_ROOT, CHAPTER)
     if rc != 0:
         log(f"[metadata] warning: limits check flagged in {meta_path.name} (file kept)")
+    try:
+        _meta_obj = json.loads(meta_path.read_text(encoding="utf-8"))
+        STATS["youtube_shorts_per_lang"] = int(
+            ((_meta_obj.get("youtube") or {}).get("shorts") or {}).get("count_per_lang") or 0
+        )
+    except (json.JSONDecodeError, OSError):
+        pass
     STATS["stages_completed"].append("metadata")
 
 

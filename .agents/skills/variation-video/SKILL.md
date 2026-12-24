@@ -195,11 +195,11 @@ Launch ONE `research` subagent (`Model: "flash"`, Role `"Hero + Variation Visual
 
 If any `HERO_FLAG` is reported, repair and re-finalize the hero + regenerate its variations BEFORE redoing individual variation tiles with `--redo-variations`.
 
-### 5. Render EN + HI Videos from Hero + Timed Contextual Variations
+### 5. Render EN + HI Videos + Discussion YouTube Shorts from Hero + Timed Contextual Variations
 
 First confirm the chapter meets the >=90% audit gate (`audit-variations --enforce-pass-rate` exits `0`). Never render a new chapter video while `variations_audit.json` `pass_rate < 0.90`: run `--variations-redo-audit-failed --live --wait` first.
 
-`build_video.py` automatically loads `variation_plan_<chapter_id>.json`, plays each planned hero/variation/flashback cue across its exact EN/HI `start_s`/`end_s` window (reconciled to the live probed WAV duration with 0.000s drift, falling back cleanly if a planned tile is flagged/missing), honors per-cue `camera_move` hints, sidechain-ducks the music bed under speech and crossfades into `reflection_calm` when Discussion starts, exports `subtitles_<chapter_id>_<lang>.srt`, and refreshes `upload_copy_<chapter_id>.txt` with clickable `MM:SS` YouTube chapter markers. Pass `--no-variation-plan` only if you explicitly want legacy uniform cycling.
+`build_video.py` automatically loads `variation_plan_<chapter_id>.json`, plays each planned hero/variation/flashback cue across its exact EN/HI `start_s`/`end_s` window (reconciled to the live probed WAV duration with 0.000s drift, falling back cleanly if a planned tile is flagged/missing), honors per-cue `camera_move` hints, sidechain-ducks the music bed under speech and crossfades into `reflection_calm` when Discussion starts, exports `subtitles_<chapter_id>_<lang>.srt`, renders **vertical 9:16 (`1080x1920`) YouTube Shorts from every discussion chunk** (`shorts/short_<chapter_id>_disc_<NN>_<lang>.mp4` + `.srt`, blurred backdrop + animated art window + hook header + burned-in synced captions + ducked `reflection_calm` bed), and refreshes `upload_metadata_<chapter_id>.json`, `upload_copy_<chapter_id>.txt`, and `upload_copy_shorts_<chapter_id>.txt` with clickable YouTube chapter markers and Shorts upload metadata. Pass `--no-variation-plan` only if you explicitly want legacy uniform cycling.
 
 Always pass `--no-video-clips` when building from variation stills so any existing `studio_videos/slide_NN.mp4` Flow loops do not shadow the variations:
 
@@ -213,18 +213,24 @@ python3 tools/build_video.py \
 ```
 
 - Use `--lang en` or `--lang hi` only if the user asks for one language.
+- Use `--shorts-only` to build ONLY the discussion YouTube Shorts + Shorts metadata on an already-rendered chapter (or `--no-shorts` to skip Shorts).
 - Run as one background command with `NotificationTimeoutSeconds: 900` and wait for completion.
 
-### 6. Verify Both MP4s in One Compact Command
+### 6. Verify Full Chapter MP4s + All Discussion YouTube Shorts in One Compact Command
 
-Run `ffprobe` + full-stream decode check (`ffmpeg -v error -f null -`) on every rendered MP4 before reporting done:
+Run `ffprobe` + full-stream decode check (`ffmpeg -v error -f null -`) on every rendered chapter MP4 and every discussion Short MP4 before reporting done:
 
 ```bash
 python3 - <<'EOF'
 import json, pathlib, subprocess
 d = pathlib.Path("mythologies/ramayana_dutt_agy_bench/outputs/<chapter_id>")
-for lang in ("en", "hi"):
-    mp4 = d / f"video_<chapter_id>_{lang}.mp4"
+targets = [d / f"video_<chapter_id>_{lang}.mp4" for lang in ("en", "hi")]
+sdir = d / "shorts"
+if sdir.is_dir():
+    targets += sorted(sdir.glob("short_<chapter_id>_disc_*.mp4"))
+for mp4 in targets:
+    if not mp4.is_file():
+        continue
     info = json.loads(subprocess.check_output([
         "ffprobe", "-v", "error", "-show_format", "-show_streams", "-of", "json", str(mp4)
     ], text=True))
@@ -232,7 +238,7 @@ for lang in ("en", "hi"):
     aus = next(s for s in info["streams"] if s["codec_type"] == "audio")
     dec = subprocess.run(["ffmpeg", "-v", "error", "-i", str(mp4), "-f", "null", "-"], capture_output=True, text=True)
     errs = [l for l in dec.stderr.splitlines() if l.strip()]
-    print(f"{lang}: {mp4.stat().st_size/1048576:.1f} MB | {vs['width']}x{vs['height']}@{vs['r_frame_rate']} {vs['codec_name']}/{aus['codec_name']} | {float(info['format']['duration']):.2f}s | decode_rc={dec.returncode} errs={len(errs)}")
+    print(f"{mp4.relative_to(d)}: {mp4.stat().st_size/1048576:.1f} MB | {vs['width']}x{vs['height']}@{vs['r_frame_rate']} {vs['codec_name']}/{aus['codec_name']} | {float(info['format']['duration']):.2f}s | decode_rc={dec.returncode} errs={len(errs)}")
 EOF
 ```
 
