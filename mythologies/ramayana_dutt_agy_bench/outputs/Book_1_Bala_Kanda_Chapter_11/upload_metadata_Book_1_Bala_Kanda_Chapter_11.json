@@ -8,23 +8,35 @@
  "episode": 11,
  "kind": "chapter",
  "assets": {
+  "chapter_dir": "mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_11",
   "video_en": "video_Book_1_Bala_Kanda_Chapter_11_en.mp4",
   "video_hi": "video_Book_1_Bala_Kanda_Chapter_11_hi.mp4",
   "audio_en": "audio_track_Book_1_Bala_Kanda_Chapter_11_en.wav",
   "audio_hi": "audio_track_Book_1_Bala_Kanda_Chapter_11_hi.wav",
-  "duration_s": 754.9,
-  "duration_en_s": 702.6,
-  "duration_hi_s": 754.9,
-  "durations_timed": true
+  "subtitles_en": "subtitles_Book_1_Bala_Kanda_Chapter_11_en.srt",
+  "subtitles_hi": "subtitles_Book_1_Bala_Kanda_Chapter_11_hi.srt",
+  "subtitles_ready": {
+   "en": true,
+   "hi": true
+  },
+  "duration_s": 602.9,
+  "duration_en_s": 597.4,
+  "duration_hi_s": 602.9,
+  "durations_timed": true,
+  "chapter_timing_source": {
+   "en": "video_manifest",
+   "hi": "video_manifest"
+  }
  },
  "youtube": {
   "strategy": "Two separate monolingual uploads per chapter (one file = one language).",
   "uploads": {
    "en": {
     "upload_file": "video_Book_1_Bala_Kanda_Chapter_11_en.mp4",
+    "subtitles_file": "subtitles_Book_1_Bala_Kanda_Chapter_11_en.srt",
     "language": "en",
     "title": "Book1 - Chapter 11 - How Dasharatha Brought Rishyashringa to Ayodhya (English)",
-    "description": "Hearing Sanat Kumara's prophecy, Dasharatha journeys to Anga, spends a week with Romapada, and welcomes Rishyashringa to Ayodhya. See why good fortune still asks for effort, patience, and humility.\n\nNarrated by Kavya • 15 segments • Each episode has two parts: Kavya narrates the tale, then pauses for reflective questions that connect it to today's decisions and relationships. Told in simple Hindi with a full English rendering.\nSource: Based on Manmatha Nath Dutt's prose Ramayana (Valmiki text via Project Gutenberg); structure, order and completeness kept, language simplified.\n\nThis video is the English telling; the Hindi telling is a separate upload on this channel.\n\nBackground music: \"Meditation Impromptu 01\" by Kevin MacLeod (incompetech.com) — Licensed under CC-BY 4.0: https://creativecommons.org/licenses/by/4.0/\n\nChapters:\n00:00 Last time, we heard how King Dasharatha…\n00:33 Sumantra told King Dasharatha, 'O great king,…\n01:11 Sanat Kumara had further foretold that the…\n01:46 According to Sanat Kumara, once Dasharatha had…\n02:32 Hearing Sumantra's words, King Dasharatha was overjoyed.…\n03:04 Upon arriving, Dasharatha laid eyes on the…\n03:36 King Dasharatha stayed as Romapada's honored guest…\n04:12 With Romapada's blessing, Rishyashringa set out alongside…\n04:50 As soon as the citizens heard the…\n05:26 Afterward, King Dasharatha escorted Rishyashringa into the…\n06:06 If Sanat Kumara's prophecy had already foretold…\n07:12 After carrying the ache of childlessness for…\n08:19 Why did Dasharatha, the sovereign ruler of…\n09:25 Not a single ritual had begun and…\n10:33 With the whole chapter centered on the…\n\n#रामायण #Ramayana #BalaKanda #Kavya",
+    "description": "Hearing Sanat Kumara's prophecy, Dasharatha journeys to Anga, spends a week with Romapada, and welcomes Rishyashringa to Ayodhya. See why good fortune still asks for effort, patience, and humility.\n\nNarrated by Kavya • 15 segments • Each episode has two parts: Kavya narrates the tale, then pauses for reflective questions that connect it to today's decisions and relationships. Told in simple Hindi with a full English rendering.\nSource: Based on Manmatha Nath Dutt's prose Ramayana (Valmiki text via Project Gutenberg); structure, order and completeness kept, language simplified.\n\nThis video is the English telling; the Hindi telling is a separate upload on this channel.\n\nChapters:\n00:00 Sumantra Shares the Secret\n00:33 Sanat Kumara's Prophecy\n01:11 Promise of Four Sons\n01:28 Guru Vasishtha's Blessing\n01:46 Across Forests and Hills\n02:32 Meeting the Radiant Sage\n02:49 A Week of Warm Fellowship\n03:04 Dasharatha Makes His Request\n03:36 Romapada and the Sage Agree\n04:12 A Warm Farewell Embrace\n04:29 Messengers Race to Ayodhya\n04:50 The Sage Walks Ahead\n05:26 Quiet Peace in the Palace\n05:46 Shanta Welcomed Home\n06:06 Reflection: Good Fortune Still Needs Effort\n06:51 Reflection: Build Trust Before You Ask\n07:44 Reflection: True Leaders Step Back\n08:34 Reflection: Right Direction Brings Peace\n09:17 Reflection: Honor the Whole Person\n\n#रामायण #Ramayana #BalaKanda #Kavya",
     "tags": [
      "ramayana",
      "ramayan",
@@ -48,72 +60,89 @@
     "chapters": [
      {
       "start": "00:00",
-      "title": "Last time, we heard how King Dasharatha…"
+      "title": "Sumantra Shares the Secret"
      },
      {
       "start": "00:33",
-      "title": "Sumantra told King Dasharatha, 'O great king,…"
+      "title": "Sanat Kumara's Prophecy"
      },
      {
       "start": "01:11",
-      "title": "Sanat Kumara had further foretold that the…"
+      "title": "Promise of Four Sons"
+     },
+     {
+      "start": "01:28",
+      "title": "Guru Vasishtha's Blessing"
      },
      {
       "start": "01:46",
-      "title": "According to Sanat Kumara, once Dasharatha had…"
+      "title": "Across Forests and Hills"
      },
      {
       "start": "02:32",
-      "title": "Hearing Sumantra's words, King Dasharatha was overjoyed.…"
+      "title": "Meeting the Radiant Sage"
+     },
+     {
+      "start": "02:49",
+      "title": "A Week of Warm Fellowship"
      },
      {
       "start": "03:04",
-      "title": "Upon arriving, Dasharatha laid eyes on the…"
+      "title": "Dasharatha Makes His Request"
      },
      {
       "start": "03:36",
-      "title": "King Dasharatha stayed as Romapada's honored guest…"
+      "title": "Romapada and the Sage Agree"
      },
      {
       "start": "04:12",
-      "title": "With Romapada's blessing, Rishyashringa set out alongside…"
+      "title": "A Warm Farewell Embrace"
+     },
+     {
+      "start": "04:29",
+      "title": "Messengers Race to Ayodhya"
      },
      {
       "start": "04:50",
-      "title": "As soon as the citizens heard the…"
+      "title": "The Sage Walks Ahead"
      },
      {
       "start": "05:26",
-      "title": "Afterward, King Dasharatha escorted Rishyashringa into the…"
+      "title": "Quiet Peace in the Palace"
+     },
+     {
+      "start": "05:46",
+      "title": "Shanta Welcomed Home"
      },
      {
       "start": "06:06",
-      "title": "If Sanat Kumara's prophecy had already foretold…"
+      "title": "Reflection: Good Fortune Still Needs Effort"
      },
      {
-      "start": "07:12",
-      "title": "After carrying the ache of childlessness for…"
+      "start": "06:51",
+      "title": "Reflection: Build Trust Before You Ask"
      },
      {
-      "start": "08:19",
-      "title": "Why did Dasharatha, the sovereign ruler of…"
+      "start": "07:44",
+      "title": "Reflection: True Leaders Step Back"
      },
      {
-      "start": "09:25",
-      "title": "Not a single ritual had begun and…"
+      "start": "08:34",
+      "title": "Reflection: Right Direction Brings Peace"
      },
      {
-      "start": "10:33",
-      "title": "With the whole chapter centered on the…"
+      "start": "09:17",
+      "title": "Reflection: Honor the Whole Person"
      }
     ],
-    "captions": "Upload English subtitles from english_narration_<ch>.txt once timed files exist."
+    "captions": "Upload timed English SRT captions: mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_11/subtitles_Book_1_Bala_Kanda_Chapter_11_en.srt"
    },
    "hi": {
     "upload_file": "video_Book_1_Bala_Kanda_Chapter_11_hi.mp4",
+    "subtitles_file": "subtitles_Book_1_Bala_Kanda_Chapter_11_hi.srt",
     "language": "hi",
     "title": "Book1 - Chapter 11 - How Dasharatha Brought Rishyashringa to Ayodhya (Hindi)",
-    "description": "सनत कुमार की भविष्यवाणी सुनकर दशरथ अंग देश जाते हैं, रोमपाद के साथ समय बिताते हैं और ऋष्यशृंग को ससम्मान अयोध्या लाते हैं। जानिए सौभाग्य के बाद भी प्रयास, धैर्य और विनम्र नेतृत्व क्यों जरूरी हैं।\n\nकथा: काव्या • 15 खंड • हर कड़ी दो भागों में: पहले काव्या कथा सुनाती हैं, फिर ठहरकर चिंतन-प्रश्नों पर विचार होता है जो कथा को आज के निर्णयों और संबंधों से जोड़ते हैं। सरल-आधुनिक हिंदी में, हर पंक्ति के सहज अंग्रेज़ी रूप के साथ।\nस्रोत: आधार: मनमथा नाथ दत्त का गद्य-रामायण (प्रोजेक्ट गुटेनबर्ग के वाल्मीकि-पाठ पर); मूल संरचना, क्रम और पूर्णता ज्यों की त्यों, भाषा सरल-आधुनिक।\n\nयह वीडियो हिंदी कथा है; अंग्रेज़ी कथा इसी चैनल पर अलग अपलोड के रूप में उपलब्ध है।\n\nBackground music: \"Meditation Impromptu 01\" by Kevin MacLeod (incompetech.com) — Licensed under CC-BY 4.0: https://creativecommons.org/licenses/by/4.0/\n\nअध्याय:\n00:00 पिछली बार हमने सुना था कि अयोध्या…\n00:34 सुमंत्र ने महाराज दशरथ से कहा, 'हे…\n01:10 सनत्कुमार ने आगे कहा था कि संतानहीन…\n01:47 सनत्कुमार के अनुसार, ऋष्यशृंग को पाकर दशरथ…\n02:26 सुमंत्र की बात सुनते ही महाराज दशरथ…\n03:02 वहाँ पहुँचकर दशरथ ने पहली बार उस…\n03:44 महाराज दशरथ सात-आठ दिनों तक रोमपाद के…\n04:21 रोमपाद की आज्ञा पाकर ऋष्यशृंग अपनी पत्नी…\n04:56 महाराज के लौटने की खबर सुनते ही…\n05:34 इसके बाद महाराज दशरथ ऋष्यशृंग को राजमहल…\n06:12 जब सनत्कुमार की भविष्यवाणी में पहले से…\n07:26 सालों से संतान की पीड़ा झेल रहे…\n08:38 अयोध्या के चक्रवर्ती सम्राट दशरथ ने अपनी…\n10:01 अभी न यज्ञ शुरू हुआ था और…\n11:15 इस पूरे अध्याय का केंद्र यज्ञ और…\n\n#रामायण #Ramayana #BalaKanda #Kavya",
+    "description": "सनत कुमार की भविष्यवाणी सुनकर दशरथ अंग देश जाते हैं, रोमपाद के साथ समय बिताते हैं और ऋष्यशृंग को ससम्मान अयोध्या लाते हैं। जानिए सौभाग्य के बाद भी प्रयास, धैर्य और विनम्र नेतृत्व क्यों जरूरी हैं।\n\nकथा: काव्या • 15 खंड • हर कड़ी दो भागों में: पहले काव्या कथा सुनाती हैं, फिर ठहरकर चिंतन-प्रश्नों पर विचार होता है जो कथा को आज के निर्णयों और संबंधों से जोड़ते हैं। सरल-आधुनिक हिंदी में, हर पंक्ति के सहज अंग्रेज़ी रूप के साथ।\nस्रोत: आधार: मनमथा नाथ दत्त का गद्य-रामायण (प्रोजेक्ट गुटेनबर्ग के वाल्मीकि-पाठ पर); मूल संरचना, क्रम और पूर्णता ज्यों की त्यों, भाषा सरल-आधुनिक।\n\nयह वीडियो हिंदी कथा है; अंग्रेज़ी कथा इसी चैनल पर अलग अपलोड के रूप में उपलब्ध है।\n\nअध्याय:\n00:00 अयोध्या के राजा दशरथ संतान न होने के...\n00:34 महाराज दशरथ, ज्ञानी सनत कुमार ने बहुत पहले...\n01:10 महाराज दशरथ, एक बार ऋष्यशृंग आपके साथ आ...\n01:27 सुमंत्र की बात सुनकर दशरथ के लंबे दुख...\n01:47 राजा दशरथ महल का सुख छोड़कर राजपरिवार की...\n02:26 अंग के महल में दशरथ पहली बार युवा...\n02:45 संतान के लिए बरसों इंतजार करने के बाद...\n03:02 मेरे प्रिय मित्र रोमपाद, मैं अयोध्या लौटकर एक...\n03:44 रोमपाद तुरंत समझ जाते हैं कि दशरथ की...\n04:21 रोमपाद के स्नेह भरे आशीर्वाद से ऋष्यशृंग और...\n04:37 ऋष्यशृंग और शांता के साथ जंगल के रास्ते...\n04:56 अयोध्या के लोग खुशी से हर गली को...\n05:34 दशरथ ऋष्यशृंग को राजमहल के भीतर ले जाते...\n05:53 जब राजपरिवार की स्त्रियां चकित शांता को उनके...\n06:12 चिंतन: यदि सनत्कुमार की भविष्यवाणी ने दशरथ को पहले ही चार...\n06:53 चिंतन: सालों तक संतान के लिए तड़पने के बाद भी दशरथ...\n07:41 चिंतन: अयोध्या के सम्राट दशरथ ने अपनी ही राजधानी में भव्य...\n08:32 चिंतन: किसी भी यज्ञ या संतान के जन्म से पहले ही...\n09:20 चिंतन: जब पूरा अध्याय ऋष्यशृंग और यज्ञ पर टिका है, तो...\n\n#रामायण #Ramayana #BalaKanda #Kavya",
     "tags": [
      "ramayana",
      "ramayan",
@@ -137,66 +166,82 @@
     "chapters": [
      {
       "start": "00:00",
-      "title": "पिछली बार हमने सुना था कि अयोध्या…"
+      "title": "अयोध्या के राजा दशरथ संतान न होने के..."
      },
      {
       "start": "00:34",
-      "title": "सुमंत्र ने महाराज दशरथ से कहा, 'हे…"
+      "title": "महाराज दशरथ, ज्ञानी सनत कुमार ने बहुत पहले..."
      },
      {
       "start": "01:10",
-      "title": "सनत्कुमार ने आगे कहा था कि संतानहीन…"
+      "title": "महाराज दशरथ, एक बार ऋष्यशृंग आपके साथ आ..."
+     },
+     {
+      "start": "01:27",
+      "title": "सुमंत्र की बात सुनकर दशरथ के लंबे दुख..."
      },
      {
       "start": "01:47",
-      "title": "सनत्कुमार के अनुसार, ऋष्यशृंग को पाकर दशरथ…"
+      "title": "राजा दशरथ महल का सुख छोड़कर राजपरिवार की..."
      },
      {
       "start": "02:26",
-      "title": "सुमंत्र की बात सुनते ही महाराज दशरथ…"
+      "title": "अंग के महल में दशरथ पहली बार युवा..."
+     },
+     {
+      "start": "02:45",
+      "title": "संतान के लिए बरसों इंतजार करने के बाद..."
      },
      {
       "start": "03:02",
-      "title": "वहाँ पहुँचकर दशरथ ने पहली बार उस…"
+      "title": "मेरे प्रिय मित्र रोमपाद, मैं अयोध्या लौटकर एक..."
      },
      {
       "start": "03:44",
-      "title": "महाराज दशरथ सात-आठ दिनों तक रोमपाद के…"
+      "title": "रोमपाद तुरंत समझ जाते हैं कि दशरथ की..."
      },
      {
       "start": "04:21",
-      "title": "रोमपाद की आज्ञा पाकर ऋष्यशृंग अपनी पत्नी…"
+      "title": "रोमपाद के स्नेह भरे आशीर्वाद से ऋष्यशृंग और..."
+     },
+     {
+      "start": "04:37",
+      "title": "ऋष्यशृंग और शांता के साथ जंगल के रास्ते..."
      },
      {
       "start": "04:56",
-      "title": "महाराज के लौटने की खबर सुनते ही…"
+      "title": "अयोध्या के लोग खुशी से हर गली को..."
      },
      {
       "start": "05:34",
-      "title": "इसके बाद महाराज दशरथ ऋष्यशृंग को राजमहल…"
+      "title": "दशरथ ऋष्यशृंग को राजमहल के भीतर ले जाते..."
+     },
+     {
+      "start": "05:53",
+      "title": "जब राजपरिवार की स्त्रियां चकित शांता को उनके..."
      },
      {
       "start": "06:12",
-      "title": "जब सनत्कुमार की भविष्यवाणी में पहले से…"
+      "title": "चिंतन: यदि सनत्कुमार की भविष्यवाणी ने दशरथ को पहले ही चार..."
      },
      {
-      "start": "07:26",
-      "title": "सालों से संतान की पीड़ा झेल रहे…"
+      "start": "06:53",
+      "title": "चिंतन: सालों तक संतान के लिए तड़पने के बाद भी दशरथ..."
      },
      {
-      "start": "08:38",
-      "title": "अयोध्या के चक्रवर्ती सम्राट दशरथ ने अपनी…"
+      "start": "07:41",
+      "title": "चिंतन: अयोध्या के सम्राट दशरथ ने अपनी ही राजधानी में भव्य..."
      },
      {
-      "start": "10:01",
-      "title": "अभी न यज्ञ शुरू हुआ था और…"
+      "start": "08:32",
+      "title": "चिंतन: किसी भी यज्ञ या संतान के जन्म से पहले ही..."
      },
      {
-      "start": "11:15",
-      "title": "इस पूरे अध्याय का केंद्र यज्ञ और…"
+      "start": "09:20",
+      "title": "चिंतन: जब पूरा अध्याय ऋष्यशृंग और यज्ञ पर टिका है, तो..."
      }
     ],
-    "captions": "Upload Hindi subtitles from hindi_narration_<ch>.txt once timed files exist."
+    "captions": "Upload timed Hindi SRT captions: mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_11/subtitles_Book_1_Bala_Kanda_Chapter_11_hi.srt"
    }
   }
  },
@@ -234,13 +279,13 @@
  "limits_check": {
   "youtube_title_chars": 78,
   "youtube_title_ok": true,
-  "youtube_description_chars": 1667,
+  "youtube_description_chars": 1380,
   "youtube_description_ok": true,
   "youtube_tags_chars": 227,
   "youtube_tags_ok": true,
   "youtube_hi_title_chars": 76,
   "youtube_hi_title_ok": true,
-  "youtube_hi_description_chars": 1495,
+  "youtube_hi_description_chars": 1694,
   "youtube_hi_description_ok": true
  }
 }

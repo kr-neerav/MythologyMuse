@@ -8,23 +8,35 @@
  "episode": 8,
  "kind": "chapter",
  "assets": {
+  "chapter_dir": "mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_8",
   "video_en": "video_Book_1_Bala_Kanda_Chapter_8_en.mp4",
   "video_hi": "video_Book_1_Bala_Kanda_Chapter_8_hi.mp4",
   "audio_en": "audio_track_Book_1_Bala_Kanda_Chapter_8_en.wav",
   "audio_hi": "audio_track_Book_1_Bala_Kanda_Chapter_8_hi.wav",
-  "duration_s": 655.6,
-  "duration_en_s": 610.8,
-  "duration_hi_s": 655.6,
-  "durations_timed": true
+  "subtitles_en": "subtitles_Book_1_Bala_Kanda_Chapter_8_en.srt",
+  "subtitles_hi": "subtitles_Book_1_Bala_Kanda_Chapter_8_hi.srt",
+  "subtitles_ready": {
+   "en": true,
+   "hi": true
+  },
+  "duration_s": 523.3,
+  "duration_en_s": 506.7,
+  "duration_hi_s": 523.3,
+  "durations_timed": true,
+  "chapter_timing_source": {
+   "en": "video_manifest",
+   "hi": "video_manifest"
+  }
  },
  "youtube": {
   "strategy": "Two separate monolingual uploads per chapter (one file = one language).",
   "uploads": {
    "en": {
     "upload_file": "video_Book_1_Bala_Kanda_Chapter_8_en.mp4",
+    "subtitles_file": "subtitles_Book_1_Bala_Kanda_Chapter_8_en.srt",
     "language": "en",
     "title": "Book1 - Chapter 8 - King Dasharatha Vows to Perform the Ashvamedha (English)",
-    "description": "Longing for a son, King Dasharatha rallies sages and ministers for the Ashvamedha yajna on the Sarayu. Explore how pure intent, clear roles, and disciplined planning turn private worry into action.\n\nNarrated by Kavya • 13 segments • Each episode has two parts: Kavya narrates the tale, then pauses for reflective questions that connect it to today's decisions and relationships. Told in simple Hindi with a full English rendering.\nSource: Based on Manmatha Nath Dutt's prose Ramayana (Valmiki text via Project Gutenberg); structure, order and completeness kept, language simplified.\n\nThis video is the English telling; the Hindi telling is a separate upload on this channel.\n\nBackground music: \"Meditation Impromptu 01\" by Kevin MacLeod (incompetech.com) — Licensed under CC-BY 4.0: https://creativecommons.org/licenses/by/4.0/\n\nChapters:\n00:00 Previously, we saw King Dasharatha ruling Ayodhya…\n00:29 One day, while turning this worry over…\n00:59 Sumantra moved without delay and brought together…\n01:36 The moment they heard the king, Sage…\n02:09 Hearing this assurance from the sages filled…\n02:44 Then the king reminded his ministers to…\n03:21 Afterward, the dutiful Brahmins took King Dasharatha's…\n03:50 Stepping into the inner palace, King Dasharatha…\n04:17 Have you ever wondered how a single…\n05:28 Why did King Dasharatha choose the Ashvamedha,…\n06:35 When preparing for the horse-sacrifice, King Dasharatha…\n07:51 Even with supreme authority in his hands,…\n08:59 At the close of the chapter, when…\n\n#रामायण #Ramayana #BalaKanda #Kavya",
+    "description": "Longing for a son, King Dasharatha rallies sages and ministers for the Ashvamedha yajna on the Sarayu. Explore how pure intent, clear roles, and disciplined planning turn private worry into action.\n\nNarrated by Kavya • 13 segments • Each episode has two parts: Kavya narrates the tale, then pauses for reflective questions that connect it to today's decisions and relationships. Told in simple Hindi with a full English rendering.\nSource: Based on Manmatha Nath Dutt's prose Ramayana (Valmiki text via Project Gutenberg); structure, order and completeness kept, language simplified.\n\nThis video is the English telling; the Hindi telling is a separate upload on this channel.\n\nChapters:\n00:00 The King's Empty Heart\n00:29 A Bold Idea\n00:45 Summon the Sages\n00:59 The Vedic Masters Arrive\n01:15 The King's Humble Plea\n01:36 Well Done, O King\n01:51 The Sacred Instructions\n02:09 Orders to the Ministers\n02:44 Warning of the Watchers\n03:04 The Ministers' Pledge\n03:21 The Sages' Blessings\n03:31 Final Charge at Court\n03:50 Promise to the Queens\n04:04 Lotuses After Winter\n04:17 Reflection: When One Gap Hides All\n05:05 Reflection: Intent Over Grandeur\n06:01 Reflection: Meeting Sharp Critics\n06:46 Reflection: Clear Roles Build Trust\n07:38 Reflection: Ending Someone's Winter Early\n\n#रामायण #Ramayana #BalaKanda #Kavya",
     "tags": [
      "ramayana",
      "ramayan",
@@ -48,64 +60,89 @@
     "chapters": [
      {
       "start": "00:00",
-      "title": "Previously, we saw King Dasharatha ruling Ayodhya…"
+      "title": "The King's Empty Heart"
      },
      {
       "start": "00:29",
-      "title": "One day, while turning this worry over…"
+      "title": "A Bold Idea"
+     },
+     {
+      "start": "00:45",
+      "title": "Summon the Sages"
      },
      {
       "start": "00:59",
-      "title": "Sumantra moved without delay and brought together…"
+      "title": "The Vedic Masters Arrive"
+     },
+     {
+      "start": "01:15",
+      "title": "The King's Humble Plea"
      },
      {
       "start": "01:36",
-      "title": "The moment they heard the king, Sage…"
+      "title": "Well Done, O King"
+     },
+     {
+      "start": "01:51",
+      "title": "The Sacred Instructions"
      },
      {
       "start": "02:09",
-      "title": "Hearing this assurance from the sages filled…"
+      "title": "Orders to the Ministers"
      },
      {
       "start": "02:44",
-      "title": "Then the king reminded his ministers to…"
+      "title": "Warning of the Watchers"
+     },
+     {
+      "start": "03:04",
+      "title": "The Ministers' Pledge"
      },
      {
       "start": "03:21",
-      "title": "Afterward, the dutiful Brahmins took King Dasharatha's…"
+      "title": "The Sages' Blessings"
+     },
+     {
+      "start": "03:31",
+      "title": "Final Charge at Court"
      },
      {
       "start": "03:50",
-      "title": "Stepping into the inner palace, King Dasharatha…"
+      "title": "Promise to the Queens"
+     },
+     {
+      "start": "04:04",
+      "title": "Lotuses After Winter"
      },
      {
       "start": "04:17",
-      "title": "Have you ever wondered how a single…"
+      "title": "Reflection: When One Gap Hides All"
      },
      {
-      "start": "05:28",
-      "title": "Why did King Dasharatha choose the Ashvamedha,…"
+      "start": "05:05",
+      "title": "Reflection: Intent Over Grandeur"
      },
      {
-      "start": "06:35",
-      "title": "When preparing for the horse-sacrifice, King Dasharatha…"
+      "start": "06:01",
+      "title": "Reflection: Meeting Sharp Critics"
      },
      {
-      "start": "07:51",
-      "title": "Even with supreme authority in his hands,…"
+      "start": "06:46",
+      "title": "Reflection: Clear Roles Build Trust"
      },
      {
-      "start": "08:59",
-      "title": "At the close of the chapter, when…"
+      "start": "07:38",
+      "title": "Reflection: Ending Someone's Winter Early"
      }
     ],
-    "captions": "Upload English subtitles from english_narration_<ch>.txt once timed files exist."
+    "captions": "Upload timed English SRT captions: mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_8/subtitles_Book_1_Bala_Kanda_Chapter_8_en.srt"
    },
    "hi": {
     "upload_file": "video_Book_1_Bala_Kanda_Chapter_8_hi.mp4",
+    "subtitles_file": "subtitles_Book_1_Bala_Kanda_Chapter_8_hi.srt",
     "language": "hi",
     "title": "Book1 - Chapter 8 - King Dasharatha Vows to Perform the Ashvamedha (Hindi)",
-    "description": "पुत्र की चाह में राजा दशरथ ऋषियों और मंत्रियों के साथ सरयू तट पर अश्वमेध यज्ञ की तैयारी करते हैं। जानिए कैसे शुद्ध संकल्प, स्पष्ट भूमिकाएँ और अनुशासन चिंता को ठोस कर्म में बदलते हैं।\n\nकथा: काव्या • 13 खंड • हर कड़ी दो भागों में: पहले काव्या कथा सुनाती हैं, फिर ठहरकर चिंतन-प्रश्नों पर विचार होता है जो कथा को आज के निर्णयों और संबंधों से जोड़ते हैं। सरल-आधुनिक हिंदी में, हर पंक्ति के सहज अंग्रेज़ी रूप के साथ।\nस्रोत: आधार: मनमथा नाथ दत्त का गद्य-रामायण (प्रोजेक्ट गुटेनबर्ग के वाल्मीकि-पाठ पर); मूल संरचना, क्रम और पूर्णता ज्यों की त्यों, भाषा सरल-आधुनिक।\n\nयह वीडियो हिंदी कथा है; अंग्रेज़ी कथा इसी चैनल पर अलग अपलोड के रूप में उपलब्ध है।\n\nBackground music: \"Meditation Impromptu 01\" by Kevin MacLeod (incompetech.com) — Licensed under CC-BY 4.0: https://creativecommons.org/licenses/by/4.0/\n\nअध्याय:\n00:00 पिछली बार हमने देखा था कि अयोध्या…\n00:34 एक दिन इसी चिंता में डूबे महाराज…\n01:04 सुमंत्र बिना देर किए तुरंत निकले और…\n01:43 महाराज की बात सुनते ही महर्षि वसिष्ठ…\n02:20 ऋषियों का यह आश्वासन सुनकर महाराज दशरथ…\n02:56 इसके बाद महाराज ने मंत्रियों को एक…\n03:34 इसके बाद धर्म के ज्ञाता सभी ब्राह्मणों…\n04:06 रनिवास में पहुंचकर महाराज दशरथ ने अपनी…\n04:37 क्या आपने कभी सोचा है कि राज्य,…\n05:51 पुत्र जैसी कोमल और निजी कामना के…\n07:10 महाराज दशरथ ने अश्वमेध की तैयारी में…\n08:29 सर्वोच्च सत्ता हाथ में होने के बावजूद…\n09:42 अध्याय के अंत में जब दशरथ रनिवास…\n\n#रामायण #Ramayana #BalaKanda #Kavya",
+    "description": "पुत्र की चाह में राजा दशरथ ऋषियों और मंत्रियों के साथ सरयू तट पर अश्वमेध यज्ञ की तैयारी करते हैं। जानिए कैसे शुद्ध संकल्प, स्पष्ट भूमिकाएँ और अनुशासन चिंता को ठोस कर्म में बदलते हैं।\n\nकथा: काव्या • 13 खंड • हर कड़ी दो भागों में: पहले काव्या कथा सुनाती हैं, फिर ठहरकर चिंतन-प्रश्नों पर विचार होता है जो कथा को आज के निर्णयों और संबंधों से जोड़ते हैं। सरल-आधुनिक हिंदी में, हर पंक्ति के सहज अंग्रेज़ी रूप के साथ।\nस्रोत: आधार: मनमथा नाथ दत्त का गद्य-रामायण (प्रोजेक्ट गुटेनबर्ग के वाल्मीकि-पाठ पर); मूल संरचना, क्रम और पूर्णता ज्यों की त्यों, भाषा सरल-आधुनिक।\n\nयह वीडियो हिंदी कथा है; अंग्रेज़ी कथा इसी चैनल पर अलग अपलोड के रूप में उपलब्ध है।\n\nअध्याय:\n00:00 राजा दशरथ समृद्ध अयोध्या पर न्याय से राज करते हैं।\n00:34 एक दिन इसी गहरी चिंता में डूबे राजा...\n00:51 सुमंत्र, मैंने अपना मन बना लिया है।\n01:04 सुमंत्र एक पल भी नहीं गंवाते।\n01:20 आदरणीय गुरुओं, पुत्र की लालसा ने मेरा सारा...\n01:43 धन्य हो!\n01:59 राजा दशरथ, बिना देर किए तैयारियां शुरू करें।\n02:20 हमारे गुरुओं के निर्देश के अनुसार हर ज़रूरी...\n02:56 मेरे मंत्रियों, बहुत सावधानी रखें।\n03:16 राजा की गंभीर चेतावनी सुनकर सुमंत्र और राजमंत्री...\n03:34 पवित्र योजना तय होने पर महर्षि वसिष्ठ और...\n03:45 पुरोहितों के जाने के बाद, राजा दशरथ सुमंत्र...\n04:06 राजा दशरथ अपनी प्रिय रानियों को यह समाचार...\n04:22 वे मीठे शब्द सुनते ही रानियों का मन तुरंत खिल उठता है।\n04:37 चिंतन: कैसे एक अधूरी इच्छा एक समृद्ध और खुशहाल जीवन की...\n05:26 चिंतन: दशरथ ने संतान जैसी कोमल इच्छा के लिए इतना भव्य...\n06:17 चिंतन: विद्वान ब्रह्मराक्षसों के बारे में दशरथ की चेतावनी में कौन-सा...\n07:07 चिंतन: दशरथ के कदमों का क्रम हमें समझदारी भरे नेतृत्व के...\n07:56 चिंतन: सर्दी के बाद कमलों के खिलने की उपमा रानियों के...\n\n#रामायण #Ramayana #BalaKanda #Kavya",
     "tags": [
      "ramayana",
      "ramayan",
@@ -129,58 +166,82 @@
     "chapters": [
      {
       "start": "00:00",
-      "title": "पिछली बार हमने देखा था कि अयोध्या…"
+      "title": "राजा दशरथ समृद्ध अयोध्या पर न्याय से राज करते हैं।"
      },
      {
       "start": "00:34",
-      "title": "एक दिन इसी चिंता में डूबे महाराज…"
+      "title": "एक दिन इसी गहरी चिंता में डूबे राजा..."
+     },
+     {
+      "start": "00:51",
+      "title": "सुमंत्र, मैंने अपना मन बना लिया है।"
      },
      {
       "start": "01:04",
-      "title": "सुमंत्र बिना देर किए तुरंत निकले और…"
+      "title": "सुमंत्र एक पल भी नहीं गंवाते।"
+     },
+     {
+      "start": "01:20",
+      "title": "आदरणीय गुरुओं, पुत्र की लालसा ने मेरा सारा..."
      },
      {
       "start": "01:43",
-      "title": "महाराज की बात सुनते ही महर्षि वसिष्ठ…"
+      "title": "धन्य हो!"
+     },
+     {
+      "start": "01:59",
+      "title": "राजा दशरथ, बिना देर किए तैयारियां शुरू करें।"
      },
      {
       "start": "02:20",
-      "title": "ऋषियों का यह आश्वासन सुनकर महाराज दशरथ…"
+      "title": "हमारे गुरुओं के निर्देश के अनुसार हर ज़रूरी..."
      },
      {
       "start": "02:56",
-      "title": "इसके बाद महाराज ने मंत्रियों को एक…"
+      "title": "मेरे मंत्रियों, बहुत सावधानी रखें।"
+     },
+     {
+      "start": "03:16",
+      "title": "राजा की गंभीर चेतावनी सुनकर सुमंत्र और राजमंत्री..."
      },
      {
       "start": "03:34",
-      "title": "इसके बाद धर्म के ज्ञाता सभी ब्राह्मणों…"
+      "title": "पवित्र योजना तय होने पर महर्षि वसिष्ठ और..."
+     },
+     {
+      "start": "03:45",
+      "title": "पुरोहितों के जाने के बाद, राजा दशरथ सुमंत्र..."
      },
      {
       "start": "04:06",
-      "title": "रनिवास में पहुंचकर महाराज दशरथ ने अपनी…"
+      "title": "राजा दशरथ अपनी प्रिय रानियों को यह समाचार..."
+     },
+     {
+      "start": "04:22",
+      "title": "वे मीठे शब्द सुनते ही रानियों का मन तुरंत खिल उठता है।"
      },
      {
       "start": "04:37",
-      "title": "क्या आपने कभी सोचा है कि राज्य,…"
+      "title": "चिंतन: कैसे एक अधूरी इच्छा एक समृद्ध और खुशहाल जीवन की..."
      },
      {
-      "start": "05:51",
-      "title": "पुत्र जैसी कोमल और निजी कामना के…"
+      "start": "05:26",
+      "title": "चिंतन: दशरथ ने संतान जैसी कोमल इच्छा के लिए इतना भव्य..."
      },
      {
-      "start": "07:10",
-      "title": "महाराज दशरथ ने अश्वमेध की तैयारी में…"
+      "start": "06:17",
+      "title": "चिंतन: विद्वान ब्रह्मराक्षसों के बारे में दशरथ की चेतावनी में कौन-सा..."
      },
      {
-      "start": "08:29",
-      "title": "सर्वोच्च सत्ता हाथ में होने के बावजूद…"
+      "start": "07:07",
+      "title": "चिंतन: दशरथ के कदमों का क्रम हमें समझदारी भरे नेतृत्व के..."
      },
      {
-      "start": "09:42",
-      "title": "अध्याय के अंत में जब दशरथ रनिवास…"
+      "start": "07:56",
+      "title": "चिंतन: सर्दी के बाद कमलों के खिलने की उपमा रानियों के..."
      }
     ],
-    "captions": "Upload Hindi subtitles from hindi_narration_<ch>.txt once timed files exist."
+    "captions": "Upload timed Hindi SRT captions: mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_8/subtitles_Book_1_Bala_Kanda_Chapter_8_hi.srt"
    }
   }
  },
@@ -218,13 +279,13 @@
  "limits_check": {
   "youtube_title_chars": 76,
   "youtube_title_ok": true,
-  "youtube_description_chars": 1545,
+  "youtube_description_chars": 1314,
   "youtube_description_ok": true,
   "youtube_tags_chars": 227,
   "youtube_tags_ok": true,
   "youtube_hi_title_chars": 74,
   "youtube_hi_title_ok": true,
-  "youtube_hi_description_chars": 1394,
+  "youtube_hi_description_chars": 1684,
   "youtube_hi_description_ok": true
  }
 }
