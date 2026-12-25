@@ -8,23 +8,51 @@
  "episode": 12,
  "kind": "chapter",
  "assets": {
+  "chapter_dir": "mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_12",
   "video_en": "video_Book_1_Bala_Kanda_Chapter_12_en.mp4",
   "video_hi": "video_Book_1_Bala_Kanda_Chapter_12_hi.mp4",
   "audio_en": "audio_track_Book_1_Bala_Kanda_Chapter_12_en.wav",
   "audio_hi": "audio_track_Book_1_Bala_Kanda_Chapter_12_hi.wav",
-  "duration_s": null,
-  "duration_en_s": null,
-  "duration_hi_s": null,
-  "durations_timed": false
+  "subtitles_en": "subtitles_Book_1_Bala_Kanda_Chapter_12_en.srt",
+  "subtitles_hi": "subtitles_Book_1_Bala_Kanda_Chapter_12_hi.srt",
+  "subtitles_ready": {
+   "en": true,
+   "hi": true
+  },
+  "shorts_dir": "shorts",
+  "shorts_count_per_lang": 5,
+  "shorts_en": [
+   "shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_01_en.mp4",
+   "shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_02_en.mp4",
+   "shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_03_en.mp4",
+   "shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_04_en.mp4",
+   "shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_05_en.mp4"
+  ],
+  "shorts_hi": [
+   "shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_01_hi.mp4",
+   "shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_02_hi.mp4",
+   "shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_03_hi.mp4",
+   "shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_04_hi.mp4",
+   "shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_05_hi.mp4"
+  ],
+  "duration_s": 505.0,
+  "duration_en_s": 501.9,
+  "duration_hi_s": 505.0,
+  "durations_timed": true,
+  "chapter_timing_source": {
+   "en": "video_manifest",
+   "hi": "video_manifest"
+  }
  },
  "youtube": {
   "strategy": "Two separate monolingual uploads per chapter (one file = one language).",
   "uploads": {
    "en": {
     "upload_file": "video_Book_1_Bala_Kanda_Chapter_12_en.mp4",
+    "subtitles_file": "subtitles_Book_1_Bala_Kanda_Chapter_12_en.srt",
     "language": "en",
     "title": "Book1 - Chapter 12 - Preparing the Ashvamedha: Timing, Trust, and Care (English)",
-    "description": "Dasharatha unites Rishyashringa and Vasishtha to begin the Ashvamedha for sons, warning ministers against any flaw. See why ripe timing, honest longing, and calm delegation protect high-stakes work.\n\nNarrated by Kavya • 13 segments • Each episode has two parts: Kavya narrates the tale, then pauses for reflective questions that connect it to today's decisions and relationships. Told in simple Hindi with a full English rendering.\nSource: Based on Manmatha Nath Dutt's prose Ramayana (Valmiki text via Project Gutenberg); structure, order and completeness kept, language simplified.\n\nThis video is the English telling; the Hindi telling is a separate upload on this channel.\n\nBackground music: \"Meditation Impromptu 01\" by Kevin MacLeod (incompetech.com) — Licensed under CC-BY 4.0: https://creativecommons.org/licenses/by/4.0/\n\n#रामायण #Ramayana #BalaKanda #Kavya",
+    "description": "Dasharatha unites Rishyashringa and Vasishtha to begin the Ashvamedha for sons, warning ministers against any flaw. See why ripe timing, honest longing, and calm delegation protect high-stakes work.\n\nNarrated by Kavya • 13 segments • Each episode has two parts: Kavya narrates the tale, then pauses for reflective questions that connect it to today's decisions and relationships. Told in simple Hindi with a full English rendering.\nSource: Based on Manmatha Nath Dutt's prose Ramayana (Valmiki text via Project Gutenberg); structure, order and completeness kept, language simplified.\n\nThis video is the English telling; the Hindi telling is a separate upload on this channel.\n\nChapters:\n00:00 Spring Awakens a Wish\n00:28 Bowing to the Sage\n00:49 Rishyashringa Agrees\n01:05 Calling the Court Scholars\n01:38 Sumantra Gathers the Sages\n01:53 Honoring the Wise Assembly\n02:09 A King Shares His Sorrow\n02:24 Vasishtha Endorses the Plan\n02:39 Blessing of Four Sons\n03:13 Joyful Royal Orders\n03:29 Warning Against Hidden Flaws\n03:53 Sages Praise and Depart\n04:08 Calm Retreat to the Inner Palace\n04:21 Reflection: Wait for Ripe Timing\n05:06 Reflection: Honor the Veterans First\n05:57 Reflection: Name Your True Need\n06:46 Reflection: Guard the Weakest Links\n07:34 Reflection: Trust After You Delegate\n\n#रामायण #Ramayana #BalaKanda #Kavya",
     "tags": [
      "ramayana",
      "ramayan",
@@ -45,14 +73,88 @@
     "category": "Education",
     "playlist": "Ramayana — Mythic Tales and Today's Truth (Hindi + English)",
     "audience": "general — not made for kids",
-    "chapters": [],
-    "captions": "Upload English subtitles from english_narration_<ch>.txt once timed files exist."
+    "chapters": [
+     {
+      "start": "00:00",
+      "title": "Spring Awakens a Wish"
+     },
+     {
+      "start": "00:28",
+      "title": "Bowing to the Sage"
+     },
+     {
+      "start": "00:49",
+      "title": "Rishyashringa Agrees"
+     },
+     {
+      "start": "01:05",
+      "title": "Calling the Court Scholars"
+     },
+     {
+      "start": "01:38",
+      "title": "Sumantra Gathers the Sages"
+     },
+     {
+      "start": "01:53",
+      "title": "Honoring the Wise Assembly"
+     },
+     {
+      "start": "02:09",
+      "title": "A King Shares His Sorrow"
+     },
+     {
+      "start": "02:24",
+      "title": "Vasishtha Endorses the Plan"
+     },
+     {
+      "start": "02:39",
+      "title": "Blessing of Four Sons"
+     },
+     {
+      "start": "03:13",
+      "title": "Joyful Royal Orders"
+     },
+     {
+      "start": "03:29",
+      "title": "Warning Against Hidden Flaws"
+     },
+     {
+      "start": "03:53",
+      "title": "Sages Praise and Depart"
+     },
+     {
+      "start": "04:08",
+      "title": "Calm Retreat to the Inner Palace"
+     },
+     {
+      "start": "04:21",
+      "title": "Reflection: Wait for Ripe Timing"
+     },
+     {
+      "start": "05:06",
+      "title": "Reflection: Honor the Veterans First"
+     },
+     {
+      "start": "05:57",
+      "title": "Reflection: Name Your True Need"
+     },
+     {
+      "start": "06:46",
+      "title": "Reflection: Guard the Weakest Links"
+     },
+     {
+      "start": "07:34",
+      "title": "Reflection: Trust After You Delegate"
+     }
+    ],
+    "captions": "Upload timed English SRT captions: mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_12/subtitles_Book_1_Bala_Kanda_Chapter_12_en.srt"
    },
    "hi": {
     "upload_file": "video_Book_1_Bala_Kanda_Chapter_12_hi.mp4",
+    "subtitles_file": "subtitles_Book_1_Bala_Kanda_Chapter_12_hi.srt",
     "language": "hi",
     "title": "Book1 - Chapter 12 - Preparing the Ashvamedha: Timing, Trust, and Care (Hindi)",
-    "description": "दशरथ पुत्र प्राप्ति के लिए ऋष्यशृंग और वसिष्ठ को साथ लाकर अश्वमेध यज्ञ आरंभ करते हैं और मंत्रियों को हर चूक से सावधान करते हैं। जानिए बड़े लक्ष्यों में सही समय, सच्ची चाहत और काम सौंपकर शांत रहना क्यों जरूरी है।\n\nकथा: काव्या • 13 खंड • हर कड़ी दो भागों में: पहले काव्या कथा सुनाती हैं, फिर ठहरकर चिंतन-प्रश्नों पर विचार होता है जो कथा को आज के निर्णयों और संबंधों से जोड़ते हैं। सरल-आधुनिक हिंदी में, हर पंक्ति के सहज अंग्रेज़ी रूप के साथ।\nस्रोत: आधार: मनमथा नाथ दत्त का गद्य-रामायण (प्रोजेक्ट गुटेनबर्ग के वाल्मीकि-पाठ पर); मूल संरचना, क्रम और पूर्णता ज्यों की त्यों, भाषा सरल-आधुनिक।\n\nयह वीडियो हिंदी कथा है; अंग्रेज़ी कथा इसी चैनल पर अलग अपलोड के रूप में उपलब्ध है।\n\nBackground music: \"Meditation Impromptu 01\" by Kevin MacLeod (incompetech.com) — Licensed under CC-BY 4.0: https://creativecommons.org/licenses/by/4.0/\n\n#रामायण #Ramayana #BalaKanda #Kavya",
+    "description": "दशरथ पुत्र प्राप्ति के लिए ऋष्यशृंग और वसिष्ठ को साथ लाकर अश्वमेध यज्ञ आरंभ करते हैं और मंत्रियों को हर चूक से सावधान करते हैं। जानिए बड़े लक्ष्यों में सही समय, सच्ची चाहत और काम सौंपकर शांत रहना क्यों जरूरी है।\n\nकथा: काव्या • 13 खंड • हर कड़ी दो भागों में: पहले काव्या कथा सुनाती हैं, फिर ठहरकर चिंतन-प्रश्नों पर विचार होता है जो कथा को आज के निर्णयों और संबंधों से जोड़ते हैं। सरल-आधुनिक हिंदी में, हर पंक्ति के सहज अंग्रेज़ी रूप के साथ।\nस्रोत: आधार: मनमथा नाथ दत्त का गद्य-रामायण (प्रोजेक्ट गुटेनबर्ग के वाल्मीकि-पाठ पर); मूल संरचना, क्रम और पूर्णता ज्यों की त्यों, भाषा सरल-आधुनिक।\n\nयह वीडियो हिंदी कथा है; अंग्रेज़ी कथा इसी चैनल पर अलग अपलोड के रूप में उपलब्ध है।\n\nअध्याय:\n00:00 ऋषि ऋष्यशृंग के ससम्मान अयोध्या आने के काफी...\n00:30 राजा दशरथ ऋषि ऋष्यशृंग के पास जाते हैं...\n00:52 ऐसा ही हो, धरती के स्वामी राजा दशरथ!\n01:08 सुमंत्र, जल्दी जाओ और वेदों तथा गहरे आध्यात्मिक...\n01:41 राजा दशरथ की आज्ञा सुनते ही, फुर्तीले और...\n01:57 राजमहल के भीतर नेक दिल राजा दशरथ आने...\n02:14 हे ज्ञानी ऋषियो, आज मैं आपसे खुले मन से बात करता हूँ।\n02:31 राजा दशरथ की सच्ची बातों से प्रभावित होकर...\n02:47 हे राजा दशरथ, सारी सामग्री जुटाओ, यज्ञ का...\n03:23 मेरा मन कितने आनंद से भर गया है!\n03:39 यह चेतावनी ध्यान से सुनो, क्योंकि इस अनुष्ठान...\n04:03 राजा दशरथ की सख्त आज्ञा का सम्मान करते...\n04:20 ऋषियों के सभा से जाने के बाद, तेजस्वी...\n04:35 चिंतन: राजा दशरथ ने अपना यज्ञ शुरू करने से पहले वसंत...\n05:18 चिंतन: ऋष्यशृंग को नेतृत्व के लिए चुनने के ठीक बाद दशरथ...\n06:05 चिंतन: एक शक्तिशाली राजा ने पूरे दरबार के सामने यह क्यों...\n06:54 चिंतन: प्रसन्नता भरा आशीर्वाद मिलने के तुरंत बाद दशरथ ने अपने...\n07:41 चिंतन: जब दशरथ अपने सलाहकारों को विदा कर भीतरी कक्ष में...\n\n#रामायण #Ramayana #BalaKanda #Kavya",
     "tags": [
      "ramayana",
      "ramayan",
@@ -73,9 +175,590 @@
     "category": "Education",
     "playlist": "रामायण — पौराणिक कथाएँ और आज का सच (हिंदी + English)",
     "audience": "general — not made for kids",
-    "chapters": [],
-    "captions": "Upload Hindi subtitles from hindi_narration_<ch>.txt once timed files exist."
+    "chapters": [
+     {
+      "start": "00:00",
+      "title": "ऋषि ऋष्यशृंग के ससम्मान अयोध्या आने के काफी..."
+     },
+     {
+      "start": "00:30",
+      "title": "राजा दशरथ ऋषि ऋष्यशृंग के पास जाते हैं..."
+     },
+     {
+      "start": "00:52",
+      "title": "ऐसा ही हो, धरती के स्वामी राजा दशरथ!"
+     },
+     {
+      "start": "01:08",
+      "title": "सुमंत्र, जल्दी जाओ और वेदों तथा गहरे आध्यात्मिक..."
+     },
+     {
+      "start": "01:41",
+      "title": "राजा दशरथ की आज्ञा सुनते ही, फुर्तीले और..."
+     },
+     {
+      "start": "01:57",
+      "title": "राजमहल के भीतर नेक दिल राजा दशरथ आने..."
+     },
+     {
+      "start": "02:14",
+      "title": "हे ज्ञानी ऋषियो, आज मैं आपसे खुले मन से बात करता हूँ।"
+     },
+     {
+      "start": "02:31",
+      "title": "राजा दशरथ की सच्ची बातों से प्रभावित होकर..."
+     },
+     {
+      "start": "02:47",
+      "title": "हे राजा दशरथ, सारी सामग्री जुटाओ, यज्ञ का..."
+     },
+     {
+      "start": "03:23",
+      "title": "मेरा मन कितने आनंद से भर गया है!"
+     },
+     {
+      "start": "03:39",
+      "title": "यह चेतावनी ध्यान से सुनो, क्योंकि इस अनुष्ठान..."
+     },
+     {
+      "start": "04:03",
+      "title": "राजा दशरथ की सख्त आज्ञा का सम्मान करते..."
+     },
+     {
+      "start": "04:20",
+      "title": "ऋषियों के सभा से जाने के बाद, तेजस्वी..."
+     },
+     {
+      "start": "04:35",
+      "title": "चिंतन: राजा दशरथ ने अपना यज्ञ शुरू करने से पहले वसंत..."
+     },
+     {
+      "start": "05:18",
+      "title": "चिंतन: ऋष्यशृंग को नेतृत्व के लिए चुनने के ठीक बाद दशरथ..."
+     },
+     {
+      "start": "06:05",
+      "title": "चिंतन: एक शक्तिशाली राजा ने पूरे दरबार के सामने यह क्यों..."
+     },
+     {
+      "start": "06:54",
+      "title": "चिंतन: प्रसन्नता भरा आशीर्वाद मिलने के तुरंत बाद दशरथ ने अपने..."
+     },
+     {
+      "start": "07:41",
+      "title": "चिंतन: जब दशरथ अपने सलाहकारों को विदा कर भीतरी कक्ष में..."
+     }
+    ],
+    "captions": "Upload timed Hindi SRT captions: mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_12/subtitles_Book_1_Bala_Kanda_Chapter_12_hi.srt"
    }
+  },
+  "shorts": {
+   "strategy": "One vertical 9:16 YouTube Short per discussion reflection, separately for English and Hindi (linked back to the full episode).",
+   "count_per_lang": 5,
+   "en": [
+    {
+     "discussion_index": 1,
+     "total_discussions": 5,
+     "chunk": 9,
+     "script_index": 8,
+     "slide": 14,
+     "upload_file": "shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_01_en.mp4",
+     "subtitles_file": "shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_01_en.srt",
+     "video_ready": true,
+     "subtitles_ready": true,
+     "language": "en",
+     "duration_s": 44.63,
+     "max_duration_s": 180.0,
+     "title": "Wait for Ripe Timing | Ramayana B1 Ch 12 #Shorts",
+     "hook_question": "Why did King Dasharatha wait so long for spring before starting his sacrifice?",
+     "description": "Why did King Dasharatha wait so long for spring before starting his sacrifice?\n\nFirst, when a strong wish burns inside us, we want to rush right away, yet rushed big plans break on thin preparation. Second, in classical thought, a season stands for both outer and inner readiness: you plant a seed only when the soil and the mind are ripe. Third, we often mistake restless hurry for true urgency in work or relationships. Pause twenty-four hours before your next big choice and ask whether the time is truly ripe or you are only impatient.\n\nFull episode (Book1 - Chapter 12 - Preparing the Ashvamedha: Timing, Trust, and Care (English)) on this channel.\nNarrated by Kavya • Mythic Tales and Today's Truth\nSource: Based on Manmatha Nath Dutt's prose Ramayana (Valmiki text via Project Gutenberg); structure, order and completeness kept, language simplified.\n\n#Shorts #Ramayana #BalaKanda #Dharma #LifeLessons #Kavya",
+     "tags": [
+      "shorts",
+      "youtube shorts",
+      "ramayana shorts",
+      "ramayana",
+      "ramayan",
+      "valmiki ramayana",
+      "dharma",
+      "life lessons",
+      "indian philosophy",
+      "hindu mythology",
+      "kavya narration",
+      "mythic tales and todays truth",
+      "ramayana english",
+      "indian mythology podcast",
+      "bala kanda",
+      "ayodhya"
+     ],
+     "category": "Education",
+     "playlist": "Ramayana Shorts — Mythic Tales and Today's Truth (English)",
+     "related_video": "Book1 - Chapter 12 - Preparing the Ashvamedha: Timing, Trust, and Care (English)",
+     "audience": "general — not made for kids",
+     "captions": "Burned-in captions included; optional SRT upload: mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_12/shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_01_en.srt",
+     "limits": {
+      "title_chars": 48,
+      "title_ok": true,
+      "description_chars": 914,
+      "description_ok": true,
+      "tags_chars": 232,
+      "tags_ok": true,
+      "duration_ok": true
+     }
+    },
+    {
+     "discussion_index": 2,
+     "total_discussions": 5,
+     "chunk": 10,
+     "script_index": 9,
+     "slide": 15,
+     "upload_file": "shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_02_en.mp4",
+     "subtitles_file": "shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_02_en.srt",
+     "video_ready": true,
+     "subtitles_ready": true,
+     "language": "en",
+     "duration_s": 51.23,
+     "max_duration_s": 180.0,
+     "title": "Honor the Veterans First | Ramayana B1 Ch 12 #Shorts",
+     "hook_question": "Why did Dasharatha summon his court scholars right after choosing Rishyashringa to lead?",
+     "description": "Why did Dasharatha summon his court scholars right after choosing Rishyashringa to lead?\n\nFirst, when leaders bring in an outside expert, longtime teammates often feel pushed aside and quiet friction begins. Second, Dasharatha paired Rishyashringa's special strength with full honor for Vasishtha, Vamadeva, Jabali, and Kashyapa, letting Vasishtha bless the plan first so everyone spoke as one. Third, new plans succeed not through solo brilliance alone, but through trust with the people already holding things together. Before starting your next new project, bring in the longtime caretakers first.\n\nFull episode (Book1 - Chapter 12 - Preparing the Ashvamedha: Timing, Trust, and Care (English)) on this channel.\nNarrated by Kavya • Mythic Tales and Today's Truth\nSource: Based on Manmatha Nath Dutt's prose Ramayana (Valmiki text via Project Gutenberg); structure, order and completeness kept, language simplified.\n\n#Shorts #Ramayana #BalaKanda #Dharma #LifeLessons #Kavya",
+     "tags": [
+      "shorts",
+      "youtube shorts",
+      "ramayana shorts",
+      "ramayana",
+      "ramayan",
+      "valmiki ramayana",
+      "dharma",
+      "life lessons",
+      "indian philosophy",
+      "hindu mythology",
+      "kavya narration",
+      "mythic tales and todays truth",
+      "ramayana english",
+      "indian mythology podcast",
+      "bala kanda",
+      "ayodhya"
+     ],
+     "category": "Education",
+     "playlist": "Ramayana Shorts — Mythic Tales and Today's Truth (English)",
+     "related_video": "Book1 - Chapter 12 - Preparing the Ashvamedha: Timing, Trust, and Care (English)",
+     "audience": "general — not made for kids",
+     "captions": "Burned-in captions included; optional SRT upload: mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_12/shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_02_en.srt",
+     "limits": {
+      "title_chars": 52,
+      "title_ok": true,
+      "description_chars": 975,
+      "description_ok": true,
+      "tags_chars": 232,
+      "tags_ok": true,
+      "duration_ok": true
+     }
+    },
+    {
+     "discussion_index": 3,
+     "total_discussions": 5,
+     "chunk": 11,
+     "script_index": 10,
+     "slide": 16,
+     "upload_file": "shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_03_en.mp4",
+     "subtitles_file": "shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_03_en.srt",
+     "video_ready": true,
+     "subtitles_ready": true,
+     "language": "en",
+     "duration_s": 48.73,
+     "max_duration_s": 180.0,
+     "title": "Name Your True Need | Ramayana B1 Ch 12 #Shorts",
+     "hook_question": "Why did a mighty king admit before his whole court that he felt unhappy without a son?",
+     "description": "Why did a mighty king admit before his whole court that he felt unhappy without a son?\n\nFirst, the horse sacrifice was a famous display of royal power, so Dasharatha could have hidden behind grand talk of glory. Second, he chose plain honesty instead, matching both duty and his true heart, because naming a real longing is clarity of spirit rather than weakness. Third, at home and at work, hiding our hurt behind big excuses blocks real help and closeness. Next time you talk to someone you trust, state your real need in one simple sentence.\n\nFull episode (Book1 - Chapter 12 - Preparing the Ashvamedha: Timing, Trust, and Care (English)) on this channel.\nNarrated by Kavya • Mythic Tales and Today's Truth\nSource: Based on Manmatha Nath Dutt's prose Ramayana (Valmiki text via Project Gutenberg); structure, order and completeness kept, language simplified.\n\n#Shorts #Ramayana #BalaKanda #Dharma #LifeLessons #Kavya",
+     "tags": [
+      "shorts",
+      "youtube shorts",
+      "ramayana shorts",
+      "ramayana",
+      "ramayan",
+      "valmiki ramayana",
+      "dharma",
+      "life lessons",
+      "indian philosophy",
+      "hindu mythology",
+      "kavya narration",
+      "mythic tales and todays truth",
+      "ramayana english",
+      "indian mythology podcast",
+      "bala kanda",
+      "ayodhya"
+     ],
+     "category": "Education",
+     "playlist": "Ramayana Shorts — Mythic Tales and Today's Truth (English)",
+     "related_video": "Book1 - Chapter 12 - Preparing the Ashvamedha: Timing, Trust, and Care (English)",
+     "audience": "general — not made for kids",
+     "captions": "Burned-in captions included; optional SRT upload: mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_12/shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_03_en.srt",
+     "limits": {
+      "title_chars": 47,
+      "title_ok": true,
+      "description_chars": 919,
+      "description_ok": true,
+      "tags_chars": 232,
+      "tags_ok": true,
+      "duration_ok": true
+     }
+    },
+    {
+     "discussion_index": 4,
+     "total_discussions": 5,
+     "chunk": 12,
+     "script_index": 11,
+     "slide": 17,
+     "upload_file": "shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_04_en.mp4",
+     "subtitles_file": "shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_04_en.srt",
+     "video_ready": true,
+     "subtitles_ready": true,
+     "language": "en",
+     "duration_s": 48.57,
+     "max_duration_s": 180.0,
+     "title": "Guard the Weakest Links | Ramayana B1 Ch 12 #Shorts",
+     "hook_question": "Why did Dasharatha warn his ministers about learned Brahma-Rakshasas right after receiving a joyful blessing?",
+     "description": "Why did Dasharatha warn his ministers about learned Brahma-Rakshasas right after receiving a joyful blessing?\n\nFirst, the scariest word in his warning is 'learned': the sharpest danger to a big plan comes not from clueless foes, but from sharp critics who know every rule and wait for one slip. Second, good wishes and early excitement are never enough when stakes climb high. Third, big projects rarely fail from low talent; they crack along tiny details missed through overconfidence. Right when excitement peaks on your key task, spend ten minutes listing its three weakest spots and fix them first.\n\nFull episode (Book1 - Chapter 12 - Preparing the Ashvamedha: Timing, Trust, and Care (English)) on this channel.\nNarrated by Kavya • Mythic Tales and Today's Truth\nSource: Based on Manmatha Nath Dutt's prose Ramayana (Valmiki text via Project Gutenberg); structure, order and completeness kept, language simplified.\n\n#Shorts #Ramayana #BalaKanda #Dharma #LifeLessons #Kavya",
+     "tags": [
+      "shorts",
+      "youtube shorts",
+      "ramayana shorts",
+      "ramayana",
+      "ramayan",
+      "valmiki ramayana",
+      "dharma",
+      "life lessons",
+      "indian philosophy",
+      "hindu mythology",
+      "kavya narration",
+      "mythic tales and todays truth",
+      "ramayana english",
+      "indian mythology podcast",
+      "bala kanda",
+      "ayodhya"
+     ],
+     "category": "Education",
+     "playlist": "Ramayana Shorts — Mythic Tales and Today's Truth (English)",
+     "related_video": "Book1 - Chapter 12 - Preparing the Ashvamedha: Timing, Trust, and Care (English)",
+     "audience": "general — not made for kids",
+     "captions": "Burned-in captions included; optional SRT upload: mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_12/shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_04_en.srt",
+     "limits": {
+      "title_chars": 51,
+      "title_ok": true,
+      "description_chars": 977,
+      "description_ok": true,
+      "tags_chars": 232,
+      "tags_ok": true,
+      "duration_ok": true
+     }
+    },
+    {
+     "discussion_index": 5,
+     "total_discussions": 5,
+     "chunk": 13,
+     "script_index": 12,
+     "slide": 18,
+     "upload_file": "shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_05_en.mp4",
+     "subtitles_file": "shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_05_en.srt",
+     "video_ready": true,
+     "subtitles_ready": true,
+     "language": "en",
+     "duration_s": 47.77,
+     "max_duration_s": 180.0,
+     "title": "Trust After You Delegate | Ramayana B1 Ch 12 #Shorts",
+     "hook_question": "Why does Valmiki call Dasharatha 'mighty-minded' right as he dismisses his counselors and goes to his inner chamber?",
+     "description": "Why does Valmiki call Dasharatha 'mighty-minded' right as he dismisses his counselors and goes to his inner chamber?\n\nFirst, an unsure leader hovers over every tiny step after giving orders, acting as if everything will break without their grip. Second, Dasharatha sets clear rules and safety guards, trusts his ministers to do the work, and steps away to keep his mind calm for the big days ahead. Third, constant hovering drains both us and the people helping us. After handing off one task with clear goals, wait until the agreed time and sit quietly for fifteen minutes without your phone.\n\nFull episode (Book1 - Chapter 12 - Preparing the Ashvamedha: Timing, Trust, and Care (English)) on this channel.\nNarrated by Kavya • Mythic Tales and Today's Truth\nSource: Based on Manmatha Nath Dutt's prose Ramayana (Valmiki text via Project Gutenberg); structure, order and completeness kept, language simplified.\n\n#Shorts #Ramayana #BalaKanda #Dharma #LifeLessons #Kavya",
+     "tags": [
+      "shorts",
+      "youtube shorts",
+      "ramayana shorts",
+      "ramayana",
+      "ramayan",
+      "valmiki ramayana",
+      "dharma",
+      "life lessons",
+      "indian philosophy",
+      "hindu mythology",
+      "kavya narration",
+      "mythic tales and todays truth",
+      "ramayana english",
+      "indian mythology podcast",
+      "bala kanda",
+      "ayodhya"
+     ],
+     "category": "Education",
+     "playlist": "Ramayana Shorts — Mythic Tales and Today's Truth (English)",
+     "related_video": "Book1 - Chapter 12 - Preparing the Ashvamedha: Timing, Trust, and Care (English)",
+     "audience": "general — not made for kids",
+     "captions": "Burned-in captions included; optional SRT upload: mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_12/shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_05_en.srt",
+     "limits": {
+      "title_chars": 52,
+      "title_ok": true,
+      "description_chars": 968,
+      "description_ok": true,
+      "tags_chars": 232,
+      "tags_ok": true,
+      "duration_ok": true
+     }
+    }
+   ],
+   "hi": [
+    {
+     "discussion_index": 1,
+     "total_discussions": 5,
+     "chunk": 9,
+     "script_index": 8,
+     "slide": 14,
+     "upload_file": "shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_01_hi.mp4",
+     "subtitles_file": "shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_01_hi.srt",
+     "video_ready": true,
+     "subtitles_ready": true,
+     "language": "hi",
+     "duration_s": 42.77,
+     "max_duration_s": 180.0,
+     "title": "राजा दशरथ ने अपना यज्ञ शुरू करने से पहले वसंत आने तक इतना लंबा इंतज़ार क्यों किया? #Shorts",
+     "hook_question": "राजा दशरथ ने अपना यज्ञ शुरू करने से पहले वसंत आने तक इतना लंबा इंतज़ार क्यों किया?",
+     "description": "राजा दशरथ ने अपना यज्ञ शुरू करने से पहले वसंत आने तक इतना लंबा इंतज़ार क्यों किया?\n\nपहली बात, जब हमारे भीतर कोई गहरी इच्छा जागती है, तो हम तुरंत दौड़ पड़ना चाहते हैं, लेकिन जल्दबाज़ी में बनी बड़ी योजनाएँ कच्ची तैयारी के कारण टूट जाती हैं। दूसरी बात, प्राचीन चिंतन में ऋतु बाहरी और भीतरी दोनों तरह की तैयारी का प्रतीक है: आप बीज तभी बोते हैं जब मिट्टी और मन दोनों पक चुके हों। तीसरी बात, काम या रिश्तों में हम अक्सर बेचैन जल्दबाज़ी को ही सच्ची ज़रूरत समझ बैठते हैं। अपना अगला बड़ा फैसला लेने से पहले चौबीस घंटे रुकें और खुद से पूछें कि क्या समय सच में पक गया है या बस आप उतावले हो रहे हैं।\n\nपूरा अध्याय (Book1 - Chapter 12 - Preparing the Ashvamedha: Timing, Trust, and Care (Hindi)) इसी चैनल पर देखें।\nकथा: काव्या • पौराणिक कथाएँ और आज का सच\nस्रोत: आधार: मनमथा नाथ दत्त का गद्य-रामायण (प्रोजेक्ट गुटेनबर्ग के वाल्मीकि-पाठ पर); मूल संरचना, क्रम और पूर्णता ज्यों की त्यों, भाषा सरल-आधुनिक।\n\n#Shorts #रामायण #Ramayana #BalaKanda #Dharma #Kavya",
+     "tags": [
+      "shorts",
+      "youtube shorts",
+      "ramayana shorts",
+      "ramayana",
+      "ramayan",
+      "valmiki ramayana",
+      "dharma",
+      "life lessons",
+      "indian philosophy",
+      "hindu mythology",
+      "kavya narration",
+      "mythic tales and todays truth",
+      "ramayan katha",
+      "ramayana hindi",
+      "ram katha hindi",
+      "hindi shorts",
+      "bala kanda",
+      "ayodhya"
+     ],
+     "category": "Education",
+     "playlist": "रामायण शॉर्ट्स — पौराणिक कथाएँ और आज का सच (हिंदी)",
+     "related_video": "Book1 - Chapter 12 - Preparing the Ashvamedha: Timing, Trust, and Care (Hindi)",
+     "audience": "general — not made for kids",
+     "captions": "वीडियो में हिंदी कैप्शन शामिल हैं; वैकल्पिक SRT अपलोड: mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_12/shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_01_hi.srt",
+     "limits": {
+      "title_chars": 90,
+      "title_ok": true,
+      "description_chars": 940,
+      "description_ok": true,
+      "tags_chars": 248,
+      "tags_ok": true,
+      "duration_ok": true
+     }
+    },
+    {
+     "discussion_index": 2,
+     "total_discussions": 5,
+     "chunk": 10,
+     "script_index": 9,
+     "slide": 15,
+     "upload_file": "shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_02_hi.mp4",
+     "subtitles_file": "shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_02_hi.srt",
+     "video_ready": true,
+     "subtitles_ready": true,
+     "language": "hi",
+     "duration_s": 47.83,
+     "max_duration_s": 180.0,
+     "title": "ऋष्यशृंग को नेतृत्व के लिए चुनने के ठीक बाद दशरथ ने अपने दरबारी विद्वानों को क्यों बुलाया? #Shorts",
+     "hook_question": "ऋष्यशृंग को नेतृत्व के लिए चुनने के ठीक बाद दशरथ ने अपने दरबारी विद्वानों को क्यों बुलाया?",
+     "description": "ऋष्यशृंग को नेतृत्व के लिए चुनने के ठीक बाद दशरथ ने अपने दरबारी विद्वानों को क्यों बुलाया?\n\nपहली बात, जब अगुआ किसी बाहरी विशेषज्ञ को लाते हैं, तो पुराने साथी अक्सर खुद को किनारे किया हुआ महसूस करते हैं और भीतर ही भीतर मनमुटाव शुरू हो जाता है। दूसरी बात, दशरथ ने ऋष्यशृंग की विशेष क्षमता के साथ वसिष्ठ, वामदेव, जाबालि और कश्यप को पूरा सम्मान दिया, और सबसे पहले वसिष्ठ से योजना को आशीर्वाद दिलाया ताकि सब एक स्वर में बोलें। तीसरी बात, नई योजनाएँ सिर्फ अकेली प्रतिभा से नहीं, बल्कि उन लोगों के भरोसे से सफल होती हैं जो पहले से काम संभाले हुए हैं। अपना अगला नया काम शुरू करने से पहले, लंबे समय से उसकी देखभाल करने वालों को सबसे पहले साथ लें।\n\nपूरा अध्याय (Book1 - Chapter 12 - Preparing the Ashvamedha: Timing, Trust, and Care (Hindi)) इसी चैनल पर देखें।\nकथा: काव्या • पौराणिक कथाएँ और आज का सच\nस्रोत: आधार: मनमथा नाथ दत्त का गद्य-रामायण (प्रोजेक्ट गुटेनबर्ग के वाल्मीकि-पाठ पर); मूल संरचना, क्रम और पूर्णता ज्यों की त्यों, भाषा सरल-आधुनिक।\n\n#Shorts #रामायण #Ramayana #BalaKanda #Dharma #Kavya",
+     "tags": [
+      "shorts",
+      "youtube shorts",
+      "ramayana shorts",
+      "ramayana",
+      "ramayan",
+      "valmiki ramayana",
+      "dharma",
+      "life lessons",
+      "indian philosophy",
+      "hindu mythology",
+      "kavya narration",
+      "mythic tales and todays truth",
+      "ramayan katha",
+      "ramayana hindi",
+      "ram katha hindi",
+      "hindi shorts",
+      "bala kanda",
+      "ayodhya"
+     ],
+     "category": "Education",
+     "playlist": "रामायण शॉर्ट्स — पौराणिक कथाएँ और आज का सच (हिंदी)",
+     "related_video": "Book1 - Chapter 12 - Preparing the Ashvamedha: Timing, Trust, and Care (Hindi)",
+     "audience": "general — not made for kids",
+     "captions": "वीडियो में हिंदी कैप्शन शामिल हैं; वैकल्पिक SRT अपलोड: mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_12/shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_02_hi.srt",
+     "limits": {
+      "title_chars": 98,
+      "title_ok": true,
+      "description_chars": 989,
+      "description_ok": true,
+      "tags_chars": 248,
+      "tags_ok": true,
+      "duration_ok": true
+     }
+    },
+    {
+     "discussion_index": 3,
+     "total_discussions": 5,
+     "chunk": 11,
+     "script_index": 10,
+     "slide": 16,
+     "upload_file": "shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_03_hi.mp4",
+     "subtitles_file": "shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_03_hi.srt",
+     "video_ready": true,
+     "subtitles_ready": true,
+     "language": "hi",
+     "duration_s": 48.4,
+     "max_duration_s": 180.0,
+     "title": "एक शक्तिशाली राजा ने पूरे दरबार के सामने यह क्यों स्वीकार किया कि पुत्र के बिना वह दुखी हैं? #Shorts",
+     "hook_question": "एक शक्तिशाली राजा ने पूरे दरबार के सामने यह क्यों स्वीकार किया कि पुत्र के बिना वह दुखी हैं?",
+     "description": "एक शक्तिशाली राजा ने पूरे दरबार के सामने यह क्यों स्वीकार किया कि पुत्र के बिना वह दुखी हैं?\n\nपहली बात, अश्वमेध यज्ञ शाही शक्ति का प्रसिद्ध प्रदर्शन था, इसलिए दशरथ गौरव की बड़ी बातों के पीछे छिप सकते थे। दूसरी बात, उन्होंने इसके बजाय सीधी सच्चाई चुनी, जो उनके धर्म और सच्चे मन दोनों के अनुकूल थी, क्योंकि अपनी असली चाह को नाम देना कमजोरी नहीं बल्कि मन की स्पष्टता है। तीसरी बात, घर और काम दोनों जगह बड़े बहानों के पीछे अपनी पीड़ा छिपाने से सच्ची मदद और अपनापन रुक जाते हैं। अगली बार जब आप किसी भरोसेमंद व्यक्ति से बात करें, तो अपनी असली जरूरत एक सरल वाक्य में कह दें।\n\nपूरा अध्याय (Book1 - Chapter 12 - Preparing the Ashvamedha: Timing, Trust, and Care (Hindi)) इसी चैनल पर देखें।\nकथा: काव्या • पौराणिक कथाएँ और आज का सच\nस्रोत: आधार: मनमथा नाथ दत्त का गद्य-रामायण (प्रोजेक्ट गुटेनबर्ग के वाल्मीकि-पाठ पर); मूल संरचना, क्रम और पूर्णता ज्यों की त्यों, भाषा सरल-आधुनिक।\n\n#Shorts #रामायण #Ramayana #BalaKanda #Dharma #Kavya",
+     "tags": [
+      "shorts",
+      "youtube shorts",
+      "ramayana shorts",
+      "ramayana",
+      "ramayan",
+      "valmiki ramayana",
+      "dharma",
+      "life lessons",
+      "indian philosophy",
+      "hindu mythology",
+      "kavya narration",
+      "mythic tales and todays truth",
+      "ramayan katha",
+      "ramayana hindi",
+      "ram katha hindi",
+      "hindi shorts",
+      "bala kanda",
+      "ayodhya"
+     ],
+     "category": "Education",
+     "playlist": "रामायण शॉर्ट्स — पौराणिक कथाएँ और आज का सच (हिंदी)",
+     "related_video": "Book1 - Chapter 12 - Preparing the Ashvamedha: Timing, Trust, and Care (Hindi)",
+     "audience": "general — not made for kids",
+     "captions": "वीडियो में हिंदी कैप्शन शामिल हैं; वैकल्पिक SRT अपलोड: mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_12/shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_03_hi.srt",
+     "limits": {
+      "title_chars": 100,
+      "title_ok": true,
+      "description_chars": 919,
+      "description_ok": true,
+      "tags_chars": 248,
+      "tags_ok": true,
+      "duration_ok": true
+     }
+    },
+    {
+     "discussion_index": 4,
+     "total_discussions": 5,
+     "chunk": 12,
+     "script_index": 11,
+     "slide": 17,
+     "upload_file": "shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_04_hi.mp4",
+     "subtitles_file": "shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_04_hi.srt",
+     "video_ready": true,
+     "subtitles_ready": true,
+     "language": "hi",
+     "duration_s": 47.63,
+     "max_duration_s": 180.0,
+     "title": "प्रसन्नता भरा आशीर्वाद मिलने के तुरंत बाद दशरथ ने अपने मंत्रियों को विद्वान ब्रह्मराक्षसों… #Shorts",
+     "hook_question": "प्रसन्नता भरा आशीर्वाद मिलने के तुरंत बाद दशरथ ने अपने मंत्रियों को विद्वान ब्रह्मराक्षसों से सावधान क्यों किया?",
+     "description": "प्रसन्नता भरा आशीर्वाद मिलने के तुरंत बाद दशरथ ने अपने मंत्रियों को विद्वान ब्रह्मराक्षसों से सावधान क्यों किया?\n\nपहली बात, उनकी चेतावनी में सबसे डरावना शब्द 'विद्वान' है: किसी बड़ी योजना को सबसे बड़ा खतरा अनजान दुश्मनों से नहीं, बल्कि उन तेज आलोचकों से होता है जो हर नियम जानते हैं और एक चूक का इंतजार करते हैं। दूसरी बात, जब दांव बड़ा हो, तो केवल शुभकामनाएं और शुरुआती उत्साह कभी काफी नहीं होते। तीसरी बात, बड़े काम कम प्रतिभा से नहीं टूटते; वे अति-आत्मविश्वास में छूटी छोटी बारीकियों से दरकते हैं। जब आपके मुख्य काम पर उत्साह चरम पर हो, तो दस मिनट लगाकर उसकी तीन सबसे कमजोर कड़ियां लिखें और पहले उन्हें ठीक करें।\n\nपूरा अध्याय (Book1 - Chapter 12 - Preparing the Ashvamedha: Timing, Trust, and Care (Hindi)) इसी चैनल पर देखें।\nकथा: काव्या • पौराणिक कथाएँ और आज का सच\nस्रोत: आधार: मनमथा नाथ दत्त का गद्य-रामायण (प्रोजेक्ट गुटेनबर्ग के वाल्मीकि-पाठ पर); मूल संरचना, क्रम और पूर्णता ज्यों की त्यों, भाषा सरल-आधुनिक।\n\n#Shorts #रामायण #Ramayana #BalaKanda #Dharma #Kavya",
+     "tags": [
+      "shorts",
+      "youtube shorts",
+      "ramayana shorts",
+      "ramayana",
+      "ramayan",
+      "valmiki ramayana",
+      "dharma",
+      "life lessons",
+      "indian philosophy",
+      "hindu mythology",
+      "kavya narration",
+      "mythic tales and todays truth",
+      "ramayan katha",
+      "ramayana hindi",
+      "ram katha hindi",
+      "hindi shorts",
+      "bala kanda",
+      "ayodhya"
+     ],
+     "category": "Education",
+     "playlist": "रामायण शॉर्ट्स — पौराणिक कथाएँ और आज का सच (हिंदी)",
+     "related_video": "Book1 - Chapter 12 - Preparing the Ashvamedha: Timing, Trust, and Care (Hindi)",
+     "audience": "general — not made for kids",
+     "captions": "वीडियो में हिंदी कैप्शन शामिल हैं; वैकल्पिक SRT अपलोड: mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_12/shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_04_hi.srt",
+     "limits": {
+      "title_chars": 99,
+      "title_ok": true,
+      "description_chars": 967,
+      "description_ok": true,
+      "tags_chars": 248,
+      "tags_ok": true,
+      "duration_ok": true
+     }
+    },
+    {
+     "discussion_index": 5,
+     "total_discussions": 5,
+     "chunk": 13,
+     "script_index": 12,
+     "slide": 18,
+     "upload_file": "shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_05_hi.mp4",
+     "subtitles_file": "shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_05_hi.srt",
+     "video_ready": true,
+     "subtitles_ready": true,
+     "language": "hi",
+     "duration_s": 43.63,
+     "max_duration_s": 180.0,
+     "title": "जब दशरथ अपने सलाहकारों को विदा कर भीतरी कक्ष में जाते हैं, तो ठीक उसी समय वाल्मीकि उन्हें… #Shorts",
+     "hook_question": "जब दशरथ अपने सलाहकारों को विदा कर भीतरी कक्ष में जाते हैं, तो ठीक उसी समय वाल्मीकि उन्हें 'महामना' क्यों कहते हैं?",
+     "description": "जब दशरथ अपने सलाहकारों को विदा कर भीतरी कक्ष में जाते हैं, तो ठीक उसी समय वाल्मीकि उन्हें 'महामना' क्यों कहते हैं?\n\nपहली बात, एक अनिश्चित अगुआ आदेश देने के बाद भी हर छोटे कदम पर मंडराता रहता है, मानो उसकी पकड़ के बिना सब कुछ टूट जाएगा। दूसरी बात, दशरथ साफ नियम और सुरक्षा इंतजाम तय करते हैं, मंत्रियों पर काम पूरा करने का भरोसा रखते हैं, और आने वाले बड़े दिनों के लिए मन शांत रखने को पीछे हट जाते हैं। तीसरी बात, लगातार सिर पर मंडराते रहना हमें और हमारी मदद करने वालों, दोनों को थका देता है। साफ लक्ष्य के साथ कोई काम सौंपने के बाद तय समय तक इंतजार करें और बिना फोन के पंद्रह मिनट शांत बैठें।\n\nपूरा अध्याय (Book1 - Chapter 12 - Preparing the Ashvamedha: Timing, Trust, and Care (Hindi)) इसी चैनल पर देखें।\nकथा: काव्या • पौराणिक कथाएँ और आज का सच\nस्रोत: आधार: मनमथा नाथ दत्त का गद्य-रामायण (प्रोजेक्ट गुटेनबर्ग के वाल्मीकि-पाठ पर); मूल संरचना, क्रम और पूर्णता ज्यों की त्यों, भाषा सरल-आधुनिक।\n\n#Shorts #रामायण #Ramayana #BalaKanda #Dharma #Kavya",
+     "tags": [
+      "shorts",
+      "youtube shorts",
+      "ramayana shorts",
+      "ramayana",
+      "ramayan",
+      "valmiki ramayana",
+      "dharma",
+      "life lessons",
+      "indian philosophy",
+      "hindu mythology",
+      "kavya narration",
+      "mythic tales and todays truth",
+      "ramayan katha",
+      "ramayana hindi",
+      "ram katha hindi",
+      "hindi shorts",
+      "bala kanda",
+      "ayodhya"
+     ],
+     "category": "Education",
+     "playlist": "रामायण शॉर्ट्स — पौराणिक कथाएँ और आज का सच (हिंदी)",
+     "related_video": "Book1 - Chapter 12 - Preparing the Ashvamedha: Timing, Trust, and Care (Hindi)",
+     "audience": "general — not made for kids",
+     "captions": "वीडियो में हिंदी कैप्शन शामिल हैं; वैकल्पिक SRT अपलोड: mythologies/ramayana_dutt_agy_bench/outputs/Book_1_Bala_Kanda_Chapter_12/shorts/short_Book_1_Bala_Kanda_Chapter_12_disc_05_hi.srt",
+     "limits": {
+      "title_chars": 98,
+      "title_ok": true,
+      "description_chars": 944,
+      "description_ok": true,
+      "tags_chars": 248,
+      "tags_ok": true,
+      "duration_ok": true
+     }
+    }
+   ]
   }
  },
  "spotify": {
@@ -112,13 +795,15 @@
  "limits_check": {
   "youtube_title_chars": 80,
   "youtube_title_ok": true,
-  "youtube_description_chars": 865,
+  "youtube_description_chars": 1330,
   "youtube_description_ok": true,
   "youtube_tags_chars": 227,
   "youtube_tags_ok": true,
   "youtube_hi_title_chars": 78,
   "youtube_hi_title_ok": true,
-  "youtube_hi_description_chars": 858,
-  "youtube_hi_description_ok": true
+  "youtube_hi_description_chars": 1691,
+  "youtube_hi_description_ok": true,
+  "youtube_shorts_count": 10,
+  "youtube_shorts_ok": true
  }
 }
