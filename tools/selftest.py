@@ -1655,15 +1655,17 @@ def main() -> int:
                   "_en.mp4")
               and _meta["youtube"]["uploads"]["hi"]["upload_file"].endswith(
                   "_hi.mp4"))
-        check("metadata spotify titles carry book-chapter prefix",
+        check("metadata spotify separate feeds carry book-chapter prefix and video uploads",
               _meta["spotify"]["episodes"]["en"]["title"].startswith(
                   "Book9 - Chapter 1 - ")
-              and _meta["spotify"]["episodes"]["en"]["title"].endswith(
-                  "[English]")
+              and not _meta["spotify"]["episodes"]["en"]["title"].endswith("[English]")
+              and _meta["spotify"]["episodes"]["en"]["show"] == "Katha & Clarity (English)"
+              and _meta["spotify"]["episodes"]["en"]["upload_file"].endswith("_en.mp4")
               and _meta["spotify"]["episodes"]["hi"]["title"].startswith(
                   "Book9 - Chapter 1 - ")
-              and _meta["spotify"]["episodes"]["hi"]["title"].endswith(
-                  "[Hindi]"))
+              and not _meta["spotify"]["episodes"]["hi"]["title"].endswith("[Hindi]")
+              and _meta["spotify"]["episodes"]["hi"]["show"] == "Katha & Clarity (हिंदी)"
+              and _meta["spotify"]["episodes"]["hi"]["upload_file"].endswith("_hi.mp4"))
         check("metadata passes platform limits",
               all(v for k, v in _lc.items() if k.endswith("_ok")), f"{_lc}")
         check("metadata untimed without manifests",
@@ -5318,6 +5320,126 @@ def main() -> int:
           and "Related Video (Shorts link):" in _sh_sc_txt
           and "YOUTUBE SHORT — ENGLISH (1/2)" in _sh_copy_txt,
           (_sh_srt_ok, _sh_dry_rc, len(_sh_en_entries), len(_sh_hi_entries), _sh_live_ok, _sh_mrc))
+
+    # --- YouTube Data API v3 CLI uploader (tools/upload_youtube.py) ---
+    import upload_youtube as _ytup
+
+    with tempfile.TemporaryDirectory(prefix="mm_ytup_") as _yt_tmp:
+        _yt_root = Path(_yt_tmp) / "myth_yt"
+        _yt_ch = "Book_1_Bala_Kanda_Chapter_1"
+        _yt_dir = _yt_root / "outputs" / _yt_ch
+        (_yt_root / "sources").mkdir(parents=True)
+        (_yt_root / "entities").mkdir(parents=True)
+        (_yt_root / "mythology.yaml").write_text("name: test\n", encoding="utf-8")
+        (_yt_dir / "studio_images").mkdir(parents=True)
+        (_yt_dir / "shorts").mkdir(parents=True)
+        (_yt_dir / f"script_{_yt_ch}.json").write_text(json.dumps([
+            {"character": "Kavya", "text": "अयोध्या की कथा।", "text_en": "The tale of Ayodhya."},
+            {"character": "Kavya", "text": "क्या सत्य कठिन है? हाँ।", "text_en": "Is truth hard? Yes."},
+        ]), encoding="utf-8")
+        (_yt_dir / f"av_mapping_{_yt_ch}.json").write_text(json.dumps({
+            "chunks": [
+                {"chunk": 1, "script_index": 0, "kind": "narration", "panels": [{"slide": 1, "share": 1.0}]},
+                {"chunk": 2, "script_index": 1, "kind": "discussion", "panels": [{"slide": 2, "share": 1.0}]},
+            ]
+        }), encoding="utf-8")
+        (_yt_dir / f"video_{_yt_ch}_en.mp4").write_bytes(b"FAKE_MP4_EN" * 100)
+        (_yt_dir / f"video_{_yt_ch}_hi.mp4").write_bytes(b"FAKE_MP4_HI" * 100)
+        (_yt_dir / f"subtitles_{_yt_ch}_en.srt").write_text("1\n00:00:00,000 --> 00:00:02,000\nHello\n", encoding="utf-8")
+        (_yt_dir / f"subtitles_{_yt_ch}_hi.srt").write_text("1\n00:00:00,000 --> 00:00:02,000\nनमस्ते\n", encoding="utf-8")
+        (_yt_dir / "shorts" / f"short_{_yt_ch}_disc_01_en.mp4").write_bytes(b"FAKE_SHORT_EN" * 50)
+        (_yt_dir / "shorts" / f"short_{_yt_ch}_disc_01_hi.mp4").write_bytes(b"FAKE_SHORT_HI" * 50)
+        (_yt_dir / "studio_images" / "slide_01_final.jpg").write_bytes(b"\xff\xd8\xff\xd9")
+
+        # 1) Dry-run planning (full EN + HI + Shorts, scheduled publishAt)
+        _yt_dry_rc = _ytup.main([
+            "--mythology", str(_yt_root), "--chapter", _yt_ch,
+            "--shorts", "--publish-at", "2026-12-27T14:00:00Z", "--dry-run",
+        ])
+        _yt_items, _yt_state = _ytup.plan_chapter_uploads(
+            _yt_root, _yt_ch, langs=["en", "hi"], include_full=True, include_shorts=True,
+            privacy="public", publish_at="2026-12-27T14:00:00Z",
+        )
+        _yt_body = _ytup._build_video_body(_yt_items[0])
+
+        # 2) Mock YouTube client end-to-end execution + idempotent re-plan
+        _yt_calls: list[tuple[str, Any]] = []
+
+        class _FakeReq:
+            def __init__(self, kind: str, payload: Any, resp: dict):
+                self._kind = kind
+                self._payload = payload
+                self._resp = resp
+                self._done = False
+            def execute(self):
+                _yt_calls.append((self._kind, self._payload))
+                return self._resp
+            def next_chunk(self):
+                _yt_calls.append((self._kind, self._payload))
+                return None, self._resp
+
+        class _FakeYT:
+            def channels(self):
+                class _C:
+                    def list(self, **kw):
+                        return _FakeReq("channels.list", kw, {"items": [{"id": "UCJmC5m3zhsBT4eBXbGbM9MA", "snippet": {"title": "Katha & Clarity"}}]})
+                return _C()
+            def videos(self):
+                class _V:
+                    def insert(self, **kw):
+                        lang = kw["body"]["snippet"]["defaultLanguage"]
+                        tag = "SHORT" if "#Shorts" in kw["body"]["snippet"]["title"] else "FULL"
+                        return _FakeReq("videos.insert", kw["body"], {"id": f"VID_{tag}_{lang.upper()}"})
+                return _V()
+            def thumbnails(self):
+                class _T:
+                    def set(self, **kw):
+                        return _FakeReq("thumbnails.set", kw["videoId"], {"items": []})
+                return _T()
+            def captions(self):
+                class _Cap:
+                    def list(self, **kw):
+                        return _FakeReq("captions.list", kw["videoId"], {"items": []})
+                    def insert(self, **kw):
+                        return _FakeReq("captions.insert", kw["body"], {"id": "CAP_1"})
+                return _Cap()
+            def playlistItems(self):
+                class _P:
+                    def insert(self, **kw):
+                        return _FakeReq("playlistItems.insert", kw["body"], {"id": "PLI_1"})
+                return _P()
+
+        _fake_yt = _FakeYT()
+        _ch_ok = _ytup.verify_authenticated_channel(_fake_yt, "UCJmC5m3zhsBT4eBXbGbM9MA") == ("UCJmC5m3zhsBT4eBXbGbM9MA", "Katha & Clarity")
+        _ch_mismatch_caught = False
+        try:
+            _ytup.verify_authenticated_channel(_fake_yt, "UC_WRONG_CHANNEL")
+        except SystemExit:
+            _ch_mismatch_caught = True
+
+        _exec_rc = _ytup.execute_uploads(_fake_yt, _yt_dir, _yt_ch, _yt_items, _yt_state, "UCJmC5m3zhsBT4eBXbGbM9MA")
+        _saved_state = _ytup.load_upload_state(_yt_dir, _yt_ch)
+        # Re-planning after full upload should require 0 uploads and 0 quota units!
+        _replan_items, _ = _ytup.plan_chapter_uploads(
+            _yt_root, _yt_ch, langs=["en", "hi"], include_full=True, include_shorts=True,
+        )
+        _short_en_body = [p for k, p in _yt_calls if k == "videos.insert" and "#Shorts" in p["snippet"]["title"] and p["snippet"]["defaultLanguage"] == "en"][0]
+
+    check("upload_youtube.py: dry-run planning, publishAt privacy lock, channel-lock guard, mock end-to-end upload (video + thumbnail + SRT + playlist + Short link), and idempotent zero-quota re-plan",
+          _yt_dry_rc == 0
+          and len(_yt_items) == 4
+          and _yt_body["status"]["privacyStatus"] == "private"
+          and _yt_body["status"]["publishAt"] == "2026-12-27T14:00:00Z"
+          and _yt_body["status"]["selfDeclaredMadeForKids"] is False
+          and _ch_ok and _ch_mismatch_caught
+          and _exec_rc == 0
+          and _saved_state["items"]["video_en"]["video_id"] == "VID_FULL_EN"
+          and _saved_state["items"]["video_en"]["thumbnail_done"] is True
+          and _saved_state["items"]["video_en"]["captions_done"] is True
+          and _saved_state["items"]["video_en"]["playlist_done"] is True
+          and "https://youtu.be/VID_FULL_EN" in _short_en_body["snippet"]["description"]
+          and all(not x["need_video"] and x["quota_units"] == 0 for x in _replan_items),
+          (_yt_dry_rc, len(_yt_items), _ch_ok, _ch_mismatch_caught, _exec_rc))
 
     print(f"\n{len(FAILS)} failures" if FAILS else "\nSELFTEST PASS")
     return 1 if FAILS else 0

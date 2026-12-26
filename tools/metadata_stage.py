@@ -9,14 +9,17 @@ the finished assets without re-reading the pipeline:
              (``video_<ch>_en.mp4`` + ``video_<ch>_hi.mp4``), each with
              its own title, description, playlist, and timestamp chapters
              timed to its own narration track.
-  spotify  — TWO monolingual episodes per chapter in a single show
-             (one file = one language). Same season/episode numbers,
-             ``[Hindi]`` / ``[English]`` title suffixes, each pointing at
-             its padded WAV.
+  spotify  — TWO separate monolingual podcast shows under one Spotify for
+             Creators login (``Katha & Clarity (English)`` and
+             ``Katha & Clarity (हिंदी)``). Upload the chapter ``.mp4``
+             natively on Spotify for video + background audio; Spotify's
+             auto-generated RSS feeds distribute audio to Amazon Music
+             (Audible) and Apple Podcasts.
 
-Separate-video rule: YouTube gets one upload per language (no multi-audio
-track); Spotify duplicates the episode per language (no other option).
-Both languages' copy is therefore always generated.
+Separate-feed rule: YouTube gets one monolingual upload per language into
+separate Podcast Playlists on the ``Katha & Clarity`` channel; podcast apps
+get two separate language feeds so auto-play and language discovery stay
+clean. Both languages' copy is therefore always generated.
 
 Reads (under <mythology>/outputs/<chapter>/, all optional except script):
     script_<chapter>.json                  (required: segment texts)
@@ -52,18 +55,20 @@ YT_DESC_MAX = 5000
 YT_TAGS_MAX = 500
 YT_SHORT_MAX_S = 180.0
 
-SERIES_EN = "Mythic Tales and Today's Truth"
-SERIES_HI = "पौराणिक कथाएँ और आज का सच"
+SERIES_EN = "Katha & Clarity"
+SERIES_HI = "Katha & Clarity (हिंदी)"
+SHOW_EN = "Katha & Clarity (English)"
+SHOW_HI = "Katha & Clarity (हिंदी)"
 NARRATOR = "Kavya"
 CATEGORY = "Education"
-PLAYLIST_EN = "Ramayana — Mythic Tales and Today's Truth (Hindi + English)"
-PLAYLIST_HI = "रामायण — पौराणिक कथाएँ और आज का सच (हिंदी + English)"
-PLAYLIST_SHORTS_EN = "Ramayana Shorts — Mythic Tales and Today's Truth (English)"
-PLAYLIST_SHORTS_HI = "रामायण शॉर्ट्स — पौराणिक कथाएँ और आज का सच (हिंदी)"
+PLAYLIST_EN = "Ramayana — Katha & Clarity (English)"
+PLAYLIST_HI = "रामायण — Katha & Clarity (हिंदी)"
+PLAYLIST_SHORTS_EN = "Ramayana Shorts — Katha & Clarity (English)"
+PLAYLIST_SHORTS_HI = "रामायण शॉर्ट्स — Katha & Clarity (हिंदी)"
 SHORTS_BASE_TAGS = [
     "shorts", "youtube shorts", "ramayana shorts", "ramayana", "ramayan",
     "valmiki ramayana", "dharma", "life lessons", "indian philosophy",
-    "hindu mythology", "kavya narration", "mythic tales and todays truth",
+    "hindu mythology", "kavya narration", "katha and clarity",
 ]
 MUSIC_CREDIT = (
     'Background music: "Meditation Impromptu 01" by Kevin MacLeod '
@@ -196,7 +201,7 @@ BASE_TAGS = [
     "ramayana english", "bala kanda", "valmiki ramayana",
     "manmatha nath dutt", "kavya narration", "hindu mythology",
     "indian mythology podcast", "dharma", "ram katha hindi",
-    "mythic tales and todays truth",
+    "katha and clarity",
 ]
 
 
@@ -1195,28 +1200,24 @@ def build_metadata(myth_root: Path, chapter: str) -> dict:
         tags.append("ramayana introduction")
 
     if kind == "intro":
-        sp_title_hi = f"Introduction - {info['topic_hi']} [Hindi]"
-        sp_title_en = f"Introduction - {info['topic_en']} [English]"
+        sp_title_hi = f"Introduction - {info['topic_hi']}"
+        sp_title_en = f"Introduction - {info['topic_en']}"
     else:
-        sp_title_hi = (f"Book{season} - Chapter {episode} - "
-                       f"{info['topic_hi']} [Hindi]")
-        sp_title_en = (f"Book{season} - Chapter {episode} - "
-                       f"{info['topic_en']} [English]")
+        sp_title_hi = f"Book{season} - Chapter {episode} - {info['topic_hi']}"
+        sp_title_en = f"Book{season} - Chapter {episode} - {info['topic_en']}"
     sp_desc_hi = "\n".join([
         f"{info['blurb_hi']}",
         "",
         f"कथा: काव्या • {FORMAT_HI}",
         f"स्रोत: {SOURCE_CREDIT_HI}",
-        f"यह कड़ी हिंदी में है; अंग्रेज़ी रूप अलग एपिसोड में उपलब्ध है "
-        f"(S{season}E{episode} [English])।",
+        f"अंग्रेज़ी संस्करण के लिए अलग पॉडकास्ट फ़ीड \"{SHOW_EN}\" खोजें।",
     ])
     sp_desc_en = "\n".join([
         f"{info['blurb_en']}",
         "",
         f"Narrated by {NARRATOR} • {FORMAT_EN}",
         f"Source: {SOURCE_CREDIT_EN}",
-        f"This episode is in English; the Hindi telling is a separate "
-        f"episode (S{season}E{episode} [Hindi]).",
+        f"For the Hindi edition, search for our separate feed \"{SHOW_HI}\".",
     ])
 
     limits = _check_limits(yt_title, yt_desc, tags)
@@ -1313,28 +1314,36 @@ def build_metadata(myth_root: Path, chapter: str) -> dict:
             "shorts": shorts_section,
         },
         "spotify": {
-            "strategy": ("Two monolingual episodes in ONE show (one file = "
-                         "one language). Same season/episode numbers; "
-                         "language suffix in the title."),
-            "show": {"title_en": SERIES_EN, "title_hi": SERIES_HI},
+            "strategy": (
+                f"Two separate monolingual podcast shows under one Spotify for "
+                f"Creators login ({SHOW_EN} and {SHOW_HI}). Upload the chapter "
+                ".mp4 natively on Spotify for video + background audio; "
+                "Spotify's RSS feeds auto-distribute audio to Amazon Music "
+                "(Audible) and Apple Podcasts."
+            ),
+            "show": {"title_en": SHOW_EN, "title_hi": SHOW_HI},
             "episodes": {
                 "hi": {
-                    "upload_file": f"audio_track_{chapter}_hi.wav",
+                    "show": SHOW_HI,
+                    "upload_file": f"video_{chapter}_hi.mp4",
+                    "audio_fallback": f"audio_track_{chapter}_hi.wav",
                     "title": sp_title_hi,
                     "description": sp_desc_hi,
                     "season": season, "episode": episode,
                     "language": "hi", "episode_type": "full",
                     "explicit": False,
-                    "artwork": "show-level cover (per-episode art optional)",
+                    "artwork": "show-level cover (assets/show_art/katha_and_clarity_cover_hi_3000.jpg)",
                 },
                 "en": {
-                    "upload_file": f"audio_track_{chapter}_en.wav",
+                    "show": SHOW_EN,
+                    "upload_file": f"video_{chapter}_en.mp4",
+                    "audio_fallback": f"audio_track_{chapter}_en.wav",
                     "title": sp_title_en,
                     "description": sp_desc_en,
                     "season": season, "episode": episode,
                     "language": "en", "episode_type": "full",
                     "explicit": False,
-                    "artwork": "show-level cover (per-episode art optional)",
+                    "artwork": "show-level cover (assets/show_art/katha_and_clarity_cover_en_3000.jpg)",
                 },
             },
         },
@@ -1396,7 +1405,7 @@ def build_upload_copy(meta: dict) -> str:
     shorts_cnt = int(((meta.get("youtube") or {}).get("shorts") or {}).get("count_per_lang") or 0)
     shorts_note = f" + {shorts_cnt * 2} YouTube Shorts (EN + HI discussions)" if shorts_cnt > 0 else ""
     out = [f"UPLOAD COPY — {chapter} — paste from this file, not from chat.",
-           f"Two separate YouTube uploads (EN + HI) plus two Spotify episodes{shorts_note}.",
+           f"Two separate YouTube uploads (EN + HI) plus two separate Spotify/RSS podcast feeds (auto-syncs audio to Amazon Music + Apple Podcasts){shorts_note}.",
            ""]
     for lang, label in (("en", "YOUTUBE — ENGLISH"), ("hi", "YOUTUBE — HINDI")):
         up = meta["youtube"]["uploads"][lang]
@@ -1414,7 +1423,9 @@ def build_upload_copy(meta: dict) -> str:
     for lang, label in (("en", "SPOTIFY — ENGLISH"), ("hi", "SPOTIFY — HINDI")):
         ep = meta["spotify"]["episodes"][lang]
         out += ["=" * 64, label,
-                f"File: {rel_dir}/{ep['upload_file']}",
+                f"Show (separate feed): {ep.get('show', '')}",
+                f"File (Video -> Spotify; RSS audio -> Amazon Music & Apple): {rel_dir}/{ep['upload_file']}",
+                f"Audio-only fallback: {rel_dir}/{ep.get('audio_fallback', '')}",
                 "=" * 64,
                 "TITLE:", ep["title"], "",
                 "DESCRIPTION:", ep["description"], "",

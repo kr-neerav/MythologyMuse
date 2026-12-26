@@ -1,5 +1,7 @@
 # Secrets — never commit real keys
 .env
+.youtube_client_secrets.json
+.youtube_token.json
 
 # Python
 __pycache__/

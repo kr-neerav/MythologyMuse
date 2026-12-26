@@ -2410,7 +2410,7 @@ def _short_header_copy(
         )
         if not title:
             title = f"Reflection {disc_index}"
-        footer = "Full episode on channel  •  Mythic Tales & Today's Truth"
+        footer = "Full episode on channel  •  Katha & Clarity"
         return eyebrow, title, footer
 
     ep_lbl_hi = "परिचय" if kind == "intro" else f"अध्याय {episode}"
@@ -2419,7 +2419,7 @@ def _short_header_copy(
     title_hi = _ms._clean_caption_snippet(raw_q_hi, max_chars=110, max_words=22)
     if not title_hi:
         title_hi = (sl or {}).get("title_en") or f"चिंतन {disc_index}"
-    footer_hi = "पूरा अध्याय चैनल पर देखें  •  पौराणिक कथाएँ और आज का सच"
+    footer_hi = "पूरा अध्याय चैनल पर देखें  •  Katha & Clarity (हिंदी)"
     return eyebrow_hi, title_hi, footer_hi
 
 

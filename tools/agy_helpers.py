@@ -1163,9 +1163,9 @@ def validate_hindi_chunk(
 def build_chapter_info_prompt(chapter: str, narration_en: str) -> str:
     """Compact prompt to generate `chapter_info_<chapter>.json` for Ch.7+ metadata."""
     system = (
-        "You write concise YouTube and Spotify episode metadata copy for a "
-        "bilingual Hindi + English Ramayana podcast ('Mythic Tales and Today's Truth' / "
-        "'पौराणिक कथाएँ और आज का सच').\n"
+        "You write concise YouTube and Spotify episode metadata copy for the "
+        "bilingual Hindi + English mythology channel 'Katha & Clarity' "
+        "(separate English and Hindi podcast feeds; starting with the Ramayana).\n"
         "Rules:\n"
         "- `topic_en`: crisp 5-10 word chapter topic title in English (<= 55 chars, "
         "no 'Book X - Chapter Y' prefix, no '(English)' suffix).\n"
